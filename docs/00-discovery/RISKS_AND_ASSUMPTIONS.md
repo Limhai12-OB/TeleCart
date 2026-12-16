@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-011 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Project Status](../PROJECT_STATUS.md) |
 
 ---
@@ -24,7 +24,7 @@ This document records what could go wrong (risks), what is believed but not yet 
 | Medium | Could reasonably occur | Significant rework, seller loss or operational disruption |
 | Low | Unlikely but possible | Limited, recoverable effect |
 
-Ratings are initial judgments by the documentation author, to be reviewed by the product owner.
+Ratings are initial judgments by the documentation author, to be reviewed by the product owner. Ratings marked **(proposed)** are author estimates with the stated justification, not established facts. **Unknown** means no evidence currently exists on which to base a rating; the reason is given.
 
 **Resolution status values:** *Open* (not yet addressed), *Mitigation planned* (approach documented, not yet in effect), *Requires verification* (depends on external facts), *Requires legal review*, *Closed*.
 
@@ -68,8 +68,8 @@ Ratings are initial judgments by the documentation author, to be reviewed by the
 | RISK-018 | Payment | Customer pays the wrong recipient account. | Low | High | Show the seller's configured payment details clearly with store name; verification checks recipient. | Product Owner | P0 | Mitigation planned |
 | RISK-019 | Payment | Slow manual payment verification frustrates customers. | Medium | Medium | Immediate bot notification of payment submission (D5.1); measure verification time during pilot. | Product Owner | P0 | Open |
 | RISK-020 | Payment | Seller fails to refund a customer. | Low | High | Refunds recorded and tracked (D4.5); complaint process (D4.7); administrator enforcement (B13). | Operations Lead | P0 safety gate | Open |
-| RISK-021 | Payment | Bakong / KHQR production API access for automated verification is unconfirmed. | — | Medium | Manual verification only in MVP (D2.3). Investigate official access terms before planning automation. | Technical Lead | P2 | Requires verification |
-| RISK-022 | Payment | TeleCart's authority to verify payments for independent sellers' accounts is unconfirmed. | — | Medium | Do not plan automated verification until authority and consent model are confirmed legally and technically. | Legal Advisor | P2 | Requires legal review |
+| RISK-021 | Payment | Bakong / KHQR production API access for automated verification is unconfirmed. | Unknown — no inquiry has been made about Bakong/KHQR production access for third-party platforms, so no basis for a rating exists | Medium | Manual verification only in MVP (D2.3). Investigate official access terms before planning automation. | Technical Lead | P2 | Requires verification |
+| RISK-022 | Payment | TeleCart's authority to verify payments for independent sellers' accounts is unconfirmed. | Unknown — depends on legal review and on a seller consent model that does not yet exist | Medium | Do not plan automated verification until authority and consent model are confirmed legally and technically. | Legal Advisor | P2 | Requires legal review |
 
 ### 3.4 Security risks
 
@@ -83,6 +83,7 @@ Ratings are initial judgments by the documentation author, to be reviewed by the
 | RISK-028 | Security | Inventory race conditions cause overselling. | Medium | High | Atomic reservations (BR-C004); concurrency tests; target of zero (KPI-009). | Technical Lead | P0 | Mitigation planned |
 | RISK-029 | Security | Duplicate checkout requests create duplicate orders. | Medium | Medium | Idempotent checkout (BR-D004); target of zero (KPI-008). | Technical Lead | P0 | Mitigation planned |
 | RISK-030 | Security | Unauthorized export of business or customer data. | Low | High | Owner-only exports (BR-E008); audit every export. | Security Lead | P1 | Mitigation planned |
+| RISK-056 | Security / Governance | The repository is public during development (amendment E5.2-A1). Exposure includes proprietary strategy and documents, commit metadata (author names and emails), and any secret, personal or confidential operational data committed by mistake. Content that has been public may remain in third-party copies, forks or caches even if visibility later changes. | Certain (exposure exists) / Medium (accidental secret or data commit, proposed) | High | Secret and data rules in [AGENTS.md §8](../../AGENTS.md#8-secret-and-data-management); pre-commit secret scanning in every task; no production data in the repository; reassess visibility before commercial deployment; rotate any secret that is ever committed. | Product Owner, Security Lead | All phases; reassess before commercial deployment | Accepted by product owner (D-01); monitor |
 
 ### 3.5 Legal and compliance dependencies
 
@@ -108,18 +109,18 @@ All items below **require qualified local legal review before commercial launch.
 | RISK-041 | Branding | "TeleCart" trademark availability not verified. | Unknown | Medium | Trademark search before public beta; keep the name as a working name until then. | Product Owner | Public beta | Requires verification |
 | RISK-042 | Branding | Domain availability not verified. | Unknown | Low | Check and register before beta. | Product Owner | Public beta | Requires verification |
 | RISK-043 | Branding | Telegram bot username availability not verified. No username has been registered. | Unknown | Medium | Check availability during pilot preparation (not in this task). | Product Owner | P0 | Requires verification |
-| RISK-044 | Operational | Phone verification provider not selected. | — | Medium | Evaluate providers and costs (OI-004). | Technical Lead | P0 | Open |
-| RISK-045 | Operational | Email delivery provider not selected. | — | Medium | Evaluate during architecture phase. | Technical Lead | P0 | Open |
-| RISK-046 | Operational | Seller verification procedure not defined. | — | High | Define checklist and review steps in Phase 1 (OI-004). | Operations Lead | P0 | Open |
-| RISK-047 | Operational | Ownership transfer verification procedure not defined. | — | Medium | Define with legal input (OI-005). | Operations Lead | P1 | Open |
-| RISK-048 | Operational | Exchange-rate data source not selected. | — | Medium | Decide source or seller-defined rate (OI-006). | Product Owner | P0 / P1 | Open |
-| RISK-049 | Operational | Currency rounding and conversion policies not defined. | — | Medium | Define in Phase 1 (OI-006). | Business Analyst | P0 | Open |
-| RISK-050 | Operational | Payment reconciliation procedure not yet operational. | — | High | Procedure in [Business Overview §8](BUSINESS_OVERVIEW.md#8-payment-reconciliation-process); seller guidance before real orders. | Operations Lead | Commercial safety gate | Mitigation planned |
-| RISK-051 | Operational | Seller support response targets not defined. | — | Medium | Define targets (OI-013). | Support Lead | P0 | Open |
-| RISK-052 | Operational | Infrastructure provider not selected. | — | Medium | Decide in architecture phase. | Technical Lead | P0 | Open |
-| RISK-053 | Operational | Pilot measurement period not defined. | — | Medium | Approve proposal in [Success Metrics](SUCCESS_METRICS.md) (OI-012). | Product Owner | P0 | Open |
-| RISK-054 | Operational | Image storage and compression policies not defined. | — | Low | Define in architecture phase (OI-014). | Technical Lead | P0 | Open |
-| RISK-055 | Operational | Technical abuse thresholds and rate limits not defined. | — | Medium | Define in Phase 1 / architecture (OI-015). | Security Lead | P0 | Open |
+| RISK-044 | Operational | Phone verification provider not selected. | Medium (proposed) — selection, contracting and deliverability testing for Cambodian phone numbers have not started and are on the P0 critical path | Medium | Evaluate providers and costs (OI-004). | Technical Lead | P0 | Open |
+| RISK-045 | Operational | Email delivery provider not selected. | Low (proposed) — email delivery is a commodity service with many providers; selection is routine but not yet made | Medium | Evaluate during architecture phase. | Technical Lead | P0 | Open |
+| RISK-046 | Operational | Seller verification procedure not defined. | High (proposed) — the pilot cannot verify sellers without it, and no draft procedure exists yet | High | Define checklist and review steps in Phase 1 (OI-004). | Operations Lead | P0 | Open |
+| RISK-047 | Operational | Ownership transfer verification procedure not defined. | Medium (proposed) — needed only for P1, but requires legal input that has not been engaged | Medium | Define with legal input (OI-005). | Operations Lead | P1 | Open |
+| RISK-048 | Operational | Exchange-rate data source not selected. | Medium (proposed) — no candidate source identified; affects converted display only, not settlement | Medium | Decide source or seller-defined rate (OI-006). | Product Owner | P0 / P1 | Open |
+| RISK-049 | Operational | Currency rounding and conversion policies not defined. | Medium (proposed) — without a defined policy, rounding differences between USD and KHR displays are likely to surface during the pilot | Medium | Define in Phase 1 (OI-006). | Business Analyst | P0 | Open |
+| RISK-050 | Operational | Payment reconciliation procedure not yet operational. | High (proposed) — late, duplicate and mismatched payments are expected in manual flows (see RISK-014 to RISK-017) | High | Procedure in [Business Overview §8](BUSINESS_OVERVIEW.md#8-payment-reconciliation-process); seller guidance before real orders. | Operations Lead | Commercial safety gate | Mitigation planned |
+| RISK-051 | Operational | Seller support response targets not defined. | Medium (proposed) — targets are not set and support capacity is unknown | Medium | Define targets (OI-013). | Support Lead | P0 | Open |
+| RISK-052 | Operational | Infrastructure provider not selected. | Low (proposed) — routine architecture-phase decision with many available options | Medium | Decide in architecture phase. | Technical Lead | P0 | Open |
+| RISK-053 | Operational | Pilot measurement period not defined. | Medium (proposed) — a proposal exists in Success Metrics §6 but is not approved | Medium | Approve proposal in [Success Metrics](SUCCESS_METRICS.md) (OI-012). | Product Owner | P0 | Open |
+| RISK-054 | Operational | Image storage and compression policies not defined. | Low (proposed) — standard engineering decision; cost impact limited by the configured image limit | Low | Define in architecture phase (OI-014). | Technical Lead | P0 | Open |
+| RISK-055 | Operational | Technical abuse thresholds and rate limits not defined. | Medium (proposed) — public Mini App and bot endpoints are exposed to automated traffic by design | Medium | Define in Phase 1 / architecture (OI-015). | Security Lead | P0 | Open |
 
 ---
 
@@ -154,7 +155,7 @@ Open issues need a decision before or during Phase 1. They are **not** approved 
 
 | OI ID | Issue | Source | Needed by | Owner role | Status |
 |---|---|---|---|---|---|
-| OI-001 | Decision count discrepancy: the task prompt states 110 decisions (27 in Checkpoint E) but the supplied tables contain 111 (28 in Checkpoint E). All 111 are preserved. Product owner to confirm the correct total. | TASK-001 | Phase 0 review | Product Owner | Open |
+| OI-001 | Decision count discrepancy: the TASK-001 prompt stated 110 decisions (27 in Checkpoint E) but the supplied tables contained 111 (28 in Checkpoint E). | TASK-001 | Phase 0 review | Product Owner | **Resolved 2026-12-17** — product owner confirmed 111 (D-02). |
 | OI-002 | What happens when the seller confirmation deadline (D1.5, default 24 h) passes: automatic expiry and reservation release (proposed), or other behavior. | D1.5, C2.3 | Phase 1 | Product Owner | Open |
 | OI-003 | Payment deadline expiry (D2.5): how long a reconciliation window lasts, when reserved stock is released, and how a late payment is handled once stock has been released. | D2.5, C2.3 | Phase 1 | Product Owner | Open |
 | OI-004 | Seller verification method: how phone verification is performed, provider, review checklist, rejection reasons, re-verification. | B3, B4 | Phase 1 | Operations Lead | Open |
@@ -179,6 +180,8 @@ Open issues need a decision before or during Phase 1. They are **not** approved 
 | OI-023 | Exception process when a seller's stock adjustment would leave on-hand below reserved quantity. | Inventory principles | Phase 1 | Business Analyst | Open |
 | OI-024 | Definition of "required store setup" for publication. | B9 | Phase 1 | Product Owner | Open |
 | OI-025 | Whether an order is rejected or partially fulfilled when stock is found missing after confirmation (partial fulfillment is not in scope). | D1.6 | Phase 1 | Product Owner | Open |
+| OI-026 | Release assignment for automated seller verification (B4 "automation later"). It is not in the confirmed P2 list. Proposed: P2. | B4, audit L-3 | Phase 1 review | Product Owner | Open — proposed P2 |
+| OI-027 | How the permanent basic free plan (E1.5) is defined: proposed to define free-plan entitlements together with entitlement readiness (E1.4, P1), with plan limits and pricing in P2. | E1.5, audit L-3 | Phase 1 review | Product Owner | Open — proposal recorded |
 
 ## 6. External dependencies
 
@@ -197,7 +200,7 @@ Open issues need a decision before or during Phase 1. They are **not** approved 
 
 ## 7. Unresolved business questions
 
-1. Is 111 the correct decision total (OI-001)?
+1. ~~Is 111 the correct decision total (OI-001)?~~ Resolved 2026-12-17: yes (D-02).
 2. How long should stock stay reserved after the payment deadline while reconciliation happens (OI-003)?
 3. Should an unconfirmed order expire automatically after the seller confirmation deadline (OI-002)?
 4. What minimum return policy should the platform require (OI-021)?
@@ -220,10 +223,18 @@ Open issues need a decision before or during Phase 1. They are **not** approved 
 | Approval | Needed before |
 |---|---|
 | Phase 0 documentation review | Phase 1 start |
-| Resolution of OI-001 | Phase 0 sign-off |
+| Resolution of OI-001 | Done 2026-12-17 (D-02) |
+| Repository visibility reassessment (E5.2-A1) | Commercial deployment |
 | Seller verification procedure (OI-004) | Pilot |
 | Pilot measurement period (OI-012) | Pilot |
 | Legal review of disclosures, privacy, terms and payment model (RISK-031 to RISK-039) | Real paid orders |
 | Architecture decisions | Implementation |
 | Public beta readiness | Public beta |
 | Commercial pricing (any) | Subscription billing (P2) |
+
+## 10. Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial registers: RISK-001 to RISK-055, ASM-001 to ASM-016, OI-001 to OI-025. |
+| 1.0.1 | 2026-12-17 | TASK-002 | Likelihood set for RISK-021, RISK-022 and RISK-044 to RISK-055 (audit M-2). RISK-056 added for public repository exposure (D-01). OI-001 resolved (D-02). OI-026 and OI-027 added (audit L-3). |

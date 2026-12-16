@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-002 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Applies to | Every AI coding agent and automated assistant working in this repository |
 | Related documents | [README](README.md), [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Business Decisions](docs/00-discovery/BUSINESS_DECISIONS.md), [Product Scope](docs/00-discovery/PRODUCT_SCOPE.md), [Project Status](docs/PROJECT_STATUS.md) |
 
@@ -71,7 +71,19 @@ Confirmed decisions keep their original IDs. Never renumber, reword the meaning 
 - Never commit credentials, API keys, bot tokens, private keys, `.env` files or real customer, seller, payment or verification data.
 - Use `.env.example` style templates with placeholder values only.
 - Test data must be clearly synthetic.
-- If a secret is committed by mistake, stop and report it immediately. Do not try to hide it by rewriting history without approval.
+- If a secret is committed by mistake, stop and report it immediately. Do not try to hide it by rewriting history without approval. Treat the secret as compromised and arrange rotation.
+
+### 8.1 Public repository rules (amendment E5.2-A1)
+
+The repository may be **temporarily public** during development (decision E5.2 as amended by E5.2-A1). Assume that everything committed is public and may be copied permanently by third parties. Therefore:
+
+- Never commit credentials, API keys, access tokens, bot tokens or other secrets.
+- Never commit production customer or seller data, or any real personal data.
+- Never commit confidential operational information (for example internal incident details, security weaknesses not yet fixed, provider contract terms, real seller verification records).
+- Never commit private banking information (account numbers, QR payloads or statements belonging to real sellers or customers).
+- Run a secret and personal-data scan on the staged diff before every commit.
+- **Do not add an open-source license** or any license file without explicit product owner approval. Public visibility does not license the code or documents.
+- **Do not change GitHub repository visibility.** Only the product owner does that. Visibility must be reassessed before commercial deployment.
 
 ## 9. Testing requirements (implementation phases)
 
@@ -113,7 +125,7 @@ Record the issue as an open issue (`OI-xxx`) in [RISKS_AND_ASSUMPTIONS.md](docs/
 - Commit messages follow Conventional Commits: `type(scope): summary`, with types such as `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`.
 - Stage only the files intentionally changed for the task. Review the diff before committing.
 - **No destructive Git operations** without explicit approval: no force-push, `reset --hard` on shared history, history rewriting, branch deletion or deletion of user work.
-- **Never push** and never create or change remote repositories or their visibility without explicit authorization. The repository is private.
+- **Never push** and never create or change remote repositories or their visibility without explicit authorization. The repository is currently public under amendment E5.2-A1 (see §8.1).
 
 ## 15. Definition of done for any task
 
@@ -125,3 +137,10 @@ Record the issue as an open issue (`OI-xxx`) in [RISKS_AND_ASSUMPTIONS.md](docs/
 6. No secrets or real personal data in the diff.
 7. Local commit created, or the blocker reported.
 8. Execution report delivered. Then stop and wait for review.
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial agent instructions. |
+| 1.0.1 | 2026-12-17 | TASK-002 | Public repository rules added (§8.1) under amendment E5.2-A1; repository visibility statement corrected. |

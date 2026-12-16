@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-008 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Source | Product owner decisions confirmed at Checkpoints A–E (PROMPT-001, TASK-001) |
 | Related documents | [Product Scope](PRODUCT_SCOPE.md), [Business Policies](BUSINESS_POLICIES.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md), [Documentation Index](../DOCUMENTATION_INDEX.md) |
 
@@ -15,7 +15,7 @@
 
 This register records every business decision confirmed by the product owner at Checkpoints A to E. It is the **authoritative business input** for all later requirements, design, architecture, implementation and testing work.
 
-- **Decision status:** every decision in this register is **Approved** by the product owner as a business input.
+- **Decision status:** every decision in this register is **Approved** by the product owner as a business input. Decision E5.2 carries an approved amendment (E5.2-A1, see §10); its original wording is preserved.
 - **Document status:** this document itself is *Draft — Pending Product Owner Review*. Review confirms that the decisions were transcribed correctly; it does not reopen them.
 - **Identifiers:** original checkpoint identifiers (for example `A1`, `C2.3`, `E4.6`) are preserved exactly. In traceability references they are written with the `BD` prefix, for example `BD-C2.3`.
 - **Rationale:** the "Inferred rationale" column is written by the documentation author to aid understanding. **It is not a statement made by the product owner** unless marked otherwise.
@@ -32,7 +32,7 @@ This register records every business decision confirmed by the product owner at 
 | E — Monetization, MVP Scope and Success Metrics | E1 (5), E2 (6), E3 (5), E4 (7), E5 (5) | 28 |
 | **Total** | | **111** |
 
-> **Open issue OI-001 — decision count discrepancy.** The TASK-001 prompt states that Checkpoint E contains 27 decisions and that there are 110 decisions in total. The decision tables supplied in the same prompt contain **28** Checkpoint E identifiers (E1.1–E1.5, E2.1–E2.6, E3.1–E3.5, E4.1–E4.7, E5.1–E5.5), giving **111** in total. All 111 supplied identifiers are preserved here without change. No identifier has been removed or merged. The product owner should confirm whether 111 is the correct total or whether one decision was not intended. See [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md#5-open-issues).
+> **OI-001 — decision count (resolved 2026-12-17).** The TASK-001 prompt stated that Checkpoint E contains 27 decisions and that there are 110 decisions in total, while the supplied tables contained 28 Checkpoint E identifiers (111 in total). Version 1.0.0 recorded this as open issue OI-001. In product owner resolution **D-02** (PROMPT-002), the product owner confirmed that **111 is the correct total**, with 28 decisions in Checkpoint E. No identifier was removed, merged or renumbered.
 
 ---
 
@@ -91,7 +91,7 @@ Future role expansion may be acknowledged in design, but employee management **i
 | B1 | Seller authentication | Seller authentication supports Telegram authentication and email-based login. | Telegram is natural for the audience; email gives an independent recovery path. | P0 | Approved | B3, B10 | Linking and recovery between Telegram and email identities (OI-018); email provider (RISK-045). |
 | B2 | Customer authentication | Customer authentication uses Telegram identity automatically through the Mini App. | No separate customer sign-up. | P0 | Approved | B15, D1.3 | Identity data must be validated server-side. |
 | B3 | Initial seller verification | Initial seller verification uses phone and Telegram account verification only. | Lightweight verification suitable for a pilot. | P0 | Approved | A6, B4, B9 | Phone verification method and provider (OI-004). Not proof of legal identity. |
-| B4 | Verification review | Manual verification review initially, automation later. | Small pilot volume; human judgment at the start. | Manual P0; automation future (unassigned) | Approved | B3, E4.2 | Review procedure and service targets (OI-004, OI-013). |
+| B4 | Verification review | Manual verification review initially, automation later. | Small pilot volume; human judgment at the start. | Manual P0; automation: **proposed P2** (not in the confirmed P2 list; OI-026) | Approved | B3, E4.2 | Review procedure and service targets (OI-004, OI-013). |
 | B5 | Multiple stores | One seller account can own multiple independent stores. | Some sellers run several brands. | P0 | Approved | E2.1, B15 | — |
 | B6 | Seller-side roles | Store owner is the only seller-side management role in MVP. | Owner-operated focus (§2). | P0 | Approved | B7, B11 | — |
 | B7 | Employee invitations | Telegram employee invitations are deferred to a future release. | Owner-only MVP. | P2 | Approved | B6 | — |
@@ -138,7 +138,7 @@ Future role expansion may be acknowledged in design, but employee management **i
 | ID | Title | Confirmed decision | Inferred rationale | Release | Status | Related | Unresolved dependencies |
 |---|---|---|---|---|---|---|---|
 | C3.1 | Pricing | Base product price with optional variant-specific prices. | Variants can cost different amounts. | P0 (proposed) | Approved | C1.2 | — |
-| C3.2 | Currency | Seller selects USD or KHR as primary store currency, with optional converted display. | Both currencies are commonly used in Cambodia. | Primary currency P0; converted display release to be confirmed | Approved | D2.6 | Exchange-rate source, rounding and display policy (OI-006). |
+| C3.2 | Currency | Seller selects USD or KHR as primary store currency, with optional converted display. | Both currencies are commonly used in Cambodia. | Primary currency P0; converted display: **proposed P1** (OI-006) | Approved | D2.6 | Exchange-rate source, rounding and display policy (OI-006). |
 | C3.3 | Cost price | Optional private cost price for estimated profit calculations. | Enables estimated gross profit insight. | P1 | Approved | E3.1 | — |
 | C3.4 | Discounts | Basic product discounts and sale prices. | Common seller need. | P1 | Approved | — | Definition of "basic" (OI-020). Advanced promotions P2. |
 | C3.5 | Reviews | No product reviews in MVP. | Moderation and trust complexity. | P2 | Approved | — | — |
@@ -222,7 +222,7 @@ Future role expansion may be acknowledged in design, but employee management **i
 | E1.2 | Future subscriptions | Future monthly and annual subscriptions. | Sustainable recurring revenue. | P2 | Approved | E1.4 | Pricing unvalidated (ASM-007). |
 | E1.3 | No commission | No TeleCart transaction commission initially. | Consistent with direct-to-seller payments. | P0 / P1 | Approved | A10 | — |
 | E1.4 | Entitlement readiness | Prepare plan and feature entitlement architecture without implementing billing. | Allows later plans without redesign. | P1 | Approved | E1.2, E2.1–E2.4 | — |
-| E1.5 | Permanent free plan | Maintain a permanent basic free plan. | Keeps an entry point for small sellers. | Future plan structure | Approved | E1.2 | Free-plan limits to be decided. |
+| E1.5 | Permanent free plan | Maintain a permanent basic free plan. | Keeps an entry point for small sellers. | Commitment applies from launch (all MVP features are free, E1.1); free-plan entitlement definition **proposed P1** with E1.4; plan limits and pricing P2 (OI-027) | Approved | E1.2 | Free-plan limits to be decided. |
 
 ### 7.2 E2 — Platform limits and operating policies
 
@@ -262,7 +262,7 @@ Future role expansion may be acknowledged in design, but employee management **i
 | ID | Title | Confirmed decision | Inferred rationale | Release | Status | Related | Unresolved dependencies |
 |---|---|---|---|---|---|---|---|
 | E5.1 | Method | Documentation-first with phased implementation and acceptance criteria. | Reduces rework; supports AI-assisted development. | Governance | Approved | E5.5 | — |
-| E5.2 | Repository | Private repository initially. | Protects proprietary work. | Governance | Approved | E5.3 | — |
+| E5.2 | Repository | *Original (2026-12-16):* Private repository initially. **Amended 2026-12-17 (E5.2-A1):** the repository may remain temporarily public during development; it remains proprietary and unlicensed. See §10. | Original: protects proprietary work. Amendment rationale not stated by the product owner. | Governance | Approved — amended | E5.3 | Visibility to be reassessed before commercial deployment; public exposure risk (RISK-056). |
 | E5.3 | Licensing | Proprietary platform using selected open-source components. | Speed with ownership. | Governance | Approved | — | Open-source license compliance (RISK-040). |
 | E5.4 | Environments | Local development, staging, and production environments. | Safe release process. | Governance | Approved | — | Infrastructure provider (RISK-052). |
 | E5.5 | AI-assisted delivery | AI coding-agent prompts, milestone verification, testing, and Git commits. | Controlled, verifiable delivery. | Governance | Approved | [AGENTS.md](../../AGENTS.md) | — |
@@ -289,3 +289,26 @@ Confirmed decisions may only be changed by the product owner. A change is record
 1. Adding a change note to the affected decision row (the original text is kept and marked as superseded).
 2. Recording the change in [CHANGELOG](../CHANGELOG.md).
 3. Updating every dependent document and traceability reference.
+
+## 10. Decision amendments
+
+Amendments are recorded here; the original decision text stays in the register.
+
+| Amendment ID | Decision | Date | Source | Amendment | Conditions |
+|---|---|---|---|---|---|
+| E5.2-A1 | E5.2 — Private repository initially | 2026-12-17 | Product owner resolution D-01 (PROMPT-002), responding to audit finding C-1 (PROMPT-001.1) | TeleCart may remain **temporarily public** during development. | (1) TeleCart remains proprietary software; public visibility grants no license and no open-source license may be added without explicit approval. (2) Never commit credentials, API keys, access tokens or secrets; production customer or seller data; confidential operational information; or private banking information. (3) Repository visibility must be reassessed before commercial deployment. (4) Content that has been public may remain in third-party copies even if visibility later changes. (5) Agents must not change GitHub repository visibility. Risks are recorded as RISK-056. |
+
+## 11. Product owner resolutions referenced
+
+| ID | Date | Resolution |
+|---|---|---|
+| D-01 | 2026-12-17 | Repository may remain temporarily public during development (amendment E5.2-A1). |
+| D-02 | 2026-12-17 | The confirmed decision count is 111 (A 10, B 15, C 23, D 35, E 28). |
+| D-03 | 2026-12-17 | All 12 KPI targets are retained, subject to wording verification ([Success Metrics §2.1](SUCCESS_METRICS.md#21-kpi-verification-v101)). |
+
+## 12. Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial register of 111 decision identifiers; count discrepancy recorded as OI-001. |
+| 1.0.1 | 2026-12-17 | TASK-002 | OI-001 resolved (D-02: 111 confirmed). E5.2 amended (E5.2-A1). Proposed release assignments recorded for B4 automation, C3.2 converted display and E1.5 (audit finding L-3). |

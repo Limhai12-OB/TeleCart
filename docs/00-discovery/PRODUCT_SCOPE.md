@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-006 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [MVP Roadmap](MVP_ROADMAP.md), [Business Policies](BUSINESS_POLICIES.md), [AGENTS.md](../../AGENTS.md) |
 
 ---
@@ -147,9 +147,26 @@ Before accepting **real paid orders**, the pilot must have the following operati
 
 Some confirmed decisions are not explicitly named in the P0/P1/P2 lists. [Business Decisions](BUSINESS_DECISIONS.md) marks their release as *(proposed)*: C2.5, C2.6, C3.1, C3.6, D1.5, D2.7 (order summaries), D3.7, D5.4, D5.5, and the release of converted currency display (C3.2, OI-006). These must be confirmed in Phase 1.
 
+### 9.1 Proposed release assignments (v1.0.1, audit finding L-3)
+
+These are **proposals**, not approved release changes. Nothing is promoted into the MVP.
+
+| Item | Evidence | Proposed release | Open issue |
+|---|---|---|---|
+| Automated seller verification (B4 "automation later") | B4 says "later"; not named in P0, P1 or P2 lists | P2 | OI-026 |
+| Converted currency display (C3.2) | Optional display; not named in P0 or P1 lists; depends on rate source | P1, only if a rate source and rounding policy are approved; otherwise P2 | OI-006 |
+| Permanent basic free plan (E1.5) | All MVP features are free (E1.1); entitlement readiness is P1 (E1.4); billing is P2 | Free plan in effect from launch; free-plan entitlement definition P1; plan limits and pricing P2 | OI-027 |
+
 ## 10. Scope change control
 
 1. Any request to add, remove or move a capability between P0, P1 and P2 is recorded as an open issue.
 2. The product owner decides. Agents and developers do not change scope on their own (see [AGENTS.md](../../AGENTS.md)).
 3. Approved changes update this document, [Business Decisions](BUSINESS_DECISIONS.md) if a decision changes, [MVP Roadmap](MVP_ROADMAP.md) and [CHANGELOG](../CHANGELOG.md).
 4. Pilot feedback may create change requests but never changes scope automatically.
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial scope. |
+| 1.0.1 | 2026-12-17 | TASK-002 | §9.1 proposed release assignments added (audit L-3). |

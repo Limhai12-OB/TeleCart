@@ -6,9 +6,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Development status | **Pre-implementation.** No application code exists yet. |
 | Current phase | Phase 0 — Product Discovery and Business Planning |
 | Related documents | [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Project Status](docs/PROJECT_STATUS.md), [AGENTS.md](AGENTS.md) |
@@ -97,8 +97,8 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 
 | Area | Status |
 |---|---|
-| Business decision planning (Checkpoints A–E) | Confirmed |
-| Phase 0 documentation | Draft — Pending Product Owner Review |
+| Business decision planning (Checkpoints A–E) | Confirmed — 111 decisions |
+| Phase 0 documentation | Revision 1.0.1 (audit findings remediated) — Draft, Pending Product Owner Review |
 | Business requirements (Phase 1) | Not started |
 | Architecture | Not started. Technology candidates are preliminary only. |
 | Application implementation | **Not started** |
@@ -141,4 +141,11 @@ Start with the [Documentation Index](docs/DOCUMENTATION_INDEX.md).
 
 Copyright © 2026 TeleCart project owner. All rights reserved.
 
-TeleCart is proprietary software. This repository is private. No license is granted to use, copy, modify or distribute any part of it without written permission from the project owner. Selected open-source components may be used in later phases under their own licenses, subject to license compliance review.
+TeleCart is proprietary software. The repository is **temporarily public** during development under an approved amendment to decision E5.2 (E5.2-A1); public visibility **does not grant any license**. Repository visibility will be reassessed before commercial deployment. No license is granted to use, copy, modify or distribute any part of it without written permission from the project owner. Selected open-source components may be used in later phases under their own licenses, subject to license compliance review.
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial README. |
+| 1.0.1 | 2026-12-17 | TASK-002 | Repository visibility notice corrected (E5.2-A1); status updated. |

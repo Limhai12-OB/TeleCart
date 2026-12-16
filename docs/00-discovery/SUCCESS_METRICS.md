@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-010 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Related documents | [Product Vision](PRODUCT_VISION.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Business Decisions](BUSINESS_DECISIONS.md) |
 
 ---
@@ -45,6 +45,31 @@ Approved by the product owner as initial targets (E4.7):
 | KPI-010 | Cross-store data leakage | 0 |
 | KPI-011 | Pilot service availability | At least 99.5% |
 | KPI-012 | Seller satisfaction | At least 4 out of 5 |
+
+### 2.1 KPI verification (v1.0.1)
+
+**Count.** There are **12** approved KPI targets (KPI-001 to KPI-012), plus the primary success metric KPI-P01, which has no separate numeric target. The PROMPT-001.1 audit prompt referred to "11" KPI targets. The product owner resolved this in **D-03**: all 12 are retained.
+
+**Wording check.** The KPI names and target values in §2 were compared word for word with the KPI table in the TASK-001 brief (PROMPT-001 §10). All 12 names and all 12 targets match. No KPI was removed, reworded or replaced.
+
+**What is confirmed and what is proposed.** Only the KPI name and target value are product-owner-confirmed (E4.7). Everything else in §3 and §6 was written by the documentation author and is proposed:
+
+| KPI | Name and target match source | Definition | Measurement period | Data source | Responsible role | Release applicability |
+|---|---|---|---|---|---|---|
+| KPI-001 | Yes | Proposed | Proposed (pilot) | Proposed | Proposed | P0 pilot |
+| KPI-002 | Yes | Proposed | Proposed (per seller) | Proposed | Proposed | P0 pilot |
+| KPI-003 | Yes | Proposed (activation window unresolved, OI-012) | Proposed | Proposed | Proposed | P0 pilot |
+| KPI-004 | Yes | Proposed | Proposed (pilot) | Proposed | Proposed | P0 pilot |
+| KPI-005 | Yes | Proposed | Proposed (weeks 3–8) | Proposed | Proposed | P0 pilot |
+| KPI-006 | Yes | Proposed | Proposed (baseline, weeks 4 and 8) | Proposed (manual sampling) | Proposed | P0 pilot |
+| KPI-007 | Yes | Proposed (exclusion of business validation outcomes) | Proposed | Proposed | Proposed | P0 pilot; proposed to continue through beta |
+| KPI-008 | Yes | Proposed | Continuous | Proposed | Proposed | P0 pilot; proposed to continue through beta |
+| KPI-009 | Yes | Proposed | Continuous | Proposed | Proposed | P0 pilot; proposed to continue through beta |
+| KPI-010 | Yes | Proposed | Continuous | Proposed | Proposed | P0 pilot and every later release |
+| KPI-011 | Yes ("Pilot service availability") | Proposed (maintenance and Telegram outage treatment unresolved) | Proposed | Proposed | Proposed | P0 pilot; beta target not set |
+| KPI-012 | Yes | Proposed | Proposed (week 8) | Proposed | Proposed | P0 pilot |
+
+**Discrepancies.** No KPI conflicts with the confirmed source. The remaining open item is approval of the proposed definitions and periods (OI-012).
 
 ## 3. Measurement definitions
 
@@ -133,3 +158,10 @@ The pilot is evaluated against all KPI targets. The product owner decides on pub
 | Pilot mid-point review | Week 4 | Product owner |
 | Pilot final report with all KPIs against targets | End of pilot | Product owner |
 | Reliability incident report | Within days of any zero-tolerance incident | Product owner, Technical Lead |
+
+## 11. Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial KPI definitions. |
+| 1.0.1 | 2026-12-17 | TASK-002 | §2.1 added: KPI count confirmed as 12 (D-03), wording verified against source, confirmed vs proposed elements marked, release applicability recorded (audit H-2). |

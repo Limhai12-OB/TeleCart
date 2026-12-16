@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-007 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Overview](BUSINESS_OVERVIEW.md), [Product Scope](PRODUCT_SCOPE.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md) |
 
 ---
@@ -258,15 +258,17 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-C006 | Release on cancellation | Eligible cancelled orders release reserved stock. | C2.3, D4.1, D4.2 | System | Cancellation before dispatch or collection | Reservation released | — | P0-G | Approved — supplied rule |
 | BR-C007 | Release on expiry after reconciliation | Stock for expired unpaid orders is released only after appropriate reconciliation. | D2.5 | Store owner, System | Payment deadline passed | Order enters reconciliation before release | Reconciliation window (OI-003) | P0-G | Approved — supplied rule |
 | BR-C008 | Historical prices immutable | Price changes do not modify historical orders. | C3.1 | Store owner | Price change | Existing orders keep original prices | — | P0 | Approved — supplied rule |
-| BR-C009 | Archived not orderable | Archived products cannot receive new orders. | C3.6 | Customer | Product archived | Not purchasable; history intact | Existing open orders proceed *(proposed)* | P0 | Approved — supplied rule |
+| BR-C009 | Archived not orderable | Archived products cannot receive new orders. | C3.6 | Customer | Product archived | Not purchasable; history intact | Effect on open orders: see BR-C018 (proposed) | P0 | Approved — supplied rule |
 | BR-C010 | Private cost prices | Cost prices are visible only to the store owner. | C3.3 | Store owner | Always | Never shown to customers or other stores | — | P1 | Approved — supplied rule |
 | BR-C011 | Store-isolated inventory | Inventory is isolated by store. | C2.9, B5 | Store owner | Always | No cross-store stock access | — | P0 | Approved — supplied rule |
 | BR-C012 | Inspect before resale | Returned products are inspected before restoring sellable stock. | D4.6 | Store owner | Return received | Stock restored only for items approved as sellable | — | P0-G | Approved — decision |
-| BR-C013 | Validated bulk imports | Bulk imports validate all data before applying changes. | C2.10 | Store owner | CSV or Excel import | Invalid file reported; nothing partially applied *(proposed: all-or-nothing)* | Validation rules (Phase 1) | P1 | Approved — supplied rule |
+| BR-C013 | Validated bulk imports | Bulk imports validate all data before applying changes. | C2.10 | Store owner | CSV or Excel import | Validation errors are reported; no change is applied until validation has completed | Validation rules (Phase 1); partial-application behavior: see BR-C019 (proposed) | P1 | Approved — supplied rule |
 | BR-C014 | Purchasable products | Only eligible active products from published stores can be purchased. | B9, C3.6, C3.7 | Customer | Add to cart and checkout | Ineligible products refused | — | P0 | Approved — supplied rule |
 | BR-C015 | Balances match history | Inventory balances remain consistent with movement history. | C2.1, B14 | System | Always | Balances reproducible from movements | — | P0 | Approved — supplied rule |
 | BR-C016 | Deduct at dispatch or collection | Physical on-hand stock is deducted when the order is dispatched or collected, consuming its reservation. | C2.4 | Store owner | Dispatch or collection recorded | On-hand and reserved both decrease | Failed delivery (OI-009) | P0 | Approved — decision |
 | BR-C017 | Adjustments preserve reservations | Inventory adjustments do not invalidate existing reservations without an explicit exception-handling process. | Inventory principles | Store owner | Adjustment below reserved quantity | Refused or routed to exception process | Exception process (OI-023) | P0 | Approved — supplied rule |
+| BR-C018 | Open orders survive archival | Archiving a product does not cancel orders that were already submitted for it; those orders proceed normally. | C3.6 (split from BR-C009 in v1.0.1) | Store owner, Customer | Product archived while orders are open | Open orders proceed; no new orders accepted | — | P0 | Proposed — derived |
+| BR-C019 | All-or-nothing import | If any row of a bulk import fails validation, no row of that import is applied. | C2.10 (split from BR-C013 in v1.0.1) | Store owner | CSV or Excel import with errors | Import rejected as a whole with a row-level error report | Alternative: apply valid rows only (product owner choice) | P1 | Proposed — derived |
 
 ## 20.3 Transaction rules (BR-D)
 
@@ -314,3 +316,10 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-E010 | Estimated profit wording | Estimated gross profit is not represented as complete accounting profit. | E3.1, C3.3 | Store owner | Analytics display | Clearly labeled "estimated" | — | P1 | Approved — supplied rule |
 | BR-E011 | Settlement currency unchanged | Converted currency display never changes the order settlement currency. | C3.2 | Customer, Store owner | Converted display enabled | Order settles in store primary currency | Rate source (OI-006) | P0 | Approved — supplied rule |
 | BR-E012 | No plan enforcement in MVP | Illustrative subscription prices and plan-specific limits are not enforced. | E1.4 | Platform administrator | MVP | Only platform-wide configurable limits apply | — | P1 | Proposed — derived |
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial version. |
+| 1.0.1 | 2026-12-17 | TASK-002 | Proposed behavior split out of BR-C009 and BR-C013 into new rules BR-C018 and BR-C019, labeled Proposed — derived (audit L-1). |

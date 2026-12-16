@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-002 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Related documents | [Product Vision](PRODUCT_VISION.md), [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Product Scope](PRODUCT_SCOPE.md) |
 
 ---
@@ -191,15 +191,17 @@ Payment expiry moves the payment to **Needs reconciliation**, never directly to 
 stateDiagram-v2
     [*] --> NotStarted
     NotStarted --> Preparing: order confirmed
-    Preparing --> Dispatched: delivery, payment verified if online
+    Preparing --> Dispatched: delivery - online payment verified first, cash due on delivery
     Preparing --> ReadyForPickup: pickup
-    Dispatched --> Delivered: seller confirms
-    ReadyForPickup --> Collected: seller confirms
+    Dispatched --> Delivered: seller confirms delivery
+    ReadyForPickup --> Collected: handover - online payment verified first, cash collected at handover
     Dispatched --> DeliveryFailed: not delivered (OI-009)
     Delivered --> [*]
     Collected --> [*]
     DeliveryFailed --> [*]
 ```
+
+Payment gate (BR-D007, BR-D024): for **KHQR and bank transfer** orders, the online payment must be **Verified** before the seller can record **Dispatched** (delivery) or **Collected** (pickup). An order may be marked Ready for pickup before payment is verified, but goods are not handed over until it is. For **cash on delivery** and **cash on pickup**, no prior payment is required; the seller records the cash at handover (Payment status: Cash collected).
 
 ### 6.4 Cancellation request, return request and refund record (conceptual)
 
@@ -299,3 +301,10 @@ flowchart LR
 - Submit genuine payment evidence.
 - Collect or receive orders as arranged.
 - Use cancellation, return and complaint processes in good faith.
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial version. |
+| 1.0.1 | 2026-12-17 | TASK-002 | Pickup collection now gated on verified online payment, matching delivery dispatch; payment gate note added (audit M-3). |
