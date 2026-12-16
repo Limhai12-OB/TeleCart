@@ -1,0 +1,60 @@
+# =============================================================================
+# TeleCart — repository ignore rules
+# Phase 0 contains documentation only. These rules are set up early so that
+# secrets, local tooling files and real business data are never committed.
+# =============================================================================
+
+# --- Secrets, credentials and environment configuration ----------------------
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials/
+**/credentials*.json
+**/service-account*.json
+*bot-token*
+*bot_token*
+
+# --- Real business, customer and verification data ---------------------------
+# Real seller, customer, payment-evidence or verification data must never be
+# committed. Use clearly synthetic fixtures in later phases.
+data/private/
+exports/
+*.dump
+*.sql.gz
+*.bak
+
+# --- Operating system files --------------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- Editors and IDEs --------------------------------------------------------
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# --- Logs and temporary files ------------------------------------------------
+*.log
+logs/
+tmp/
+temp/
+
+# --- Build output (reserved for later implementation phases) -----------------
+build/
+dist/
+out/
+target/
+node_modules/
+coverage/
+.gradle/

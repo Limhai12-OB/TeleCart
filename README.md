@@ -1,0 +1,144 @@
+# TeleCart
+
+> **TeleCart — Your store. Inside Telegram.**
+> *(Proposed tagline. Not a finalized brand identity or registered trademark.)*
+
+| Attribute | Value |
+|---|---|
+| Document ID | TC-ROOT-001 |
+| Version | 1.0.0 |
+| Status | Draft — Pending Product Owner Review |
+| Last updated | 2026-12-16 |
+| Development status | **Pre-implementation.** No application code exists yet. |
+| Current phase | Phase 0 — Product Discovery and Business Planning |
+| Related documents | [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Project Status](docs/PROJECT_STATUS.md), [AGENTS.md](AGENTS.md) |
+
+---
+
+## 1. Product overview
+
+TeleCart is a planned **Telegram-first commerce management platform**, delivered as a multi-tenant SaaS product. It is intended to help individual online sellers and small-to-medium retail businesses run digital storefronts inside Telegram, starting with the Cambodian market.
+
+TeleCart is being built as a production-grade commercial product, following a documentation-first, phased development approach.
+
+## 2. Problem statement
+
+Many online sellers in Cambodia promote products through Facebook, TikTok, Telegram and other social platforms, then run the rest of the business by hand. Typical repetitive work includes:
+
+- Answering the same questions about availability, price, size, color and variation.
+- Collecting customer names, phone numbers and addresses in chat.
+- Writing orders down manually and checking stock by memory or spreadsheet.
+- Confirming payments by looking at screenshots.
+- Arranging delivery and updating customers about order progress one by one.
+- Keeping sales records separately from the conversation where the sale happened.
+
+This work is slow, error-prone and hard to scale. These pain points are a **working hypothesis** that will be validated with real sellers (see [Market Validation Plan](docs/00-discovery/MARKET_VALIDATION_PLAN.md)).
+
+## 3. Proposed solution
+
+TeleCart gives each seller a structured storefront that customers open inside Telegram, without installing a separate app. Customers browse products, choose variants, check out, receive payment instructions and track their orders. Sellers manage the catalog, inventory, orders, payments and fulfillment from a responsive web dashboard and receive actionable notifications through a central Telegram bot.
+
+Customer payments go **directly to the seller**. TeleCart does not hold, pool or escrow customer funds.
+
+## 4. Target market
+
+- **Initial market:** Cambodia. International expansion is a later consideration.
+- **Initial ideal customer:** owner-operated businesses with dozens to hundreds of products that currently handle customer messages and orders manually.
+- **Segments:** individual online sellers; Facebook, Telegram and TikTok sellers; owner-operated fashion, cosmetics and electronics retailers; small physical retail stores.
+
+See [Target Market](docs/00-discovery/TARGET_MARKET.md).
+
+## 5. Product ecosystem
+
+```mermaid
+flowchart LR
+    C([Customer]) -->|browses and orders| MA[Customer Telegram Mini App]
+    S([Store owner]) -->|manages the business| WD[Seller Web Dashboard]
+    S <-->|notifications and quick actions| BOT[Centralized TeleCart Bot]
+    A([Platform administrator]) --> AD[Platform Administration Dashboard]
+    MA --> CORE[(TeleCart platform)]
+    WD --> CORE
+    BOT --> CORE
+    AD --> CORE
+    C -. pays directly .-> S
+```
+
+| Interface | Primary users | Purpose |
+|---|---|---|
+| Customer Telegram Mini App | Customers | Storefront, cart, checkout, payment instructions, order tracking, cancellations, returns, reorders |
+| Seller Web Dashboard | Store owners | Stores, catalog, inventory, orders, payment verification, fulfillment, returns, analytics, data import/export |
+| Centralized Telegram Bot | Store owners, customers | Account linking, order and stock notifications, authorized quick actions |
+| Platform Administration Dashboard | Platform administrators | Seller verification, store suspension, complaints, prohibited products, platform configuration, audit |
+
+## 6. Core capabilities (planned)
+
+| Area | Planned capabilities |
+|---|---|
+| Stores | Seller registration, verification, multiple stores per seller, branding, publishing, unique storefront links |
+| Catalog | Seller-defined categories, simple and variable physical products, custom attributes, images, Khmer and English content |
+| Inventory | SKU-level stock, reservations at order submission, deduction at dispatch or collection, stock movement history, low-stock alerts |
+| Orders | Per-store carts, checkout, manual seller acceptance, order tracking, cancellations, returns, reorders |
+| Payments | KHQR, bank transfer and cash on delivery/pickup, all paid directly to the seller and verified manually by the seller |
+| Fulfillment | Seller-managed delivery zones and fees, one pickup location per store, manual status updates |
+| Insight | Sales, order, product and inventory analytics; estimated gross profit; store-specific customer directory |
+| Platform | Tenant isolation, audit logs, configurable resource limits, Khmer and English localization |
+
+None of these capabilities is implemented yet.
+
+## 7. Primary user roles (MVP)
+
+1. **Platform administrator**
+2. **Store owner**
+3. **Customer**
+
+The MVP targets **owner-operated businesses only**. Employee accounts, staff roles and staff permissions are deferred to P2 future releases.
+
+## 8. Current development status
+
+| Area | Status |
+|---|---|
+| Business decision planning (Checkpoints A–E) | Confirmed |
+| Phase 0 documentation | Draft — Pending Product Owner Review |
+| Business requirements (Phase 1) | Not started |
+| Architecture | Not started. Technology candidates are preliminary only. |
+| Application implementation | **Not started** |
+
+## 9. High-level roadmap
+
+| Phase / release | Focus |
+|---|---|
+| Phase 0 | Product discovery and business documentation *(current)* |
+| Phase 1 | Business requirements |
+| Later phases | Product design, architecture, implementation, testing, deployment |
+| P0 — Core pilot | Core commerce flow for a private pilot of 10 sellers, plus the commercial safety gate |
+| P1 — Complete MVP | Remaining confirmed MVP capabilities for the commercial release |
+| P2 — Future | Employees, subscriptions, automated payments, marketplace and other deferred capabilities |
+
+No delivery dates are committed. See [MVP Roadmap](docs/00-discovery/MVP_ROADMAP.md).
+
+## 10. Documentation
+
+Start with the [Documentation Index](docs/DOCUMENTATION_INDEX.md).
+
+| Document | Purpose |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Mandatory rules for AI coding agents |
+| [Product Vision](docs/00-discovery/PRODUCT_VISION.md) | Vision, mission, principles, objectives |
+| [Business Overview](docs/00-discovery/BUSINESS_OVERVIEW.md) | Actors, journeys, lifecycles, responsibilities |
+| [Business Model](docs/00-discovery/BUSINESS_MODEL.md) | B2B2C SaaS model, free launch, future subscriptions |
+| [Target Market](docs/00-discovery/TARGET_MARKET.md) | Market, segments, ideal customer profile |
+| [Market Validation Plan](docs/00-discovery/MARKET_VALIDATION_PLAN.md) | How demand assumptions will be tested |
+| [Product Scope](docs/00-discovery/PRODUCT_SCOPE.md) | P0 / P1 / P2 scope and boundaries |
+| [Business Policies](docs/00-discovery/BUSINESS_POLICIES.md) | Policies and the business rule catalog |
+| [Business Decisions](docs/00-discovery/BUSINESS_DECISIONS.md) | Register of confirmed decisions (Checkpoints A–E) |
+| [MVP Roadmap](docs/00-discovery/MVP_ROADMAP.md) | Phases, milestones, readiness gates |
+| [Success Metrics](docs/00-discovery/SUCCESS_METRICS.md) | KPI definitions and targets |
+| [Risks and Assumptions](docs/00-discovery/RISKS_AND_ASSUMPTIONS.md) | Risks, assumptions, open issues, dependencies |
+| [Project Status](docs/PROJECT_STATUS.md) | Current phase and progress |
+| [Changelog](docs/CHANGELOG.md) | Documentation change history |
+
+## 11. Proprietary notice
+
+Copyright © 2026 TeleCart project owner. All rights reserved.
+
+TeleCart is proprietary software. This repository is private. No license is granted to use, copy, modify or distribute any part of it without written permission from the project owner. Selected open-source components may be used in later phases under their own licenses, subject to license compliance review.

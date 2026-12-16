@@ -1,0 +1,135 @@
+# TeleCart — Success Metrics
+
+| Attribute | Value |
+|---|---|
+| Document ID | TC-DISC-010 |
+| Version | 1.0.0 |
+| Status | Draft — Pending Product Owner Review |
+| Last updated | 2026-12-16 |
+| Related documents | [Product Vision](PRODUCT_VISION.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Business Decisions](BUSINESS_DECISIONS.md) |
+
+---
+
+> **Targets, not results.** Every number in this document is a **target**. No KPI has been measured and none has been achieved. Actual results will be recorded separately in a pilot results report when measured.
+
+## 1. Primary success metric
+
+| Attribute | Definition |
+|---|---|
+| ID | KPI-P01 |
+| Name | Weekly active sellers successfully processing real customer orders |
+| Definition | Number of published stores' owners who, in a given calendar week, move at least one real customer order to **Completed** status (fulfilled and payment settled). |
+| Objective | Prove that sellers rely on TeleCart for real business (BO-001). |
+| Formula | Count of distinct seller accounts with ≥ 1 completed real order in the week |
+| Frequency | Weekly |
+| Data source | Order records (completion events), excluding test orders |
+| Target | No separate target approved; interpreted together with KPI-001, KPI-004 and KPI-005 |
+| Responsible role | Product Owner |
+| Limitations | Requires reliable flagging of test orders; a seller with genuinely low demand may be inactive in a week without having abandoned TeleCart. |
+
+## 2. Approved KPI targets
+
+Approved by the product owner as initial targets (E4.7):
+
+| KPI ID | KPI | Initial target |
+|---|---|---|
+| KPI-001 | Pilot sellers | 10 |
+| KPI-002 | Seller onboarding time, excluding verification review | Under 10 minutes |
+| KPI-003 | Seller activation rate | At least 70% |
+| KPI-004 | Successful pilot orders | 100 |
+| KPI-005 | Weekly active seller rate | At least 60% |
+| KPI-006 | Reduction in repetitive order-related messages | At least 50% |
+| KPI-007 | Checkout API success rate | At least 99% |
+| KPI-008 | Duplicate orders caused by retries | 0 |
+| KPI-009 | Overselling caused by system errors | 0 |
+| KPI-010 | Cross-store data leakage | 0 |
+| KPI-011 | Pilot service availability | At least 99.5% |
+| KPI-012 | Seller satisfaction | At least 4 out of 5 |
+
+## 3. Measurement definitions
+
+Definitions below (formula details, data sources, windows) are **proposals** to be approved in Phase 1 unless stated otherwise.
+
+| KPI | Definition | Business objective | Formula (numerator / denominator) | Frequency | Proposed data source | Target | Responsible role | Known limitations |
+|---|---|---|---|---|---|---|---|---|
+| KPI-001 | Sellers onboarded into the private pilot who have published at least one store | BO-002 | Count of pilot seller accounts with a published store | Weekly during recruitment; final at pilot end | Seller and store records; pilot roster | 10 | Product Owner | Counts participation, not success. |
+| KPI-002 | Time from starting registration to having a store ready to publish (all required setup complete), excluding time waiting for verification review | BO-002 | Median of (setup-complete time − registration start time − verification wait time) per pilot seller | Per seller; summarized at pilot end | Event timestamps; observed onboarding sessions | Under 10 minutes | Product Owner | Excludes catalog loading beyond the minimum required; small sample (10). Median proposed to reduce outlier effect. |
+| KPI-003 | Share of registered pilot sellers who publish a store **and** complete at least one real order within the activation window | BO-002 | Activated sellers / registered pilot sellers × 100 | End of activation window | Seller, store and order records | ≥ 70% | Product Owner | Activation window proposed as 14 days after verification approval. |
+| KPI-004 | Real customer orders that reach **Completed** during the pilot | BO-001 | Count of completed non-test orders across pilot stores | Weekly cumulative | Order records | 100 | Product Owner | Depends on sellers' own demand; excludes cancelled, rejected and expired orders. |
+| KPI-005 | Share of pilot sellers active in a week | BO-001 | Sellers meeting KPI-P01 in the week / pilot sellers with a published store × 100 | Weekly; reported as average over the observation window | Order records | ≥ 60% | Product Owner | Seasonal demand affects activity. |
+| KPI-006 | Reduction in repetitive order-related messages per order compared to the seller's baseline | BO-003 | (Baseline messages per order − pilot messages per order) / baseline messages per order × 100 | Baseline before onboarding; resample at weeks 4 and 8 | Seller chat samples using defined categories ([Market Validation Plan §7](MARKET_VALIDATION_PLAN.md#7-baseline-measurements)) | ≥ 50% | Business Analyst | Manual counting; depends on seller cooperation; privacy — only counts recorded, not message content. |
+| KPI-007 | Share of checkout submissions handled successfully by the checkout API | BO-004 | Successful checkout responses / valid checkout requests × 100 | Daily; reported weekly | Application metrics and logs | ≥ 99% | Technical Lead | **Excludes expected business validation outcomes** (out of stock, price changed, store paused, invalid input) from failures; these are correct responses. |
+| KPI-008 | Orders created twice because of a retried or repeated submission | BO-004 | Count of duplicate orders attributable to retries | Continuous; reported weekly | Idempotency logs; order audit; seller reports | 0 | Technical Lead | Requires a clear definition of duplicate vs genuine repeat order. |
+| KPI-009 | Orders accepted that could not be fulfilled because the system allowed available stock to be exceeded | BO-004 | Count of overselling incidents caused by system errors | Continuous; reported weekly | Inventory movement history; incident reports | 0 | Technical Lead | Excludes overselling caused by unrecorded external sales or seller data entry (tracked separately). |
+| KPI-010 | Incidents where a user could see or change another store's or another customer's data | BO-004 | Count of confirmed cross-store data leakage incidents | Continuous | Security tests, audit, incident reports | 0 | Security Lead | Undetected leaks cannot be counted; isolation tests reduce this risk. |
+| KPI-011 | Share of time the pilot service is available to sellers and customers | BO-004 | Available minutes / total minutes in the period × 100 | Monthly; reported weekly | External uptime monitoring of storefront, dashboard and checkout | ≥ 99.5% | Operations Lead | Proposed: approved maintenance windows announced in advance are reported separately; Telegram platform outages reported separately. Requires approval. |
+| KPI-012 | Average seller rating of TeleCart | BO-005 | Sum of ratings / number of responses (scale 1–5) | End of pilot (optionally mid-pilot) | Seller survey | ≥ 4.0 | Product Owner | Small sample; response bias; supplement with interview findings. |
+
+## 4. Measurement methodology
+
+1. **Test data exclusion.** Test and demo orders are flagged and excluded from all business KPIs.
+2. **Real orders only.** KPI-P01, KPI-003, KPI-004 and KPI-005 count only real customer orders.
+3. **Reliability vs business outcomes.** Reliability KPIs (KPI-007, KPI-011) exclude expected business validation outcomes such as out-of-stock or invalid input, which are correct system behavior.
+4. **Separation of causes.** Overselling and duplicates are classified by cause (system vs seller process) before counting against KPI-008 and KPI-009.
+5. **Privacy.** Measurement uses aggregate counts. Message samples for KPI-006 record counts by category, not content.
+6. **Honest reporting.** Results are reported as measured, including misses.
+
+## 5. Data collection requirements (for Phase 1 requirements)
+
+| Requirement | Supports |
+|---|---|
+| Timestamped events for registration start, setup completion, verification submission and decision, publication | KPI-002, KPI-003 |
+| Order state transitions with timestamps and a test flag | KPI-P01, KPI-004, KPI-005 |
+| Checkout request outcomes classified as success, business validation outcome, or system failure | KPI-007 |
+| Idempotency key logging on checkout | KPI-008 |
+| Inventory movement history with cause | KPI-009 |
+| Security incident log | KPI-010 |
+| External uptime monitoring | KPI-011 |
+| Survey tool for seller satisfaction | KPI-012 |
+| Payment verification time (submission to decision) | Operational indicator (RISK-019) |
+| Notification delivery success and retry counts | Operational indicator (RISK-013) |
+
+## 6. Proposed measurement periods and observation windows
+
+**All proposals in this section require product owner approval (OI-012).**
+
+| Window | Proposal |
+|---|---|
+| Pilot observation period | 8 weeks starting from the first pilot seller's store publication |
+| Activation window (KPI-003) | 14 days from a seller's verification approval |
+| Weekly activity (KPI-P01, KPI-005) | Calendar weeks, Monday–Sunday, Cambodia time (ICT, UTC+7) |
+| Weekly average for KPI-005 | Average over weeks 3–8 (allowing two onboarding weeks) |
+| Reliability (KPI-007, KPI-011) | Whole pilot period, reported weekly |
+| Message reduction (KPI-006) | Baseline: one week before onboarding; resample in weeks 4 and 8 |
+| Satisfaction (KPI-012) | Survey in week 8 |
+
+## 7. Pilot evaluation criteria
+
+The pilot is evaluated against all KPI targets. The product owner decides on public beta using the criteria in [Market Validation Plan §12](MARKET_VALIDATION_PLAN.md#12-criteria-for-proceeding-to-public-beta-proposed) and [MVP Roadmap §7](MVP_ROADMAP.md#7-public-beta-readiness-criteria). Zero-tolerance KPIs (KPI-008, KPI-009, KPI-010) require root-cause analysis for any incident before beta.
+
+## 8. Reliability indicators
+
+| Indicator | Use |
+|---|---|
+| KPI-007 Checkout success rate | Core transaction reliability |
+| KPI-008 Duplicate orders | Idempotency |
+| KPI-009 Overselling | Inventory correctness |
+| KPI-010 Cross-store leakage | Isolation and security |
+| KPI-011 Availability | Service reliability |
+| Notification delivery rate (proposed, no target) | Bot reliability |
+| Restore test success (proposed) | Recovery readiness |
+
+## 9. Seller satisfaction evaluation
+
+- Survey question: "Overall, how satisfied are you with TeleCart?" on a 1–5 scale, available in Khmer and English.
+- Supporting questions (proposed): ease of setup, time saved, confidence in payment handling, likelihood to continue, likelihood to recommend.
+- Combined with check-in interviews to explain the score.
+
+## 10. Proposed reporting cadence
+
+| Report | Cadence | Audience |
+|---|---|---|
+| Pilot weekly dashboard (KPI-P01, KPI-004, KPI-005, KPI-007, incidents) | Weekly | Product owner |
+| Pilot mid-point review | Week 4 | Product owner |
+| Pilot final report with all KPIs against targets | End of pilot | Product owner |
+| Reliability incident report | Within days of any zero-tolerance incident | Product owner, Technical Lead |

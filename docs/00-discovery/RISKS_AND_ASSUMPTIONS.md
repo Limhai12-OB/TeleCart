@@ -1,0 +1,229 @@
+# TeleCart — Risks, Assumptions and Open Issues
+
+| Attribute | Value |
+|---|---|
+| Document ID | TC-DISC-011 |
+| Version | 1.0.0 |
+| Status | Draft — Pending Product Owner Review |
+| Last updated | 2026-12-16 |
+| Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Project Status](../PROJECT_STATUS.md) |
+
+---
+
+## 1. Purpose
+
+This document records what could go wrong (risks), what is believed but not yet proven (assumptions), what TeleCart depends on outside its control (external dependencies), and what still needs a decision (open issues).
+
+**Nothing in this document is a legal conclusion.** Every legal and regulatory item requires review by a qualified Cambodian legal advisor before commercial launch. No external provider capability is assumed to exist until it has been verified and recorded.
+
+## 2. Rating scales
+
+| Rating | Likelihood | Impact |
+|---|---|---|
+| High | Likely to occur during pilot or MVP without mitigation | Threatens launch, customer funds, data protection or legal standing |
+| Medium | Could reasonably occur | Significant rework, seller loss or operational disruption |
+| Low | Unlikely but possible | Limited, recoverable effect |
+
+Ratings are initial judgments by the documentation author, to be reviewed by the product owner.
+
+**Resolution status values:** *Open* (not yet addressed), *Mitigation planned* (approach documented, not yet in effect), *Requires verification* (depends on external facts), *Requires legal review*, *Closed*.
+
+**Responsible roles** (roles, not named people): Product Owner, Business Analyst, Technical Lead, Security Lead, Operations Lead, Legal Advisor (external, qualified), Support Lead. In the early project several roles may be held by the same person.
+
+---
+
+## 3. Risk register
+
+### 3.1 Commercial risks
+
+| Risk ID | Category | Description | Likelihood | Impact | Proposed mitigation | Responsible role | Release impact | Status |
+|---|---|---|---|---|---|---|---|---|
+| RISK-001 | Commercial | Insufficient seller demand for a Telegram storefront. | Medium | High | Validate with seller interviews before heavy build-out; small pilot first ([Market Validation Plan](MARKET_VALIDATION_PLAN.md)). | Product Owner | Gates public beta | Open |
+| RISK-002 | Commercial | Low seller adoption after sign-up (sellers register but never publish or sell). | Medium | High | Onboarding under 10 minutes (KPI-002); hands-on pilot support; track activation (KPI-003). | Product Owner | P0 | Mitigation planned |
+| RISK-003 | Commercial | Sellers return to manual chat-based workflows. | Medium | High | Measure weekly activity (KPI-005); make bot actions fast; interview churned sellers. | Product Owner | P0 / P1 | Open |
+| RISK-004 | Commercial | Low willingness to pay for future subscriptions. | Medium | High | Validate willingness to pay during pilot; keep a permanent free plan (E1.5); do not depend on early revenue. | Product Owner | P2 billing | Open |
+| RISK-005 | Commercial | High support workload per seller. | Medium | Medium | Help documentation (E4.4); in-product guidance; track support requests per seller. | Support Lead | P0 | Open |
+| RISK-006 | Commercial / Operational | Incorrect inventory because sellers do not record external sales. | High | Medium | External sales recording (C2.8, P1); simple stock adjustment from bot or dashboard; manual acceptance (D1.4) gives a final check. | Product Owner | P0 / P1 | Mitigation planned |
+| RISK-007 | Commercial | Free-tier operating costs become unsustainable. | Low (pilot) / Medium (beta) | Medium | Configurable resource limits (E2.1–E2.4); image compression; monitor cost per active seller. | Operations Lead | Public beta | Open |
+
+### 3.2 Platform dependency risks
+
+| Risk ID | Category | Description | Likelihood | Impact | Proposed mitigation | Responsible role | Release impact | Status |
+|---|---|---|---|---|---|---|---|---|
+| RISK-008 | Platform | Strong dependency on Telegram as the only customer channel. | High (by design) | High | Keep the business core independent of Telegram-specific code; seller dashboard works without Telegram. | Technical Lead | All | Accepted by design; monitor |
+| RISK-009 | Platform | Telegram API, Mini App or policy changes break features or restrict use. | Medium | High | Track Telegram announcements; isolate integration layer; review Telegram terms before launch. | Technical Lead | All | Open |
+| RISK-010 | Platform | Bot cannot message customers who have not allowed it. | High | Medium | Never assume unsolicited messaging; show status in the Mini App; dashboard fallback (D5.5). See OI-007. | Technical Lead | P0 | Requires verification |
+| RISK-011 | Platform | Telegram outage blocks storefronts and notifications. | Low | High | Dashboard remains usable; notification retry (D5.5); communicate status to sellers. | Operations Lead | P0 | Open |
+| RISK-012 | Platform | Mini App behaves differently across Telegram clients and devices. | Medium | Medium | Test on major Telegram clients and common devices in Cambodia during pilot. | Technical Lead | P0 | Open |
+| RISK-013 | Platform | Bot notification delivery failures go unnoticed. | Medium | Medium | Delivery logs, automatic retry, dashboard fallback (D5.5); transactions never depend on notification success (BR-D017). | Technical Lead | P0 | Mitigation planned |
+
+### 3.3 Payment risks
+
+| Risk ID | Category | Description | Likelihood | Impact | Proposed mitigation | Responsible role | Release impact | Status |
+|---|---|---|---|---|---|---|---|---|
+| RISK-014 | Payment | Customers submit fake or edited payment screenshots. | High | High | Screenshots are evidence only (BR-D009); sellers confirm funds in their own account (D2.6); seller guidance. | Product Owner | P0 | Mitigation planned |
+| RISK-015 | Payment | Customer pays an incorrect amount or currency. | Medium | Medium | Verification checklist covers amount and currency (BR-D008); reconciliation process ([Business Overview §8](BUSINESS_OVERVIEW.md#8-payment-reconciliation-process)). | Product Owner | P0 | Mitigation planned |
+| RISK-016 | Payment | One transaction reference is reused for several orders. | Medium | High | Record transaction references where available and warn on duplicates within a store (BR-D019). | Technical Lead | P0 | Mitigation planned |
+| RISK-017 | Payment | Customer pays after the payment deadline or after cancellation. | Medium | Medium | Expiry does not assume non-payment (OI-003); late-payment reconciliation; refund obligation recorded. | Product Owner | P0 safety gate | Open |
+| RISK-018 | Payment | Customer pays the wrong recipient account. | Low | High | Show the seller's configured payment details clearly with store name; verification checks recipient. | Product Owner | P0 | Mitigation planned |
+| RISK-019 | Payment | Slow manual payment verification frustrates customers. | Medium | Medium | Immediate bot notification of payment submission (D5.1); measure verification time during pilot. | Product Owner | P0 | Open |
+| RISK-020 | Payment | Seller fails to refund a customer. | Low | High | Refunds recorded and tracked (D4.5); complaint process (D4.7); administrator enforcement (B13). | Operations Lead | P0 safety gate | Open |
+| RISK-021 | Payment | Bakong / KHQR production API access for automated verification is unconfirmed. | — | Medium | Manual verification only in MVP (D2.3). Investigate official access terms before planning automation. | Technical Lead | P2 | Requires verification |
+| RISK-022 | Payment | TeleCart's authority to verify payments for independent sellers' accounts is unconfirmed. | — | Medium | Do not plan automated verification until authority and consent model are confirmed legally and technically. | Legal Advisor | P2 | Requires legal review |
+
+### 3.4 Security risks
+
+| Risk ID | Category | Description | Likelihood | Impact | Proposed mitigation | Responsible role | Release impact | Status |
+|---|---|---|---|---|---|---|---|---|
+| RISK-023 | Security | Cross-tenant data exposure between stores. | Medium | High | Store-scoped access on every operation; isolation tests; target of zero (KPI-010). | Security Lead | P0 | Mitigation planned |
+| RISK-024 | Security | Seller account takeover. | Medium | High | Strong authentication, secure linking and recovery (OI-018), audit of sensitive changes. | Security Lead | P0 | Mitigation planned |
+| RISK-025 | Security | Unauthorized or forged Telegram bot actions. | Medium | High | Server-side authorization of every callback; replay protection; link bot only to verified seller accounts. | Security Lead | P0 | Mitigation planned |
+| RISK-026 | Security | Attacker changes a store's payment details to redirect customer payments. | Medium | High | Additional security controls on payment detail changes (BR-B010, OI-010); audit and owner notification. | Security Lead | P0 | Open |
+| RISK-027 | Security | Malicious file uploads (images, payment evidence, import files). | Medium | High | Secure upload policy: type and size checks, content validation, private storage for evidence. | Security Lead | P0 / P1 | Mitigation planned |
+| RISK-028 | Security | Inventory race conditions cause overselling. | Medium | High | Atomic reservations (BR-C004); concurrency tests; target of zero (KPI-009). | Technical Lead | P0 | Mitigation planned |
+| RISK-029 | Security | Duplicate checkout requests create duplicate orders. | Medium | Medium | Idempotent checkout (BR-D004); target of zero (KPI-008). | Technical Lead | P0 | Mitigation planned |
+| RISK-030 | Security | Unauthorized export of business or customer data. | Low | High | Owner-only exports (BR-E008); audit every export. | Security Lead | P1 | Mitigation planned |
+
+### 3.5 Legal and compliance dependencies
+
+All items below **require qualified local legal review before commercial launch.** No legal conclusion has been reached.
+
+| Risk ID | Category | Description | Likelihood | Impact | Proposed mitigation | Responsible role | Release impact | Status |
+|---|---|---|---|---|---|---|---|---|
+| RISK-031 | Legal | Cambodian e-commerce obligations that may apply to TeleCart as a platform and to sellers. | Unknown | High | Engage a local legal advisor; record findings before beta. | Legal Advisor | Commercial safety gate | Requires legal review |
+| RISK-032 | Legal | Seller registration and licensing requirements (individuals and businesses). | Unknown | High | Legal review; seller agreement allocating responsibility. | Legal Advisor | Public beta | Requires legal review |
+| RISK-033 | Legal | Consumer protection requirements (disclosures, returns, refunds). | Unknown | High | Legal review; required disclosures before real orders (OI-019). | Legal Advisor | Commercial safety gate | Requires legal review |
+| RISK-034 | Legal | Payment-related regulatory obligations, including whether displaying seller payment details or verifying payments has regulatory implications. | Unknown | High | Legal review; keep TeleCart out of fund flows (A10). | Legal Advisor | Commercial safety gate | Requires legal review |
+| RISK-035 | Legal | Tax and invoicing requirements, including whether receipts must meet specific formats. | Unknown | Medium | Legal and tax review; label receipts carefully until reviewed. | Legal Advisor | P1 | Requires legal review |
+| RISK-036 | Legal | Privacy and data protection requirements for customer, seller and verification data. | Unknown | High | Legal review; data minimization; privacy notice. | Legal Advisor | Commercial safety gate | Requires legal review |
+| RISK-037 | Legal | Data retention requirements (minimum and maximum periods). | Unknown | Medium | Legal review; configurable retention (OI-008). | Legal Advisor | Commercial safety gate | Requires legal review |
+| RISK-038 | Legal | Prohibited and restricted product policies. | Unknown | High | Legal review of prohibited list (OI-011); administrator enforcement (C3.7). | Legal Advisor | P0 | Requires legal review |
+| RISK-039 | Legal | Terms of service, seller agreement, customer privacy notice, and refund and return disclosures not yet drafted. | Certain (not yet done) | High | Draft and legally review before real transactions. | Legal Advisor | Commercial safety gate | Open |
+| RISK-040 | Legal | Open-source license obligations in a proprietary product. | Medium | Medium | Maintain a dependency license inventory from the first implementation phase. | Technical Lead | All implementation | Open |
+
+### 3.6 Operational and branding dependencies
+
+| Risk ID | Category | Description | Likelihood | Impact | Proposed mitigation | Responsible role | Release impact | Status |
+|---|---|---|---|---|---|---|---|---|
+| RISK-041 | Branding | "TeleCart" trademark availability not verified. | Unknown | Medium | Trademark search before public beta; keep the name as a working name until then. | Product Owner | Public beta | Requires verification |
+| RISK-042 | Branding | Domain availability not verified. | Unknown | Low | Check and register before beta. | Product Owner | Public beta | Requires verification |
+| RISK-043 | Branding | Telegram bot username availability not verified. No username has been registered. | Unknown | Medium | Check availability during pilot preparation (not in this task). | Product Owner | P0 | Requires verification |
+| RISK-044 | Operational | Phone verification provider not selected. | — | Medium | Evaluate providers and costs (OI-004). | Technical Lead | P0 | Open |
+| RISK-045 | Operational | Email delivery provider not selected. | — | Medium | Evaluate during architecture phase. | Technical Lead | P0 | Open |
+| RISK-046 | Operational | Seller verification procedure not defined. | — | High | Define checklist and review steps in Phase 1 (OI-004). | Operations Lead | P0 | Open |
+| RISK-047 | Operational | Ownership transfer verification procedure not defined. | — | Medium | Define with legal input (OI-005). | Operations Lead | P1 | Open |
+| RISK-048 | Operational | Exchange-rate data source not selected. | — | Medium | Decide source or seller-defined rate (OI-006). | Product Owner | P0 / P1 | Open |
+| RISK-049 | Operational | Currency rounding and conversion policies not defined. | — | Medium | Define in Phase 1 (OI-006). | Business Analyst | P0 | Open |
+| RISK-050 | Operational | Payment reconciliation procedure not yet operational. | — | High | Procedure in [Business Overview §8](BUSINESS_OVERVIEW.md#8-payment-reconciliation-process); seller guidance before real orders. | Operations Lead | Commercial safety gate | Mitigation planned |
+| RISK-051 | Operational | Seller support response targets not defined. | — | Medium | Define targets (OI-013). | Support Lead | P0 | Open |
+| RISK-052 | Operational | Infrastructure provider not selected. | — | Medium | Decide in architecture phase. | Technical Lead | P0 | Open |
+| RISK-053 | Operational | Pilot measurement period not defined. | — | Medium | Approve proposal in [Success Metrics](SUCCESS_METRICS.md) (OI-012). | Product Owner | P0 | Open |
+| RISK-054 | Operational | Image storage and compression policies not defined. | — | Low | Define in architecture phase (OI-014). | Technical Lead | P0 | Open |
+| RISK-055 | Operational | Technical abuse thresholds and rate limits not defined. | — | Medium | Define in Phase 1 / architecture (OI-015). | Security Lead | P0 | Open |
+
+---
+
+## 4. Assumption register
+
+Assumptions are beliefs the plan depends on. None is a verified fact.
+
+| ASM ID | Assumption | Basis | How it will be validated | Related |
+|---|---|---|---|---|
+| ASM-001 | Many Cambodian online sellers already use Telegram for business communication. | Product owner's market understanding | Seller interviews; pilot recruitment | RISK-001 |
+| ASM-002 | Customers are willing to order through a Mini App instead of chatting. | Hypothesis | Pilot order volume; customer feedback | KPI-004 |
+| ASM-003 | A structured storefront reduces repetitive order-related messages by at least half. | Hypothesis behind KPI-006 | Baseline vs pilot comparison | KPI-006 |
+| ASM-004 | Sellers will keep inventory accurate, including recording external sales. | Hypothesis | Pilot observation; stock-related rejections | RISK-006 |
+| ASM-005 | Sellers can verify payments in their own accounts quickly enough for customers. | Hypothesis | Measure verification time during pilot | RISK-019 |
+| ASM-006 | Manual seller verification review is manageable at pilot and beta scale. | Pilot is 10 sellers | Review effort tracked during pilot | B4 |
+| ASM-007 | Some sellers will pay for subscriptions later. | Hypothesis | Willingness-to-pay interviews | RISK-004 |
+| ASM-008 | Telegram Mini App and Bot platforms remain available on terms compatible with TeleCart. | Current platform availability | Review Telegram terms before launch | RISK-009 |
+| ASM-009 | Sellers can provide their own KHQR code or bank transfer details for TeleCart to display to customers. | Common seller practice (unverified) | Seller interviews | D2.1 |
+| ASM-010 | Khmer and English cover the initial market. | Product owner decision E4.5 | Pilot feedback | E4.5 |
+| ASM-011 | Seller-managed delivery matches how target sellers already deliver. | Product owner decision A7 | Seller interviews | A7 |
+| ASM-012 | Phone and Telegram verification is a sufficient deterrent for a small pilot. | Product owner decision B3 | Fraud and complaint incidents in pilot | B3 |
+| ASM-013 | The owner-only model fits the initial ideal customer profile. | Product owner clarification | Interviews: how many sellers have staff handling orders | B6 |
+| ASM-014 | Customers are comfortable sharing phone number and address through the Mini App. | Hypothesis | Checkout abandonment; feedback | D1.3 |
+| ASM-015 | Default limits (3 stores, 500 products, 100 variants, 10 images) fit the ideal customer profile. | Product owner decisions E2.1–E2.4 | Pilot usage data | E2.1–E2.4 |
+| ASM-016 | Free operation through pilot and early adoption is affordable for the project. | Product owner decision E1.1 | Monitor operating cost | RISK-007 |
+
+---
+
+## 5. Open issues
+
+Open issues need a decision before or during Phase 1. They are **not** approved decisions.
+
+| OI ID | Issue | Source | Needed by | Owner role | Status |
+|---|---|---|---|---|---|
+| OI-001 | Decision count discrepancy: the task prompt states 110 decisions (27 in Checkpoint E) but the supplied tables contain 111 (28 in Checkpoint E). All 111 are preserved. Product owner to confirm the correct total. | TASK-001 | Phase 0 review | Product Owner | Open |
+| OI-002 | What happens when the seller confirmation deadline (D1.5, default 24 h) passes: automatic expiry and reservation release (proposed), or other behavior. | D1.5, C2.3 | Phase 1 | Product Owner | Open |
+| OI-003 | Payment deadline expiry (D2.5): how long a reconciliation window lasts, when reserved stock is released, and how a late payment is handled once stock has been released. | D2.5, C2.3 | Phase 1 | Product Owner | Open |
+| OI-004 | Seller verification method: how phone verification is performed, provider, review checklist, rejection reasons, re-verification. | B3, B4 | Phase 1 | Operations Lead | Open |
+| OI-005 | Ownership transfer identity verification procedure and evidence required. | B12 | Before P1 | Product Owner, Legal Advisor | Open |
+| OI-006 | Exchange-rate source, update frequency, rounding rules, and the release in which converted display is delivered. | C3.2 | Phase 1 | Product Owner | Open |
+| OI-007 | Exact conditions under which the TeleCart Bot may message a customer; behavior when it cannot. | D5.2, D5.5 | Architecture | Technical Lead | Requires verification |
+| OI-008 | Retention periods for orders, carts, audit logs, payment evidence, verification data and deleted stores; deletion procedure. | E3.4, D1.7 | Commercial safety gate | Product Owner, Legal Advisor | Open |
+| OI-009 | Failed or refused delivery after dispatch: order outcome and stock return movement (not in the confirmed movement list). | C2.4, D3.4 | Phase 1 | Product Owner | Open |
+| OI-010 | Which additional security controls apply to payment account changes (re-authentication, delay, notification, admin review). | BR-B010 | Phase 1 | Security Lead | Open |
+| OI-011 | Content of the prohibited and restricted product list. | C3.7 | P0 | Product Owner, Legal Advisor | Open |
+| OI-012 | Pilot measurement period and KPI observation windows (proposal in [Success Metrics](SUCCESS_METRICS.md)). | E4.7 | Before pilot | Product Owner | Open |
+| OI-013 | Support response targets for sellers, customers and complaints. | E4.4, D4.7 | Before pilot | Support Lead | Open |
+| OI-014 | Image storage, maximum file size, formats and compression policy. | C1.4, E2.4 | Architecture | Technical Lead | Open |
+| OI-015 | Technical rate limits and abuse thresholds. | E2.5 | Architecture | Security Lead | Open |
+| OI-016 | Store pause, suspension and closure: handling of open orders, reservations and storefront messaging; closure procedure. | B13 | Phase 1 | Product Owner | Open |
+| OI-017 | Cancellation after payment verification: refund timing expectations and evidence the seller records. | D4.2, D4.5 | Phase 1 | Product Owner | Open |
+| OI-018 | Linking, recovery and conflict rules between Telegram login and email login for one seller account. | B1 | Phase 1 | Security Lead | Open |
+| OI-019 | Legally required customer disclosures before real paid orders. | Safety gate | Commercial safety gate | Legal Advisor | Requires legal review |
+| OI-020 | Scope of "basic" discounts and sale prices (percentage, fixed amount, scheduled). | C3.4 | Phase 1 | Product Owner | Open |
+| OI-021 | Platform minimum standards for seller return policies. | D4.4 | Commercial safety gate | Product Owner, Legal Advisor | Open |
+| OI-022 | How cash collection is recorded (by seller at delivery/pickup) and its effect on order completion. | D2.1, BR-D012 | Phase 1 | Business Analyst | Open |
+| OI-023 | Exception process when a seller's stock adjustment would leave on-hand below reserved quantity. | Inventory principles | Phase 1 | Business Analyst | Open |
+| OI-024 | Definition of "required store setup" for publication. | B9 | Phase 1 | Product Owner | Open |
+| OI-025 | Whether an order is rejected or partially fulfilled when stock is found missing after confirmation (partial fulfillment is not in scope). | D1.6 | Phase 1 | Product Owner | Open |
+
+## 6. External dependencies
+
+| Dependency | Used for | Status |
+|---|---|---|
+| Telegram Mini App platform | Customer storefront | Available platform; terms to be reviewed |
+| Telegram Bot API | Notifications and quick actions | Available platform; messaging permission rules to be verified (OI-007) |
+| KHQR / Bakong | Customer payments (seller-provided payment details) | Used only as a payment method between customer and seller. No API integration in MVP. |
+| Banks | Bank transfer payments | No integration in MVP |
+| Phone verification provider | Seller verification | Not selected |
+| Email delivery provider | Seller email login and notifications | Not selected |
+| Object storage provider | Images and evidence files | Not selected |
+| Hosting provider | All environments | Not selected |
+| Exchange-rate source | Converted price display | Not selected |
+| Qualified Cambodian legal advisor | Legal review | Not engaged |
+
+## 7. Unresolved business questions
+
+1. Is 111 the correct decision total (OI-001)?
+2. How long should stock stay reserved after the payment deadline while reconciliation happens (OI-003)?
+3. Should an unconfirmed order expire automatically after the seller confirmation deadline (OI-002)?
+4. What minimum return policy should the platform require (OI-021)?
+5. What evidence is required for ownership transfer (OI-005)?
+6. What exchange-rate source is acceptable to sellers and customers (OI-006)?
+7. What does a seller see and do when a customer pays after the order was cancelled or expired (OI-003, OI-017)?
+
+## 8. Technical uncertainties
+
+| Uncertainty | Note |
+|---|---|
+| Telegram Mini App capabilities across clients | Behavior differs by client; to be tested (RISK-012). |
+| Bot messaging permission model | To be verified against current Telegram documentation (OI-007). |
+| Concurrency approach for reservations | Architecture phase; must guarantee no overselling. |
+| Need for Redis or other caching | Candidate only; use where justified. |
+| Hosting region and latency for Cambodian users | Architecture phase. |
+
+## 9. Required future approvals
+
+| Approval | Needed before |
+|---|---|
+| Phase 0 documentation review | Phase 1 start |
+| Resolution of OI-001 | Phase 0 sign-off |
+| Seller verification procedure (OI-004) | Pilot |
+| Pilot measurement period (OI-012) | Pilot |
+| Legal review of disclosures, privacy, terms and payment model (RISK-031 to RISK-039) | Real paid orders |
+| Architecture decisions | Implementation |
+| Public beta readiness | Public beta |
+| Commercial pricing (any) | Subscription billing (P2) |
