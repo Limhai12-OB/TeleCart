@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,43 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.1.0] — 2026-12-17 — Business and system requirements baseline
+
+**Task:** TASK-002 Part B · **Prompt:** PROMPT-002
+**Status:** Draft — Pending Product Owner Review. Nothing in this entry is approved.
+
+### Added
+
+Eight Phase 1 documents in `docs/01-requirements/`, each at version 1.0.0:
+
+| Document | ID | Content |
+|---|---|---|
+| [Business Requirements](01-requirements/BUSINESS_REQUIREMENTS.md) | BRD-001 | Executive summary, objectives BO-001 to BO-007, context, 17 capabilities, 32 business requirements, scope, constraints, 12 business acceptance conditions |
+| [Stakeholders and Actors](01-requirements/STAKEHOLDERS_AND_ACTORS.md) | STA-001 | Stakeholders, 3 MVP human actors, 10 system actors, 9 future actors, authorization matrix |
+| [Functional Requirements](01-requirements/FUNCTIONAL_REQUIREMENTS.md) | FRD-001 | 23 cross-domain invariants; 293 functional requirements in 21 domains (P0 240, P1 45, P2 deferred 8) |
+| [Non-Functional Requirements](01-requirements/NON_FUNCTIONAL_REQUIREMENTS.md) | NFRD-001 | 74 requirements in 10 categories |
+| [Data Requirements](01-requirements/DATA_REQUIREMENTS.md) | DRD-001 | 30 information domains, 3 cross-cutting data requirements, sensitivity classes |
+| [Integration Requirements](01-requirements/INTEGRATION_REQUIREMENTS.md) | IRD-001 | 21 integration requirements; no provider selected |
+| [Requirements Traceability Matrix](01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) | RTM-001 | Disposition for all 111 decisions; forward and backward traceability; generated coverage counts |
+| [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) | RV-001 | Validation dimensions and results, 14 consistency checks, 8 findings, open decisions OD-001 to OD-021 |
+
+### Classification of new content
+
+- Requirements derived from confirmed decisions and approved rules are labeled *Derived*. Where a detail depends on an open issue or decision, the label is *Derived — pending OI-xxx / OD-xxx*.
+- New behavior and new numeric targets are labeled *Proposed* (15 FR, 16 NFR, 1 IR, plus proposed values inside other requirements). **They are not approved.**
+- Approved KPI targets (KPI-001 to KPI-012) are used unchanged.
+- No load test, security test, accessibility audit, legal review or provider assessment has been performed, and none is claimed.
+
+### Changed
+
+- README, Project Status and Documentation Index updated to 1.1.0 to record the requirements baseline and the new identifier namespaces (BREQ, BCAP, BAC, FR, NFR, DR, IR, XI, ACT, OD, CC, VF).
+- The FR and NFR identifier formats in the index were changed from the reserved `FR-001` / `NFR-001` to the domain-based formats used in the documents.
+
+### Not changed
+
+- No confirmed decision was changed, renumbered or removed. Discovery documents are unchanged in this entry.
+- No application code, schema, migration, API, infrastructure or pipeline was created.
 
 ## [1.0.1] — 2026-12-17 — Discovery audit remediation
 

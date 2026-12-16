@@ -6,11 +6,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Development status | **Pre-implementation.** No application code exists yet. |
-| Current phase | Phase 0 — Product Discovery and Business Planning |
+| Current phase | Phase 1 — Business and System Requirements (draft); Phase 0 pending product owner approval |
 | Related documents | [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Project Status](docs/PROJECT_STATUS.md), [AGENTS.md](AGENTS.md) |
 
 ---
@@ -99,7 +99,7 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 |---|---|
 | Business decision planning (Checkpoints A–E) | Confirmed — 111 decisions |
 | Phase 0 documentation | Revision 1.0.1 (audit findings remediated) — Draft, Pending Product Owner Review |
-| Business requirements (Phase 1) | Not started |
+| Business and system requirements (Phase 1) | Baseline 1.0.0 (8 documents) — Draft, Pending Product Owner Review |
 | Architecture | Not started. Technology candidates are preliminary only. |
 | Application implementation | **Not started** |
 
@@ -107,8 +107,8 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 
 | Phase / release | Focus |
 |---|---|
-| Phase 0 | Product discovery and business documentation *(current)* |
-| Phase 1 | Business requirements |
+| Phase 0 | Product discovery and business documentation *(drafted; pending approval)* |
+| Phase 1 | Business and system requirements *(current; draft pending approval)* |
 | Later phases | Product design, architecture, implementation, testing, deployment |
 | P0 — Core pilot | Core commerce flow for a private pilot of 10 sellers, plus the commercial safety gate |
 | P1 — Complete MVP | Remaining confirmed MVP capabilities for the commercial release |
@@ -136,6 +136,10 @@ Start with the [Documentation Index](docs/DOCUMENTATION_INDEX.md).
 | [Risks and Assumptions](docs/00-discovery/RISKS_AND_ASSUMPTIONS.md) | Risks, assumptions, open issues, dependencies |
 | [Project Status](docs/PROJECT_STATUS.md) | Current phase and progress |
 | [Changelog](docs/CHANGELOG.md) | Documentation change history |
+| [Business Requirements](docs/01-requirements/BUSINESS_REQUIREMENTS.md) | Business requirements, objectives, acceptance conditions |
+| [Functional Requirements](docs/01-requirements/FUNCTIONAL_REQUIREMENTS.md) | Functional requirements by domain and cross-domain invariants |
+| [Requirements Traceability Matrix](docs/01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Decision-to-requirement traceability and coverage |
+| [Requirements Validation](docs/01-requirements/REQUIREMENTS_VALIDATION.md) | Validation results and open decision register |
 
 ## 11. Proprietary notice
 
@@ -149,3 +153,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial README. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Repository visibility notice corrected (E5.2-A1); status updated. |
+| 1.1.0 | 2026-12-17 | TASK-002 | Phase 1 requirements baseline added to status and document list. |
