@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-008 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Source | Product owner decisions confirmed at Checkpoints A–E (PROMPT-001, TASK-001) |
@@ -88,7 +88,7 @@ Future role expansion may be acknowledged in design, but employee management **i
 
 | ID | Title | Confirmed decision | Inferred rationale | Release | Status | Related | Unresolved dependencies |
 |---|---|---|---|---|---|---|---|
-| B1 | Seller authentication | Seller authentication supports Telegram authentication and email-based login. | Telegram is natural for the audience; email gives an independent recovery path. | P0 | Approved | B3, B10 | Linking and recovery between Telegram and email identities (OI-018); email provider (RISK-045). |
+| B1 | Seller authentication | Seller authentication supports Telegram authentication and email-based login. | Telegram is natural for the audience; email gives an independent recovery path. | P0 | Approved — amended (B1-A1) | B3, B10 | **Amended 2026-12-17 (B1-A1, RD-B01):** seller dashboard login is username and password only; the Telegram and email login methods in this row are superseded. Telegram identity remains required for seller verification; email is for recovery and security notices. Email provider (OI-031). |
 | B2 | Customer authentication | Customer authentication uses Telegram identity automatically through the Mini App. | No separate customer sign-up. | P0 | Approved | B15, D1.3 | Identity data must be validated server-side. |
 | B3 | Initial seller verification | Initial seller verification uses phone and Telegram account verification only. | Lightweight verification suitable for a pilot. | P0 | Approved | A6, B4, B9 | Phone verification method and provider (OI-004). Not proof of legal identity. |
 | B4 | Verification review | Manual verification review initially, automation later. | Small pilot volume; human judgment at the start. | Manual P0; automation: **proposed P2** (not in the confirmed P2 list; OI-026) | Approved | B3, E4.2 | Review procedure and service targets (OI-004, OI-013). |
@@ -297,6 +297,7 @@ Amendments are recorded here; the original decision text stays in the register.
 | Amendment ID | Decision | Date | Source | Amendment | Conditions |
 |---|---|---|---|---|---|
 | E5.2-A1 | E5.2 — Private repository initially | 2026-12-17 | Product owner resolution D-01 (PROMPT-002), responding to audit finding C-1 (PROMPT-001.1) | TeleCart may remain **temporarily public** during development. | (1) TeleCart remains proprietary software; public visibility grants no license and no open-source license may be added without explicit approval. (2) Never commit credentials, API keys, access tokens or secrets; production customer or seller data; confidential operational information; or private banking information. (3) Repository visibility must be reassessed before commercial deployment. (4) Content that has been public may remain in third-party copies even if visibility later changes. (5) Agents must not change GitHub repository visibility. Risks are recorded as RISK-056. |
+| B1-A1 | B1 — Seller authentication | 2026-12-17 | Product owner review decision RD-B01 (PROMPT-003) | Seller dashboard authentication uses **username and password only**. Telegram login, email one-time code and magic-link login are not seller login methods. | Customers keep validated Telegram identity; administrators use controlled provisioning and mandatory MFA (RD-B10); sellers still verify Telegram identity (RD-B05); email is for recovery and security notices (RD-D13). |
 
 ## 11. Product owner resolutions referenced
 
@@ -306,9 +307,23 @@ Amendments are recorded here; the original decision text stays in the register.
 | D-02 | 2026-12-17 | The confirmed decision count is 111 (A 10, B 15, C 23, D 35, E 28). |
 | D-03 | 2026-12-17 | All 12 KPI targets are retained, subject to wording verification ([Success Metrics §2.1](SUCCESS_METRICS.md#21-kpi-verification-v101)). |
 
-## 12. Revision history
+## 12. Requirements review decisions (TASK-003)
+
+On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15, recorded in the [Requirements Decision Register](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md). They refine the decisions in this register without renumbering or removing any of the 111 records. Only one changes an earlier decision: B1, amended by B1-A1 (RD-B01). The others add detail, for example:
+
+| Original decisions | Refined by |
+|---|---|
+| D1.5 confirmation deadline | RD-A01 automatic expiry |
+| D2.5 payment deadline | RD-A02 reconciliation, escalation and late payment |
+| D3.4 seller-managed delivery | RD-A03 failed delivery |
+| B12, B13 store transfer and suspension | RD-B06, RD-B07, RD-B09 |
+| C1.3, C1.4, C2.7, C3.2, C3.4 | RD-C01, RD-C09, RD-C03, RD-C04, RD-C05, RD-E03 |
+| E1.x, E2.x, E3.x, E4.x | RD-E01 to RD-E14 |
+
+## 13. Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial register of 111 decision identifiers; count discrepancy recorded as OI-001. |
 | 1.0.1 | 2026-12-17 | TASK-002 | OI-001 resolved (D-02: 111 confirmed). E5.2 amended (E5.2-A1). Proposed release assignments recorded for B4 automation, C3.2 converted display and E1.5 (audit finding L-3). |
+| 1.1.0 | 2026-12-17 | TASK-003 | B1 amended by B1-A1 (RD-B01); §12 links the 60 review decisions; all 111 records preserved. |

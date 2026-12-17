@@ -1,0 +1,1265 @@
+# TeleCart — Requirements Decision Register
+
+| Attribute | Value |
+|---|---|
+| Document ID | RDR-001 |
+| Version | 1.0.0 |
+| Status | Draft — Pending Product Owner Review |
+| Last updated | 2026-12-17 |
+| Purpose | Record the 60 product owner review decisions approved in PROMPT-003 and their effect on requirements. |
+| Scope | Review decisions RD-A01 to RD-E15. Original discovery decisions (A1–E5.5) remain in Business Decisions and are not renumbered. |
+| Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+| Source references | PROMPT-003 §5 (product owner approval of Checkpoints A–E, 60 items) |
+
+---
+
+## 1. Status vocabulary
+
+| Status | Meaning |
+|---|---|
+| Approved | Approved by the product owner as written. |
+| Approved with modification | Approved and explicitly modifies an earlier confirmed decision (the earlier wording is preserved as superseded). |
+| Approved conditionally | Business direction approved; part of it depends on an external validation, legal review or measurement that is still open. The open part is named under *External dependencies*. |
+| Superseded | Earlier wording replaced by a later approved decision. Shown in the *Superseded wording* field. |
+| Deferred | Approved for a later release (P2). |
+| Proposed technical detail | A detailed value or mechanism written by the requirements author, not approved by the product owner. |
+| External validation pending | Depends on a provider, Telegram, legal or test result that has not been obtained. |
+
+Approval source for every record: product owner approval of Checkpoints A–E in PROMPT-003 (TASK-003), 2026-12-17.
+
+Provisional performance, operational and retention values are **targets**, not measured results. None has been measured.
+
+## 2. Summary
+
+| Checkpoint | Records |
+|---|---|
+| Checkpoint A — Order, payment, inventory and fulfillment | 10 |
+| Checkpoint B — Authentication, security and store lifecycle | 12 |
+| Checkpoint C — Catalog, pricing and seller operations | 10 |
+| Checkpoint D — Performance, infrastructure and accessibility | 13 |
+| Checkpoint E — Commercial governance, privacy and release readiness | 15 |
+| **Total** | **60** |
+
+| Status | Records |
+|---|---|
+| Approved | 46 |
+| Approved conditionally | 13 |
+| Approved with modification | 1 |
+
+The only approved modification of an earlier decision is RD-B01, which supersedes the seller login methods in B1.
+
+## 3. Checkpoint A — Order, payment, inventory and fulfillment
+
+### RD-A01 — Expired seller confirmation
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D1.5, C2.3 |
+| Affected open decisions | — |
+| Affected open issues | OI-002 |
+| Affected requirements | DR-016, FR-INV-006, FR-ORDER-008 |
+| Affected business rules | BR-D025 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-INV-002, PAC-ORD-004; scenarios E2E-015, E2E-019 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Orders that exceed the seller confirmation deadline expire automatically. Eligible reservations are released atomically and both parties are notified where messaging permissions allow. Default deadline 24 hours, configurable within administrator-approved bounds.
+
+### RD-A02 — Expired online payment
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D2.5, D2.6, C2.3 |
+| Affected open decisions | — |
+| Affected open issues | OI-003 |
+| Affected requirements | BREQ-018, DR-013, DR-016, DR-020, FR-FUL-007, FR-INV-007, FR-ORDER-010, FR-ORDER-018, FR-PAY-007, FR-PAY-015, FR-PAY-016, FR-PAY-027, FR-PAY-028, FR-PAY-030, NFR-REL-005 |
+| Affected business rules | BR-D010 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-FUL-002, PAC-ORD-005, PAC-ORD-006, PAC-PAY-007, PAC-PAY-008, PAC-PAY-009, PAC-PAY-010, PAC-PAY-011, PAC-PAY-012; scenarios E2E-003, E2E-020, E2E-021, E2E-022, E2E-025, E2E-026, E2E-027, E2E-078 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Default online payment deadline 30 minutes after seller confirmation. On expiry: normal fulfillment is prevented; a controlled reconciliation workflow starts; up to 24 hours are allowed for reconciliation; reservations are preserved while payment status is uncertain; stock is released only when reconciliation rules permit; late payments are handled explicitly; screenshots are never automatically treated as verified; expired orders are never silently reactivated; unresolved evidence at the end of the window is escalated for controlled resolution, not discarded.
+
+### RD-A03 — Failed delivery
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D3.4, C2.4 |
+| Affected open decisions | — |
+| Affected open issues | OI-009 |
+| Affected requirements | BREQ-020, DR-022, FR-FUL-006, FR-FUL-012, FR-FUL-016, FR-FUL-017, FR-FUL-018, FR-INV-021, FR-INV-024 |
+| Affected business rules | BR-C012 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-FUL-003, PAC-FUL-005, PAC-FUL-006, PAC-INV-007; scenarios E2E-007, E2E-017, E2E-018 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** A separate failed-delivery workflow covers failed delivery, customer refusal and undelivered goods. Returned physical goods are inspected before being restored to sellable stock.
+
+### RD-A04 — Missing physical stock
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D1.6, C2.8 |
+| Affected open decisions | — |
+| Affected open issues | OI-025 |
+| Affected requirements | BREQ-007, FR-INV-006, FR-INV-023, FR-ORDER-017 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-INV-002, PAC-INV-006; scenarios E2E-013, E2E-015 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** If stock is found missing after acceptance: cancel the affected order, record the reason, release eligible reservations, record an authorized inventory correction, start seller-managed refund handling if payment was received, and notify the parties. Partial fulfillment remains outside the MVP.
+
+### RD-A05 — Cash collection
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D2.1 |
+| Affected open decisions | — |
+| Affected open issues | OI-022 |
+| Affected requirements | BREQ-020, DR-020, FR-ORDER-015, FR-PAY-018 |
+| Affected business rules | BR-D012 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PAY-014; scenarios E2E-002, E2E-004, E2E-005 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** A cash-on-delivery or cash-on-pickup order is not completed until both payment collection and fulfillment are recorded. Actor, amount, currency, timestamp and order reference are recorded.
+
+### RD-A06 — Inventory adjustment conflict
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C2.1, C2.8 |
+| Affected open decisions | — |
+| Affected open issues | OI-023 |
+| Affected requirements | BREQ-007, FR-INV-011 |
+| Affected business rules | BR-C017 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-INV-005; scenarios E2E-012 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Ordinary inventory adjustments that would reduce on-hand below reserved are rejected. Affected orders and reservations are resolved before the correction is applied.
+
+### RD-A07 — Product archival
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C3.6 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | BREQ-007, DR-008, FR-CAT-014, FR-CAT-015, FR-CAT-019 |
+| Affected business rules | BR-C009, BR-C018 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-CAT-005, PAC-CAT-006; scenarios E2E-014 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Archiving a product prevents new purchases but preserves existing orders, historical snapshots and active reservations. Existing fulfillment obligations remain valid.
+
+### RD-A08 — Post-dispatch cancellation
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D4.2 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-RET-003, FR-RET-006 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-RET-002, PAC-RET-003, PAC-RET-004 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Ordinary cancellation is not permitted after dispatch or collection. The failed-delivery, return, refund or complaint workflow applies instead.
+
+### RD-A09 — Transaction documents
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D2.7 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | BREQ-019, FR-PAY-020, FR-PAY-021 |
+| Affected business rules | — |
+| Release applicability | P0 / P1 |
+| External dependencies | Legal review of tax and invoice obligations (OI-019, OI-032) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PAY-013, PAC-PAY-016 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P0 provides essential order and payment information. Dedicated verified payment receipts are P1, subject to legal requirements. No order summary or receipt is represented as a tax invoice unless legally supported.
+
+### RD-A10 — Refund timeframe
+
+| Field | Value |
+|---|---|
+| Checkpoint | A |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D4.5 |
+| Affected open decisions | — |
+| Affected open issues | OI-017 |
+| Affected requirements | BREQ-022, DR-025, FR-RET-005, FR-RET-014, FR-RET-019, FR-RET-020 |
+| Affected business rules | BR-D013 |
+| Release applicability | P0 |
+| External dependencies | Legal review of refund obligations (OI-017) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-RET-007, PAC-RET-009, PAC-RET-010; scenarios E2E-013, E2E-028, E2E-029, E2E-030 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Provisional seller refund targets: acknowledge within 24 hours; initiate within three business days; subject to legal review. TeleCart records and tracks refunds; the seller transfers funds directly.
+
+## 4. Checkpoint B — Authentication, security and store lifecycle
+
+### RD-B01 — Seller authentication (modified)
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved with modification |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B1 |
+| Affected open decisions | OD-001 |
+| Affected open issues | OI-018 |
+| Affected requirements | BREQ-001, DR-001, DR-002, DR-034, FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, FR-AUTH-004, FR-AUTH-009, FR-AUTH-011, FR-AUTH-013, FR-AUTH-014, FR-AUTH-015, FR-AUTH-018, IR-VER-002, NFR-SEC-001, NFR-SEC-018 |
+| Affected business rules | BR-B002 |
+| Release applicability | P0 |
+| External dependencies | Security architecture (OI-036) |
+| Superseded wording | B1: "Seller authentication supports Telegram authentication and email-based login." |
+| Verification method | Acceptance criteria PAC-AUTH-001, PAC-AUTH-002, PAC-AUTH-003, PAC-AUTH-005, PAC-AUTH-007, PAC-AUTH-008, PAC-SEC-007; scenarios E2E-001, E2E-046, E2E-047, E2E-050 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Seller dashboard authentication uses username and password only. Customer login: validated Telegram identity. Administrator login: controlled provisioning and mandatory MFA. Seller Telegram verification remains required. Telegram bot linking is separate from authentication. Email is used for account recovery and security communication only. Telegram login, email OTP login and magic-link login are not seller authentication methods. Supporting requirements: unique normalized usernames, secure password hashing, password reset and recovery, verified recovery email, credential abuse protection, session revocation, secure password changes. Hashing parameters, password policy and recovery token design are finalized in security architecture.
+
+### RD-B02 — Guest browsing
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B2 |
+| Affected open decisions | OD-002 |
+| Affected open issues | — |
+| Affected requirements | BREQ-012, FR-AUTH-005, FR-SHOP-017 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-SHOP-001, PAC-SHOP-002 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Public read-only browsing of published storefronts is allowed. Validated Telegram identity is required for persistent cart, checkout, order history, returns and other customer-specific transactional operations.
+
+### RD-B03 — Session management
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B1 |
+| Affected open decisions | OD-003 |
+| Affected open issues | — |
+| Affected requirements | DR-034, FR-AUTH-007, FR-AUTH-008, FR-AUTH-015, FR-AUTH-016, FR-AUTH-017, FR-AUTH-019, NFR-SEC-005 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-AUTH-004, PAC-AUTH-005, PAC-AUTH-006, PAC-AUTH-007, PAC-PAY-018; scenarios E2E-032 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Seller idle timeout 30 minutes; maximum remembered login 30 days; current-session logout; logout from all devices; revocable sessions; recent re-authentication for sensitive operations; revoke other sessions after credential or payment configuration changes; revoke ordinary sessions on suspension. Remembered login does not bypass idle-lock or sensitive-operation policy.
+
+### RD-B04 — Payment account protection
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B14, D2.4 |
+| Affected open decisions | OD-003 |
+| Affected open issues | OI-010 |
+| Affected requirements | BREQ-018, DR-016, FR-AUTH-008, FR-AUTH-017, FR-AUTH-019, FR-PAY-005, FR-PAY-029, FR-PAY-031, IR-PAY-005, NFR-SEC-008 |
+| Affected business rules | BR-B010 |
+| Release applicability | P0 |
+| External dependencies | Payment account ownership verification capability (OI-028) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ADMIN-009, PAC-AUTH-005, PAC-AUTH-006, PAC-AUTH-007, PAC-ORD-001, PAC-PAY-017, PAC-PAY-018; scenarios E2E-031, E2E-032 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Payment configuration changes require recent re-authentication, applicable payment account ownership verification, audit logging, a seller security notification, revocation of other sessions and controlled review of suspicious changes. Existing orders keep their original payment instruction snapshots; existing payments are never silently redirected. Ownership verification capability is an external dependency.
+
+### RD-B05 — Seller verification
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B3, B4 |
+| Affected open decisions | — |
+| Affected open issues | OI-004, OI-026 |
+| Affected requirements | BREQ-002, FR-ONB-001, FR-ONB-002, FR-ONB-008, FR-ONB-010, IR-VER-001 |
+| Affected business rules | BR-B001, BR-B011, BR-B014 |
+| Release applicability | P0 (automation P2) |
+| External dependencies | Phone verification provider (OI-004) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ONB-001, PAC-ONB-004; scenarios E2E-001 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P0: Telegram identity verification, phone verification, manual administrator approval, rejection reasons and resubmission. Phone verification methods are evaluated in architecture. Automated seller approval is P2. Phone and Telegram verification do not establish legal business identity.
+
+### RD-B06 — Seller suspension
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B13, B3 |
+| Affected open decisions | OD-004 |
+| Affected open issues | OI-016 |
+| Affected requirements | BREQ-005, DR-002, FR-ADMIN-005, FR-ADMIN-019, FR-AUTH-008, FR-AUTH-010, FR-ONB-007, FR-STORE-013 |
+| Affected business rules | BR-B008 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ADMIN-003, PAC-ADMIN-004, PAC-AUTH-005, PAC-ONB-003, PAC-ORD-003, PAC-STORE-006; scenarios E2E-043, E2E-044, E2E-045, E2E-060 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Ordinary suspension or verification loss: block new orders, new store publication and payment account changes; allow restricted access to resolve existing orders and refunds. Suspected compromise, fraud or serious incidents: full security lockdown, session revocation and controlled administrative resolution. All suspension and reinstatement actions require reasons and audit records.
+
+### RD-B07 — Store lifecycle
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B13, B9 |
+| Affected open decisions | OD-012 |
+| Affected open issues | OI-016 |
+| Affected requirements | BREQ-005, DR-005, FR-ADMIN-005, FR-SHOP-013, FR-STORE-012, FR-STORE-013, FR-STORE-014, FR-STORE-019 |
+| Affected business rules | BR-B008, BR-B009, BR-B013 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-STORE-003, PAC-STORE-004, PAC-STORE-005, PAC-STORE-006; scenarios E2E-043, E2E-059, E2E-060, E2E-061 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Store states: Draft, Published, Paused, Suspended, Closing, Closed. Paused stores remain publicly readable but accept no new orders. Suspended, Closing and Closed stores accept no new orders. Existing obligations are resolved through authorized workflows. Final closure requires resolution of outstanding orders, payments, returns, disputes and refund obligations. Historical records are preserved per retention policy.
+
+### RD-B08 — Store publication
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B9, B3 |
+| Affected open decisions | — |
+| Affected open issues | OI-024 |
+| Affected requirements | BREQ-004, FR-STORE-009, FR-STORE-010 |
+| Affected business rules | BR-B003 |
+| Release applicability | P0 |
+| External dependencies | Required disclosures (OI-019) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-STORE-002; scenarios E2E-001 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Publication requires approved seller verification, valid store name, unique store identifier and slug, valid contact information, at least one active valid product, at least one enabled payment method, at least one configured fulfillment method and applicable policies and disclosures. Logo, banner and custom colors are optional.
+
+### RD-B09 — Ownership transfer
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B12 |
+| Affected open decisions | OD-007 |
+| Affected open issues | OI-005 |
+| Affected requirements | BREQ-005, FR-STORE-015, FR-STORE-016 |
+| Affected business rules | BR-B012 |
+| Release applicability | P1 |
+| External dependencies | Legal input on identity evidence (OI-005) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-STORE-008; scenarios E2E-063 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P1. Requires verification of both parties, administrator approval, resolution of outstanding financial obligations, audited transition, revocation of previous owner access, removal of previous owner payment configuration and store-specific bot linkage, and verified payment configuration for the new owner before new orders. Authorized business history is preserved subject to privacy and legal requirements.
+
+### RD-B10 — Administrator security
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B14, D1.5, D2.5 |
+| Affected open decisions | OD-015 |
+| Affected open issues | — |
+| Affected requirements | BREQ-027, DR-034, FR-ADMIN-004, FR-ADMIN-009, FR-ADMIN-011, FR-ADMIN-013, FR-ADMIN-015, FR-ADMIN-016, NFR-SEC-015 |
+| Affected business rules | BR-B007 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ADMIN-001, PAC-ADMIN-002, PAC-ADMIN-007; scenarios E2E-048, E2E-051 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** No public administrator registration; controlled first-administrator provisioning; individually attributable accounts; mandatory MFA with authenticator application support; no shared accounts; recent re-authentication for sensitive actions; audit logging; authorized support-purpose access to customer information; configurable allowed bounds for seller confirmation and payment deadlines.
+
+### RD-B11 — Telegram identity validation
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B2 |
+| Affected open decisions | OD-017 |
+| Affected open issues | OI-007 |
+| Affected requirements | FR-AUTH-005, FR-AUTH-006, IR-TG-004, IR-TG-006, NFR-SEC-004, NFR-SEC-009 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Telegram technical validation (OI-029) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-AUTH-009, PAC-AUTH-010, PAC-AUTH-011, PAC-NOTIF-004; scenarios E2E-038, E2E-039, E2E-040, E2E-041 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Backend validation of Telegram identity data. Provisional settings: login handshake freshness at most 5 minutes; TeleCart authenticated Mini App session at most 24 hours; signature validation; replay protection; rejection of invalid or expired data; authorized bot callbacks. Exact behavior is validated against current official Telegram documentation in architecture. Payload freshness is distinct from session lifetime.
+
+### RD-B12 — Telegram bot linking
+
+| Field | Value |
+|---|---|
+| Checkpoint | B |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B10, B11 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-NOTIF-002, FR-NOTIF-003 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-NOTIF-001, PAC-NOTIF-002 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Secure seller-controlled linking, unlinking and relinking of the central bot notification destination, with ownership validation and audit logging. Unlinking does not delete orders, disconnect the storefront or remove dashboard access. The dashboard remains the fallback.
+
+## 5. Checkpoint C — Catalog, pricing and seller operations
+
+### RD-C01 — Product attribute templates
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C1.3 |
+| Affected open decisions | OD-008 |
+| Affected open issues | — |
+| Affected requirements | FR-CAT-005 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-CAT-003 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Seller-defined attributes and optional predefined templates in P0: Fashion, Footwear, Electronics, Beauty, Groceries. Templates do not restrict custom attributes or seller-defined categories.
+
+### RD-C02 — Storefront link changes
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B9 |
+| Affected open decisions | OD-006 |
+| Affected open issues | — |
+| Affected requirements | BREQ-004, DR-005, DR-035, FR-STORE-004, FR-STORE-020 |
+| Affected business rules | BR-B003 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-STORE-007; scenarios E2E-062 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Store slugs may change. Old slugs redirect for 90 days; previously published slugs are never reassigned to another store; internal store identifiers are immutable; historical order and store references remain valid.
+
+### RD-C03 — Low-stock threshold
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C2.7 |
+| Affected open decisions | OD-009 |
+| Affected open issues | — |
+| Affected requirements | FR-INV-014, FR-INV-015 |
+| Affected business rules | — |
+| Release applicability | P1 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-INV-009; scenarios E2E-071 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P1: default threshold 5 available units; configurable store default and SKU override; alert when stock crosses the threshold; no repeated duplicate alerts while stock remains below it.
+
+### RD-C04 — Store currency changes
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C3.2 |
+| Affected open decisions | OD-010 |
+| Affected open issues | — |
+| Affected requirements | BREQ-011, FR-PRICE-004 |
+| Affected business rules | BR-E011 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PRICE-002; scenarios E2E-072 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Primary currency changes are allowed only when outstanding transactions and financial obligations are resolved, with review and reconfirmation of product prices, variant prices, discounts, delivery fees and payment configurations. Historical transaction currencies and amounts are preserved.
+
+### RD-C05 — Converted currency display
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C3.2 |
+| Affected open decisions | — |
+| Affected open issues | OI-006 |
+| Affected requirements | BREQ-011, DR-031, FR-PRICE-005, FR-PRICE-007, IR-OPS-005 |
+| Affected business rules | BR-E011 |
+| Release applicability | P1 (conditional) |
+| External dependencies | Exchange-rate source and freshness policy (OI-030) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PRICE-003 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** USD two decimal places; KHR whole riel. Checkout uses the store's primary currency. Converted display is approximate and conditional P1; requires a reliable exchange-rate source and is disabled when no reliable rate is available. Historical amounts are immutable. Rate freshness and rounding require technical validation.
+
+### RD-C06 — Search and filters
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C1.1, C2.5 |
+| Affected open decisions | OD-011 |
+| Affected open issues | — |
+| Affected requirements | BREQ-012, FR-SHOP-005, FR-SHOP-006, FR-SHOP-018 |
+| Affected business rules | — |
+| Release applicability | P0 / P1 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-SHOP-003 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P0: product search, category filtering, availability filtering. P1: price-range filters, attribute filters, advanced sorting. AI search is outside the MVP.
+
+### RD-C07 — Bulk import policy
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C2.10 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-DATA-004, FR-DATA-005 |
+| Affected business rules | BR-C013, BR-C019 |
+| Release applicability | P1 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-DATA-001, PAC-DATA-002, PAC-DATA-003; scenarios E2E-067, E2E-069 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P1 CSV and Excel imports are all-or-nothing, with validation preview, row-level errors, downloadable error report, explicit confirmation, and no applied changes when validation or atomic application fails.
+
+### RD-C08 — Duplicate SKU handling
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C2.10, C2.2 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-DATA-006 |
+| Affected business rules | BR-C002 |
+| Release applicability | P1 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-DATA-004; scenarios E2E-068, E2E-069, E2E-070 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** During import: new SKU is created; existing SKU in the same store is updated; duplicate SKU within the file is rejected; a matching SKU in another store has no effect. Preview, confirmation, atomic validation and auditable inventory movements are required; existing reservations remain protected.
+
+### RD-C09 — Product images
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C1.4, E2.4 |
+| Affected open decisions | — |
+| Affected open issues | OI-014 |
+| Affected requirements | FR-CAT-010, FR-CAT-012, FR-PAY-024, IR-FILE-001, IR-FILE-002, NFR-PERF-008 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Storage provider (OI-033) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-CAT-004, PAC-PAY-002 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Configurable defaults: at most 10 images per product; at most 10 MB per original upload; optimized longest dimension 1600 px; JPEG, PNG, WebP; automatic compression; thumbnails; file validation; removal of unnecessary EXIF metadata. Payment evidence uses separate private storage and upload policies. Performance and storage assumptions are validated later.
+
+### RD-C10 — Localization
+
+| Field | Value |
+|---|---|
+| Checkpoint | C |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C1.5, E4.5 |
+| Affected open decisions | OD-016 |
+| Affected open issues | — |
+| Affected requirements | DR-033, FR-LOC-002, FR-LOC-006 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-LOC-001, PAC-LOC-002; scenarios E2E-009 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Khmer and English from launch. Language selection order: saved preference, supported Telegram or browser language, Khmer fallback. Manual switching. Product content falls back to available seller content. Timestamps stored in UTC and displayed in Cambodia local time using the appropriate time zone identifier.
+
+## 6. Checkpoint D — Performance, infrastructure and accessibility
+
+### RD-D01 — Performance targets
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.7 |
+| Affected open decisions | OD-018 |
+| Affected open issues | — |
+| Affected requirements | NFR-PERF-001, NFR-PERF-002, NFR-PERF-003, NFR-PERF-004, NFR-PERF-006, NFR-PERF-009 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Performance verification (OI-038) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PERF-001, PAC-PERF-002, PAC-PERF-003, PAC-PERF-004, PAC-PERF-005 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Provisional targets: storefront initial load at most 3 s; standard API p95 at most 500 ms; product search p95 at most 800 ms; dashboard p95 at most 1 s; validation of a 500-product import at most 60 s; checkout API success at least 99%. Measurement conditions, workload, environment, network profile and exclusions must be defined. Targets are not claimed as achieved.
+
+### RD-D02 — Scalability
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.2 |
+| Affected open decisions | OD-018 |
+| Affected open issues | — |
+| Affected requirements | NFR-SCAL-001, NFR-SCAL-003, NFR-SCAL-004 |
+| Affected business rules | — |
+| Release applicability | P0 / P1 |
+| External dependencies | Beta workload confirmation (OI-043) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PERF-006 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Pilot capacity targets: 10 stores, 5,000 SKUs, 200 concurrent users, 20 checkouts per minute. Provisional beta targets: 200 stores, 100,000 SKUs, 1,000 concurrent users. Historical query performance evaluated with up to one million synthetic orders; final workload confirmed before beta. These are capacity test targets, not adoption forecasts. Zero system-caused overselling, duplicate orders and cross-store leakage remain mandatory.
+
+### RD-D03 — Architecture direction
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E5.5 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | NFR-SCAL-005 |
+| Affected business rules | — |
+| Release applicability | All |
+| External dependencies | Architecture task |
+| Superseded wording | — |
+| Verification method | Requirement acceptance conditions |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Preliminary direction: Java 21, Spring Boot, modular monolith with clear business module boundaries, PostgreSQL, React and TypeScript, Telegram Bot and Mini App integration, S3-compatible object storage, Redis where justified. No microservices without documented need and approval. Detailed architecture and versions belong to a later task.
+
+### RD-D04 — Multi-tenancy
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B15, E3.5 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | BREQ-028, FR-AUTH-012, NFR-SEC-003, NFR-SEC-016, NFR-SEC-017 |
+| Affected business rules | BR-B006 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-SEC-001, PAC-SEC-003, PAC-SEC-004; scenarios E2E-006, E2E-035, E2E-037, E2E-049 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Shared PostgreSQL database and shared schema with strict store-level isolation; tenant-aware authorization, queries, constraints and automated isolation tests. Isolation extends to cache, file storage, background jobs, exports, notifications, Telegram callbacks and administrative access. PostgreSQL Row-Level Security is evaluated as defense in depth during architecture.
+
+### RD-D05 — Availability
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.7 |
+| Affected open decisions | — |
+| Affected open issues | OI-012 |
+| Affected requirements | NFR-AVAIL-001, NFR-AVAIL-002 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-OPS-001 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Monthly availability target 99.5%. Planned downtime counts toward the target. Planned maintenance notice at least 48 hours; emergency security maintenance may require exceptions. Internal service-level objective, not a contractual SLA.
+
+### RD-D06 — Backup and recovery
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E5.4 |
+| Affected open decisions | OD-020 |
+| Affected open issues | — |
+| Affected requirements | IR-OPS-004, NFR-BDR-001, NFR-BDR-002, NFR-BDR-003, NFR-BDR-006 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Backup restoration verification (OI-039) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-OPS-003; scenarios E2E-057 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Daily full backups; hourly incremental backups or equivalent; 30-day retention; RPO at most 1 hour; RTO at most 4 hours; encryption; separate backup location; database and essential file coverage; restore testing before the pilot and monthly thereafter. After recovery, outstanding payments, orders, inventory and notification events are reconciled before normal processing resumes.
+
+### RD-D07 — Notification reliability
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D5.5, D5.3 |
+| Affected open decisions | OD-018 |
+| Affected open issues | OI-007 |
+| Affected requirements | FR-NOTIF-015, FR-NOTIF-016, FR-NOTIF-023, IR-TG-007, NFR-REL-004, NFR-SEC-009 |
+| Affected business rules | BR-D016, BR-D017 |
+| Release applicability | P0 |
+| External dependencies | Telegram messaging permissions (OI-007) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-NOTIF-003, PAC-NOTIF-004, PAC-NOTIF-006, PAC-NOTIF-007; scenarios E2E-041, E2E-053 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Durable notification processing; transactional outbox or equivalent; automatic retry with controlled backoff; failure logs; dashboard fallback; authorized callback handling; duplicate business action prevention. Target: at least 99% of eligible notifications successfully submitted to the provider within five minutes. Provider acceptance is distinct from delivery or read status.
+
+### RD-D08 — Rate limiting
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E2.5 |
+| Affected open decisions | — |
+| Affected open issues | OI-015 |
+| Affected requirements | FR-AUTH-018, NFR-SEC-010 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Exact security configuration (OI-036) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-AUTH-008, PAC-SEC-006; scenarios E2E-047 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Configurable layered abuse protection. Provisional thresholds: failed logins 5 per 15 minutes; password reset requests 3 per hour per account; public catalog 120 per minute per IP; authenticated API 120 per minute per user; checkout attempts 5 per minute per customer; verification codes 3 per 15 minutes; file uploads 10 per minute per user. Validated during architecture and testing, considering shared mobile IPs, credential stuffing, account enumeration and denial-of-service risk.
+
+### RD-D09 — Accessibility
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.5 |
+| Affected open decisions | OD-019 |
+| Affected open issues | — |
+| Affected requirements | FR-LOC-008, NFR-USE-002, NFR-USE-004 |
+| Affected business rules | — |
+| Release applicability | P0 design / P1 verification |
+| External dependencies | Accessibility verification (Gate 3) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-LOC-004, PAC-LOC-005 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Target WCAG 2.1 Level AA for core workflows; design for accessibility in P0 and verify formally before beta. Includes readable contrast, keyboard navigation, visible focus, semantic elements, accessible form errors, meaningful alternative text, readable Khmer typography, 44 by 44 CSS pixel touch target design goal, and status indicators not relying on color alone. No compliance claim without verification.
+
+### RD-D10 — Compatibility
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B2, A9 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-LOC-009, NFR-USE-002, NFR-USE-006 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Supported client version matrix (OI-037) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-LOC-005 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Mobile-first customer Mini App; responsive seller and administrator dashboards. Test Telegram Android, iOS and Desktop, and Chrome, Safari, Edge and Firefox. Exact versions defined in architecture and testing. Mobile viewport target 360 CSS pixels and above, evaluating reflow at narrower widths.
+
+### RD-D11 — Deployment environments
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E5.4 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | IR-OPS-006, IR-OPS-007, NFR-MAINT-007, NFR-MAINT-008 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Hosting provider (OI-034) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-OPS-004; scenarios E2E-058 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Separate local development, staging and production; Docker-based environments; GitHub Actions direction; separate credentials, databases, object storage and Telegram bot configurations; release validation, explicit production approval and rollback procedures; no production customer data in development without approved sanitization. Kubernetes deferred.
+
+### RD-D12 — Monitoring
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.7 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | IR-OPS-002, NFR-OBS-001, NFR-OBS-007, NFR-OBS-008 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Monitoring provider (OI-035) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-OPS-002, PAC-SEC-007 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P0: structured logs, correlation IDs, health endpoints, application and infrastructure metrics, error tracking, critical incident alerts, database monitoring, inventory consistency monitoring, payment reconciliation monitoring, notification backlog monitoring, backup failure monitoring. Passwords, tokens, payment evidence and unnecessary personal information are never logged.
+
+### RD-D13 — Email strategy
+
+| Field | Value |
+|---|---|
+| Checkpoint | D |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | D5.5, B1 |
+| Affected open decisions | OD-021 |
+| Affected open issues | OI-018 |
+| Affected requirements | BREQ-001, FR-AUTH-002, FR-AUTH-009, FR-AUTH-019, IR-OPS-001, IR-VER-002 |
+| Affected business rules | — |
+| Release applicability | P0 / P1 |
+| External dependencies | Email provider (OI-031) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-AUTH-007, PAC-PAY-018; scenarios E2E-001, E2E-046 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P0: recovery email verification, password reset, critical account security notifications. P1: seller verification decision copies. Routine order emails deferred; marketing emails outside the MVP. Telegram remains the primary business notification channel. Email is not a seller login method.
+
+## 7. Checkpoint E — Commercial governance, privacy and release readiness
+
+### RD-E01 — Commercial model
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | A8, E1.1, E1.2, E1.3, E1.4, E1.5 |
+| Affected open decisions | — |
+| Affected open issues | OI-027 |
+| Affected requirements | BREQ-029, DR-029, FR-PLAN-002, FR-PLAN-007 |
+| Affected business rules | BR-E001, BR-E002 |
+| Release applicability | P0 / P1 / P2 |
+| External dependencies | Future subscription pricing (OI-045) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PLAN-001 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Free private pilot and early adoption; no initial transaction commission; permanent basic free plan; P1 feature entitlement architecture; P2 subscription pricing and billing; future monthly and annual subscriptions. No subscription prices are invented or finalized.
+
+### RD-E02 — Platform limits
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E2.1, E2.2, E2.3, E2.4 |
+| Affected open decisions | OD-005 |
+| Affected open issues | OI-027 |
+| Affected requirements | BREQ-029, DR-029, FR-ADMIN-008, FR-ADMIN-017, FR-CAT-007, FR-STORE-002 |
+| Affected business rules | BR-E003, BR-E004, BR-E005 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ADMIN-008, PAC-CAT-002, PAC-PLAN-002, PAC-STORE-001; scenarios E2E-008, E2E-064 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Configurable defaults: 3 stores per seller; 500 products per store; 100 variants per product; 10 images per product; no commercial monthly order quota during the pilot. Audited administrator exceptions; non-destructive enforcement: reducing limits never deletes existing resources or prevents resolution of outstanding orders.
+
+### RD-E03 — Discounts
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C3.4 |
+| Affected open decisions | — |
+| Affected open issues | OI-020 |
+| Affected requirements | BREQ-011, FR-PRICE-009 |
+| Affected business rules | BR-C008 |
+| Release applicability | P1 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PRICE-004; scenarios E2E-073 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P1: percentage discounts, fixed-amount discounts, manual sale activation. P2 or later: scheduled promotions, coupon codes, stacked discounts, buy-one-get-one, loyalty points. Discounts are validated and historical order price snapshots preserved.
+
+### RD-E04 — Financial analytics
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E3.1 |
+| Affected open decisions | OD-013 |
+| Affected open issues | — |
+| Affected requirements | BREQ-025, FR-ANLY-001, FR-ANLY-005 |
+| Affected business rules | BR-E010 |
+| Release applicability | P1 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ANLY-001, PAC-ANLY-002, PAC-ANLY-003; scenarios E2E-074, E2E-075 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Completed orders count as sales. Gross sales: completed merchandise sales after discounts, before refunds. Net sales: gross sales minus recorded merchandise refunds. Estimated gross profit: net sales minus adjusted cost of goods sold. Average order value: gross sales divided by completed orders. Delivery fees and other charges tracked separately. Refunds reflected in the period recorded. Missing cost data never treated as zero. Analytics are operational estimates, not accounting or tax statements.
+
+### RD-E05 — Multi-store analytics
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E3.1, B5 |
+| Affected open decisions | OD-014 |
+| Affected open issues | — |
+| Affected requirements | BREQ-025, FR-ANLY-007 |
+| Affected business rules | — |
+| Release applicability | P1 (combined P2) |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ANLY-004; scenarios E2E-008 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P1 per-store analytics with switching between owned stores. Combined multi-store reporting deferred to P2 or later. Different currencies are never aggregated without an approved conversion policy.
+
+### RD-E06 — Customer privacy
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | B15, E3.2, E3.5 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | BREQ-028, FR-ADMIN-004, FR-ADMIN-011, FR-ADMIN-016, FR-AUTH-012, FR-CUST-003, NFR-PRIV-002 |
+| Affected business rules | BR-E007 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ADMIN-007, PAC-SEC-001, PAC-SEC-002, PAC-SEC-003, PAC-SEC-005; scenarios E2E-006, E2E-035, E2E-037, E2E-051 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** One platform customer identity with store-isolated customer records; data minimization; necessary business-purpose access; store-level authorization; no unauthorized resale or sharing; audited administrative access; protection of personal information. Sellers cannot access another store's customer records or platform-wide purchase history.
+
+### RD-E07 — Data retention
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E3.4, D1.7 |
+| Affected open decisions | — |
+| Affected open issues | OI-008 |
+| Affected requirements | BREQ-028, DR-036, FR-GOV-003, FR-GOV-004, FR-GOV-008, NFR-PRIV-004, NFR-PRIV-005 |
+| Affected business rules | BR-E009 |
+| Release applicability | P0 |
+| External dependencies | Legal retention review (OI-008) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-GOV-002, PAC-GOV-003; scenarios E2E-066 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Configurable retention, deletion, anonymization and legal holds. Provisional proposals: abandoned carts 90 days inactivity; application logs 30 days; notification delivery logs 90 days; security and audit records 12 months; backups 30 days; payment evidence minimum necessary legally reviewed period; order and financial records legally required period. Not final legal periods; resolved before real paid orders. Account deletion never erases records required for unresolved transactions, refunds, disputes or legal obligations.
+
+### RD-E08 — Business exports
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E3.3 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-DATA-008, FR-DATA-010, FR-DATA-012, FR-DATA-016, FR-DATA-017, NFR-PRIV-006 |
+| Affected business rules | BR-E008 |
+| Release applicability | P1 (customer export conditional) |
+| External dependencies | Customer export privacy review (OI-042) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-DATA-005, PAC-DATA-006; scenarios E2E-036, E2E-076 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** P1 authorized CSV and Excel exports: product catalog, inventory balances, inventory movements, order history, sales reports, payment and refund records. Customer directory export conditional on privacy and legal review. Tenant isolation, authorization, audit logging and spreadsheet formula injection protection required.
+
+### RD-E09 — Product moderation
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | C3.7 |
+| Affected open decisions | — |
+| Affected open issues | OI-011 |
+| Affected requirements | BREQ-027, DR-008, FR-ADMIN-006, FR-ADMIN-018, FR-CAT-017 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Prohibited-products legal review (OI-011) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ADMIN-005; scenarios E2E-065 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Pilot scope is ordinary retail products; illegal, prohibited, regulated and high-risk categories are excluded. Requires a legally reviewed prohibited-products policy, listing removal, seller restrictions, complaint investigation, recorded moderation reasons and audit history. A preliminary list is not presented as legally exhaustive.
+
+### RD-E10 — Support
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.4, D4.7 |
+| Affected open decisions | — |
+| Affected open issues | OI-013 |
+| Affected requirements | BREQ-027, FR-ADMIN-007, FR-RET-017 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Support staffing feasibility (OI-041) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-ADMIN-006, PAC-RET-010; scenarios E2E-065 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Telegram-first support with recorded complaint cases and escalation. Provisional acknowledgment targets: critical within 1 hour during monitored hours; high within 4 business hours; normal within 1 business day; low within 3 business days. Proposed hours Monday–Saturday 08:00–18:00 Cambodia time; automated critical incident alerts outside monitored hours. Acknowledgment targets, not resolution guarantees; staffing feasibility validated before launch.
+
+### RD-E11 — Legal readiness
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.1 |
+| Affected open decisions | — |
+| Affected open issues | OI-019, OI-021 |
+| Affected requirements | BREQ-031, FR-GOV-007, FR-RET-008 |
+| Affected business rules | — |
+| Release applicability | P0 gate |
+| External dependencies | Legal review (OI-019, OI-021, OI-032) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-GOV-004, PAC-RET-005 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Mandatory applicable legal and regulatory review before real paid orders, tracking terms of service, seller agreement, privacy policy, prohibited-products policy, cancellation/return/refund standards, seller and product disclosures, retention and deletion, Cambodian e-commerce registration and licensing, tax and invoice obligations, payment integration and regulatory obligations, third-party software licensing. No legal compliance is claimed and no legal advice, approvals or authorizations are fabricated.
+
+### RD-E12 — Pilot strategy
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.2, E4.3 |
+| Affected open decisions | — |
+| Affected open issues | OI-012 |
+| Affected requirements | BREQ-032 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Requirement acceptance conditions |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Four-week private pilot; ten initial sellers; direct recruitment; baseline measurement before the pilot; controlled onboarding; real usage only after commercial safety gate approval; continuous monitoring; seller interviews; end-of-pilot evaluation; controlled expansion or extension. Suggested distribution (planning assumption only): 3 fashion, 2 beauty, 2 electronics, 2 household, 1 general retailer.
+
+### RD-E13 — Success metrics
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.7 |
+| Affected open decisions | OD-013 |
+| Affected open issues | OI-012 |
+| Affected requirements | BREQ-032, FR-GOV-005, FR-GOV-006 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-GOV-005 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** All 12 KPI targets and the primary metric retained. Measurement windows: onboarding per session; activation within 7 days of approval; active sellers weekly; successful orders over the entire pilot; repetitive messages baseline versus pilot; reliability and security continuously; availability monthly; satisfaction at end of pilot. Denominators, data sources, eligibility, exclusions and responsibilities defined; no measurements fabricated.
+
+### RD-E14 — Release gates
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | E4.1, E4.6 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | BREQ-031, FR-GOV-007, FR-GOV-009 |
+| Affected business rules | — |
+| Release applicability | All |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-GOV-004 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Documented evidence and explicit product owner approval are required for P0 private pilot, P1 public beta and commercial launch. Commercial launch does not require every P2 feature. No unresolved critical security, financial integrity or tenant isolation defect is accepted for real transactions.
+
+### RD-E15 — External integrations
+
+| Field | Value |
+|---|---|
+| Checkpoint | E |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-003 §5 (2026-12-17) |
+| Original business decisions | A9, A10, D2.3, D3.3 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-PAY-025, IR-FILE-001, IR-FILE-002, IR-MAP-001, IR-OPS-002, IR-OPS-005, IR-OPS-006, IR-PAY-003 |
+| Affected business rules | — |
+| Release applicability | P0 / P1 / P2 |
+| External dependencies | All provider selections (OI-031 to OI-035, OI-044) |
+| Superseded wording | — |
+| Verification method | Requirement acceptance conditions |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Official Telegram Bot and Mini App APIs; manual KHQR verification initially; automated Bakong verification P2 and conditional on approved access; phone verification, email and hosting providers evaluated in architecture; S3-compatible object storage; reliable exchange-rate source before the conditional P1 feature; optional map pin with provider evaluation; cost-effective monitoring. Provider-independent interfaces preferred. No provider commitments, credentials, production access or contracts are assumed.
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-17 | TASK-003 | Initial register of 60 review decisions. |

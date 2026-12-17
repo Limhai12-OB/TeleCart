@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-009 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-16 |
 | Related documents | [Product Scope](PRODUCT_SCOPE.md), [Success Metrics](SUCCESS_METRICS.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [Project Status](../PROJECT_STATUS.md) |
@@ -102,6 +102,8 @@ P2 items are listed in [Product Scope §7](PRODUCT_SCOPE.md#7-p2--future-release
 
 ## 6. Pilot readiness criteria
 
+> **TASK-003:** gate criteria are now defined in [Release Readiness Criteria](../01-requirements/RELEASE_READINESS_CRITERIA.md) (Gates 1 to 4, RD-E14), which governs where it differs from this section. The private pilot is planned for four weeks with ten sellers (RD-E12); restore testing is required before the pilot and monthly thereafter (RD-D06).
+
 The private pilot with real paid orders may start only when all of the following are verified:
 
 1. All P0 capabilities pass their acceptance criteria.
@@ -148,3 +150,10 @@ The private pilot with real paid orders may start only when all of the following
 | Hosting and storage providers | Foundation |
 | Qualified legal review | Safety gate, beta, commercial launch |
 | Pilot sellers recruited | Pilot |
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial document. |
+| 1.1.0 | 2026-12-17 | TASK-003 | Gates referenced to Release Readiness Criteria (RD-E14); pilot length and restore cadence (RD-E12, RD-D06). |

@@ -1,0 +1,79 @@
+# TeleCart — Cancellation, returns and refunds workflow
+
+| Attribute | Value |
+|---|---|
+| Document ID | WF-09 |
+| Version | 1.0.0 |
+| Status | Draft — Pending Product Owner Review |
+| Last updated | 2026-12-17 |
+| Purpose | Handle cancellations, returns, refund obligations and complaint escalation safely. |
+| Scope | Release applicability: P0 (dedicated interfaces P1) |
+| Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
+| Source references | Requirement references below; RD decisions via the [Decision Register](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md) |
+
+---
+
+## 1. Definition
+
+| Field | Value |
+|---|---|
+| Workflow ID | WF-09 |
+| Name | Cancellation, returns and refunds |
+| Actors | Customer; store owner; administrator; system |
+| Trigger | Customer cancels or requests cancellation or return, or an order ends with a received payment. |
+| Preconditions | Order exists. |
+| Decision points | Before or after confirmation? Before or after handover? Item sellable? Refund within limit? |
+| Business rules | BR-C006, BR-C012, BR-D013, BR-D014, BR-D021, BR-D022 |
+| Required data | DR-023, DR-024, DR-025, DR-030 |
+| State transitions | SM-08, SM-09, SM-10 |
+| Authorization boundaries | Customer for own orders; owner for own store; administrators for complaints. |
+| Tenant boundaries | Store-scoped. |
+| Notifications | Request submitted, decided, refund status changes. |
+| Audit events | Decisions, inspections, refunds. |
+| Postconditions | Requests resolved; refund obligations tracked to Closed. |
+| Release applicability | P0 (dedicated interfaces P1) |
+| Requirement references | FR-RET-001 to FR-RET-020, FR-INV-021, FR-INV-024, FR-ADMIN-007 |
+
+## 2. Diagram
+
+```mermaid
+flowchart TD
+    A{Order stage} -- Pending confirmation --> B[Customer cancels: release]
+    A -- Confirmed, before handover --> C[Cancellation request]
+    C --> D{Seller decision}
+    D -- Approve --> E[Cancel, release, refund if paid]
+    D -- Decline --> F[Order continues]
+    A -- After handover --> G[Return request]
+    G --> H{Seller decision}
+    H -- Approve --> I[Receive and inspect]
+    I --> J[Restock sellable / record non-sellable]
+    J --> K[Refund obligation]
+    H -- Decline --> L[Complaint escalation possible]
+```
+
+## 3. Main flow
+
+1. Before confirmation: customer cancels directly; reservations released (FR-RET-001).
+2. After confirmation and before handover: customer submits a cancellation request; seller approves or declines with reason (FR-RET-002, FR-RET-003).
+3. Approval cancels the order, releases reservations and creates a refund obligation if paid (FR-RET-004, FR-RET-005).
+4. After delivery or collection: customer requests a return under the store policy (FR-RET-007 to FR-RET-009).
+5. Seller reviews, receives goods, inspects each item, restocks sellable items (FR-RET-010, FR-RET-011, FR-INV-021).
+6. Refund obligation tracked until Closed (WF-07.14, WF-07.15).
+
+## 4. Alternative flows
+
+- A1 — Automatic cancellation by expiry before confirmation (FR-ORDER-008).
+- A2 — Non-sellable returned items recorded without restock (FR-INV-024).
+- A3 — Complaint escalation by customer or seller (FR-RET-017, FR-ADMIN-007).
+
+## 5. Exception flows
+
+- E1 — Cancellation after dispatch or collection: refused; customer directed to failed-delivery, return or complaint process (FR-RET-006).
+- E2 — Refund larger than received amount: refused (FR-RET-013).
+- E3 — Duplicate refund recording: refused (FR-RET-014).
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |

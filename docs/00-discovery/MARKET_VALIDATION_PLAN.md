@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-005 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-16 |
 | Related documents | [Target Market](TARGET_MARKET.md), [Success Metrics](SUCCESS_METRICS.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md), [MVP Roadmap](MVP_ROADMAP.md) |
@@ -115,6 +115,8 @@ Pilot terms and any participation agreement require legal review before real ord
 | Check-ins | Week 1, week 4, week 8 structured feedback; ad-hoc support throughout |
 | Success evaluation | Against [Success Metrics](SUCCESS_METRICS.md) |
 
+> **TASK-003 (RD-E12):** four-week private pilot with ten directly recruited sellers; baseline measured before the pilot; real usage only after commercial safety gate approval. Suggested distribution (planning assumption, not an eligibility rule): 3 fashion, 2 beauty, 2 electronics, 2 household, 1 general retailer.
+
 ## 7. Baseline measurements
 
 Recorded **before** each seller starts using TeleCart, to compare with pilot results:
@@ -186,3 +188,10 @@ All proposals below require product owner approval:
 6. Legal review items required for beta are complete.
 7. Support model can handle the planned beta size.
 8. Product owner approves the beta readiness review ([MVP Roadmap](MVP_ROADMAP.md#7-public-beta-readiness-criteria)).
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial document. |
+| 1.1.0 | 2026-12-17 | TASK-003 | Pilot strategy confirmed by RD-E12. |

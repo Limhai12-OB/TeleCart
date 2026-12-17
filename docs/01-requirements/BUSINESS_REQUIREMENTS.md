@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | BRD-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | State the business requirements that the TeleCart MVP must satisfy and how business success will be judged. |
@@ -79,31 +79,31 @@ Objective text is quoted from the Product Vision. The objective themes requested
 
 All business requirements are classified **Derived**: each restates confirmed decisions at business level. Their detailed behavior is in the referenced functional requirements.
 
-### BREQ-001 — Seller self-registration and sign-in
+### BREQ-001 — Seller self-registration and secure sign-in
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-01 | BO-002 | A6, B1, A9 | BR-B002 | OI-018, OD-001 |
+| P0 | Derived | BCAP-01 | BO-002 | A6, B1, RD-B01, RD-D13 | BR-B002 | OI-036 |
 
 - **Business need:** Sellers must be able to join without assistance.
-- **Description:** Sellers can register and sign in using Telegram or email, link both identities and recover access.
+- **Description:** Sellers register and sign in with a unique username and password, verify a recovery email for password reset and security notices, and manage their sessions securely.
 - **Business value:** Low-friction onboarding at pilot scale.
 - **Stakeholders:** Store owners, platform administrators
 - **Success measure:** Onboarding time < 10 minutes (KPI-002)
-- **Realized by:** 8 functional requirements (FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, FR-AUTH-004, FR-AUTH-006, FR-AUTH-007, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 10 functional requirements (FR-AUTH-001, FR-AUTH-002, FR-AUTH-003, FR-AUTH-004, FR-AUTH-006, FR-AUTH-007, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-002 — Seller verification before selling
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-01 | BO-007 | A6, B3, B4, B9 | BR-B001, BR-B002, BR-B011, BR-B014 | OI-004 |
+| P0 | Derived | BCAP-01 | BO-007 | A6, B3, B4, B9, RD-B05 | BR-B001, BR-B002, BR-B011, BR-B014 | OI-004 |
 
 - **Business need:** Customers and the platform need a basic trust gate before a store sells.
 - **Description:** Sellers verify phone and Telegram account; administrators review manually; unverified sellers can prepare but not sell. Verification is not proof of legal identity.
 - **Business value:** Reduces fraud exposure without heavy KYC.
 - **Stakeholders:** Store owners, platform administrators, customers
 - **Success measure:** 100% of published stores belong to approved sellers
-- **Realized by:** 9 functional requirements (FR-ONB-001, FR-ONB-002, FR-ONB-003, FR-ONB-004, FR-ONB-005, FR-ONB-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 10 functional requirements (FR-ONB-001, FR-ONB-002, FR-ONB-003, FR-ONB-004, FR-ONB-005, FR-ONB-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-003 — Multiple stores with single ownership
 
@@ -122,27 +122,27 @@ All business requirements are classified **Derived**: each restates confirmed de
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-02 | BO-002 | B8, B9, E2.6 | BR-B003, BR-E006 | OI-024 |
+| P0 | Derived | BCAP-02 | BO-002 | B8, B9, E2.6, RD-B08, RD-C02 | BR-B003, BR-E006 | OI-019 |
 
 - **Business need:** Sellers need a recognizable store customers can open from a link.
 - **Description:** Stores have branding, contact details and a unique Telegram storefront link, and can be published once verified and set up.
 - **Business value:** Professional presence that replaces chat catalogs.
 - **Stakeholders:** Store owners, customers
 - **Success measure:** Seller activation ≥ 70% (KPI-003)
-- **Realized by:** 11 functional requirements (FR-SHOP-002, FR-STORE-003, FR-STORE-004, FR-STORE-005, FR-STORE-006, FR-STORE-007, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 12 functional requirements (FR-SHOP-002, FR-STORE-003, FR-STORE-004, FR-STORE-005, FR-STORE-006, FR-STORE-007, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-005 — Store lifecycle control
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 (transfer P1) | Derived | BCAP-02 | BO-007 | B12, B13 | BR-B008, BR-B009, BR-B012, BR-B013 | OI-005, OI-016 |
+| P0 (transfer P1) | Derived | BCAP-02 | BO-007 | B12, B13, RD-B06, RD-B07, RD-B09 | BR-B008, BR-B009, BR-B012, BR-B013 | OI-005 |
 
 - **Business need:** Sellers and administrators must be able to stop a store from selling, and stores may change hands.
-- **Description:** Sellers pause, resume and close stores; administrators suspend; ownership transfers need identity verification and approval.
+- **Description:** Stores move through Draft, Published, Paused, Suspended, Closing and Closed; sellers can be restricted or locked down; closure requires resolution of all obligations; ownership transfer (P1) needs verification of both parties and administrator approval.
 - **Business value:** Seller control and platform enforcement.
 - **Stakeholders:** Store owners, platform administrators
 - **Success measure:** Suspended/paused stores accept 0 new orders
-- **Realized by:** 9 functional requirements (FR-ADMIN-005, FR-ADMIN-014, FR-SHOP-013, FR-SHOP-014, FR-STORE-012, FR-STORE-013, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 10 functional requirements (FR-ADMIN-005, FR-ADMIN-014, FR-SHOP-013, FR-SHOP-014, FR-STORE-012, FR-STORE-013, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-006 — Structured bilingual catalog
 
@@ -155,20 +155,20 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Answers product questions without chat.
 - **Stakeholders:** Store owners, customers
 - **Success measure:** Repetitive messages reduced ≥ 50% (KPI-006)
-- **Realized by:** 14 functional requirements (FR-CAT-001, FR-CAT-002, FR-CAT-003, FR-CAT-004, FR-CAT-005, FR-CAT-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 15 functional requirements (FR-CAT-001, FR-CAT-002, FR-CAT-003, FR-CAT-004, FR-CAT-005, FR-CAT-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-007 — Accurate SKU-level inventory
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-04 | BO-004 | C2.1, C2.2, C2.3, C2.4, C2.9 | BR-C003, BR-C004, BR-C005, BR-C011, BR-C015, BR-C016, BR-C017 | OI-023 |
+| P0 | Derived | BCAP-04 | BO-004 | C2.1, C2.2, C2.3, C2.4, C2.9, RD-A04, RD-A06, RD-A07 | BR-C003, BR-C004, BR-C005, BR-C011, BR-C015, BR-C016, BR-C017 | OI-023 |
 
 - **Business need:** Overselling disappoints customers and damages trust.
 - **Description:** Inventory per SKU with reservation at order submission and deduction at dispatch or collection; auditable movement history.
 - **Business value:** Reliable availability information.
 - **Stakeholders:** Store owners, customers
 - **Success measure:** Overselling from system errors = 0 (KPI-009)
-- **Realized by:** 17 functional requirements (FR-CART-006, FR-CAT-008, FR-CAT-009, FR-INV-001, FR-INV-002, FR-INV-003, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 18 functional requirements (FR-CART-006, FR-CAT-008, FR-CAT-009, FR-INV-001, FR-INV-002, FR-INV-003, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-008 — Inventory visibility and alerts
 
@@ -207,13 +207,13 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Faster setup; data portability.
 - **Stakeholders:** Store owners
 - **Success measure:** 500-product import validated in ≤ 60 s (proposed, NFR-PERF-009)
-- **Realized by:** 17 functional requirements (FR-ANLY-008, FR-DATA-001, FR-DATA-002, FR-DATA-003, FR-DATA-004, FR-DATA-005, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 19 functional requirements (FR-ANLY-008, FR-DATA-001, FR-DATA-002, FR-DATA-003, FR-DATA-004, FR-DATA-005, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-011 — Store-currency pricing and discounts
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 (discounts, cost prices P1) | Derived | BCAP-03 | BO-004 | C3.1, C3.2, C3.3, C3.4 | BR-C008, BR-C010, BR-E011 | OI-006, OI-020 |
+| P0 (discounts, cost prices P1) | Derived | BCAP-03 | BO-004 | C3.1, C3.2, C3.3, C3.4, RD-C04, RD-C05, RD-E03 | BR-C008, BR-C010, BR-E011 | OI-030 |
 
 - **Business need:** Sellers price in USD or KHR and run discounts and sale prices.
 - **Description:** Base and variant prices in one primary currency; optional converted display; basic discounts; private cost prices; price snapshots.
@@ -226,14 +226,14 @@ All business requirements are classified **Derived**: each restates confirmed de
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-05 | BO-001 | B2, B9, E4.5 | BR-C014 | IR-TG-001 |
+| P0 | Derived | BCAP-05 | BO-001 | B2, B9, E4.5, RD-B02, RD-C06 | BR-C014 | IR-TG-001 |
 
 - **Business need:** Customers should shop without installing another app.
 - **Description:** A Mini App storefront with browsing, search, product details, variants, availability and bilingual interface.
 - **Business value:** Better purchasing experience; fewer questions.
 - **Stakeholders:** Customers, store owners
 - **Success measure:** Successful pilot orders = 100 (KPI-004)
-- **Realized by:** 19 functional requirements (FR-AUTH-005, FR-AUTH-006, FR-LOC-009, FR-SHOP-001, FR-SHOP-002, FR-SHOP-003, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 21 functional requirements (FR-AUTH-005, FR-AUTH-006, FR-LOC-009, FR-SHOP-001, FR-SHOP-002, FR-SHOP-003, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-013 — Persistent store carts
 
@@ -272,7 +272,7 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Reliable order management.
 - **Stakeholders:** Store owners, customers
 - **Success measure:** Weekly active sellers ≥ 60% (KPI-005)
-- **Realized by:** 14 functional requirements (FR-ORDER-001, FR-ORDER-002, FR-ORDER-003, FR-ORDER-004, FR-ORDER-005, FR-ORDER-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 15 functional requirements (FR-ORDER-001, FR-ORDER-002, FR-ORDER-003, FR-ORDER-004, FR-ORDER-005, FR-ORDER-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-016 — Order history, tracking and reorder
 
@@ -298,26 +298,26 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Seller trust; limited regulatory exposure.
 - **Stakeholders:** Store owners, customers
 - **Success measure:** 0 functions that move or hold funds
-- **Realized by:** 14 functional requirements (FR-CHK-007, FR-PAY-001, FR-PAY-002, FR-PAY-003, FR-PAY-004, FR-PAY-005, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 15 functional requirements (FR-CHK-007, FR-PAY-001, FR-PAY-002, FR-PAY-003, FR-PAY-004, FR-PAY-005, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-018 — Manual payment verification and reconciliation
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-08 | BO-004 | D2.3, D2.5, D2.6 | BR-D007, BR-D008, BR-D009, BR-D010, BR-D019 | OI-003 |
+| P0 | Derived | BCAP-08 | BO-004 | D2.3, D2.5, D2.6, RD-A02, RD-B04 | BR-D007, BR-D008, BR-D009, BR-D010, BR-D019 | — |
 
 - **Business need:** Screenshots can be fake; payments can be late, wrong or duplicated.
 - **Description:** Sellers verify actual receipt against a checklist; evidence is never proof; expiry leads to reconciliation, not assumed non-payment; duplicate references flagged.
 - **Business value:** Prevents fraud and lost money.
 - **Stakeholders:** Store owners, customers
 - **Success measure:** 100% of dispatched online orders have a verified payment
-- **Realized by:** 13 functional requirements (FR-INV-007, FR-PAY-007, FR-PAY-009, FR-PAY-010, FR-PAY-011, FR-PAY-012, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 17 functional requirements (FR-INV-007, FR-ORDER-018, FR-PAY-007, FR-PAY-009, FR-PAY-010, FR-PAY-011, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-019 — Order summaries and receipts
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 / P1 | Derived | BCAP-08 | BO-001 | D2.7 | — | RISK-035 |
+| P0 / P1 | Derived | BCAP-08 | BO-001 | D2.7, RD-A09 | — | OI-032 |
 
 - **Business need:** Customers need records of what they ordered and paid.
 - **Description:** Digital order summaries (P0, proposed release) and verified payment receipts (P1), not labeled as tax invoices.
@@ -330,14 +330,14 @@ All business requirements are classified **Derived**: each restates confirmed de
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-09 | BO-004 | A7, D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7 | BR-D007, BR-C016 | OI-009 |
+| P0 | Derived | BCAP-09 | BO-004 | A7, D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, RD-A03, RD-A05 | BR-D007, BR-C016 | — |
 
 - **Business need:** Sellers already arrange delivery and pickup.
 - **Description:** Delivery zones and fees, one pickup location, estimates, manual statuses; online payment verified before dispatch or collection.
 - **Business value:** Fits existing practice; transparent fulfillment.
 - **Stakeholders:** Store owners, customers
 - **Success measure:** 0 online-payment orders dispatched or collected unverified
-- **Realized by:** 20 functional requirements (FR-CHK-003, FR-CHK-004, FR-CHK-005, FR-CHK-006, FR-FUL-001, FR-FUL-002, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 23 functional requirements (FR-CHK-003, FR-CHK-004, FR-CHK-005, FR-CHK-006, FR-FUL-001, FR-FUL-002, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-021 — Cancellation handling
 
@@ -356,14 +356,14 @@ All business requirements are classified **Derived**: each restates confirmed de
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 (safety gate; interfaces P1) | Derived | BCAP-11 | BO-007 | D4.3, D4.4, D4.5, D4.6 | BR-C012, BR-D013, BR-D014 | OI-021 |
+| P0 (safety gate; interfaces P1) | Derived | BCAP-11 | BO-007 | D4.3, D4.4, D4.5, D4.6, RD-A10 | BR-C012, BR-D013, BR-D014 | OI-017, OI-021 |
 
 - **Business need:** Customers need recourse; refunds happen outside TeleCart.
 - **Description:** Return requests under seller policy, inspection before restock, refund records capped at amount received.
 - **Business value:** Commercial safety; accountability.
 - **Stakeholders:** Customers, store owners
 - **Success measure:** Refund records never exceed received amounts
-- **Realized by:** 12 functional requirements (FR-INV-021, FR-RET-005, FR-RET-007, FR-RET-008, FR-RET-009, FR-RET-010, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 15 functional requirements (FR-INV-021, FR-INV-024, FR-RET-005, FR-RET-007, FR-RET-008, FR-RET-009, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-023 — Support and complaints
 
@@ -389,13 +389,13 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Faster order handling.
 - **Stakeholders:** Store owners, customers
 - **Success measure:** Notification delivery ≥ 99% within 5 minutes (proposed, NFR-REL-004)
-- **Realized by:** 25 functional requirements (FR-INV-015, FR-NOTIF-001, FR-NOTIF-002, FR-NOTIF-003, FR-NOTIF-004, FR-NOTIF-005, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 26 functional requirements (FR-INV-015, FR-NOTIF-001, FR-NOTIF-002, FR-NOTIF-003, FR-NOTIF-004, FR-NOTIF-005, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-025 — Seller analytics
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | BCAP-13 | BO-005 | E3.1 | BR-E010 | OD-013 |
+| P1 | Derived | BCAP-13 | BO-005 | E3.1, RD-E04, RD-E05 | BR-E010 | — |
 
 - **Business need:** Sellers lack a view of their business.
 - **Description:** Sales, order, product, inventory and estimated gross profit analytics per store with date filters and export.
@@ -421,40 +421,40 @@ All business requirements are classified **Derived**: each restates confirmed de
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-15 | BO-007 | B4, B13, C3.7 | BR-B008, BR-B011 | OI-011, OI-013 |
+| P0 | Derived | BCAP-15 | BO-007 | B4, B13, C3.7, RD-B10, RD-E09, RD-E10 | BR-B008, BR-B011 | OI-011, OI-041 |
 
 - **Business need:** The platform must verify sellers, enforce policies and support users.
 - **Description:** Verification review, seller and store administration, suspension, prohibited product enforcement, complaints, configuration, controlled data access.
 - **Business value:** Trust and safety.
 - **Stakeholders:** Platform administrators
 - **Success measure:** Verification queue and complaint metrics visible
-- **Realized by:** 16 functional requirements (FR-ADMIN-001, FR-ADMIN-002, FR-ADMIN-003, FR-ADMIN-004, FR-ADMIN-005, FR-ADMIN-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 21 functional requirements (FR-ADMIN-001, FR-ADMIN-002, FR-ADMIN-003, FR-ADMIN-004, FR-ADMIN-005, FR-ADMIN-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-028 — Governance, security and data protection
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-16 | BO-004 | B14, B15, E3.4, E3.5 | BR-B006, BR-B007, BR-E007, BR-E009 | OI-008 |
+| P0 | Derived | BCAP-16 | BO-004 | B14, B15, E3.4, E3.5, RD-D04, RD-E06, RD-E07 | BR-B006, BR-B007, BR-E007, BR-E009 | OI-008 |
 
 - **Business need:** A commercial multi-tenant platform must be secure, auditable and lawful.
 - **Description:** Audit of sensitive operations, tenant isolation, server-side identity validation, retention and deletion, protection of sensitive data.
 - **Business value:** Protects sellers, customers and the business.
 - **Stakeholders:** All
 - **Success measure:** Cross-store leakage = 0 (KPI-010)
-- **Realized by:** 26 functional requirements (FR-ADMIN-010, FR-ADMIN-011, FR-ADMIN-013, FR-AUTH-006, FR-AUTH-007, FR-AUTH-008, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 32 functional requirements (FR-ADMIN-010, FR-ADMIN-011, FR-ADMIN-013, FR-AUTH-006, FR-AUTH-007, FR-AUTH-008, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-029 — Free launch and plan readiness
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 (entitlements P1) | Derived | BCAP-17 | BO-006 | A8, E1.1, E1.2, E1.3, E1.4, E1.5, E2.1, E2.2, E2.3, E2.4, E2.5, E2.6 | BR-E001 to BR-E006, BR-E012 | OI-027 |
+| P0 (entitlements P1) | Derived | BCAP-17 | BO-006 | A8, E1.1, E1.2, E1.3, E1.4, E1.5, E2.1, E2.2, E2.3, E2.4, E2.5, E2.6, RD-E01, RD-E02 | BR-E001 to BR-E006, BR-E012 | OI-045 |
 
 - **Business need:** Adoption first, sustainable monetization later.
 - **Description:** All MVP features free with configurable limits, mandatory attribution, no commission, no billing; entitlement model ready for future plans.
 - **Business value:** Low adoption barrier; future revenue path.
 - **Stakeholders:** Product owner, store owners
 - **Success measure:** Limits changeable without code change
-- **Realized by:** 14 functional requirements (FR-ADMIN-008, FR-ADMIN-009, FR-CAT-006, FR-CAT-007, FR-CAT-012, FR-DATA-015, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 15 functional requirements (FR-ADMIN-008, FR-ADMIN-009, FR-ADMIN-017, FR-CAT-006, FR-CAT-007, FR-CAT-012, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-030 — Khmer and English from launch
 
@@ -473,20 +473,20 @@ All business requirements are classified **Derived**: each restates confirmed de
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-16 | BO-007 | E4.1, D4.1, D4.2, D4.5, D4.7, E3.4 | — | OI-019, RISK-031 to RISK-039 |
+| P0 | Derived | BCAP-16 | BO-007 | E4.1, D4.1, D4.2, D4.5, D4.7, E3.4, RD-E11, RD-E14 | — | OI-019, RISK-031 to RISK-039 |
 
 - **Business need:** Real paid orders must not start before protections exist.
 - **Description:** Cancellation, reservation release, reconciliation, refunds, returns, support, disclosures, privacy, seller contact and incident recovery must be operational before real paid orders.
 - **Business value:** Prevents harm in the pilot.
 - **Stakeholders:** Product owner, all
 - **Success measure:** All G-01 to G-10 passed with evidence before the first real paid order
-- **Realized by:** 16 functional requirements (FR-CHK-014, FR-GOV-003, FR-GOV-004, FR-GOV-007, FR-INV-007, FR-INV-021, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 17 functional requirements (FR-CHK-014, FR-GOV-003, FR-GOV-004, FR-GOV-007, FR-GOV-009, FR-INV-007, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-032 — Pilot measurement
 
 | Priority | Classification | Capability | Objective | Source decisions | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | BCAP-16 | BO-001 | E4.7, E4.2 | — | OI-012 |
+| P0 | Derived | BCAP-16 | BO-001 | E4.7, E4.2, RD-E12, RD-E13 | — | — |
 
 - **Business need:** Pilot success must be measured honestly.
 - **Description:** The product records the events needed for the KPIs and excludes test orders.
@@ -543,3 +543,4 @@ These conditions define how the delivered product will be judged. **None has bee
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |

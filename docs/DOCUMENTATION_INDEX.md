@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -12,36 +12,61 @@
 
 ## 1. Documentation inventory
 
-| Doc ID | Document | Path | Version | Approval status | Purpose |
-|---|---|---|---|---|---|
-| TC-ROOT-001 | README | [README.md](../README.md) | 1.1.0 | Draft — Pending Product Owner Review | Project entry point and overview |
-| TC-ROOT-002 | Agent instructions | [AGENTS.md](../AGENTS.md) | 1.0.1 | Draft — Pending Product Owner Review | Mandatory rules for AI coding agents |
-| TC-DISC-001 | Product Vision | [PRODUCT_VISION.md](00-discovery/PRODUCT_VISION.md) | 1.0.0 | Draft — Pending Product Owner Review | Vision, mission, principles, objectives, security principles, non-goals |
-| TC-DISC-002 | Business Overview | [BUSINESS_OVERVIEW.md](00-discovery/BUSINESS_OVERVIEW.md) | 1.0.1 | Draft — Pending Product Owner Review | Actors, journeys, lifecycles, settlement, reconciliation, inventory model, responsibilities |
-| TC-DISC-003 | Business Model | [BUSINESS_MODEL.md](00-discovery/BUSINESS_MODEL.md) | 1.0.0 | Draft — Pending Product Owner Review | B2B2C SaaS model, free launch, future subscriptions, costs |
-| TC-DISC-004 | Target Market | [TARGET_MARKET.md](00-discovery/TARGET_MARKET.md) | 1.0.0 | Draft — Pending Product Owner Review | Market, segments, ideal customer profile, pain points |
-| TC-DISC-005 | Market Validation Plan | [MARKET_VALIDATION_PLAN.md](00-discovery/MARKET_VALIDATION_PLAN.md) | 1.0.0 | Draft — Pending Product Owner Review | Research, interviews, pilot, beta criteria |
-| TC-DISC-006 | Product Scope | [PRODUCT_SCOPE.md](00-discovery/PRODUCT_SCOPE.md) | 1.0.1 | Draft — Pending Product Owner Review | P0/P1/P2 scope, safety gate, scope control |
-| TC-DISC-007 | Business Policies | [BUSINESS_POLICIES.md](00-discovery/BUSINESS_POLICIES.md) | 1.0.1 | Draft — Pending Product Owner Review | Policies and business rule catalog |
-| TC-DISC-008 | Business Decisions | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.0.1 | Draft — Pending Product Owner Review (decisions approved) | Register of confirmed decisions A–E |
-| TC-DISC-009 | MVP Roadmap | [MVP_ROADMAP.md](00-discovery/MVP_ROADMAP.md) | 1.0.0 | Draft — Pending Product Owner Review | Phases, milestones, readiness gates |
-| TC-DISC-010 | Success Metrics | [SUCCESS_METRICS.md](00-discovery/SUCCESS_METRICS.md) | 1.0.1 | Draft — Pending Product Owner Review | KPI definitions, targets, methodology |
-| TC-DISC-011 | Risks and Assumptions | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.0.1 | Draft — Pending Product Owner Review | Risks, assumptions, open issues, dependencies |
-| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.1.0 | Draft — Pending Product Owner Review | Current phase and progress |
-| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.1.0 | Draft — Pending Product Owner Review | This inventory |
-| TC-GOV-003 | Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.1.0 | Draft — Pending Product Owner Review | Documentation change history |
-| BRD-001 | Business Requirements | [BUSINESS_REQUIREMENTS.md](01-requirements/BUSINESS_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Product Owner Review | Objectives, capabilities, business requirements BREQ, scope, acceptance conditions BAC |
-| STA-001 | Stakeholders and Actors | [STAKEHOLDERS_AND_ACTORS.md](01-requirements/STAKEHOLDERS_AND_ACTORS.md) | 1.0.0 | Draft — Pending Product Owner Review | Stakeholders, actors, authorization matrix, MVP vs future actors |
-| FRD-001 | Functional Requirements | [FUNCTIONAL_REQUIREMENTS.md](01-requirements/FUNCTIONAL_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Product Owner Review | Cross-domain invariants and functional requirements in 21 domains |
-| NFRD-001 | Non-Functional Requirements | [NON_FUNCTIONAL_REQUIREMENTS.md](01-requirements/NON_FUNCTIONAL_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Product Owner Review | Measurable quality requirements in 10 categories |
-| DRD-001 | Data Requirements | [DATA_REQUIREMENTS.md](01-requirements/DATA_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Product Owner Review | Conceptual information domains, sensitivity, ownership, lifecycle |
-| IRD-001 | Integration Requirements | [INTEGRATION_REQUIREMENTS.md](01-requirements/INTEGRATION_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Product Owner Review | Telegram, payment, verification, storage and operational integrations |
-| RTM-001 | Requirements Traceability Matrix | [REQUIREMENTS_TRACEABILITY_MATRIX.md](01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) | 1.0.0 | Draft — Pending Product Owner Review | Decision dispositions, forward and backward traceability, coverage |
-| RV-001 | Requirements Validation | [REQUIREMENTS_VALIDATION.md](01-requirements/REQUIREMENTS_VALIDATION.md) | 1.0.0 | Draft — Pending Product Owner Review | Validation results, consistency checks, open decision register |
+| Doc ID | Document | Path | Version | Approval status |
+|---|---|---|---|---|
+| TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.2.0 | Draft — Pending Product Owner Review |
+| TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.1 | Draft — Pending Product Owner Review |
+| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.2.0 | Draft — Pending Product Owner Review |
+| TC-DISC-008 | Business Decisions Register | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-003 | Business Model | [BUSINESS_MODEL.md](00-discovery/BUSINESS_MODEL.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-002 | Business Overview | [BUSINESS_OVERVIEW.md](00-discovery/BUSINESS_OVERVIEW.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-007 | Business Policies and Business Rule Catalog | [BUSINESS_POLICIES.md](00-discovery/BUSINESS_POLICIES.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-005 | Market Validation Plan | [MARKET_VALIDATION_PLAN.md](00-discovery/MARKET_VALIDATION_PLAN.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-009 | MVP Roadmap | [MVP_ROADMAP.md](00-discovery/MVP_ROADMAP.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-006 | Product Scope | [PRODUCT_SCOPE.md](00-discovery/PRODUCT_SCOPE.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-001 | Product Vision | [PRODUCT_VISION.md](00-discovery/PRODUCT_VISION.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-010 | Success Metrics | [SUCCESS_METRICS.md](00-discovery/SUCCESS_METRICS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| TC-DISC-004 | Target Market | [TARGET_MARKET.md](00-discovery/TARGET_MARKET.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| BRD-001 | Business Requirements | [BUSINESS_REQUIREMENTS.md](01-requirements/BUSINESS_REQUIREMENTS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| DRD-001 | Data Requirements | [DATA_REQUIREMENTS.md](01-requirements/DATA_REQUIREMENTS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| FRD-001 | Functional Requirements | [FUNCTIONAL_REQUIREMENTS.md](01-requirements/FUNCTIONAL_REQUIREMENTS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| IRD-001 | Integration Requirements | [INTEGRATION_REQUIREMENTS.md](01-requirements/INTEGRATION_REQUIREMENTS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| NFRD-001 | Non-Functional Requirements | [NON_FUNCTIONAL_REQUIREMENTS.md](01-requirements/NON_FUNCTIONAL_REQUIREMENTS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| RRC-001 | Release Readiness Criteria | [RELEASE_READINESS_CRITERIA.md](01-requirements/RELEASE_READINESS_CRITERIA.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| RDR-001 | Requirements Decision Register | [REQUIREMENTS_DECISION_REGISTER.md](01-requirements/REQUIREMENTS_DECISION_REGISTER.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| RTM-001 | Requirements Traceability Matrix | [REQUIREMENTS_TRACEABILITY_MATRIX.md](01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| RV-001 | Requirements Validation | [REQUIREMENTS_VALIDATION.md](01-requirements/REQUIREMENTS_VALIDATION.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| RRM-001 | Review Resolution Matrix | [REVIEW_RESOLUTION_MATRIX.md](01-requirements/REVIEW_RESOLUTION_MATRIX.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| SRS-001 | Software Requirements Specification | [SOFTWARE_REQUIREMENTS_SPECIFICATION.md](01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md) | 1.0.0 (requirements baseline 1.1.0) | Draft — Pending Product Owner Review |
+| STA-001 | Stakeholders and Actors | [STAKEHOLDERS_AND_ACTORS.md](01-requirements/STAKEHOLDERS_AND_ACTORS.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| WF-PAC | Product Acceptance Criteria | [ACCEPTANCE_CRITERIA.md](02-workflows/ACCEPTANCE_CRITERIA.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-ACT | Actors and Responsibilities | [ACTORS_AND_RESPONSIBILITIES.md](02-workflows/ACTORS_AND_RESPONSIBILITIES.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-11 | Platform administration workflow | [ADMINISTRATION_WORKFLOW.md](02-workflows/ADMINISTRATION_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-12 | Business exceptions and recovery workflow | [BUSINESS_EXCEPTION_WORKFLOWS.md](02-workflows/BUSINESS_EXCEPTION_WORKFLOWS.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-INV | Business Invariants | [BUSINESS_INVARIANTS.md](02-workflows/BUSINESS_INVARIANTS.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-09 | Cancellation, returns and refunds workflow | [CANCELLATION_RETURN_REFUND_WORKFLOW.md](02-workflows/CANCELLATION_RETURN_REFUND_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-03 | Catalog management workflow | [CATALOG_MANAGEMENT_WORKFLOW.md](02-workflows/CATALOG_MANAGEMENT_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-05 | Customer shopping and checkout workflow | [CUSTOMER_SHOPPING_WORKFLOW.md](02-workflows/CUSTOMER_SHOPPING_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-E2E | End-to-End Scenarios | [END_TO_END_SCENARIOS.md](02-workflows/END_TO_END_SCENARIOS.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-08 | Fulfillment workflow | [FULFILLMENT_WORKFLOW.md](02-workflows/FULFILLMENT_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-04 | Inventory management workflow | [INVENTORY_MANAGEMENT_WORKFLOW.md](02-workflows/INVENTORY_MANAGEMENT_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-10 | Notifications and bot actions workflow | [NOTIFICATION_WORKFLOW.md](02-workflows/NOTIFICATION_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-06 | Order management workflow | [ORDER_MANAGEMENT_WORKFLOW.md](02-workflows/ORDER_MANAGEMENT_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-07 | Payment management workflow | [PAYMENT_MANAGEMENT_WORKFLOW.md](02-workflows/PAYMENT_MANAGEMENT_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-01 | Seller onboarding workflow | [SELLER_ONBOARDING_WORKFLOW.md](02-workflows/SELLER_ONBOARDING_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-SM | State Machines | [STATE_MACHINES.md](02-workflows/STATE_MACHINES.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-02 | Store lifecycle workflow | [STORE_LIFECYCLE_WORKFLOW.md](02-workflows/STORE_LIFECYCLE_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-UC | Use Case Catalog | [USE_CASE_CATALOG.md](02-workflows/USE_CASE_CATALOG.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| WF-IDX | Workflow Index | [WORKFLOW_INDEX.md](02-workflows/WORKFLOW_INDEX.md) | 1.0.0 | Draft — Pending Product Owner Review |
 
 The repository also contains `.gitignore` (repository configuration, not a document).
 
 **Discovery revision 1.0.1 (2026-12-17).** Documents changed by the TASK-002 remediation carry version 1.0.1. Documents not affected by any audit finding remain at 1.0.0; they are part of the same 1.0.1 baseline without content changes.
+
+**Requirements baseline 1.1.0 and workflows (TASK-003, 2026-12-17).** Requirement documents are at 1.1.0; new requirement and workflow documents start at 1.0.0; governance documents and the changelog entry use 1.2.0 because 1.1.0 was already used in the changelog (finding VF-09). The table above is generated from each document's own metadata. Document purposes are in each document's metadata.
 
 **Requirements baseline 1.0.0 (2026-12-17).** The eight Phase 1 documents in `docs/01-requirements/` start at version 1.0.0. Their document IDs (BRD-001, STA-001, FRD-001, NFRD-001, DRD-001, IRD-001, RTM-001, RV-001) were set by PROMPT-002. README, Project Status, Documentation Index and Changelog moved to 1.1.0 to record the new baseline.
 
@@ -59,6 +84,9 @@ The repository also contains `.gitignore` (repository configuration, not a docum
 10. [Business Requirements](01-requirements/BUSINESS_REQUIREMENTS.md) and [Stakeholders and Actors](01-requirements/STAKEHOLDERS_AND_ACTORS.md)
 11. [Functional Requirements](01-requirements/FUNCTIONAL_REQUIREMENTS.md), [Non-Functional Requirements](01-requirements/NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](01-requirements/DATA_REQUIREMENTS.md), [Integration Requirements](01-requirements/INTEGRATION_REQUIREMENTS.md)
 12. [Requirements Traceability Matrix](01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) and [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md)
+13. [Requirements Decision Register](01-requirements/REQUIREMENTS_DECISION_REGISTER.md) and [Review Resolution Matrix](01-requirements/REVIEW_RESOLUTION_MATRIX.md)
+14. [Software Requirements Specification](01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md) and [Release Readiness Criteria](01-requirements/RELEASE_READINESS_CRITERIA.md)
+15. [Workflow Index](02-workflows/WORKFLOW_INDEX.md), then the workflows, [State Machines](02-workflows/STATE_MACHINES.md), [Use Case Catalog](02-workflows/USE_CASE_CATALOG.md), [Acceptance Criteria](02-workflows/ACCEPTANCE_CRITERIA.md) and [End-to-End Scenarios](02-workflows/END_TO_END_SCENARIOS.md)
 
 ## 3. Authoritative source relationships
 
@@ -99,6 +127,9 @@ flowchart TD
 | Business requirements | Business Requirements | Must trace to decisions and objectives |
 | Functional, non-functional, data and integration requirements | FRD-001, NFRD-001, DRD-001, IRD-001 | Subordinate to decisions and approved rules |
 | Open decisions raised by requirements | Requirements Validation §5 | OD register; discovery questions stay in the OI register |
+| Approved review decisions | Requirements Decision Register | Ranks with Business Decisions; RD-B01 amends B1 (B1-A1) |
+| State names and transitions | State Machines | Canonical; other documents use the same names |
+| Release gates | Release Readiness Criteria | Evidence and product owner approval required |
 
 ## 4. Document dependencies
 
@@ -145,7 +176,6 @@ flowchart TD
 | OD | Open decision raised by requirements | `OD-001` | Requirements Validation §5 | In use |
 | CC / VF | Consistency check / validation finding | `CC-01`, `VF-01` | Requirements Validation §3 | In use |
 | BRD / STA / FRD / NFRD / DRD / IRD / RTM / RV | Requirements document identifiers | `FRD-001` | This index §1 | In use |
-| UC | Use case | `UC-001` | Phase 1 | Reserved |
 | AC | Acceptance criterion | `AC-001` (TASK-001), `AC-002-01` (TASK-002); requirement-level ACs in later phases | Task prompts | In use (task level) |
 | P | Product principle | `P-01` | Product Vision §6 | In use |
 | RH | Revenue hypothesis | `RH-01` | Business Model §9 | In use |
@@ -156,6 +186,18 @@ flowchart TD
 | Audit finding | Finding in an audit report | `C-1` critical, `H-1` high, `M-1` medium, `L-1` low (PROMPT-001.1); distinct from milestones `M1` | Audit reports, Changelog | In use |
 | TASK / PROMPT | Work item and instruction identifiers | `TASK-001`, `PROMPT-001`, `PROMPT-001.1` | Project Status, Changelog | In use |
 | TC-ROOT / TC-DISC / TC-GOV | Document identifiers | `TC-DISC-001` | This index §1 | In use |
+| RD | Requirements review decision | `RD-A01` to `RD-E15` | Requirements Decision Register | In use |
+| B1-A1 | Amendment of decision B1 | `<decision ID>-A<n>` | Business Decisions §10 | In use |
+| UC | Use case | `UC-<AREA>-001`, e.g. `UC-PAY-002` | Use Case Catalog | In use |
+| PAC | Product acceptance criterion (distinct from task criteria `AC-T003-*`) | `PAC-<AREA>-001` | Acceptance Criteria | In use |
+| E2E | End-to-end scenario | `E2E-001` | End-to-End Scenarios | In use |
+| INV | Business invariant (distinct from `FR-INV-*` inventory requirements) | `INV-001` | Business Invariants | In use |
+| WF | Business workflow and sub-workflow | `WF-01`, `WF-07.13` | Workflow documents | In use |
+| SM | State machine | `SM-01` to `SM-11`, `SM-01b` | State Machines | In use |
+| RG | Release gate criterion | `RG2-01` | Release Readiness Criteria | In use |
+| VF | Validation finding | `VF-01` | Requirements Validation | In use |
+| AC-T003 | TASK-003 documentation acceptance criterion | `AC-T003-001` | Task report | In use |
+| RDR / RRM / SRS / RRC / WF-* | Document identifiers | `SRS-001`, `WF-SM` | This index §1 | In use |
 
 Rules:
 
@@ -174,3 +216,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial index. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Versions updated for revision 1.0.1; undocumented identifier namespaces added (audit L-2). |
 | 1.1.0 | 2026-12-17 | TASK-002 | Requirements documents and their identifier namespaces added. |
+| 1.2.0 | 2026-12-17 | TASK-003 | Inventory regenerated from document metadata; 23 new documents; new namespaces RD, UC, PAC, E2E, INV, WF, SM, RG, VF, AC-T003. |

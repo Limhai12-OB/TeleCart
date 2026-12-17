@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-003 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-16 |
 | Related documents | [Product Vision](PRODUCT_VISION.md), [Target Market](TARGET_MARKET.md), [Business Decisions](BUSINESS_DECISIONS.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md) |
@@ -82,6 +82,8 @@ The **ideal customer profile** is an owner-operated business with dozens to hund
 
 ## 7. Future subscription strategy
 
+> **TASK-003 (RD-E01, RD-E02):** free private pilot and early adoption; no initial transaction commission; permanent basic free plan; feature entitlement architecture in P1; subscription pricing and billing in P2. No subscription prices have been set. Default limits: 3 stores per seller, 500 products per store, 100 variants per product, 10 images per product, no commercial order quota during the pilot.
+
 Approved direction: monthly and annual subscriptions (E1.2) with a **permanent basic free plan** (E1.5). Possible paid value:
 
 - Higher resource limits (stores, products, variants, images).
@@ -142,3 +144,10 @@ No revenue forecast is made at this stage.
 | Legal obligations increase operating cost | RISK-031 to RISK-039 |
 
 See [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md).
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial document. |
+| 1.1.0 | 2026-12-17 | TASK-003 | Commercial model and limits confirmed by RD-E01 and RD-E02. |

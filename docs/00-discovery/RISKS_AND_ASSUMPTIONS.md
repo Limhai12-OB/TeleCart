@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-011 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Project Status](../PROJECT_STATUS.md) |
@@ -151,37 +151,57 @@ Assumptions are beliefs the plan depends on. None is a verified fact.
 
 ## 5. Open issues
 
-Open issues need a decision before or during Phase 1. They are **not** approved decisions.
+Updated in TASK-003. An issue is marked **Resolved** only when no decision, legal review, provider selection or measurement remains. Where only the business direction is approved, the issue stays open with the remaining dependency named. Original issue wording is unchanged. Blocking milestones: before product design, before architecture completion, before implementation, before P0 real paid orders, before P1 public beta, before P2 implementation.
 
-| OI ID | Issue | Source | Needed by | Owner role | Status |
-|---|---|---|---|---|---|
-| OI-001 | Decision count discrepancy: the TASK-001 prompt stated 110 decisions (27 in Checkpoint E) but the supplied tables contained 111 (28 in Checkpoint E). | TASK-001 | Phase 0 review | Product Owner | **Resolved 2026-12-17** — product owner confirmed 111 (D-02). |
-| OI-002 | What happens when the seller confirmation deadline (D1.5, default 24 h) passes: automatic expiry and reservation release (proposed), or other behavior. | D1.5, C2.3 | Phase 1 | Product Owner | Open |
-| OI-003 | Payment deadline expiry (D2.5): how long a reconciliation window lasts, when reserved stock is released, and how a late payment is handled once stock has been released. | D2.5, C2.3 | Phase 1 | Product Owner | Open |
-| OI-004 | Seller verification method: how phone verification is performed, provider, review checklist, rejection reasons, re-verification. | B3, B4 | Phase 1 | Operations Lead | Open |
-| OI-005 | Ownership transfer identity verification procedure and evidence required. | B12 | Before P1 | Product Owner, Legal Advisor | Open |
-| OI-006 | Exchange-rate source, update frequency, rounding rules, and the release in which converted display is delivered. | C3.2 | Phase 1 | Product Owner | Open |
-| OI-007 | Exact conditions under which the TeleCart Bot may message a customer; behavior when it cannot. | D5.2, D5.5 | Architecture | Technical Lead | Requires verification |
-| OI-008 | Retention periods for orders, carts, audit logs, payment evidence, verification data and deleted stores; deletion procedure. | E3.4, D1.7 | Commercial safety gate | Product Owner, Legal Advisor | Open |
-| OI-009 | Failed or refused delivery after dispatch: order outcome and stock return movement (not in the confirmed movement list). | C2.4, D3.4 | Phase 1 | Product Owner | Open |
-| OI-010 | Which additional security controls apply to payment account changes (re-authentication, delay, notification, admin review). | BR-B010 | Phase 1 | Security Lead | Open |
-| OI-011 | Content of the prohibited and restricted product list. | C3.7 | P0 | Product Owner, Legal Advisor | Open |
-| OI-012 | Pilot measurement period and KPI observation windows (proposal in [Success Metrics](SUCCESS_METRICS.md)). | E4.7 | Before pilot | Product Owner | Open |
-| OI-013 | Support response targets for sellers, customers and complaints. | E4.4, D4.7 | Before pilot | Support Lead | Open |
-| OI-014 | Image storage, maximum file size, formats and compression policy. | C1.4, E2.4 | Architecture | Technical Lead | Open |
-| OI-015 | Technical rate limits and abuse thresholds. | E2.5 | Architecture | Security Lead | Open |
-| OI-016 | Store pause, suspension and closure: handling of open orders, reservations and storefront messaging; closure procedure. | B13 | Phase 1 | Product Owner | Open |
-| OI-017 | Cancellation after payment verification: refund timing expectations and evidence the seller records. | D4.2, D4.5 | Phase 1 | Product Owner | Open |
-| OI-018 | Linking, recovery and conflict rules between Telegram login and email login for one seller account. | B1 | Phase 1 | Security Lead | Open |
-| OI-019 | Legally required customer disclosures before real paid orders. | Safety gate | Commercial safety gate | Legal Advisor | Requires legal review |
-| OI-020 | Scope of "basic" discounts and sale prices (percentage, fixed amount, scheduled). | C3.4 | Phase 1 | Product Owner | Open |
-| OI-021 | Platform minimum standards for seller return policies. | D4.4 | Commercial safety gate | Product Owner, Legal Advisor | Open |
-| OI-022 | How cash collection is recorded (by seller at delivery/pickup) and its effect on order completion. | D2.1, BR-D012 | Phase 1 | Business Analyst | Open |
-| OI-023 | Exception process when a seller's stock adjustment would leave on-hand below reserved quantity. | Inventory principles | Phase 1 | Business Analyst | Open |
-| OI-024 | Definition of "required store setup" for publication. | B9 | Phase 1 | Product Owner | Open |
-| OI-025 | Whether an order is rejected or partially fulfilled when stock is found missing after confirmation (partial fulfillment is not in scope). | D1.6 | Phase 1 | Product Owner | Open |
-| OI-026 | Release assignment for automated seller verification (B4 "automation later"). It is not in the confirmed P2 list. Proposed: P2. | B4, audit L-3 | Phase 1 review | Product Owner | Open — proposed P2 |
-| OI-027 | How the permanent basic free plan (E1.5) is defined: proposed to define free-plan entitlements together with entitlement readiness (E1.4, P1), with plan limits and pricing in P2. | E1.5, audit L-3 | Phase 1 review | Product Owner | Open — proposal recorded |
+| OI ID | Description | Related requirements | Responsible role | Required resolution | Blocking milestone | Status | Evidence needed | Next action |
+|---|---|---|---|---|---|---|---|---|
+| OI-001 | Decision count discrepancy: the TASK-001 prompt stated 110 decisions (27 in Checkpoint E) but the supplied tables contained 111 (28 in Checkpoint E). | — | Product Owner | — | — | Resolved 2026-12-17 (D-02) | D-02 record | None |
+| OI-002 | What happens when the seller confirmation deadline (D1.5, default 24 h) passes: automatic expiry and reservation release (proposed), or other behavior. | FR-ORDER-008 | Product Owner | — | — | Resolved (RD-A01) | RD-A01 | None |
+| OI-003 | Payment deadline expiry (D2.5): how long a reconciliation window lasts, when reserved stock is released, and how a late payment is handled once stock has been released. | FR-PAY-015, FR-PAY-016, FR-PAY-027, FR-PAY-028, FR-INV-007 | Product Owner | — | — | Resolved (RD-A02); exact transitions in STATE_MACHINES SM-05 | RD-A02; SM-05 | None |
+| OI-004 | Seller verification method: how phone verification is performed, provider, review checklist, rejection reasons, re-verification. | FR-ONB-001, IR-VER-001 | Technical Lead, Operations Lead | Select phone verification method and provider; define review checklist | Before architecture completion | Business direction approved (RD-B05); provider and method open | Provider evaluation record; checklist | Evaluate providers in architecture |
+| OI-005 | Ownership transfer identity verification procedure and evidence required. | FR-STORE-015, FR-STORE-016 | Product Owner, Legal Advisor | Define identity evidence for both parties | Before P1 public beta | Business direction approved (RD-B09); identity evidence open | Approved procedure | Legal input before P1 |
+| OI-006 | Exchange-rate source, update frequency, rounding rules, and the release in which converted display is delivered. | FR-PRICE-005, FR-PRICE-007, DR-031 | Product Owner | Rate source and freshness (OI-030) | Before P1 public beta | Business direction approved (RD-C05); see OI-030 for provider | OI-030 closure | Track under OI-030 |
+| OI-007 | Exact conditions under which the TeleCart Bot may message a customer; behavior when it cannot. | FR-NOTIF-015, IR-TG-007 | Technical Lead | Confirm conditions under which the bot may message customers | Before architecture completion | Open — external validation pending (RD-D07, RD-B11) | Telegram documentation review recorded | Review in architecture |
+| OI-008 | Retention periods for orders, carts, audit logs, payment evidence, verification data and deleted stores; deletion procedure. | FR-GOV-003, FR-GOV-004, NFR-PRIV-004 | Product Owner, Legal Advisor | Final legal retention periods | Before P0 real paid orders | Open — provisional periods approved (RD-E07); legal review pending | Legal review record | Engage legal advisor |
+| OI-009 | Failed or refused delivery after dispatch: order outcome and stock return movement (not in the confirmed movement list). | FR-FUL-012, FR-FUL-017, FR-FUL-018 | Product Owner | — | — | Resolved (RD-A03) | RD-A03; SM-06 | None |
+| OI-010 | Which additional security controls apply to payment account changes (re-authentication, delay, notification, admin review). | FR-PAY-005, FR-PAY-031 | Security Lead | See OI-028 | Before architecture completion | Business direction approved (RD-B04); ownership verification capability open (OI-028) | OI-028 closure | Track under OI-028 |
+| OI-011 | Content of the prohibited and restricted product list. | FR-CAT-017, FR-ADMIN-006, FR-ADMIN-018 | Product Owner, Legal Advisor | Legally reviewed prohibited-products policy | Before P0 real paid orders | Open — legal review pending (RD-E09) | Approved policy | Draft preliminary list for legal review |
+| OI-012 | Pilot measurement period and KPI observation windows (proposal in [Success Metrics](SUCCESS_METRICS.md)). | FR-GOV-006 | Product Owner | — | — | Resolved (RD-E13); measurement definitions in SUCCESS_METRICS §6 | RD-E13 | None |
+| OI-013 | Support response targets for sellers, customers and complaints. | FR-ADMIN-007 | Support Lead | See OI-041 | Before P0 real paid orders | Business direction approved (RD-E10); staffing open (OI-041) | OI-041 closure | Track under OI-041 |
+| OI-014 | Image storage, maximum file size, formats and compression policy. | FR-CAT-012, NFR-PERF-008 | Technical Lead | — | — | Resolved (RD-C09); storage provider open (OI-033) | RD-C09 | None |
+| OI-015 | Technical rate limits and abuse thresholds. | NFR-SEC-010 | Security Lead | Validate thresholds | Before architecture completion | Provisional thresholds approved (RD-D08); validation open (OI-036) | OI-036 closure | Track under OI-036 |
+| OI-016 | Store pause, suspension and closure: handling of open orders, reservations and storefront messaging; closure procedure. | FR-STORE-012 to FR-STORE-014, FR-AUTH-010 | Product Owner | — | — | Resolved (RD-B06, RD-B07) | RD-B06; RD-B07 | None |
+| OI-017 | Cancellation after payment verification: refund timing expectations and evidence the seller records. | FR-RET-005, FR-RET-019 | Legal Advisor | Legal refund obligations | Before P0 real paid orders | Open — provisional targets approved (RD-A10); legal review pending | Legal review record | Include in legal review |
+| OI-018 | Linking, recovery and conflict rules between Telegram login and email login for one seller account. | FR-AUTH-001 to FR-AUTH-019 | Security Lead | — | — | Resolved (RD-B01, RD-D13): Telegram and email are no longer seller login methods | RD-B01 | None |
+| OI-019 | Legally required customer disclosures before real paid orders. | FR-CHK-014, FR-STORE-009 | Legal Advisor | Required customer and seller disclosures | Before P0 real paid orders | Open — legal review pending (RD-E11) | Legal review record | Engage legal advisor |
+| OI-020 | Scope of "basic" discounts and sale prices (percentage, fixed amount, scheduled). | FR-PRICE-009 | Product Owner | — | — | Resolved (RD-E03) | RD-E03 | None |
+| OI-021 | Platform minimum standards for seller return policies. | FR-RET-008 | Product Owner, Legal Advisor | Minimum return policy standards | Before P0 real paid orders | Open — legal review pending (RD-E11) | Legal review record | Include in legal review |
+| OI-022 | How cash collection is recorded (by seller at delivery/pickup) and its effect on order completion. | FR-PAY-018, FR-ORDER-015 | Product Owner | — | — | Resolved (RD-A05) | RD-A05 | None |
+| OI-023 | Exception process when a seller's stock adjustment would leave on-hand below reserved quantity. | FR-INV-011 | Product Owner | — | — | Resolved (RD-A06) | RD-A06 | None |
+| OI-024 | Definition of "required store setup" for publication. | FR-STORE-009 | Product Owner | — | — | Resolved (RD-B08); disclosure content depends on OI-019 | RD-B08 | None |
+| OI-025 | Whether an order is rejected or partially fulfilled when stock is found missing after confirmation (partial fulfillment is not in scope). | FR-ORDER-017, FR-INV-023 | Product Owner | — | — | Resolved (RD-A04) | RD-A04 | None |
+| OI-026 | Release assignment for automated seller verification (B4 "automation later"). It is not in the confirmed P2 list. Proposed: P2. | — | Product Owner | — | Before P2 implementation | Resolved (RD-B05): automated seller approval is P2 | RD-B05 | None |
+| OI-027 | How the permanent basic free plan (E1.5) is defined: proposed to define free-plan entitlements together with entitlement readiness (E1.4, P1), with plan limits and pricing in P2. | FR-PLAN-002 | Product Owner | — | — | Resolved (RD-E01, RD-E02); pricing open (OI-045) | RD-E01 | None |
+| OI-028 | Payment account ownership verification: no verified method exists for confirming that a seller controls a newly configured KHQR or bank account. | FR-PAY-005, IR-PAY-005 | Security Lead, Product Owner | Identify a feasible verification method or an approved manual procedure | Before architecture completion | Open — external validation pending | Method assessment | Assess options in architecture |
+| OI-029 | Telegram technical validation: identity validation, freshness and replay protection, webhook secret and callback handling must be confirmed against current official Telegram documentation. | FR-AUTH-006, IR-TG-004, IR-TG-006, NFR-SEC-004 | Technical Lead | Documented validation of each mechanism | Before architecture completion | Open — external validation pending | Architecture decision record | Review official documentation |
+| OI-030 | Exchange-rate provider and freshness and rounding policy for conditional converted display. | FR-PRICE-005, IR-OPS-005 | Product Owner, Technical Lead | Select a reliable source; define freshness and rounding | Before P1 public beta | Open | Provider evaluation | Evaluate before P1 |
+| OI-031 | Email provider for recovery, reset and security notifications. | IR-VER-002, IR-OPS-001 | Technical Lead | Select provider; configure sending-domain authentication | Before architecture completion | Open | Provider evaluation | Evaluate in architecture |
+| OI-032 | Cambodian legal and regulatory review: terms of service, seller agreement, privacy policy, e-commerce registration and licensing, tax and invoice obligations, payment regulatory obligations, third-party software licensing. | FR-GOV-007, FR-PAY-020, FR-PAY-021 | Product Owner, Legal Advisor | Complete legal review | Before P0 real paid orders | Open — legal review pending | Legal review record | Engage qualified Cambodian legal advisor |
+| OI-033 | Object storage provider (S3-compatible). | IR-FILE-001, IR-FILE-002 | Technical Lead | Select provider and region | Before architecture completion | Open | Provider evaluation | Evaluate in architecture |
+| OI-034 | Hosting provider for staging and production. | IR-OPS-006, IR-OPS-004 | Technical Lead | Select provider | Before architecture completion | Open | Provider evaluation | Evaluate in architecture |
+| OI-035 | Monitoring, logging and error-tracking provider. | IR-OPS-002, IR-OPS-003 | Operations Lead | Select cost-effective tooling | Before architecture completion | Open | Provider evaluation | Evaluate in architecture |
+| OI-036 | Exact security configuration: password hashing algorithm and parameters, password policy, username normalization, recovery token design, re-authentication window, rate-limit validation, suspicious-change rules. | FR-AUTH-009, FR-AUTH-013, FR-AUTH-014, FR-AUTH-017, NFR-SEC-001, NFR-SEC-010 | Security Lead | Approved security configuration | Before architecture completion | Open | Security architecture document | Define in security architecture |
+| OI-037 | Supported client version matrix (Telegram Android, iOS, Desktop; Chrome, Safari, Edge, Firefox). | NFR-USE-006 | QA Lead | Define supported versions | Before implementation | Open | Approved matrix | Define with architecture and testing |
+| OI-038 | Actual performance verification of provisional targets. | NFR-PERF-001 to NFR-PERF-009 | QA Lead | Load test results | Before P0 real paid orders | Open — not measured | Load test report | Plan load tests |
+| OI-039 | Backup restoration verification (RPO, RTO, post-recovery reconciliation). | NFR-BDR-001 to NFR-BDR-006 | Operations Lead | Successful restore test | Before P0 real paid orders | Open — not demonstrated | Restore test record | Plan restore test |
+| OI-040 | Map provider and licensing for optional map pins. | IR-MAP-001 | Technical Lead | Select provider or disable map pins | Before architecture completion | Open | Provider evaluation | Evaluate in architecture |
+| OI-041 | Support staffing and operating-hours feasibility for provisional acknowledgment targets. | FR-ADMIN-007 | Support Lead | Confirm staffing | Before P0 real paid orders | Open | Staffing plan | Plan before pilot |
+| OI-042 | Privacy and legal review of customer directory export. | FR-DATA-010 | Legal Advisor | Approve, modify or reject the export | Before P1 public beta | Open — legal review pending | Review record | Include in legal review |
+| OI-043 | Beta historical workload confirmation (up to one million synthetic orders). | NFR-SCAL-003, NFR-SCAL-004 | Product Owner, Technical Lead | Confirm beta workload | Before P1 public beta | Open | Approved workload | Confirm before beta |
+| OI-044 | Automated Bakong/KHQR verification access for a third-party platform. | FR-PAY-025, IR-PAY-003 | Product Owner | Approved access, if any | Before P2 implementation | Open — external, P2 | Provider authorization | None before P2 |
+| OI-045 | Future subscription pricing and billing. | FR-PLAN-007 | Product Owner | Pricing decision | Before P2 implementation | Open — P2 | Approved pricing | None before P2 |
+
+New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-023 dispatch with a pending cancellation request, OD-024 delivery fee in return refunds) are in [Requirements Validation §5](../01-requirements/REQUIREMENTS_VALIDATION.md#5-open-decision-register).
 
 ## 6. External dependencies
 
@@ -191,12 +211,12 @@ Open issues need a decision before or during Phase 1. They are **not** approved 
 | Telegram Bot API | Notifications and quick actions | Available platform; messaging permission rules to be verified (OI-007) |
 | KHQR / Bakong | Customer payments (seller-provided payment details) | Used only as a payment method between customer and seller. No API integration in MVP. |
 | Banks | Bank transfer payments | No integration in MVP |
-| Phone verification provider | Seller verification | Not selected |
-| Email delivery provider | Seller email login and notifications | Not selected |
-| Object storage provider | Images and evidence files | Not selected |
-| Hosting provider | All environments | Not selected |
-| Exchange-rate source | Converted price display | Not selected |
-| Qualified Cambodian legal advisor | Legal review | Not engaged |
+| Phone verification provider | Seller verification | Not selected (OI-004) |
+| Email delivery provider | Recovery email verification, password reset and security notifications (not a login method, RD-B01) | Not selected (OI-031) |
+| Object storage provider | Images and evidence files | Not selected (OI-033) |
+| Hosting provider | All environments | Not selected (OI-034) |
+| Exchange-rate source | Converted price display (conditional P1) | Not selected (OI-030) |
+| Qualified Cambodian legal advisor | Legal review | Not engaged (OI-032) |
 
 ## 7. Unresolved business questions
 
@@ -238,3 +258,4 @@ Open issues need a decision before or during Phase 1. They are **not** approved 
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial registers: RISK-001 to RISK-055, ASM-001 to ASM-016, OI-001 to OI-025. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Likelihood set for RISK-021, RISK-022 and RISK-044 to RISK-055 (audit M-2). RISK-056 added for public repository exposure (D-01). OI-001 resolved (D-02). OI-026 and OI-027 added (audit L-3). |
+| 1.1.0 | 2026-12-17 | TASK-003 | Open issues reclassified against review decisions; OI-028 to OI-045 added for unresolved external, legal, provider and measurement dependencies with blocking milestones; external dependency statuses linked. |

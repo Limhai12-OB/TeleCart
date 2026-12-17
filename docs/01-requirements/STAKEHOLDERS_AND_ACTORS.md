@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | STA-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Identify the stakeholders and the actors that interact with TeleCart, define what each actor may do, and separate MVP actors from future actors. |
@@ -38,15 +38,15 @@ The MVP has exactly three human roles (B6, B7). No employee, manager, staff or c
 
 | ID | Actor | Description | Interfaces | Authentication | Scope of data |
 |---|---|---|---|---|---|
-| ACT-H01 | Platform administrator | TeleCart staff member who verifies sellers, administers sellers and stores, handles complaints and enforces policies. | Platform Administration Dashboard | Stronger than sellers (OD-015); every action attributable (NFR-SEC-015) | Platform-wide, with case-based and audited access to personal and payment data (FR-ADMIN-011) |
-| ACT-H02 | Store owner | Individual or business seller (A4) who owns one or more stores. Each store has exactly one owner (B5). | Seller Web Dashboard, TeleCart Bot | Telegram and/or email (B1, FR-AUTH) | Only stores the seller owns |
+| ACT-H01 | Platform administrator | TeleCart staff member who verifies sellers, administers sellers and stores, handles complaints and enforces policies. | Platform Administration Dashboard | Controlled provisioning and mandatory MFA with authenticator application; no shared accounts (RD-B10); every action attributable (NFR-SEC-015) | Platform-wide, with case-based and audited access to personal and payment data (FR-ADMIN-011) |
+| ACT-H02 | Store owner | Individual or business seller (A4) who owns one or more stores. Each store has exactly one owner (B5). | Seller Web Dashboard, TeleCart Bot | Username and password only (RD-B01, FR-AUTH-003). Telegram identity is verified during onboarding (FR-ONB-002) but is not a login method; email is for recovery and security notices only. | Only stores the seller owns |
 | ACT-H03 | Customer | Telegram user who browses stores and places orders. One TeleCart identity, with store-isolated records (B15, E3.5). | Customer Telegram Mini App, TeleCart Bot messages | Validated Telegram Mini App identity (B2, IR-TG-004) | Own carts, orders and requests only |
 
 A person may hold more than one role (for example a store owner who also shops as a customer). Each role is authorized separately; holding one role grants nothing in another.
 
 **Unverified seller.** A store owner whose verification is not approved is not a separate role. The same actor (ACT-H02) is restricted by verification status: they can prepare stores and catalogs but cannot publish or sell (B3, B9, FR-ONB).
 
-**Anonymous visitor.** Whether a person can browse a storefront without validated identity is open decision OD-002. Anonymous visitors can never use carts or checkout.
+**Anonymous visitor.** Published (and paused) storefronts can be browsed read-only without validated identity (RD-B02). Persistent carts, checkout, order history, returns and other customer-specific operations require validated Telegram identity.
 
 ### 2.2 System and external actors
 
@@ -56,7 +56,7 @@ A person may hold more than one role (for example a store owner who also shops a
 | ACT-S02 | TeleCart Bot | Central bot that sends notifications and receives authorized seller actions (B10) | IR-TG-002, IR-TG-006 | Required; bot username not registered (RISK-043) |
 | ACT-S03 | Telegram platform | Hosts the Mini App, delivers bot messages and provides identity data | IR-TG-001 to IR-TG-007 | Platform available |
 | ACT-S04 | Phone verification provider | Verifies seller phone numbers | IR-VER-001 | Not selected (OI-004) |
-| ACT-S05 | Email delivery provider | Sends seller authentication emails | IR-VER-002 | Not selected (OD-001) |
+| ACT-S05 | Email delivery provider | Sends recovery email verification, password reset and security notifications (not a login method) | IR-VER-002 | Not selected (OI-031) |
 | ACT-S06 | Object storage provider | Stores public images and private files | IR-FILE-001, IR-FILE-002 | Not selected |
 | ACT-S07 | Map provider | Supplies map tiles for optional pins | IR-MAP-001 | Not selected |
 | ACT-S08 | Monitoring, logging and backup services | Operational support | IR-OPS-002 to IR-OPS-004 | Not selected |
@@ -148,3 +148,4 @@ Every permission in this matrix is enforced on the server (NFR-SEC-002), and eve
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-003 | Seller authentication changed to username and password (RD-B01); administrator MFA (RD-B10); guest browsing (RD-B02); email provider purpose. |

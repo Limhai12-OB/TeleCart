@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
@@ -26,11 +26,16 @@
 
 | Classification | Meaning |
 |---|---|
-| **Derived** | Derived directly from confirmed decisions or approved business rules. Approved in substance; wording is pending review of this document. |
-| **Derived — pending &lt;ID&gt;** | Derived from confirmed decisions, but a parameter or detail depends on the named open issue (OI) or open decision (OD). The unresolved part must not be implemented until decided. |
-| **Proposed** | New behavior introduced by the requirements author. **Not approved**; requires product owner approval before implementation. |
-| **Technical recommendation** | Engineering practice needed to meet confirmed goals. Requires architecture-phase approval; not a business decision. |
-| **Deferred** | P2 capability recorded only to make the boundary explicit. Must not be implemented in the MVP. |
+| **Derived** | Derived requirement pending documentation review: derived from confirmed decisions (A1–E5.5), approved review decisions (RD-*) or approved business rules. The wording is pending product owner documentation review. |
+| **Derived — pending &lt;ID&gt;** | Derived, but a parameter or detail depends on the named open issue (OI) or open decision (OD). The unresolved part must not be implemented until decided. |
+| **Conditional** | Conditional requirement: approved only if the named condition is met (for example a reliable exchange-rate source or a privacy review). |
+| **External validation pending** | Business direction approved, but the behavior depends on Telegram, a provider, a legal review or a measurement not yet obtained. |
+| **Proposed** | New behavior not approved by the product owner. None remain after TASK-003; the label is kept for future use. |
+| **Technical recommendation** | Engineering practice needed to meet confirmed goals; requires architecture approval. |
+| **Deferred** | Deferred requirement: P2, recorded only to make the boundary explicit. Must not be implemented in the MVP. |
+| **Superseded** | No longer applicable; replaced by an approved decision named in the source field. The ID is retired and never reused. |
+
+Detailed values written by the requirements author and not approved by the product owner are marked *proposed technical detail* in the text.
 
 ## 2. Cross-domain invariants
 
@@ -66,77 +71,77 @@ These invariants hold across all domains. Each is enforced by the listed require
 
 ### 3.1 Authentication and identity (FR-AUTH)
 
-Seller and customer identity, sessions, recovery and authorization boundaries. Specific credential policies (password rules, magic links, MFA) are not confirmed and are listed as open decisions rather than invented.
+Seller, customer and administrator identity, sessions, recovery and authorization boundaries. Sellers authenticate with username and password only (RD-B01); customers with validated Telegram identity (RD-B02, RD-B11); administrators with controlled provisioning and mandatory MFA (RD-B10). Telegram verification of sellers (FR-ONB-002) and bot linking (FR-NOTIF-002) are not login methods. Detailed security parameters are finalized in security architecture (OI-036).
 
 **Domain defaults.** Authorization: Unauthenticated requests are permitted only for registration, login and recovery entry points. Every other request SHALL carry a validated identity and be authorized on the server. Exceptions: Authentication failures SHALL return a generic error that does not reveal whether an account exists.
 
-#### FR-AUTH-001 — Seller registration with Telegram
+#### FR-AUTH-001 — Seller registration with username and password
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | A4, A6, B1 | BREQ-001 | BR-B002 | IR-TG-005 |
+| P0 | Derived | Store owner | A4, A6, B1, RD-B01 | BREQ-001 | BR-B002 | FR-AUTH-013, FR-AUTH-014 |
 
-- **Requirement:** The system SHALL allow a person to register a seller account using Telegram authentication.
-- **Preconditions:** The person is not yet registered.
-- **Expected behavior:** A seller account is created and linked to the validated Telegram user ID. The account starts in verification status *Not submitted*.
-- **Validation rules:** Telegram authentication data SHALL be validated server-side (FR-AUTH-006). One Telegram user ID SHALL map to at most one seller account.
-- **Exception behavior:** If the Telegram user already has a seller account, the system signs the user in instead of creating a duplicate.
+- **Requirement:** The system SHALL allow a person to register a seller account with a unique username and a password.
+- **Preconditions:** The person does not have a seller account.
+- **Expected behavior:** A seller account is created with verification status Not submitted. Registration also requires a recovery email address (FR-AUTH-002). Telegram identity is verified separately during seller verification (FR-ONB-002) and is not a login method.
+- **Validation rules:** The username SHALL be unique after normalization (FR-AUTH-013). The password SHALL meet the password policy defined in security architecture (OI-036).
+- **Exception behavior:** If the normalized username is taken, registration is refused with a generic message that does not reveal other account details.
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given a new Telegram user, when they complete Telegram registration, then exactly one seller account exists with status Not submitted.
+- **Acceptance conditions:** Given an unused username, when registration completes with a valid password and recovery email, then exactly one seller account exists with verification status Not submitted and the password is stored only as a hash.
 
-#### FR-AUTH-002 — Seller registration with email
+#### FR-AUTH-002 — Recovery email registration and verification
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OD-001 | Store owner | B1 | BREQ-001 | BR-B002 | OD-001, IR-VER-002 |
+| P0 | Derived | Store owner | B1, RD-B01, RD-D13 | BREQ-001 | BR-B002 | IR-VER-002 |
 
-- **Requirement:** The system SHALL allow a person to register a seller account using an email address.
-- **Preconditions:** The email address is not registered.
-- **Expected behavior:** The system confirms control of the email address before the account can be used. The email login method (for example password or one-time link) is decided in OD-001.
-- **Validation rules:** Email addresses SHALL be unique across seller accounts, compared case-insensitively.
-- **Exception behavior:** An undeliverable confirmation email leaves the account unconfirmed; the person can request a new confirmation.
+- **Requirement:** The system SHALL require each seller account to register a recovery email address and SHALL verify control of it before it is used for recovery.
+- **Preconditions:** A seller account exists.
+- **Expected behavior:** A verification message is sent to the address; the address is marked verified when the seller completes it. The recovery email is used only for password reset and security notifications (RD-D13), never as a login identifier.
+- **Validation rules:** A recovery email address SHALL belong to at most one seller account, compared case-insensitively.
+- **Exception behavior:** An undeliverable verification message leaves the address unverified; the seller can request a new message within the rate limits (NFR-SEC-010).
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given an unregistered email, when registration and email confirmation complete, then one seller account exists and can sign in by email.
+- **Acceptance conditions:** Given a new seller account, when the seller completes email verification, then the recovery email is marked verified; until then password reset by email is unavailable.
 
-#### FR-AUTH-003 — Seller email-based login
+#### FR-AUTH-003 — Seller username and password login
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OD-001 | Store owner | B1 | BREQ-001 | — | OD-001 |
+| P0 | Derived | Store owner | B1, RD-B01 | BREQ-001 | — | FR-AUTH-007, NFR-SEC-010 |
 
-- **Requirement:** The system SHALL allow a seller to sign in to the web dashboard using their confirmed email address.
-- **Preconditions:** The seller account has a confirmed email address.
-- **Expected behavior:** A successful login creates an authenticated seller session (FR-AUTH-007).
-- **Validation rules:** Repeated failed attempts SHALL be rate-limited (NFR-SEC-010).
-- **Exception behavior:** Login is refused for suspended seller accounts (FR-AUTH-010) with a neutral message and a support contact.
+- **Requirement:** The system SHALL authenticate sellers to the web dashboard only by username and password.
+- **Preconditions:** The seller account exists and is not in security lockdown.
+- **Expected behavior:** A successful login creates a seller session (FR-AUTH-007). No Telegram login, email one-time code or magic-link login is offered to sellers.
+- **Validation rules:** Failed attempts SHALL be limited per NFR-SEC-010 (provisional: 5 failures per 15 minutes).
+- **Exception behavior:** Login is refused with a generic message for wrong credentials and for accounts in security lockdown; restricted (ordinarily suspended) sellers may sign in with restricted access (FR-AUTH-010).
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given a confirmed seller, when valid email credentials are presented, then a session is created; when 10 invalid attempts occur within the rate-limit window, then further attempts are throttled.
+- **Acceptance conditions:** Given a seller, when a correct username and password are presented, then a session is created; when 5 failed attempts occur within 15 minutes, then further attempts are throttled and a security event is logged.
 
 #### FR-AUTH-004 — Seller Telegram login
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B1 | BREQ-001 | — | IR-TG-005 |
+| — | Superseded | Store owner | B1, RD-B01 | BREQ-001 | — | IR-TG-005 |
 
-- **Requirement:** The system SHALL allow a seller to sign in to the web dashboard using Telegram authentication.
+- **Requirement (superseded — historical wording, not to be implemented):** The system SHALL allow a seller to sign in to the web dashboard using Telegram authentication.
 - **Preconditions:** The seller account is linked to a Telegram user ID.
-- **Expected behavior:** Validated Telegram authentication for a linked Telegram user creates a seller session.
+- **Expected behavior:** Superseded by RD-B01: seller dashboard authentication is username and password only. Telegram identity remains required for seller verification (FR-ONB-002) and for customers (FR-AUTH-005).
 - **Validation rules:** Authentication data older than the accepted maximum age SHALL be rejected (NFR-SEC-004).
 - **Exception behavior:** If the Telegram user is not linked to any seller account, the system offers registration (FR-AUTH-001).
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given a linked Telegram user, when valid Telegram authentication is presented, then a seller session is created for that seller only.
+- **Acceptance conditions:** Not applicable (superseded).
 
 #### FR-AUTH-005 — Customer identity through the Mini App
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Customer | B2, B15 | BREQ-012 | — | IR-TG-001, IR-TG-004 |
+| P0 | Derived | Customer | B2, B15, RD-B02, RD-B11 | BREQ-012 | — | IR-TG-001, IR-TG-004 |
 
 - **Requirement:** The system SHALL identify customers automatically from their Telegram identity in the Mini App, without a separate sign-up.
 - **Preconditions:** The customer opens a TeleCart storefront in the Telegram Mini App.
 - **Expected behavior:** On first validated use, the system creates one platform-wide customer identity for the Telegram user ID (B15). Store-specific customer records are created only when the customer interacts with a store (DR-003).
 - **Validation rules:** Only server-validated Mini App identity data SHALL be used (FR-AUTH-006).
-- **Exception behavior:** If identity validation fails, the storefront remains browsable only if OD-002 permits anonymous browsing; cart and checkout are refused.
+- **Exception behavior:** If identity validation fails, published storefronts remain browsable read-only (RD-B02); cart, checkout, order history, returns and other customer-specific operations are refused.
 - **Authorization:** Customers access only their own identity, carts and orders (FR-AUTH-012).
 - **Acceptance conditions:** Given a valid Mini App launch, when the storefront loads, then the customer is identified by Telegram user ID without entering credentials.
 
@@ -144,12 +149,12 @@ Seller and customer identity, sessions, recovery and authorization boundaries. S
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | B2, B1 | BREQ-001, BREQ-012, BREQ-028 | — | IR-TG-004 |
+| P0 | Derived | System | B2, RD-B11 | BREQ-001, BREQ-012, BREQ-028 | — | IR-TG-004, OI-029 |
 
 - **Requirement:** The system SHALL validate all Telegram identity data on the server before trusting it, and SHALL NOT trust identity fields supplied by the client without validation.
 - **Preconditions:** Any request carrying Telegram identity data.
 - **Expected behavior:** Validation follows Telegram's current published method for Mini App init data and Telegram login data (IR-TG-004). The validated Telegram user ID is the only identity key used.
-- **Validation rules:** Invalid signature, missing fields or expired authentication date SHALL cause rejection.
+- **Validation rules:** Invalid signatures, missing fields, replayed data and data older than the accepted freshness (provisional: login handshake at most 5 minutes) SHALL cause rejection. Payload freshness is distinct from the TeleCart Mini App session lifetime (provisional: at most 24 hours).
 - **Exception behavior:** Rejected validation is logged as a security event (NFR-OBS-004).
 - **Authorization:** Applies to all actors.
 - **Acceptance conditions:** Given tampered init data, when it is submitted, then the request is rejected and a security event is logged.
@@ -158,11 +163,11 @@ Seller and customer identity, sessions, recovery and authorization boundaries. S
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OD-003 | Store owner | B1 | BREQ-001, BREQ-028 | — | OD-003 |
+| P0 | Derived | Store owner | B1, RD-B03 | BREQ-001, BREQ-028 | — | NFR-SEC-005 |
 
-- **Requirement:** The system SHALL maintain authenticated seller sessions that expire after inactivity and after a maximum lifetime, and SHALL allow the seller to sign out.
+- **Requirement:** The system SHALL expire seller sessions after 30 minutes of inactivity and remembered logins after at most 30 days, and SHALL provide current-session logout.
 - **Preconditions:** The seller has signed in.
-- **Expected behavior:** Proposed values: 30 minutes of inactivity and 30 days maximum lifetime for remembered sessions (OD-003). Signing out invalidates the session on the server.
+- **Expected behavior:** Remembered login SHALL NOT bypass the idle lock or the re-authentication required for sensitive operations (FR-AUTH-017). Logout invalidates the session on the server.
 - **Validation rules:** Expired or revoked sessions SHALL NOT authorize any request.
 - **Exception behavior:** Session expiry during an unsaved edit returns the seller to login; unsaved changes may be lost and the seller is warned.
 - **Authorization:** Sessions authorize only the owning seller.
@@ -172,63 +177,63 @@ Seller and customer identity, sessions, recovery and authorization boundaries. S
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | Store owner | B14, B1 | BREQ-028 | BR-B010 | OD-003 |
+| P0 | Derived | Store owner | B14, B1, RD-B03, RD-B04, RD-B06 | BREQ-028 | BR-B010 | OD-003 |
 
-- **Requirement:** The system SHALL revoke the seller's other active sessions when the seller's login identity is changed or the account is suspended.
-- **Preconditions:** The seller changes login identity, email, or payment details, or an administrator suspends the account.
+- **Requirement:** The system SHALL revoke the seller's other active sessions when the password or recovery email changes or payment configuration changes, and SHALL revoke ordinary sessions when the account is suspended or locked down.
+- **Preconditions:** The seller changes password, recovery email or payment configuration, or an administrator suspends or locks down the account.
 - **Expected behavior:** The current session remains valid after a seller-initiated change; all other sessions are revoked.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given two active sessions, when the email login identity is changed in one, then the other session is refused on its next request.
+- **Acceptance conditions:** Given two active sessions, when the password is changed in one, then the other session is refused on its next request.
 
-#### FR-AUTH-009 — Account recovery
+#### FR-AUTH-009 — Password reset through verified recovery email
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-018 | Store owner | B1 | BREQ-001 | — | OI-018 |
+| P0 | Derived | Store owner | B1, RD-B01, RD-D13 | BREQ-001 | — | FR-AUTH-002, OI-036 |
 
-- **Requirement:** The system SHALL provide account recovery through a second verified identity channel (Telegram for email-registered sellers with a linked Telegram account, or confirmed email for Telegram-registered sellers with a linked email).
+- **Requirement:** The system SHALL let a seller reset a forgotten password through a single-use, time-limited reset link sent to the verified recovery email.
 - **Preconditions:** The seller cannot sign in.
-- **Expected behavior:** Recovery requires proof of control of the other linked channel. Sellers with only one channel recover through platform support with manual identity checks (procedure in OI-018).
-- **Validation rules:** Recovery tokens SHALL be single-use and expire (proposed: 30 minutes).
-- **Exception behavior:** Recovery attempts are rate-limited and audited.
+- **Expected behavior:** Completing a reset revokes all sessions and sends a security notification. Sellers without a verified recovery email recover through platform support with manual identity checks recorded in the audit log.
+- **Validation rules:** Reset tokens SHALL be single-use and expire; token design is finalized in security architecture (OI-036). Reset requests are limited (provisional: 3 per hour per account).
+- **Exception behavior:** Requests for unknown usernames receive the same response as known ones to prevent account enumeration.
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given a seller with linked email and Telegram, when they lose access to one, then they can regain access through the other; the recovery is recorded in the audit log.
+- **Acceptance conditions:** Given a used reset token, when it is presented again, then it is refused and a security event is logged.
 
-#### FR-AUTH-010 — Seller account suspension
+#### FR-AUTH-010 — Seller account restriction and security lockdown
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | Platform administrator | B13, B14 | BREQ-027 | BR-B008 | — |
+| P0 | Derived | Platform administrator | B13, B14, B3, RD-B06 | BREQ-027 | BR-B008 | — |
 
-- **Requirement:** The system SHALL allow a platform administrator to suspend and reinstate a seller account with a recorded reason.
+- **Requirement:** The system SHALL allow a platform administrator to place a seller account under restriction or security lockdown, and to reinstate it, each with a recorded reason.
 - **Preconditions:** An administrator decides to suspend a seller account.
-- **Expected behavior:** A suspended seller cannot sign in; all of the seller's stores stop accepting new orders (FR-STORE-013). Existing orders are handled per OI-016.
+- **Expected behavior:** Restriction (ordinary suspension or verification loss): new orders, new publication and payment configuration changes are blocked; the seller keeps restricted access to resolve existing orders, cancellations, returns and refunds. Security lockdown (suspected compromise, fraud or serious incident): all sessions are revoked, sign-in is refused and the account is resolved only by an administrator (FR-ADMIN-019).
 - **Validation rules:** A reason SHALL be required.
 - **Exception behavior:** Domain default.
 - **Authorization:** Platform administrator only; audited.
-- **Acceptance conditions:** Given an active seller, when an administrator suspends the account with a reason, then sign-in is refused and an audit event exists.
+- **Acceptance conditions:** Given a restricted seller with an open order, when the seller signs in, then they can update that order but cannot publish a store, accept a new order or change payment details.
 
 #### FR-AUTH-011 — Telegram and email identity linking
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-018 | Store owner | B1 | BREQ-001 | — | OI-018 |
+| — | Superseded | Store owner | B1, RD-B01 | BREQ-001 | — | OI-018 |
 
-- **Requirement:** The system SHALL allow a seller to link a Telegram identity and a confirmed email address to the same seller account.
+- **Requirement (superseded — historical wording, not to be implemented):** The system SHALL allow a seller to link a Telegram identity and a confirmed email address to the same seller account.
 - **Preconditions:** The seller is signed in.
-- **Expected behavior:** Linking requires validated proof of control of both identities. An identity already linked to another seller account SHALL NOT be linked (conflict rules in OI-018).
+- **Expected behavior:** Superseded by RD-B01: Telegram and email are no longer seller login identities. Telegram verification is FR-ONB-002; bot linking is FR-NOTIF-002; recovery email is FR-AUTH-002.
 - **Validation rules:** Each Telegram user ID and each email address SHALL belong to at most one seller account.
 - **Exception behavior:** Linking conflicts are refused with guidance to contact support.
 - **Authorization:** Only the account owner, while signed in; audited.
-- **Acceptance conditions:** Given a Telegram-registered seller, when they confirm an email address, then both login methods reach the same account.
+- **Acceptance conditions:** Not applicable (superseded).
 
 #### FR-AUTH-012 — Server-side authorization boundaries
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | B5, B6, B15, E3.5 | BREQ-003, BREQ-026, BREQ-028 | BR-B006, BR-D006, BR-D018, BR-E007 | — |
+| P0 | Derived | System | B5, B6, B15, E3.5, RD-D04, RD-E06 | BREQ-003, BREQ-026, BREQ-028 | BR-B006, BR-D006, BR-D018, BR-E007 | — |
 
 - **Requirement:** The system SHALL authorize every request on the server against the acting identity's role and the target store or customer record.
 - **Preconditions:** Any authenticated request.
@@ -237,6 +242,104 @@ Seller and customer identity, sessions, recovery and authorization boundaries. S
 - **Exception behavior:** Refusals are logged as security events (NFR-OBS-004) without exposing whether the resource exists.
 - **Authorization:** Applies to all actors.
 - **Acceptance conditions:** Given seller A and store B owned by seller B, when seller A requests any store B resource by identifier, then the request is refused and logged.
+
+#### FR-AUTH-013 — Unique normalized usernames
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | B1, RD-B01 | BREQ-001 | — | — |
+
+- **Requirement:** The system SHALL normalize usernames before comparison and SHALL keep normalized usernames unique across seller accounts.
+- **Preconditions:** A username is submitted at registration.
+- **Expected behavior:** The normalization rule (for example case folding and allowed characters) is finalized in security architecture (OI-036).
+- **Validation rules:** Usernames that differ only by case SHALL be treated as the same username.
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given an existing username 'ShopA', when 'shopa' is registered, then registration is refused.
+
+#### FR-AUTH-014 — Secure password storage
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | B1, RD-B01 | BREQ-028 | — | NFR-SEC-001, OI-036 |
+
+- **Requirement:** The system SHALL store seller passwords only as salted hashes produced by a slow, memory-hard or adaptive password hashing algorithm, and SHALL never store, log or transmit them in plain text.
+- **Preconditions:** A password is set or changed.
+- **Expected behavior:** Algorithm and parameters are finalized in security architecture (OI-036).
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Applies to all actors.
+- **Acceptance conditions:** Given any stored seller credential, when the data store is inspected, then no plain-text or reversibly encrypted password exists.
+
+#### FR-AUTH-015 — Secure password change
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | B1, RD-B01, RD-B03 | BREQ-001 | — | FR-AUTH-008 |
+
+- **Requirement:** The system SHALL require the current password and recent re-authentication to change a password, and SHALL then revoke other sessions and send a security notification.
+- **Preconditions:** The seller is signed in.
+- **Expected behavior:** The current session remains valid.
+- **Validation rules:** The new password SHALL meet the password policy (OI-036).
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given two sessions, when the password is changed in one, then the other is revoked and a security email is sent to the verified recovery email.
+
+#### FR-AUTH-016 — Logout from all devices
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | RD-B03 | BREQ-028 | — | — |
+
+- **Requirement:** The system SHALL let a seller revoke all of their active sessions at once.
+- **Preconditions:** The seller is signed in.
+- **Expected behavior:** All sessions including the current one are invalidated.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given three sessions, when the seller chooses logout from all devices, then all three are refused on their next request.
+
+#### FR-AUTH-017 — Recent re-authentication for sensitive operations
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | RD-B03, RD-B04 | BREQ-028 | BR-B010 | OI-036 |
+
+- **Requirement:** The system SHALL require the seller to re-enter the password within a recent window before changing password, recovery email or payment configuration, requesting ownership transfer or closing a store.
+- **Preconditions:** The seller attempts a sensitive operation.
+- **Expected behavior:** The length of the recent window is finalized in security architecture (OI-036).
+- **Validation rules:** —
+- **Exception behavior:** Without recent re-authentication the operation is refused and re-authentication is requested.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a session older than the recent window, when payment details are changed, then the change is refused until the password is re-entered.
+
+#### FR-AUTH-018 — Credential abuse protection
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | RD-B01, RD-D08 | BREQ-028 | — | NFR-SEC-010 |
+
+- **Requirement:** The system SHALL protect seller authentication against credential stuffing, brute force and account enumeration using layered rate limits and uniform responses.
+- **Preconditions:** Any login, reset or registration attempt.
+- **Expected behavior:** Limits apply per account and per network origin, with allowance for shared mobile-network addresses (NFR-SEC-010).
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Applies to all actors.
+- **Acceptance conditions:** Given 5 failed logins for one account within 15 minutes, when a sixth is attempted, then it is throttled and the response is identical for existing and non-existing usernames.
+
+#### FR-AUTH-019 — Security notification emails
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | RD-D13, RD-B03, RD-B04 | BREQ-028 | — | IR-VER-002 |
+
+- **Requirement:** The system SHALL send a security notification to the verified recovery email when the password, recovery email or payment configuration changes, when a password reset completes, and when the account is locked down.
+- **Preconditions:** A security-relevant event occurs on a seller account.
+- **Expected behavior:** Telegram bot notification is also sent where linked.
+- **Validation rules:** —
+- **Exception behavior:** Email delivery failure is logged; the dashboard shows the event.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a payment configuration change, when it is saved, then a security email and a dashboard notice exist.
 
 ### 3.2 Seller onboarding and verification (FR-ONB)
 
@@ -248,11 +351,11 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-004 | Store owner | B3 | BREQ-002 | — | OI-004, IR-VER-001 |
+| P0 | Derived — pending OI-004 | Store owner | B3, RD-B05 | BREQ-002 | — | OI-004, IR-VER-001 |
 
 - **Requirement:** The system SHALL verify that the seller controls the phone number they submit.
 - **Preconditions:** The seller is signed in and has not completed phone verification.
-- **Expected behavior:** The verification method and provider are decided in OI-004. The verified number and the verification time are stored.
+- **Expected behavior:** The verification method and provider are evaluated during architecture (OI-004). The verified number and the verification time are stored. Verification code requests are limited (provisional: 3 per 15 minutes).
 - **Validation rules:** Phone numbers SHALL be validated as Cambodian or international E.164 format (accepted country list in OI-004).
 - **Exception behavior:** Failed or expired verification attempts may be retried within rate limits (NFR-SEC-010).
 - **Authorization:** Domain default.
@@ -262,15 +365,15 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B3 | BREQ-002 | — | IR-TG-004 |
+| P0 | Derived | Store owner | B3, RD-B05 | BREQ-002 | — | IR-TG-004 |
 
-- **Requirement:** The system SHALL verify that the seller controls a Telegram account by validated Telegram authentication or by completing bot account linking.
+- **Requirement:** The system SHALL verify that the seller controls a Telegram account through server-validated Telegram identity data obtained by starting the TeleCart Bot from the dashboard; this verification SHALL NOT be usable as a login method.
 - **Preconditions:** The seller is signed in.
 - **Expected behavior:** The verified Telegram user ID is recorded on the seller's verification record.
 - **Validation rules:** Validation per FR-AUTH-006.
 - **Exception behavior:** —
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given a seller who completes Telegram authentication, then the Telegram verification element is marked complete.
+- **Acceptance conditions:** Given a seller who completes Telegram verification through the bot, then the Telegram verification element is marked complete and no Telegram login path is created.
 
 #### FR-ONB-003 — Verification status
 
@@ -332,11 +435,11 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | A6, B9 | BREQ-002 | BR-B001 | — |
+| P0 | Derived | System | B3, B9, RD-B06 | BREQ-002 | BR-B001 | — |
 
 - **Requirement:** The system SHALL prevent a seller whose verification is not Approved from publishing a store or accepting orders.
 - **Preconditions:** The seller's status is not Approved.
-- **Expected behavior:** Publish actions are refused with an explanation. If an approved seller is later moved back to Pending review or Rejected, their stores stop accepting new orders (proposed, OD-004).
+- **Expected behavior:** Publish actions are refused with an explanation. If an approved seller's verification is revoked, the account is restricted per FR-AUTH-010: stores stop accepting new orders while existing orders continue.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** Domain default.
@@ -346,7 +449,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | B3 | BREQ-002 | BR-B014 | — |
+| P0 | Derived | System | B4, RD-B05 | BREQ-002 | BR-B014 | — |
 
 - **Requirement:** The system SHALL NOT describe seller verification to customers or sellers as proof of legal identity, business registration or legitimacy.
 - **Preconditions:** Any display of verification status.
@@ -369,6 +472,20 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 - **Exception behavior:** —
 - **Authorization:** Seller (own record) and platform administrators only.
 - **Acceptance conditions:** Given a customer or another seller, when they request any verification field, then access is refused.
+
+#### FR-ONB-010 — Verification scope statement
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | B4, RD-B05 | BREQ-002 | BR-B014 | — |
+
+- **Requirement:** The system SHALL state wherever verification is shown that phone and Telegram verification do not establish legal business identity.
+- **Preconditions:** Verification status is displayed anywhere.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** —
+- **Acceptance conditions:** Given an approved seller badge, when it is viewed, then the explanation text is available.
 
 ### 3.3 Store management (FR-STORE)
 
@@ -394,11 +511,11 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | E2.1 | BREQ-003, BREQ-029 | BR-B005, BR-E003 | — |
+| P0 | Derived | System | E2.1, RD-E02 | BREQ-003, BREQ-029 | BR-B005, BR-E003 | — |
 
 - **Requirement:** The system SHALL limit the number of stores a seller may own to a platform-configured value, default 3.
 - **Preconditions:** A seller attempts to create a store.
-- **Expected behavior:** Closed stores do not count toward the limit (proposed, OD-005). The limit is read from configuration (FR-ADMIN-008).
+- **Expected behavior:** Closed stores do not count toward the limit (proposed, pending product owner confirmation VF-12). The limit is read from configuration (FR-ADMIN-008); audited exceptions per FR-ADMIN-017; reducing the limit never closes or deletes stores.
 - **Validation rules:** —
 - **Exception behavior:** At the limit, creation is refused with the limit shown.
 - **Authorization:** Domain default.
@@ -422,11 +539,11 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OD-006 | Store owner | B9 | BREQ-004 | BR-B003 | OD-006 |
+| P0 | Derived | Store owner | B9, RD-C02 | BREQ-004 | BR-B003 | FR-STORE-020 |
 
 - **Requirement:** The system SHALL require each store to have a storefront slug that is unique across the platform.
 - **Preconditions:** The seller owns the store.
-- **Expected behavior:** Proposed format: 3–32 characters, lowercase Latin letters, digits and hyphens. What happens to old links after a slug change is decided in OD-006.
+- **Expected behavior:** Proposed format (technical detail): 3–32 characters, lowercase Latin letters, digits and hyphens. The internal store identifier never changes. A slug change keeps the previous slug as a redirect (FR-STORE-020).
 - **Validation rules:** Duplicate or reserved slugs SHALL be refused.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -492,11 +609,11 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-024 | System | B9 | BREQ-004 | — | OI-024 |
+| P0 | Derived | System | B9, RD-B08 | BREQ-004 | — | OI-019 |
 
 - **Requirement:** The system SHALL show the seller a store setup checklist and SHALL determine whether required setup is complete.
 - **Preconditions:** The seller prepares a store.
-- **Expected behavior:** Proposed required items (OI-024): store name, slug, contact (FR-STORE-008), primary currency, at least one enabled fulfillment method, at least one enabled payment method, return policy text (FR-RET-009), and at least one active product.
+- **Expected behavior:** Required items: approved seller verification, valid store name, unique identifier and slug, valid contact information, at least one active valid product, at least one enabled payment method, at least one configured fulfillment method, and applicable policies and disclosures (content pending OI-019). Logo, banner and custom colors are optional.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -506,9 +623,9 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B9 | BREQ-004 | BR-B001 | FR-ONB-007, FR-STORE-009 |
+| P0 | Derived | Store owner | B9, B3, RD-B08 | BREQ-004 | BR-B001 | FR-ONB-007, FR-STORE-009 |
 
-- **Requirement:** The system SHALL allow the owner to publish a store only when the seller is verified and required setup is complete.
+- **Requirement:** The system SHALL allow the owner to publish a Draft store only when all publication requirements in FR-STORE-009 are met, and SHALL record the transition Draft → Published.
 - **Preconditions:** Seller verification is Approved and required setup is complete.
 - **Expected behavior:** Publishing makes the storefront visible through its link and able to accept orders.
 - **Validation rules:** Both conditions SHALL be checked at the moment of publication.
@@ -534,11 +651,11 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B13 | BREQ-005 | BR-B013 | OI-016 |
+| P0 | Derived | Store owner | B13, RD-B07 | BREQ-005 | BR-B013 | OI-016 |
 
 - **Requirement:** The system SHALL allow the owner to pause and resume a published store.
 - **Preconditions:** The store is published.
-- **Expected behavior:** A paused store accepts no new orders and shows a paused notice; open orders continue to be processed by the owner (BR-B013, proposed).
+- **Expected behavior:** A Paused store remains publicly readable with a paused notice and accepts no new orders; existing orders continue to be processed by the owner.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -548,39 +665,39 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | B13 | BREQ-005, BREQ-027 | BR-B008 | OI-016 |
+| P0 | Derived | System | B13, RD-B07, RD-B06 | BREQ-005, BREQ-027 | BR-B008 | OI-016 |
 
 - **Requirement:** The system SHALL prevent a suspended store from receiving new orders and from being resumed by its owner.
 - **Preconditions:** An administrator suspended the store (FR-ADMIN-005).
-- **Expected behavior:** The storefront shows an unavailable notice without the suspension reason. Handling of open orders follows OI-016.
+- **Expected behavior:** A Suspended store accepts no new orders and its storefront shows an unavailable notice without the reason. Existing orders, cancellations, returns and refunds continue through restricted owner access (FR-AUTH-010).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Only a platform administrator can reinstate.
 - **Acceptance conditions:** Given a suspended store, when checkout is attempted, then it is refused; when the owner tries to resume, then it is refused.
 
-#### FR-STORE-014 — Close store
+#### FR-STORE-014 — Close store (Closing and Closed)
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-016 | Store owner | B13 | BREQ-005 | BR-B009 | OI-016 |
+| P0 | Derived | Store owner | B13, RD-B07 | BREQ-005 | BR-B009 | FR-STORE-019 |
 
-- **Requirement:** The system SHALL allow the owner to close a store, after which it no longer operates.
+- **Requirement:** The system SHALL allow the owner to start closing a store, moving it to Closing, and SHALL move it to Closed only when no order, payment, return, dispute or refund obligation remains unresolved.
 - **Preconditions:** The store has no open orders (proposed precondition, OI-016).
-- **Expected behavior:** Closing keeps the store's historical transactions according to the retention policy (BR-B009) and frees the slug only after the retention period (proposed).
+- **Expected behavior:** A Closing store accepts no new orders. Historical records are kept according to the retention policy (OI-008). The slug of a closed store is never reassigned to another store (FR-STORE-020).
 - **Validation rules:** Closure SHALL require explicit confirmation.
 - **Exception behavior:** Closure is refused while orders are open (proposed).
 - **Authorization:** Domain default; audited.
-- **Acceptance conditions:** Given a closed store, then its storefront link shows the closed notice and its past orders remain in the owner's history.
+- **Acceptance conditions:** Given a store with an unresolved refund obligation, when final closure is requested, then the store stays Closing and the blocking obligations are listed.
 
 #### FR-STORE-015 — Request ownership transfer
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived — pending OI-005 | Store owner | B12 | BREQ-005 | BR-B012 | OI-005 |
+| P1 | Derived — pending OI-005 | Store owner | B12, RD-B09 | BREQ-005 | BR-B012 | OI-005 |
 
 - **Requirement:** The system SHALL allow a store owner to request transfer of a store to another verified seller account.
 - **Preconditions:** The requester owns the store; the recipient has a verified seller account.
-- **Expected behavior:** The request records the recipient, requires the additional identity verification defined in OI-005, and waits for administrator approval (FR-STORE-016). The store stays with the current owner until approval.
+- **Expected behavior:** The request records the recipient. Both parties must be verified sellers and outstanding financial obligations must be resolved before approval. Identity evidence requirements are pending OI-005.
 - **Validation rules:** The recipient SHALL be below their store limit.
 - **Exception behavior:** Requests may be withdrawn before approval.
 - **Authorization:** Domain default; audited.
@@ -590,11 +707,11 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived — pending OI-005 | Platform administrator | B12 | BREQ-005, BREQ-027 | BR-B004, BR-B012 | OI-005 |
+| P1 | Derived | Platform administrator | B12, RD-B09 | BREQ-005, BREQ-027 | BR-B004, BR-B012 | OI-005 |
 
 - **Requirement:** The system SHALL change a store's owner only when a platform administrator approves the transfer request.
 - **Preconditions:** A transfer request passed the additional identity verification.
-- **Expected behavior:** On approval, the store's single owner becomes the recipient atomically; the previous owner loses access; payment details are cleared and must be re-entered by the new owner (proposed, OD-007); both parties are notified.
+- **Expected behavior:** On approval, the store's single owner becomes the recipient atomically; the previous owner's access, payment configuration and store-specific bot linkage are removed; the store accepts no new orders until the new owner's payment configuration is verified; authorized history is preserved; both parties are notified and the transition is audited.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Platform administrator only; audited.
@@ -627,6 +744,34 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default; changes audited.
 - **Acceptance conditions:** Given a changed payment deadline, then orders confirmed afterwards use the new value and earlier orders are unaffected.
+
+#### FR-STORE-019 — Store lifecycle states
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | B13, RD-B07 | BREQ-005 | BR-B008, BR-B009, BR-B013 | — |
+
+- **Requirement:** The system SHALL give each store exactly one state of Draft, Published, Paused, Suspended, Closing or Closed, and SHALL accept new orders only in Published.
+- **Preconditions:** Any store.
+- **Expected behavior:** Allowed transitions are defined in STATE_MACHINES SM-02.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Applies to all actors.
+- **Acceptance conditions:** Given a store in each of Paused, Suspended, Closing and Closed, when a customer submits an order, then it is refused.
+
+#### FR-STORE-020 — Slug redirect and non-reuse
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | B9, RD-C02 | BREQ-004 | BR-B003 | — |
+
+- **Requirement:** The system SHALL redirect a previous slug to the store for 90 days after a change and SHALL never assign a previously published slug to another store.
+- **Preconditions:** A store slug has been changed.
+- **Expected behavior:** After 90 days, the previous slug shows a neutral 'link no longer active' notice and still cannot be reassigned. Order and store references use the immutable internal identifier.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** —
+- **Acceptance conditions:** Given a slug changed 30 days ago, when a customer opens the old link, then the store opens; given another store, when it requests the old slug, then the request is refused.
 
 ### 3.4 Product catalog (FR-CAT)
 
@@ -694,11 +839,11 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | C1.3 | BREQ-006 | — | OD-008 |
+| P0 | Derived | Store owner | C1.3, RD-C01 | BREQ-006 | — | OD-008 |
 
 - **Requirement:** The system SHALL offer predefined attribute templates that the owner can apply and edit.
 - **Preconditions:** The seller creates a product.
-- **Expected behavior:** The initial template set (for example clothing sizes, shoe sizes, colors) is defined in the design phase (OD-008).
+- **Expected behavior:** Templates in P0: Fashion, Footwear, Electronics, Beauty, Groceries. Applying a template never restricts custom attributes or seller-defined categories.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -722,11 +867,11 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | E2.2 | BREQ-006, BREQ-029 | BR-E003 | OD-005 |
+| P0 | Derived | System | E2.2, RD-E02 | BREQ-006, BREQ-029 | BR-E003 | OD-005 |
 
 - **Requirement:** The system SHALL limit products per store to a platform-configured value, default 500.
 - **Preconditions:** Product creation.
-- **Expected behavior:** Whether archived products count toward the limit is decided in OD-005 (proposed: they do not).
+- **Expected behavior:** Default 500 products per store, configurable. Archived products do not count toward the limit (proposed, pending product owner confirmation VF-12). Reducing the limit never deletes products.
 - **Validation rules:** —
 - **Exception behavior:** Creation beyond the limit is refused with the limit shown.
 - **Authorization:** Domain default.
@@ -764,7 +909,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | C1.4, E2.4 | BREQ-006 | — | OI-014 |
+| P0 | Derived | Store owner | C1.4, E2.4, RD-C09 | BREQ-006 | — | OI-033 |
 
 - **Requirement:** The system SHALL allow the owner to attach multiple images to a product, up to a platform-configured limit, default 10, and to set their order.
 - **Preconditions:** The seller owns the store.
@@ -792,11 +937,11 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-014 | System | E2.4 | BREQ-029 | — | OI-014, IR-FILE-001 |
+| P0 | Derived | System | C1.4, E2.4, RD-C09 | BREQ-029 | — | OI-014, IR-FILE-001 |
 
 - **Requirement:** The system SHALL compress and resize uploaded product and store images before storing them for display.
 - **Preconditions:** An image is uploaded.
-- **Expected behavior:** Target sizes and quality settings are set in OI-014. The original upload need not be retained (proposed).
+- **Expected behavior:** Configurable defaults: accepted formats JPEG, PNG and WebP; at most 10 MB per original upload; optimized longest dimension 1600 px; thumbnails generated; unnecessary EXIF metadata removed; content validated. Payment evidence uses a separate private policy (FR-PAY-024).
 - **Validation rules:** —
 - **Exception behavior:** Images that cannot be processed are rejected.
 - **Authorization:** —
@@ -820,11 +965,11 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | C3.6 | BREQ-006 | BR-C014 | — |
+| P0 | Derived | Store owner | C1.2, C3.6, RD-A07 | BREQ-006 | BR-C014 | — |
 
-- **Requirement:** The system SHALL give each product one status of Draft, Active or Archived, and SHALL make only Active products visible to customers.
+- **Requirement:** The system SHALL give each product one lifecycle state of Draft, Active, Hidden or Archived, and SHALL make only Active products visible and purchasable by customers.
 - **Preconditions:** The seller owns the store.
-- **Expected behavior:** Draft → Active when activation validation passes; Active ↔ Draft allowed only if the product has no open orders (proposed); Active or Draft → Archived.
+- **Expected behavior:** Availability (in stock or out of stock) is derived from inventory and visibility settings and is not a lifecycle state. Transitions are defined in the product state machine (STATE_MACHINES SM-03).
 - **Validation rules:** Activation SHALL validate required fields and at least one sellable SKU.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -834,11 +979,11 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | C3.6 | BREQ-006 | BR-C009, BR-C018 | — |
+| P0 | Derived | Store owner | C3.6, RD-A07 | BREQ-006 | BR-C009, BR-C018 | — |
 
 - **Requirement:** The system SHALL allow the owner to archive a product, after which it cannot be newly purchased and its transaction history is preserved.
 - **Preconditions:** The product exists.
-- **Expected behavior:** Archived products disappear from the storefront and carts (FR-CART-010). Orders already submitted proceed (BR-C018, proposed).
+- **Expected behavior:** Archived products cannot be added to carts or ordered. Orders already submitted, their snapshots and active reservations are preserved, and existing fulfillment obligations remain valid.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -862,7 +1007,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-011 | System | C3.7, A5 | BREQ-027 | — | OI-011 |
+| P0 | Derived — pending OI-011 | System | C3.7, RD-E09 | BREQ-027 | — | OI-011 |
 
 - **Requirement:** The system SHALL allow products to be hidden from all storefronts by platform administrator action under the prohibited and restricted product policy.
 - **Preconditions:** Products exist.
@@ -885,6 +1030,20 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 - **Exception behavior:** Domain default.
 - **Authorization:** —
 - **Acceptance conditions:** Given the product creation flow, then no option exists for digital, service, bundle, pre-order or subscription products.
+
+#### FR-CAT-019 — Hide product
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | C3.6, RD-A07 | BREQ-006 | — | — |
+
+- **Requirement:** The system SHALL let the owner hide an Active product, making it invisible and unpurchasable without archiving it, and SHALL let administrators hide listings for moderation with a recorded reason.
+- **Preconditions:** The product is Active.
+- **Expected behavior:** Existing orders and reservations are unaffected. A hidden product can return to Active.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Owner, or administrator for moderation (audited).
+- **Acceptance conditions:** Given an Active product in a cart, when it is hidden, then checkout refuses that line.
 
 ### 3.5 Inventory management (FR-INV)
 
@@ -966,9 +1125,9 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | C2.3, D4.1, D4.2, D1.4 | BREQ-007, BREQ-021 | BR-C006, BR-D011 | — |
+| P0 | Derived | System | C2.3, RD-A01, RD-A04 | BREQ-007, BREQ-021 | BR-C006, BR-D011 | — |
 
-- **Requirement:** The system SHALL release an order's reservations exactly once when the order is rejected, cancelled before dispatch or collection, or expires before confirmation.
+- **Requirement:** The system SHALL release an order's active reservations exactly once when the order is rejected, expires, or is cancelled before dispatch or collection (including cancellation for missing stock).
 - **Preconditions:** An order is rejected, cancelled, or expires before confirmation.
 - **Expected behavior:** Release reduces reserved quantity and records a reservation-release movement.
 - **Validation rules:** A reservation already consumed by dispatch or collection SHALL NOT be released.
@@ -980,11 +1139,11 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-003 | System | D2.5 | BREQ-007, BREQ-018, BREQ-031 | BR-C007, BR-D010 | OI-003 |
+| P0 | Derived | System | C2.3, D2.5, RD-A02 | BREQ-007, BREQ-018, BREQ-031 | BR-C007, BR-D010 | OI-003 |
 
-- **Requirement:** The system SHALL keep the reservation of an order whose online payment deadline has passed until the order is resolved through reconciliation (FR-PAY-016), and SHALL release it only when the order is cancelled as a result.
+- **Requirement:** The system SHALL place an order's reservations on reconciliation hold when its online payment deadline passes and SHALL release them only when reconciliation ends the order without verified payment.
 - **Preconditions:** The online payment deadline passed without verified payment.
-- **Expected behavior:** The reconciliation window and any automatic release after that window are set in OI-003.
+- **Expected behavior:** Held reservations still count as reserved. They are kept for the 24-hour reconciliation window and, if payment evidence remains unresolved, until the escalated case is resolved (FR-PAY-027).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
@@ -1036,11 +1195,11 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-023 | System | C2.3 | BREQ-007 | BR-C017 | OI-023 |
+| P0 | Derived | System | C2.1, C2.8, RD-A06 | BREQ-007 | BR-C017 | OI-023 |
 
-- **Requirement:** The system SHALL NOT allow an inventory adjustment to invalidate existing reservations, except through an explicit exception process.
+- **Requirement:** The system SHALL reject an ordinary inventory adjustment that would reduce on-hand quantity below reserved quantity.
 - **Preconditions:** An adjustment would reduce on-hand below reserved.
-- **Expected behavior:** Until OI-023 defines the exception process, such adjustments are refused and the owner is shown the affected open orders, which the owner may reject or cancel.
+- **Expected behavior:** The owner is shown the affected open orders, which must be resolved (rejected, cancelled or cancelled for missing stock under FR-ORDER-017) before the correction is applied.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -1078,11 +1237,11 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | Store owner | C2.7 | BREQ-008 | — | — |
+| P1 | Derived | Store owner | C2.7, RD-C03 | BREQ-008 | — | — |
 
 - **Requirement:** The system SHALL allow the owner to set a low-stock threshold per SKU, falling back to a store-level default.
 - **Preconditions:** The seller owns the store.
-- **Expected behavior:** Proposed store default when not set: 5 units (OD-009).
+- **Expected behavior:** Default store threshold 5 available units, with a configurable store default and SKU override.
 - **Validation rules:** Thresholds SHALL be whole numbers ≥ 0.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -1092,7 +1251,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | System | C2.7, D5.1 | BREQ-008, BREQ-024 | — | — |
+| P1 | Derived | System | C2.7, RD-C03 | BREQ-008, BREQ-024 | — | — |
 
 - **Requirement:** The system SHALL notify the store owner when a SKU's available quantity first falls to or below its low-stock threshold.
 - **Preconditions:** Available quantity falls to or below the threshold.
@@ -1176,9 +1335,9 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D4.6 | BREQ-022, BREQ-031 | BR-C012, BR-D014 | — |
+| P0 | Derived | Store owner | D4.6, RD-A03 | BREQ-022, BREQ-031 | BR-C012, BR-D014 | — |
 
-- **Requirement:** The system SHALL increase on-hand quantity for a returned item only when the owner records the item as inspected and sellable.
+- **Requirement:** The system SHALL increase sellable on-hand quantity for returned or undelivered goods only when the owner records the item as inspected and sellable.
 - **Preconditions:** A returned item has been inspected (FR-RET-011).
 - **Expected behavior:** Creates an approved-sellable-return movement. Items recorded as not sellable do not change sellable stock.
 - **Validation rules:** —
@@ -1199,6 +1358,34 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 - **Exception behavior:** Mismatches are reported, not auto-corrected.
 - **Authorization:** —
 - **Acceptance conditions:** Given a deliberately corrupted balance in a test environment, when the check runs, then an alert is raised.
+
+#### FR-INV-023 — Authorized correction for missing stock
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | C2.8, RD-A04 | BREQ-007 | BR-C005 | FR-ORDER-017 |
+
+- **Requirement:** The system SHALL record a missing-stock correction movement with reason and actor only after the affected orders are cancelled and their reservations released.
+- **Preconditions:** Physical stock is found missing after orders were accepted.
+- **Expected behavior:** The correction reduces on-hand quantity; it never leaves on-hand below remaining reserved quantity.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a SKU with on-hand 2 and reserved 2 where 1 unit is missing, when the affected order is cancelled for missing stock, then a correction of −1 is recorded and available stays ≥ 0.
+
+#### FR-INV-024 — Non-sellable returned stock
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D4.6, RD-A03 | BREQ-022 | BR-C012 | — |
+
+- **Requirement:** The system SHALL record goods inspected as damaged or not sellable with a reason, without increasing sellable on-hand quantity.
+- **Preconditions:** Returned or undelivered goods are inspected as not sellable.
+- **Expected behavior:** The record is kept for audit and analytics.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a damaged return, when inspection is recorded, then sellable on-hand is unchanged and a non-sellable record exists.
 
 ### 3.6 Pricing and promotions (FR-PRICE)
 
@@ -1252,11 +1439,11 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | Store owner | C3.2 | BREQ-011 | BR-E011 | OD-010 |
+| P0 | Derived | Store owner | C3.2, RD-C04 | BREQ-011 | BR-E011 | OD-010 |
 
-- **Requirement:** The system SHALL refuse a change of primary currency while the store has open orders, and SHALL require all prices to be re-entered or confirmed after a change.
+- **Requirement:** The system SHALL allow a change of primary currency only when the store has no outstanding orders, payments or refund obligations, and SHALL then require review and reconfirmation of product prices, variant prices, discounts, delivery fees and payment configurations.
 - **Preconditions:** The store has products or orders.
-- **Expected behavior:** Proposed rule (OD-010); protects order consistency.
+- **Expected behavior:** Historical transaction currencies and amounts are preserved.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** Domain default.
@@ -1266,11 +1453,11 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived — pending OI-006 | Store owner | C3.2 | BREQ-011 | BR-E011 | OI-006 |
+| P1 | Conditional | Store owner | C3.2, RD-C05 | BREQ-011 | BR-E011 | OI-030 |
 
 - **Requirement:** The system SHALL allow the owner to show approximate prices in the other supported currency, clearly labeled as approximate, and SHALL NOT use converted values for settlement.
 - **Preconditions:** A rate source and rounding policy are approved (OI-006).
-- **Expected behavior:** Release assignment and rate source pending (OI-006). Until then this capability is not built.
+- **Expected behavior:** Conditional P1: built only when a reliable exchange-rate source is approved (OI-030); disabled automatically when no reliable rate is available. Checkout always uses the store's primary currency.
 - **Validation rules:** —
 - **Exception behavior:** If the rate is unavailable or stale, converted prices are hidden.
 - **Authorization:** Domain default.
@@ -1294,11 +1481,11 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-006 | System | C3.2 | BREQ-011 | — | OI-006 |
+| P0 | Derived | System | C3.2, RD-C05 | BREQ-011 | — | OI-006 |
 
 - **Requirement:** The system SHALL apply one documented rounding rule per currency to every calculated amount (discounts, totals, conversions), applied identically in display and in stored order totals.
 - **Preconditions:** Any monetary calculation.
-- **Expected behavior:** The rules themselves are decided in OI-006 / RISK-049; none is assumed here.
+- **Expected behavior:** USD amounts use two decimal places; KHR amounts use whole riel. Rounding of converted display values is validated technically (OI-030).
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** —
@@ -1322,11 +1509,11 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived — pending OI-020 | Store owner | C3.4 | BREQ-011 | — | OI-020 |
+| P1 | Derived | Store owner | C3.4, RD-E03 | BREQ-011 | — | OI-020 |
 
-- **Requirement:** The system SHALL allow the owner to set a sale price or a basic discount on a product or variant, with optional start and end dates.
+- **Requirement:** The system SHALL allow the owner to apply a percentage or fixed-amount discount to a product or variant and to activate or deactivate it manually.
 - **Preconditions:** The seller owns the store.
-- **Expected behavior:** Exact discount types are confirmed in OI-020 (proposed: fixed sale price and percentage discount). Advanced promotions are P2.
+- **Expected behavior:** Scheduled promotions, coupon codes, stacked discounts, buy-one-get-one and loyalty points are P2 or later. Discounted prices are validated (never below zero) and captured in order snapshots.
 - **Validation rules:** Sale price SHALL be lower than the regular price and ≥ 0.
 - **Exception behavior:** —
 - **Authorization:** Domain default.
@@ -1412,7 +1599,7 @@ Customer-facing browsing in the Telegram Mini App.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Customer | C1.5 | BREQ-012 | — | — |
+| P0 | Derived | Customer | C1.1, RD-C06 | BREQ-012 | — | — |
 
 - **Requirement:** The system SHALL let the customer search the current store's active products by name and description, in Khmer and English text.
 - **Preconditions:** Storefront is open.
@@ -1426,11 +1613,11 @@ Customer-facing browsing in the Telegram Mini App.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | Customer | C1.1, C2.5 | BREQ-012 | — | OD-011 |
+| P0 | Derived | Customer | C1.1, C2.5, RD-C06 | BREQ-012 | — | OD-011 |
 
 - **Requirement:** The system SHALL let the customer filter the product list by category and by availability (in stock only).
 - **Preconditions:** Storefront is open.
-- **Expected behavior:** Additional filters (price range, attributes) are proposed for confirmation in OD-011.
+- **Expected behavior:** Price-range filters, attribute filters and advanced sorting are P1 (FR-SHOP-018). AI search is outside the MVP.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -1524,11 +1711,11 @@ Customer-facing browsing in the Telegram Mini App.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Customer | B9, B13 | BREQ-005, BREQ-012 | BR-B013 | — |
+| P0 | Derived | Customer | B13, RD-B07 | BREQ-005, BREQ-012 | BR-B013 | — |
 
 - **Requirement:** The system SHALL show an unavailable notice for a store that is unpublished, paused or closed, and SHALL NOT allow checkout.
 - **Preconditions:** The store is unpublished, paused or closed.
-- **Expected behavior:** Paused stores may still show their catalog in read-only mode (proposed, OD-012).
+- **Expected behavior:** Paused stores show their catalog read-only with a notice. Draft, Suspended, Closing and Closed stores show an unavailable notice.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -1575,6 +1762,34 @@ Customer-facing browsing in the Telegram Mini App.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
 - **Acceptance conditions:** Given a store Telegram contact, when the customer taps contact, then Telegram opens a chat with that contact.
+
+#### FR-SHOP-017 — Public read-only browsing
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Customer | B2, RD-B02 | BREQ-012 | — | — |
+
+- **Requirement:** The system SHALL allow read-only browsing of published and paused storefronts without validated Telegram identity, and SHALL require validated identity for persistent carts, checkout, order history, returns and other customer-specific operations.
+- **Preconditions:** A published storefront link is opened, with or without validated identity.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Public (read-only).
+- **Acceptance conditions:** Given no validated identity, when the customer adds an item to the cart, then identity validation is requested before the cart is stored.
+
+#### FR-SHOP-018 — Advanced filters and sorting
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P1 | Derived | Customer | C1.1, RD-C06 | BREQ-012 | — | — |
+
+- **Requirement:** The system SHALL let the customer filter by price range and by attribute values and sort products by price and by newest.
+- **Preconditions:** Storefront is open.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Public.
+- **Acceptance conditions:** Given products priced 5 and 15, when a price filter 10–20 is applied, then only the second is shown.
 
 ### 3.8 Shopping cart (FR-CART)
 
@@ -2046,11 +2261,11 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-002 | System | D1.5 | BREQ-015 | BR-D025 | OI-002 |
+| P0 | Derived | System | D1.5, RD-A01 | BREQ-015 | BR-D025 | OI-002 |
 
-- **Requirement:** The system SHALL apply the approved expiry behavior when the confirmation deadline passes.
+- **Requirement:** The system SHALL expire an order that is still Pending confirmation when its confirmation deadline passes, releasing its reservations atomically and notifying both parties where messaging permissions allow.
 - **Preconditions:** The deadline passes with the order still Pending confirmation.
-- **Expected behavior:** Proposed (BR-D025, OI-002): order status becomes Expired, reservations are released and the customer is informed.
+- **Expected behavior:** Default deadline 24 hours, configurable within administrator-approved bounds (FR-ADMIN-009).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
@@ -2074,11 +2289,11 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D1.4 | BREQ-015 | — | — |
+| P0 | Derived | System | D1.6, RD-A02 | BREQ-015 | — | — |
 
 - **Requirement:** The system SHALL track order status, payment status, fulfillment status, cancellation request status, return request status and refund records separately.
 - **Preconditions:** Always.
-- **Expected behavior:** Conceptual states are in Business Overview §6; final state models are produced in design.
+- **Expected behavior:** State models are defined in STATE_MACHINES (SM-04 to SM-10) and their valid combinations in the cross-state compatibility matrix.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
@@ -2144,7 +2359,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D3.6, D2.6 | BREQ-015 | BR-D012 | OI-022 |
+| P0 | Derived | System | D1.6, D2.1, RD-A05 | BREQ-015 | BR-D012 | OI-022 |
 
 - **Requirement:** The system SHALL mark an order Completed only when fulfillment is Delivered or Collected and payment is Verified or Cash collected.
 - **Preconditions:** Fulfillment Delivered or Collected.
@@ -2167,6 +2382,34 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 - **Exception behavior:** Domain default.
 - **Authorization:** —
 - **Acceptance conditions:** Given the approved period, then orders younger than it remain visible.
+
+#### FR-ORDER-017 — Cancel accepted order for missing stock
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D1.6, RD-A04 | BREQ-015 | — | FR-INV-023 |
+
+- **Requirement:** The system SHALL let the owner cancel an accepted, not yet dispatched or collected order for missing stock with a recorded reason, releasing its reservations, creating a refund obligation if payment was verified, and notifying the customer.
+- **Preconditions:** An accepted order cannot be fulfilled because physical stock is missing.
+- **Expected behavior:** Partial fulfillment is not offered in the MVP.
+- **Validation rules:** A reason SHALL be required.
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a confirmed order with verified payment, when it is cancelled for missing stock, then reservations are released once, a refund obligation exists and the customer is notified.
+
+#### FR-ORDER-018 — No silent reactivation
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | RD-A02 | BREQ-018 | — | — |
+
+- **Requirement:** The system SHALL NOT return an Expired, Rejected or Cancelled order to an active state for any reason, including late payment.
+- **Preconditions:** An order is Expired, Rejected or Cancelled.
+- **Expected behavior:** Late payments for such orders create a refund obligation (FR-PAY-028); the customer may place a new order.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Applies to all actors.
+- **Acceptance conditions:** Given an Expired order, when a payment for it is reported, then the order stays Expired and a refund obligation is created after the seller confirms receipt.
 
 ### 3.11 Payment management (FR-PAY)
 
@@ -2234,11 +2477,11 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-010 | Store owner | B14 | BREQ-017, BREQ-028 | BR-B010 | OI-010 |
+| P0 | Derived | Store owner | B14, D2.4, RD-B04 | BREQ-017, BREQ-028 | BR-B010 | OI-028 |
 
-- **Requirement:** The system SHALL apply additional security controls before a change to payment details takes effect, and SHALL notify the owner through all linked channels and audit the change.
+- **Requirement:** The system SHALL apply a payment configuration change only after recent re-authentication and applicable ownership verification, and SHALL then audit it, notify the seller, revoke other sessions and flag suspicious changes for administrator review.
 - **Preconditions:** The owner edits payment details.
-- **Expected behavior:** Specific controls pending OI-010 (proposed: re-authentication plus notification; orders already confirmed keep the payment details shown at confirmation).
+- **Expected behavior:** Existing orders keep their payment instruction snapshots (FR-PAY-029). Ownership verification capability is an external dependency (OI-028).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default; audited.
@@ -2262,7 +2505,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D2.5 | BREQ-018 | — | — |
+| P0 | Derived | System | D2.5, RD-A02 | BREQ-018 | — | — |
 
 - **Requirement:** The system SHALL set the payment deadline from the store's configured value, default 30 minutes after confirmation.
 - **Preconditions:** Online-payment order confirmed.
@@ -2374,25 +2617,25 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D2.5 | BREQ-018 | BR-D010 | OI-003 |
+| P0 | Derived | System | D2.5, RD-A02 | BREQ-018 | BR-D010 | OI-003 |
 
-- **Requirement:** The system SHALL move the payment status to Needs reconciliation when the online payment deadline passes, and SHALL NOT assume that no payment occurred.
+- **Requirement:** The system SHALL move the payment status to Reconciliation required when the online payment deadline passes, and SHALL NOT assume that no payment occurred.
 - **Preconditions:** The deadline passes without verified payment.
-- **Expected behavior:** The owner and customer are informed; reservations are kept (FR-INV-007).
+- **Expected behavior:** Payment status becomes Reconciliation required, normal fulfillment is blocked, reservations move to reconciliation hold (FR-INV-007) and the owner and customer are informed.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
-- **Acceptance conditions:** Given an expired deadline, then payment status is Needs reconciliation and the order is not automatically cancelled.
+- **Acceptance conditions:** Given an expired deadline, then payment status is Reconciliation required, fulfillment is blocked and the order is not automatically cancelled.
 
 #### FR-PAY-016 — Payment reconciliation
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-003 | Store owner | D2.5, D2.6, D4.5 | BREQ-018, BREQ-031 | BR-D010 | OI-003, OI-017 |
+| P0 | Derived | Store owner | D2.5, D2.6, RD-A02 | BREQ-018, BREQ-031 | BR-D010 | FR-PAY-027 |
 
 - **Requirement:** The system SHALL let the owner resolve reconciliation cases by recording one outcome: late payment verified (order continues), no payment received (order cancelled, reservations released), underpayment, overpayment, payment to wrong recipient, or payment after cancellation; outcomes that leave money owed to the customer SHALL create a refund obligation (FR-RET-005).
 - **Preconditions:** Payment status Needs reconciliation, or a payment arrives for a cancelled or expired order.
-- **Expected behavior:** Follows Business Overview §8. Reconciliation window and automatic handling after it are pending OI-003.
+- **Expected behavior:** The reconciliation window is 24 hours from the payment deadline. Outcomes: verified (order continues), confirmed not received (order expires and reservations are released), or wrong amount, currency or recipient (handled per the payment workflows). Screenshots never verify a payment automatically.
 - **Validation rules:** An outcome SHALL be recorded with a note.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default; audited.
@@ -2416,11 +2659,11 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-022 | Store owner | D2.1 | BREQ-017 | BR-D024 | OI-022 |
+| P0 | Derived | Store owner | D2.1, RD-A05 | BREQ-017 | BR-D024 | OI-022 |
 
-- **Requirement:** The system SHALL let the owner record that cash was collected for a cash order, with the amount.
+- **Requirement:** The system SHALL let the owner record cash collection for a cash order with actor, amount, currency, timestamp and order reference.
 - **Preconditions:** Cash order delivered or collected.
-- **Expected behavior:** Payment status becomes Cash collected. If the amount differs from the order total, the difference is recorded (OI-022).
+- **Expected behavior:** Payment status becomes Cash collected. If the amount differs from the order total, the difference is recorded and the order cannot complete until resolved.
 - **Validation rules:** Amount ≥ 0.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default; audited.
@@ -2444,11 +2687,11 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D2.7 | BREQ-019 | — | — |
+| P0 | Derived | System | D2.7, RD-A09 | BREQ-019 | — | — |
 
 - **Requirement:** The system SHALL provide the customer with a digital order summary showing store, order reference, lines, fees, total, currency and status.
 - **Preconditions:** Order submitted.
-- **Expected behavior:** Release assignment of the summary as P0 is proposed (Product Scope §9).
+- **Expected behavior:** P0 essential order and payment information. It SHALL NOT be presented as a tax invoice.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Order's customer and store owner.
@@ -2458,7 +2701,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | System | D2.7 | BREQ-019 | — | RISK-035 |
+| P1 | Derived | System | D2.7, RD-A09 | BREQ-019 | — | OI-032 |
 
 - **Requirement:** The system SHALL provide a digital payment receipt for each verified or cash-collected payment, stating that it records the seller's confirmation of receipt.
 - **Preconditions:** Payment Verified or Cash collected.
@@ -2500,7 +2743,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D2.6, E3.5 | BREQ-018, BREQ-028 | — | IR-FILE-002 |
+| P0 | Derived | System | D2.6, RD-C09 | BREQ-018, BREQ-028 | — | IR-FILE-002 |
 
 - **Requirement:** The system SHALL store payment evidence privately and make it accessible only to the submitting customer, the store owner and platform administrators handling a related complaint.
 - **Preconditions:** Evidence exists.
@@ -2514,7 +2757,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P2 | Deferred | System | D2.3 | BREQ-018 | — | RISK-021, RISK-022 |
+| P2 | Deferred | System | D2.3, RD-E15 | BREQ-018 | — | RISK-021, RISK-022 |
 
 - **Requirement:** Automated payment verification through Bakong/KHQR or bank interfaces is deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** Provider access and authority confirmed.
@@ -2537,6 +2780,76 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 - **Exception behavior:** Domain default.
 - **Authorization:** —
 - **Acceptance conditions:** Not applicable in MVP.
+
+#### FR-PAY-027 — Reconciliation escalation
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | D2.5, RD-A02 | BREQ-018 | BR-D010 | FR-PAY-016 |
+
+- **Requirement:** The system SHALL, when the reconciliation window ends, expire the order and release reservations if no payment evidence was submitted, and SHALL escalate the case for controlled resolution, keeping reservations on hold, if payment evidence remains unresolved.
+- **Preconditions:** The 24-hour reconciliation window ends.
+- **Expected behavior:** Escalated cases appear in a seller queue and administrator monitoring; evidence is never discarded.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given an order with unreviewed payment evidence, when the window ends, then the payment status is Reconciliation escalated and reservations remain held.
+
+#### FR-PAY-028 — Late payment handling
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D2.5, RD-A02 | BREQ-018 | — | FR-ORDER-018 |
+
+- **Requirement:** The system SHALL let the owner record a late payment received for an ended order and SHALL then create a refund obligation, without reactivating the order.
+- **Preconditions:** A payment is reported for an order that is Expired or Cancelled.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given an Expired order, when the owner records a late payment received, then a refund obligation is created and the order stays Expired.
+
+#### FR-PAY-029 — Payment instruction snapshot
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | D2.4, RD-B04 | BREQ-017 | BR-B010 | — |
+
+- **Requirement:** The system SHALL capture the payment instructions shown to the customer at confirmation and SHALL NOT replace them when payment configuration later changes.
+- **Preconditions:** An order is confirmed with an online payment method.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** —
+- **Acceptance conditions:** Given a confirmed order, when the owner changes bank details, then the order still shows the original instructions.
+
+#### FR-PAY-030 — Payment mismatch handling
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D2.6, RD-A02 | BREQ-018 | BR-D009 | — |
+
+- **Requirement:** The system SHALL let the owner record that a payment was received with an incorrect amount, incorrect currency or to an incorrect recipient, and SHALL keep the order blocked from fulfillment until the mismatch is resolved.
+- **Preconditions:** Payment evidence is reviewed.
+- **Expected behavior:** Resolution options: customer pays the difference (order continues once verified), or the order is cancelled with a refund obligation for the amount received.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given evidence for 9 USD on a 10 USD order, when the owner records an amount mismatch, then dispatch is refused.
+
+#### FR-PAY-031 — Suspicious payment configuration review
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Platform administrator | RD-B04 | BREQ-027 | BR-B010 | — |
+
+- **Requirement:** The system SHALL let administrators review flagged payment configuration changes and hold, confirm or revert them with a recorded reason.
+- **Preconditions:** A payment configuration change is flagged as suspicious.
+- **Expected behavior:** Flags include changes shortly after login from a new device or after a reset (rules finalized in security architecture, OI-036).
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Administrator only; audited.
+- **Acceptance conditions:** Given a flagged change, when an administrator holds it, then new orders show no payment instructions until resolved.
 
 ### 3.12 Delivery and pickup (FR-FUL)
 
@@ -2618,7 +2931,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D3.4 | BREQ-020 | — | — |
+| P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | — | — |
 
 - **Requirement:** The system SHALL let the owner mark a confirmed order as Preparing.
 - **Preconditions:** Order Confirmed.
@@ -2632,7 +2945,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D3.4, D2.6, C2.4 | BREQ-020 | BR-D007, BR-C016 | — |
+| P0 | Derived | Store owner | D3.4, D2.2, RD-A02 | BREQ-020 | BR-D007, BR-C016 | — |
 
 - **Requirement:** The system SHALL allow the owner to mark a delivery order Dispatched only if its payment is Verified or its method is cash on delivery, and SHALL then deduct stock (FR-INV-008).
 - **Preconditions:** Delivery order Confirmed or Preparing.
@@ -2640,7 +2953,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 - **Validation rules:** —
 - **Exception behavior:** Dispatch of an unverified online-payment order is refused with the reason.
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given a KHQR order with Proof submitted, when dispatch is attempted, then it is refused; given Verified, then it succeeds and stock is deducted once.
+- **Acceptance conditions:** Given a KHQR order with payment Pending verification or Reconciliation required, when dispatch is attempted, then it is refused; given Verified, then it succeeds and stock is deducted once.
 
 #### FR-FUL-008 — Ready for pickup
 
@@ -2702,11 +3015,11 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-009 | Store owner | D3.4 | BREQ-020 | — | OI-009 |
+| P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | — | FR-FUL-017, FR-FUL-018 |
 
-- **Requirement:** The system SHALL let the owner record that a dispatched order could not be delivered, with a reason.
+- **Requirement:** The system SHALL let the owner record that a dispatched order could not be delivered, with a reason of failed delivery or customer refusal.
 - **Preconditions:** Order Dispatched.
-- **Expected behavior:** Subsequent order outcome and stock return movement are pending OI-009; until decided, the owner resolves the order through cancellation and records a manual correction movement with the reason.
+- **Expected behavior:** Fulfillment becomes Delivery failed. The owner then records the goods as returned to seller (FR-FUL-018) or arranges another delivery attempt (FR-FUL-017). Physical stock is not restored until inspection (FR-INV-021).
 - **Validation rules:** A reason SHALL be given.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default; audited.
@@ -2754,6 +3067,48 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 - **Authorization:** —
 - **Acceptance conditions:** Not applicable in MVP.
 
+#### FR-FUL-016 — Out for delivery
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | — | — |
+
+- **Requirement:** The system SHALL let the owner optionally mark a dispatched order Out for delivery.
+- **Preconditions:** The order is Dispatched.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a dispatched order, when marked Out for delivery, then the customer sees the new status.
+
+#### FR-FUL-017 — Customer refusal and redelivery
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | — | — |
+
+- **Requirement:** The system SHALL let the owner record customer refusal as a delivery failure reason and SHALL let the owner arrange one or more further delivery attempts before the goods are returned.
+- **Preconditions:** Delivery failed or the customer refused the goods.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given Delivery failed, when the owner records a new attempt, then fulfillment returns to Out for delivery.
+
+#### FR-FUL-018 — Returned undelivered goods
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | BR-C012 | FR-INV-021, FR-INV-024 |
+
+- **Requirement:** The system SHALL let the owner record undelivered goods as returned to seller, SHALL then cancel the order with a refund obligation if payment was verified, and SHALL require inspection before sellable restock.
+- **Preconditions:** Delivery failed and the goods are back with the seller.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a returned undelivered order with verified payment, when goods are recorded returned, then the order is Cancelled, a refund obligation exists and stock is unchanged until inspection.
+
 ### 3.13 Cancellation, returns, refunds and complaints (FR-RET)
 
 Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is P0; dedicated management screens are P1. **Refunds are made by the seller directly; TeleCart records them and never transfers funds.**
@@ -2792,7 +3147,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D4.2 | BREQ-021 | BR-D022 | — |
+| P0 | Derived | Store owner | D4.2, RD-A08 | BREQ-021 | BR-D022 | — |
 
 - **Requirement:** The system SHALL let the owner approve or decline a cancellation request, declining with a reason.
 - **Preconditions:** Cancellation request Submitted.
@@ -2820,11 +3175,11 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-017 | System | D4.2, D4.5 | BREQ-022, BREQ-031 | BR-D013 | OI-017 |
+| P0 | Derived | System | D4.2, D4.5, RD-A10 | BREQ-022, BREQ-031 | BR-D013 | FR-RET-019, OI-017 |
 
 - **Requirement:** The system SHALL create a refund obligation for the verified amount owed to the customer and SHALL show it to the owner and customer until a refund is recorded.
 - **Preconditions:** An order with Verified payment is cancelled, or reconciliation records money owed.
-- **Expected behavior:** Refund timing expectations pending OI-017.
+- **Expected behavior:** Provisional seller targets (subject to legal review, OI-017): acknowledge within 24 hours, initiate within three business days (FR-RET-019).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
@@ -2834,7 +3189,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | System | D4.2 | BREQ-021 | — | — |
+| P0 | Derived | System | D4.2, RD-A08 | BREQ-021 | — | — |
 
 - **Requirement:** The system SHALL refuse cancellation requests after dispatch or collection and SHALL direct the customer to the return process.
 - **Preconditions:** Order Dispatched or Collected.
@@ -2862,7 +3217,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-021 | System | D4.4 | BREQ-022 | — | OI-021 |
+| P0 | Derived — pending OI-021 | System | D4.4, RD-E11 | BREQ-022 | — | OI-021 |
 
 - **Requirement:** The system SHALL evaluate return requests against the store's return window and any platform minimum standards.
 - **Preconditions:** Return request submission.
@@ -2946,9 +3301,9 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D4.5 | BREQ-022 | BR-D019 | — |
+| P0 | Derived | System | D4.5, RD-A10 | BREQ-022 | BR-D019 | — |
 
-- **Requirement:** The system SHALL track refund status as Required, Recorded, Acknowledged by customer or Disputed, and SHALL prevent duplicate recording of the same refund.
+- **Requirement:** The system SHALL track each refund obligation through Required, Acknowledged, Initiated, Completed, Failed, Disputed, Escalated and Closed, and SHALL prevent duplicate recording of the same refund.
 - **Preconditions:** Refund obligation exists.
 - **Expected behavior:** —
 - **Validation rules:** —
@@ -2988,7 +3343,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Customer | D4.7, E4.4 | BREQ-023, BREQ-031 | — | OI-013 |
+| P0 | Derived | Customer | D4.7, E4.4, RD-E10 | BREQ-023, BREQ-031 | — | OI-013 |
 
 - **Requirement:** The system SHALL give customers and sellers a visible way to contact TeleCart support and report a complaint, including about a store or listing.
 - **Preconditions:** Always.
@@ -3011,6 +3366,34 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 - **Exception behavior:** Domain default.
 - **Authorization:** Complainant only.
 - **Acceptance conditions:** Given a complaint about an order, then it appears in the administration complaint list linked to that order.
+
+#### FR-RET-019 — Refund acknowledgment and initiation targets
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D4.5, RD-A10 | BREQ-022 | BR-D013 | OI-017 |
+
+- **Requirement:** The system SHALL track the provisional targets of acknowledging a refund obligation within 24 hours and initiating it within three business days, and SHALL show overdue obligations to the owner and administrators.
+- **Preconditions:** A refund obligation exists.
+- **Expected behavior:** Targets are subject to legal review (OI-017). TeleCart records; the seller transfers funds.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given an obligation not acknowledged after 24 hours, then it is shown as overdue.
+
+#### FR-RET-020 — Refund failure and escalation
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D4.5, RD-A10 | BREQ-022 | — | — |
+
+- **Requirement:** The system SHALL let the owner record a failed refund with a reason and SHALL let the customer dispute a refund, escalating unresolved cases to complaint handling (FR-ADMIN-007).
+- **Preconditions:** A seller-initiated refund failed or the customer disputes it.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a refund recorded failed, then the obligation stays open and visible to the customer and administrators.
 
 ### 3.14 Telegram bot and notifications (FR-NOTIF)
 
@@ -3036,9 +3419,9 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B10, A9 | BREQ-024 | — | IR-TG-002 |
+| P0 | Derived | Store owner | B10, B11, RD-B12 | BREQ-024 | — | IR-TG-002 |
 
-- **Requirement:** The system SHALL link a seller account to the seller's Telegram chat with the bot through a single-use linking code generated in the dashboard.
+- **Requirement:** The system SHALL let a signed-in seller link the seller account to a Telegram chat with the bot through a single-use linking code, separately from authentication.
 - **Preconditions:** The seller is signed in to the dashboard.
 - **Expected behavior:** Proposed code lifetime: 10 minutes. Linking a chat already linked to another seller account is refused.
 - **Validation rules:** The Telegram user completing the link SHALL be the seller's verified Telegram identity where one exists.
@@ -3046,15 +3429,15 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 - **Authorization:** Owner of the seller account; audited.
 - **Acceptance conditions:** Given a valid code, when sent to the bot, then the chat is linked; reusing the code fails.
 
-#### FR-NOTIF-003 — Unlink bot
+#### FR-NOTIF-003 — Unlink and relink bot
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | Store owner | B10 | BREQ-024 | — | — |
+| P0 | Derived | Store owner | B10, RD-B12 | BREQ-024 | — | — |
 
-- **Requirement:** The system SHALL let the seller unlink the bot from the dashboard or the bot.
+- **Requirement:** The system SHALL let the seller unlink and relink the bot notification destination, with ownership validation and audit logging.
 - **Preconditions:** The chat is linked.
-- **Expected behavior:** After unlinking, no notifications or actions are delivered to that chat.
+- **Expected behavior:** Unlinking stops notifications and bot actions for that chat but does not delete orders, disconnect the storefront or remove dashboard access.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Owner; audited.
@@ -3218,7 +3601,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-007 | System | D5.2 | BREQ-016, BREQ-024 | — | OI-007 |
+| P0 | Derived — pending OI-007 | System | D5.2, RD-D07 | BREQ-016, BREQ-024 | — | OI-007 |
 
 - **Requirement:** The system SHALL send order updates to a customer through the bot only when Telegram permits the bot to message that customer, and SHALL otherwise rely on the Mini App order view.
 - **Preconditions:** Order events (confirmation, payment, fulfillment).
@@ -3232,11 +3615,11 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D5.5 | BREQ-024 | BR-D017 | — |
+| P0 | Derived | System | D5.5, RD-D07 | BREQ-024 | BR-D017 | — |
 
 - **Requirement:** The system SHALL retry failed notifications automatically with increasing delays, up to a configured maximum.
 - **Preconditions:** Delivery failed with a retryable error.
-- **Expected behavior:** Proposed: up to 5 attempts within 30 minutes; respect Telegram rate-limit responses.
+- **Expected behavior:** Notifications are created through a transactional outbox or equivalent in the same transaction as the business event, and retried with controlled backoff.
 - **Validation rules:** —
 - **Exception behavior:** Permanent errors (for example the user blocked the bot) are not retried.
 - **Authorization:** —
@@ -3326,6 +3709,20 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 - **Authorization:** —
 - **Acceptance conditions:** Not applicable in MVP.
 
+#### FR-NOTIF-023 — Durable notification events
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | System | D5.5, RD-D07 | BREQ-024 | BR-D017 | — |
+
+- **Requirement:** The system SHALL create notification events durably in the same transaction as the business change (transactional outbox or equivalent) so that committed events are not lost.
+- **Preconditions:** A business event requiring notification commits.
+- **Expected behavior:** Success means provider acceptance; it is not proof of delivery or reading.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** —
+- **Acceptance conditions:** Given a crash after an order commits, when the system restarts, then the order notification is still sent once.
+
 ### 3.15 Seller analytics (FR-ANLY)
 
 Basic store-level analytics (P1). Estimated gross profit is **not** accounting profit (BR-E010).
@@ -3336,11 +3733,11 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | Store owner | E3.1 | BREQ-025 | — | — |
+| P1 | Derived | Store owner | E3.1, RD-E04 | BREQ-025 | — | — |
 
-- **Requirement:** The system SHALL show, for a selected store and period, completed sales value, number of completed orders and average order value in the primary currency.
+- **Requirement:** The system SHALL show, for a selected store and period, gross sales, net sales, number of completed orders and average order value in the store's primary currency.
 - **Preconditions:** Signed in.
-- **Expected behavior:** Only Completed orders count as sales (proposed definition, OD-013).
+- **Expected behavior:** Gross sales: completed merchandise sales after discounts, before refunds. Net sales: gross sales minus merchandise refunds recorded in the period. Average order value: gross sales divided by completed orders. Delivery fees and other charges are shown separately.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** Domain default.
@@ -3392,9 +3789,9 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | Store owner | E3.1, C3.3 | BREQ-025 | BR-E010 | — |
+| P1 | Derived | Store owner | E3.1, RD-E04 | BREQ-025 | BR-E010 | — |
 
-- **Requirement:** The system SHALL show estimated gross profit as completed sales value minus recorded cost prices of items sold, labeled 'estimated' and showing the share of sales without a cost price.
+- **Requirement:** The system SHALL show estimated gross profit as net sales minus adjusted cost of goods sold, labeled as an operational estimate, and SHALL show sales without cost data separately instead of treating missing cost as zero.
 - **Preconditions:** Cost prices are recorded for at least one SKU of the store and missing for at least one other SKU.
 - **Expected behavior:** Excludes delivery fees, refunds handled per OD-013, and all other costs; the label explains this.
 - **Validation rules:** —
@@ -3420,11 +3817,11 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | System | E3.1, B5 | BREQ-025 | BR-E007 | — |
+| P1 | Derived | System | E3.1, B5, RD-E05 | BREQ-025 | BR-E007 | — |
 
-- **Requirement:** The system SHALL compute analytics per store only and SHALL NOT combine or compare data across stores of different owners.
+- **Requirement:** The system SHALL compute analytics per store, SHALL let an owner switch between owned stores, and SHALL NOT combine stores or currencies.
 - **Preconditions:** Always.
-- **Expected behavior:** A combined view across stores owned by the same seller is proposed for later (OD-014).
+- **Expected behavior:** Combined multi-store reporting is P2 or later and requires an approved conversion policy.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** —
@@ -3482,7 +3879,7 @@ Store-specific customer records built from orders. A customer has one TeleCart i
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | System | E3.5 | BREQ-026, BREQ-028 | BR-E007 | — |
+| P1 | Derived | System | E3.5, RD-E06 | BREQ-026, BREQ-028 | BR-E007 | — |
 
 - **Requirement:** The system SHALL limit store-visible customer data to what the customer provided to that store in orders plus the Telegram display name, and SHALL NOT expose the customer's Telegram user ID, other stores, or platform-wide activity.
 - **Preconditions:** Always.
@@ -3572,7 +3969,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | Platform administrator | D4.7 | BREQ-023, BREQ-027 | — | — |
+| P0 | Derived | Platform administrator | D4.7, RD-B10, RD-E06 | BREQ-023, BREQ-027 | — | — |
 
 - **Requirement:** The system SHALL let administrators look up an order by reference to handle a complaint or support case, recording the case reference.
 - **Preconditions:** A support case exists.
@@ -3586,7 +3983,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | B13 | BREQ-005, BREQ-027 | BR-B008 | OI-016 |
+| P0 | Derived | Platform administrator | B13, RD-B06, RD-B07 | BREQ-005, BREQ-027 | BR-B008 | OI-016 |
 
 - **Requirement:** The system SHALL let administrators suspend and reinstate a store with a recorded reason, and SHALL notify the owner.
 - **Preconditions:** Signed in as administrator.
@@ -3600,7 +3997,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | C3.7 | BREQ-027 | — | OI-011 |
+| P0 | Derived | Platform administrator | C3.7, RD-E09 | BREQ-027 | — | OI-011 |
 
 - **Requirement:** The system SHALL let administrators hide and unhide products under the prohibited and restricted product policy, with a reason (FR-CAT-017).
 - **Preconditions:** Signed in as administrator.
@@ -3614,7 +4011,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | D4.7 | BREQ-023, BREQ-027 | — | OI-013 |
+| P0 | Derived | Platform administrator | D4.7, RD-E10 | BREQ-023, BREQ-027 | — | OI-041 |
 
 - **Requirement:** The system SHALL let administrators record complaints received through any channel, link them to a store, order or listing, assign a status (Open, In progress, Resolved, Rejected) and record actions taken.
 - **Preconditions:** A complaint exists.
@@ -3628,11 +4025,11 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | E2.1, E2.2, E2.3, E2.4, E2.5 | BREQ-029 | BR-E003, BR-E005 | — |
+| P0 | Derived | Platform administrator | E2.1, E2.2, E2.3, E2.4, RD-E02 | BREQ-029 | BR-E003, BR-E005 | — |
 
 - **Requirement:** The system SHALL let administrators view and change platform limits (stores per seller, products per store, variants per product, images per product) and technical rate limits without a code change.
 - **Preconditions:** Signed in as administrator.
-- **Expected behavior:** Defaults: 3, 500, 100, 10. Lowering a limit does not delete existing data; it prevents new creation beyond the limit.
+- **Expected behavior:** Defaults: 3 stores per seller, 500 products per store, 100 variants per product, 10 images per product, no commercial monthly order quota during the pilot. Reducing a limit never deletes existing resources or blocks resolution of outstanding orders; it only blocks new creation above the limit. Per-seller exceptions are audited (FR-ADMIN-017).
 - **Validation rules:** Values SHALL be positive whole numbers.
 - **Exception behavior:** —
 - **Authorization:** Domain default; audited.
@@ -3642,7 +4039,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | Platform administrator | D1.5, D2.5 | BREQ-029 | — | — |
+| P0 | Derived | Platform administrator | D1.5, D2.5, RD-B10 | BREQ-029 | — | — |
 
 - **Requirement:** The system SHALL let administrators set the allowed bounds for store-configurable deadlines (FR-STORE-018).
 - **Preconditions:** Signed in as administrator.
@@ -3670,7 +4067,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | B14, E3.5 | BREQ-027, BREQ-028 | — | — |
+| P0 | Derived | Platform administrator | E3.5, RD-E06, RD-B10 | BREQ-027, BREQ-028 | — | — |
 
 - **Requirement:** The system SHALL limit administrator access to store-private and customer data to what each administrative function needs, and SHALL audit every such access.
 - **Preconditions:** Signed in as administrator.
@@ -3698,11 +4095,11 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | Platform administrator | B14 | BREQ-027, BREQ-028 | — | OD-015 |
+| P0 | Derived | Platform administrator | B14, RD-B10 | BREQ-027, BREQ-028 | — | OD-015 |
 
-- **Requirement:** The system SHALL require administrator accounts to be created only by an existing administrator, to use stronger authentication than seller accounts, and to be individually attributable.
+- **Requirement:** The system SHALL provide no public administrator registration, SHALL create administrator accounts only through controlled provisioning by an existing administrator (or a controlled first-administrator procedure), and SHALL require mandatory multi-factor authentication with authenticator application support for every administrator account.
 - **Preconditions:** —
-- **Expected behavior:** Strong authentication method pending OD-015 (proposed: mandatory second factor).
+- **Expected behavior:** Accounts are individual; shared administrator accounts are prohibited.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** Domain default; audited.
@@ -3721,6 +4118,76 @@ Platform administrator functions in the Platform Administration Dashboard.
 - **Exception behavior:** —
 - **Authorization:** Domain default.
 - **Acceptance conditions:** Given a request, then the administrator sees the evidence and can approve or reject.
+
+#### FR-ADMIN-015 — Administrator re-authentication
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Platform administrator | RD-B10 | BREQ-027 | — | — |
+
+- **Requirement:** The system SHALL require recent MFA re-authentication before sensitive administrator actions (suspension, lockdown, reinstatement, limit exceptions, data access for support, administrator provisioning).
+- **Preconditions:** An administrator attempts a sensitive action.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Administrator.
+- **Acceptance conditions:** Given an administrator session older than the recent window, when a lockdown is attempted, then MFA re-authentication is required.
+
+#### FR-ADMIN-016 — Support-purpose customer data access
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Platform administrator | RD-B10, RD-E06 | BREQ-027 | BR-E007 | — |
+
+- **Requirement:** The system SHALL allow administrator access to customer information only with a recorded case reference and purpose, and SHALL audit every access.
+- **Preconditions:** An administrator handles a support or complaint case.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Administrator.
+- **Acceptance conditions:** Given no case reference, when customer details are requested, then access is refused.
+
+#### FR-ADMIN-017 — Audited platform limit exceptions
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Platform administrator | RD-E02 | BREQ-029 | — | — |
+
+- **Requirement:** The system SHALL let administrators grant per-seller limit exceptions with a reason, recorded in the audit log.
+- **Preconditions:** A seller requests a higher limit.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Administrator.
+- **Acceptance conditions:** Given an exception for 5 stores, when the seller creates a fourth store, then it is allowed and the exception is visible in the audit log.
+
+#### FR-ADMIN-018 — Moderation actions
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Platform administrator | C3.7, RD-E09 | BREQ-027 | — | OI-011 |
+
+- **Requirement:** The system SHALL let administrators remove a listing from sale, restrict a seller, record the moderation reason and investigate the related complaint, with full audit history.
+- **Preconditions:** A listing is reported or detected as prohibited.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Administrator.
+- **Acceptance conditions:** Given a reported listing, when removed, then it is hidden, the seller is notified with the reason and an audit event exists.
+
+#### FR-ADMIN-019 — Security lockdown resolution
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Platform administrator | RD-B06 | BREQ-027 | — | — |
+
+- **Requirement:** The system SHALL let administrators resolve a security lockdown only through a recorded procedure (identity confirmation, credential reset, review of recent changes) before reinstatement.
+- **Preconditions:** An account is in security lockdown.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Administrator.
+- **Acceptance conditions:** Given a locked-down account, when reinstated, then the reason, checks performed and administrator are recorded.
 
 ### 3.18 Platform governance (FR-GOV)
 
@@ -3760,11 +4227,11 @@ Audit, retention, safety-gate readiness and measurement.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-008 | System | E3.4 | BREQ-028, BREQ-031 | BR-E009 | OI-008 |
+| P0 | Derived — pending OI-008 | System | E3.4, RD-E07 | BREQ-028, BREQ-031 | BR-E009 | OI-008 |
 
 - **Requirement:** The system SHALL apply the approved retention periods to each data category and remove or anonymize data when its period ends.
 - **Preconditions:** Retention periods approved.
-- **Expected behavior:** Periods pending OI-008 and legal review.
+- **Expected behavior:** Provisional periods (not final legal periods, OI-008): abandoned carts 90 days of inactivity; application logs 30 days; notification delivery logs 90 days; security and audit records 12 months; backups 30 days; payment evidence and order and financial records per legal review.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** —
@@ -3774,11 +4241,11 @@ Audit, retention, safety-gate readiness and measurement.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived — pending OI-008 | Platform administrator | E3.4 | BREQ-028, BREQ-031 | BR-E009 | OI-008 |
+| P0 | Derived — pending OI-008 | Platform administrator | E3.4, RD-E07 | BREQ-028, BREQ-031 | BR-E009 | OI-008 |
 
 - **Requirement:** The system SHALL support handling deletion requests under the approved policy, retaining data that must be kept for legal or transaction-integrity reasons.
 - **Preconditions:** A seller or customer requests deletion.
-- **Expected behavior:** —
+- **Expected behavior:** Deletion and anonymization never erase records required for unresolved transactions, refunds, disputes, legal holds or legal obligations.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** Domain default; audited.
@@ -3788,11 +4255,11 @@ Audit, retention, safety-gate readiness and measurement.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | System | E4.7 | BREQ-032 | — | — |
+| P0 | Derived | System | E4.7, RD-E13 | BREQ-032 | — | — |
 
 - **Requirement:** The system SHALL allow orders to be flagged as test orders and SHALL exclude them from KPIs and analytics.
 - **Preconditions:** Order creation in pilot.
-- **Expected behavior:** Needed for KPI-P01 and KPI-004 accuracy.
+- **Expected behavior:** Only administrators can flag or unflag a test order; every change is audited so that real orders cannot be hidden from KPIs.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** Administrator and store owner of the order.
@@ -3802,7 +4269,7 @@ Audit, retention, safety-gate readiness and measurement.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | E4.7 | BREQ-032 | — | — |
+| P0 | Derived | System | E4.7, RD-E13 | BREQ-032 | — | — |
 
 - **Requirement:** The system SHALL record the timestamped events needed to compute the KPIs in Success Metrics §5.
 - **Preconditions:** Always.
@@ -3816,15 +4283,43 @@ Audit, retention, safety-gate readiness and measurement.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | E4.1 | BREQ-031 | — | — |
+| P0 | Derived | Platform administrator | E4.1, RD-E14, RD-E11 | BREQ-031 | — | — |
 
 - **Requirement:** The system SHALL provide a platform setting that blocks real (non-test) orders until an administrator records that every commercial safety gate item G-01 to G-10 has passed, with evidence references.
 - **Preconditions:** Before real paid orders.
-- **Expected behavior:** —
+- **Expected behavior:** The checklist covers commercial safety items G-01 to G-10 and the gate criteria in RELEASE_READINESS_CRITERIA, each with evidence and explicit product owner approval.
 - **Validation rules:** Every gate item SHALL have an evidence reference.
 - **Exception behavior:** —
 - **Authorization:** Administrator only; audited.
 - **Acceptance conditions:** Given an incomplete checklist, then non-test orders are refused.
+
+#### FR-GOV-008 — Legal holds
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Platform administrator | E3.4, RD-E07 | BREQ-028 | BR-E009 | OI-008 |
+
+- **Requirement:** The system SHALL let administrators place and lift legal holds on records, and SHALL exclude held records from retention deletion and anonymization.
+- **Preconditions:** A dispute, complaint or legal request requires preservation.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Administrator; audited.
+- **Acceptance conditions:** Given a held order, when its retention period ends, then it is not deleted.
+
+#### FR-GOV-009 — Release gate records
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Platform administrator | E4.1, RD-E14 | BREQ-031 | — | — |
+
+- **Requirement:** The system documentation process SHALL record, for each release gate, the evidence for every criterion and the product owner's explicit approval decision.
+- **Preconditions:** A release gate is evaluated.
+- **Expected behavior:** Gates are defined in RELEASE_READINESS_CRITERIA.
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Product owner.
+- **Acceptance conditions:** Given an unmet Gate 2 criterion, then real paid orders are not enabled.
 
 ### 3.19 Commercial plan readiness (FR-PLAN)
 
@@ -3850,11 +4345,11 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived — pending OI-027 | System | E1.1, E1.5 | BREQ-029 | — | OI-027 |
+| P1 | Derived | System | E1.5, RD-E01 | BREQ-029 | — | OI-027 |
 
 - **Requirement:** The system SHALL provide one free entitlement set that grants all MVP features within the configured platform limits.
 - **Preconditions:** —
-- **Expected behavior:** Definition of the permanent basic free plan is pending OI-027.
+- **Expected behavior:** The permanent basic free plan grants all MVP features within configured platform limits. Plan prices are P2 and are not defined.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** —
@@ -3920,7 +4415,7 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P2 | Deferred | System | E1.2 | BREQ-029 | — | — |
+| P2 | Deferred | System | E1.2, RD-E01 | BREQ-029 | — | — |
 
 - **Requirement:** Monthly and annual subscription billing is deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** —
@@ -3968,11 +4463,11 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | E4.5 | BREQ-030 | — | — |
+| P0 | Derived | System | E4.5, RD-C10 | BREQ-030 | — | — |
 
 - **Requirement:** The system SHALL let each user choose Khmer or English and SHALL remember the choice.
 - **Preconditions:** —
-- **Expected behavior:** Initial language proposed from the Telegram client language where available, otherwise Khmer (OD-016).
+- **Expected behavior:** Initial language order: saved preference, then supported Telegram or browser language, then Khmer. Users can switch manually at any time.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** —
@@ -4024,11 +4519,11 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | System | A2 | BREQ-030 | — | — |
+| P0 | Derived | System | A2, RD-C10 | BREQ-030 | — | — |
 
-- **Requirement:** The system SHALL display dates and times in Cambodia time (ICT, UTC+7) using the date and time format defined for the selected language in the design phase.
+- **Requirement:** The system SHALL store timestamps in UTC and display them in Cambodia local time using the Asia/Phnom_Penh time zone identifier.
 - **Preconditions:** —
-- **Expected behavior:** Proposed until international expansion.
+- **Expected behavior:** Display formats per language are defined in the design phase.
 - **Validation rules:** —
 - **Exception behavior:** —
 - **Authorization:** —
@@ -4052,7 +4547,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Proposed | System | E4.5 | BREQ-030 | — | NFR-USE-004 |
+| P0 | Derived | System | E4.5, RD-D09 | BREQ-030 | — | NFR-USE-004 |
 
 - **Requirement:** The system SHALL meet the accessibility target in NFR-USE-004 for storefront, checkout and dashboard core flows.
 - **Preconditions:** —
@@ -4066,7 +4561,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Customer | B2 | BREQ-012 | — | NFR-USE-002 |
+| P0 | Derived | Customer | B2, RD-D10 | BREQ-012 | — | NFR-USE-002 |
 
 - **Requirement:** The system SHALL make every storefront, cart, checkout and order view fully usable on mobile screens within the Telegram Mini App viewport.
 - **Preconditions:** —
@@ -4128,9 +4623,9 @@ CSV and Excel operations for authorized store owners (P1).
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | System | C2.10 | BREQ-010 | BR-C013 | — |
+| P1 | Derived | System | C2.10, RD-C07 | BREQ-010 | BR-C013 | — |
 
-- **Requirement:** The system SHALL report each error with row number, column and reason, downloadable as a file.
+- **Requirement:** The system SHALL report every validation error with its row and field and SHALL provide the error report as a downloadable file.
 - **Preconditions:** Validation found errors.
 - **Expected behavior:** —
 - **Validation rules:** —
@@ -4142,11 +4637,11 @@ CSV and Excel operations for authorized store owners (P1).
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Proposed | System | C2.10 | BREQ-010 | BR-C019 | — |
+| P1 | Derived | System | C2.10, RD-C07 | BREQ-010 | BR-C019 | — |
 
-- **Requirement:** The system SHALL apply an import only if every row is valid, applying all rows together.
+- **Requirement:** The system SHALL apply an import only after explicit owner confirmation of the validation preview, and only if every row is valid, applying all rows atomically.
 - **Preconditions:** The owner confirms an import.
-- **Expected behavior:** Alternative (apply valid rows only) is the product owner's choice (BR-C019).
+- **Expected behavior:** If validation or atomic application fails, no change is applied.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
@@ -4156,11 +4651,11 @@ CSV and Excel operations for authorized store owners (P1).
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Proposed | System | C2.10, C2.2 | BREQ-010 | BR-C002 | — |
+| P1 | Derived | System | C2.10, C2.2, RD-C08 | BREQ-010 | BR-C002 | — |
 
 - **Requirement:** The system SHALL treat a row whose SKU code matches an existing SKU in the store as an update to that SKU, and SHALL reject files containing the same SKU code twice.
 - **Preconditions:** Import rows.
-- **Expected behavior:** —
+- **Expected behavior:** A new SKU code creates a SKU; a matching SKU code in the same store updates it; a matching code in another store has no effect. Stock changes from imports create inventory movements and never reduce on-hand below reserved.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
@@ -4184,9 +4679,9 @@ CSV and Excel operations for authorized store owners (P1).
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | Store owner | C2.10, E3.3 | BREQ-010 | BR-E008 | — |
+| P1 | Derived | Store owner | E3.3, RD-E08 | BREQ-010 | BR-E008 | — |
 
-- **Requirement:** The system SHALL let the owner export SKU balances and inventory movements for a date range.
+- **Requirement:** The system SHALL let the owner export inventory balances and inventory movements for one store.
 - **Preconditions:** Signed in.
 - **Expected behavior:** —
 - **Validation rules:** —
@@ -4212,11 +4707,11 @@ CSV and Excel operations for authorized store owners (P1).
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Proposed | Store owner | E3.3, E3.5 | BREQ-010, BREQ-026 | BR-E008 | — |
+| P1 | Conditional | Store owner | E3.3, E3.5, RD-E08 | BREQ-010, BREQ-026 | BR-E008 | OI-042 |
 
 - **Requirement:** The system SHALL let the owner export the store customer directory with the same minimized fields as FR-CUST-001.
 - **Preconditions:** Signed in.
-- **Expected behavior:** Proposed; requires privacy review (RISK-036).
+- **Expected behavior:** Conditional: built and enabled only after the privacy and legal review (OI-042).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default; audited.
@@ -4240,7 +4735,7 @@ CSV and Excel operations for authorized store owners (P1).
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Technical recommendation | System | E3.3 | BREQ-010, BREQ-028 | — | — |
+| P1 | Derived | System | E3.3, RD-E08 | BREQ-010, BREQ-028 | — | — |
 
 - **Requirement:** The system SHALL neutralize exported cell values that a spreadsheet would interpret as formulas (values beginning with =, +, −, @, tab or carriage return).
 - **Preconditions:** Any export containing user-provided text.
@@ -4292,8 +4787,37 @@ CSV and Excel operations for authorized store owners (P1).
 - **Authorization:** —
 - **Acceptance conditions:** Given 490 products and an import of 20 new ones, then the import is rejected with the limit shown.
 
+#### FR-DATA-016 — Payment and refund record export
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P1 | Derived | Store owner | E3.3, RD-E08 | BREQ-010 | BR-E008 | — |
+
+- **Requirement:** The system SHALL let the owner export payment verification and refund records for one store.
+- **Preconditions:** The owner requests an export.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Owner; audited.
+- **Acceptance conditions:** Given an export request, then the file contains only that store's records.
+
+#### FR-DATA-017 — Sales report export
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P1 | Derived | Store owner | E3.3, RD-E08 | BREQ-010 | BR-E008 | — |
+
+- **Requirement:** The system SHALL let the owner export the sales report for a selected store and period using the RD-E04 definitions.
+- **Preconditions:** The owner requests an export.
+- **Expected behavior:** —
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Owner; audited.
+- **Acceptance conditions:** Given a period, then exported gross and net sales equal the dashboard values.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |

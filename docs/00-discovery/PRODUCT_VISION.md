@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-16 |
 | Related documents | [Business Overview](BUSINESS_OVERVIEW.md), [Business Model](BUSINESS_MODEL.md), [Product Scope](PRODUCT_SCOPE.md), [Success Metrics](SUCCESS_METRICS.md) |
@@ -142,7 +142,7 @@ These principles apply to every phase and every feature. They are mandatory prod
 | SP-02 | Server-side validation of Telegram identity data. |
 | SP-03 | No trust in unvalidated Telegram client identity data. |
 | SP-04 | Secure seller account authentication. |
-| SP-05 | Secure account linking and recovery (Telegram and email). |
+| SP-05 | Secure account recovery through a verified recovery email, and secure verification of seller Telegram identity. *(Amended by RD-B01; original: "Secure account linking and recovery (Telegram and email).")* |
 | SP-06 | Prevention of account takeover. |
 | SP-07 | Authorization of every seller operation. |
 | SP-08 | Authorization of every Telegram callback. |
@@ -161,3 +161,10 @@ These principles apply to every phase and every feature. They are mandatory prod
 | SP-21 | Never collect bank account passwords, PINs, banking OTPs or unnecessary banking credentials. |
 | SP-22 | Do not assume Telegram permits unsolicited bot messages to every customer. |
 | SP-23 | Provide Mini App and dashboard fallback when Telegram messaging is unavailable or unauthorized. |
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-16 | TASK-001 | Initial document. |
+| 1.1.0 | 2026-12-17 | TASK-003 | SP-05 aligned with username and password seller login (RD-B01). |

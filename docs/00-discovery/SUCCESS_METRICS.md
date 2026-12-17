@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-010 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Product Vision](PRODUCT_VISION.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Business Decisions](BUSINESS_DECISIONS.md) |
@@ -114,19 +114,27 @@ Definitions below (formula details, data sources, windows) are **proposals** to 
 | Payment verification time (submission to decision) | Operational indicator (RISK-019) |
 | Notification delivery success and retry counts | Operational indicator (RISK-013) |
 
-## 6. Proposed measurement periods and observation windows
+## 6. Measurement periods and observation windows (approved, RD-E13)
 
-**All proposals in this section require product owner approval (OI-012).**
+The product owner approved these windows in RD-E13 (TASK-003). They replace the TASK-002 proposals (8-week observation, 14-day activation), which are kept in the [Changelog](../CHANGELOG.md) history. The pilot lasts four weeks (RD-E12).
 
-| Window | Proposal |
-|---|---|
-| Pilot observation period | 8 weeks starting from the first pilot seller's store publication |
-| Activation window (KPI-003) | 14 days from a seller's verification approval |
-| Weekly activity (KPI-P01, KPI-005) | Calendar weeks, Monday–Sunday, Cambodia time (ICT, UTC+7) |
-| Weekly average for KPI-005 | Average over weeks 3–8 (allowing two onboarding weeks) |
-| Reliability (KPI-007, KPI-011) | Whole pilot period, reported weekly |
-| Message reduction (KPI-006) | Baseline: one week before onboarding; resample in weeks 4 and 8 |
-| Satisfaction (KPI-012) | Survey in week 8 |
+| KPI | Window | Denominator / population | Data source | Eligibility and exclusions | Reporting responsibility |
+|---|---|---|---|---|---|
+| KPI-P01 | Weekly (calendar week, Monday–Sunday, Asia/Phnom_Penh) | Count, no denominator | Order completion events | Real (non-test) Completed orders only (FR-GOV-005) | Product Owner |
+| KPI-001 | Entire pilot | Count of pilot seller accounts with a published store | Seller and store records | Pilot cohort only; test accounts excluded | Product Owner |
+| KPI-002 | Per onboarding session | Median across pilot sellers | Registration and setup-complete events | Excludes time waiting for administrator review | Product Owner |
+| KPI-003 | Within 7 days of verification approval | Registered pilot sellers | Seller, store and order events | Activation = published store and ≥ 1 real Completed order within 7 days | Product Owner |
+| KPI-004 | Entire pilot | Count | Order records | Real Completed orders; test orders excluded | Product Owner |
+| KPI-005 | Weekly | Pilot sellers with a published store in that week | Order records | Sellers meeting KPI-P01 in the week | Product Owner |
+| KPI-006 | Baseline before pilot versus pilot | Messages per order at baseline | Message sampling with seller consent | Same sellers in both samples; no real personal message content stored in the repository | Product Owner |
+| KPI-007 | Continuous; reported weekly | Valid checkout requests | Application metrics | Excludes requests rejected for valid business reasons (validation, limits) | Technical Lead |
+| KPI-008 | Continuous | Count | Idempotency logs; order audit | System-caused duplicates only | Technical Lead |
+| KPI-009 | Continuous | Count | Inventory movements; incident reports | System-caused overselling only | Technical Lead |
+| KPI-010 | Continuous | Count | Security tests; audit; incidents | Confirmed incidents | Security Lead |
+| KPI-011 | Monthly | Total minutes in the month | External uptime monitoring | Planned downtime **counts** against the target (RD-D05) | Operations Lead |
+| KPI-012 | End of pilot | Survey responses | Seller survey | Pilot sellers | Product Owner |
+
+**Wording reconciliation.** RD-E13 lists the 12 targets with short names (for example "Onboarding time excluding review"). The canonical KPI IDs and names in §2 are unchanged; each short name corresponds one-to-one to the KPI with the same position and target. No measurement has been taken.
 
 ## 7. Pilot evaluation criteria
 
@@ -165,3 +173,4 @@ The pilot is evaluated against all KPI targets. The product owner decides on pub
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial KPI definitions. |
 | 1.0.1 | 2026-12-17 | TASK-002 | §2.1 added: KPI count confirmed as 12 (D-03), wording verified against source, confirmed vs proposed elements marked, release applicability recorded (audit H-2). |
+| 1.1.0 | 2026-12-17 | TASK-003 | Measurement windows, denominators, sources, exclusions and responsibilities approved by RD-E13 (§6); KPI targets and IDs unchanged. |

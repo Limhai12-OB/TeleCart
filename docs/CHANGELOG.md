@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,37 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.2.0] — 2026-12-17 — Requirements finalization, SRS and business workflows
+
+**Task:** TASK-003 · **Prompt:** PROMPT-003 · **Baseline:** `cc53c24`
+**Status:** Draft — Pending Product Owner Review. The 60 review decisions are approved by the product owner; the documents written from them are not yet reviewed.
+
+Version note (VF-09): the requirement documents move to 1.1.0 as targeted by PROMPT-003. Because 1.1.0 was already used by the previous changelog entry, this entry and the governance documents use 1.2.0.
+
+### Added
+
+| Document | ID |
+|---|---|
+| [Requirements Decision Register](01-requirements/REQUIREMENTS_DECISION_REGISTER.md) | RDR-001 — 60 review decisions (A 10, B 12, C 10, D 13, E 15) |
+| [Review Resolution Matrix](01-requirements/REVIEW_RESOLUTION_MATRIX.md) | RRM-001 — disposition of OD-001 to OD-021, OI-001 to OI-027, the 32 proposed requirements, VF-01 to VF-08, proposed rules, deferred requirements; requirement change log |
+| [Software Requirements Specification](01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md) | SRS-001 — 36 sections referencing canonical IDs |
+| [Release Readiness Criteria](01-requirements/RELEASE_READINESS_CRITERIA.md) | RRC-001 — Gates 1 to 4; no gate passed |
+| `docs/02-workflows/` (19 documents) | 12 workflows and 16 payment sub-workflows; 12 state machines with transition tables and a compatibility matrix; 37 invariants; 78 use cases; 145 product acceptance criteria; 78 end-to-end scenarios (none executed) |
+
+### Changed
+
+- **Seller authentication:** username and password only (RD-B01; B1 amended by B1-A1). FR-AUTH-004 and FR-AUTH-011 and IR-TG-005 superseded; IDs retired.
+- Requirements: FR 293 → 330, NFR 74 → 80, DR 33 → 36, IR 21 → 24 (total 453 → 502). All 32 proposed requirements classified; none remains proposed. Full change log with previous and new wording in the Review Resolution Matrix §7.
+- Discovery documents updated to 1.1.0: Business Decisions (B1-A1, §12 review decisions), Business Policies (sign-in wording; five proposed rules approved), Business Overview (lifecycle diagrams), Product Vision (SP-05), Product Scope (§9.2 release assignments), MVP Roadmap, Business Model, Market Validation Plan, Success Metrics (§6 measurement definitions, RD-E13), Risks and Assumptions (open-issue register with blocking milestones; OI-028 to OI-045 added).
+- Requirements Validation 1.1.0: OD-001 to OD-021 resolved; OD-022 to OD-024 added; §8 TASK-003 validation with VF-09 to VF-16.
+- Stakeholders and Actors 1.1.0; README, Project Status and Documentation Index 1.2.0.
+
+### Not changed
+
+- All 111 original decisions, 12 KPI targets and KPI-P01 preserved.
+- No application code, schema, migration, API, infrastructure, pipeline or deployment was created.
+- No legal, provider, performance or recovery result is claimed.
 
 ## [1.1.0] — 2026-12-17 — Business and system requirements baseline
 

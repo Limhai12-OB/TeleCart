@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-006 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [MVP Roadmap](MVP_ROADMAP.md), [Business Policies](BUSINESS_POLICIES.md), [AGENTS.md](../../AGENTS.md) |
@@ -44,7 +44,7 @@ The **MVP consists of P0 and P1.** P1 features are confirmed MVP capabilities, n
 
 | Area | P0 capability | Source decisions |
 |---|---|---|
-| Seller accounts | Seller registration and authentication (Telegram and email) | A6, B1 |
+| Seller accounts | Seller registration and authentication (username and password; recovery and security emails) | A6, B1, RD-B01, RD-D13 |
 | Verification | Seller verification (phone and Telegram), manual review | B3, B4 |
 | Stores | Store creation and ownership; multiple stores within limits | B5, E2.1 |
 | Stores | Store branding and customization | B8 |
@@ -157,6 +157,25 @@ These are **proposals**, not approved release changes. Nothing is promoted into 
 | Converted currency display (C3.2) | Optional display; not named in P0 or P1 lists; depends on rate source | P1, only if a rate source and rounding policy are approved; otherwise P2 | OI-006 |
 | Permanent basic free plan (E1.5) | All MVP features are free (E1.1); entitlement readiness is P1 (E1.4); billing is P2 | Free plan in effect from launch; free-plan entitlement definition P1; plan limits and pricing P2 | OI-027 |
 
+### 9.2 Release assignments approved in TASK-003
+
+The product owner's review decisions settle the items above:
+
+| Item | Release | Decision |
+|---|---|---|
+| Automated seller approval | P2 | RD-B05 |
+| Converted currency display | Conditional P1 (only with a reliable rate source) | RD-C05 |
+| Free plan; entitlement architecture; pricing and billing | Free plan from launch; entitlements P1; pricing and billing P2 | RD-E01 |
+| Order summary / verified payment receipt | Essential order and payment information P0; dedicated receipts P1 | RD-A09 |
+| Low-stock alerts | P1 | RD-C03 |
+| Price-range and attribute filters, advanced sorting | P1 (search, category and availability filters P0) | RD-C06 |
+| Discounts (percentage, fixed, manual) | P1; scheduled promotions, coupons, stacking, BOGO, loyalty P2 | RD-E03 |
+| Customer directory export | Conditional P1 (privacy review) | RD-E08 |
+| Ownership transfer | P1 | RD-B09 |
+| Combined multi-store analytics | P2 | RD-E05 |
+
+The consolidated P0/P1/P2 boundary is in [SRS §33](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md#33-release-scope). Release gates are in [Release Readiness Criteria](../01-requirements/RELEASE_READINESS_CRITERIA.md).
+
 ## 10. Scope change control
 
 1. Any request to add, remove or move a capability between P0, P1 and P2 is recorded as an open issue.
@@ -170,3 +189,4 @@ These are **proposals**, not approved release changes. Nothing is promoted into 
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial scope. |
 | 1.0.1 | 2026-12-17 | TASK-002 | §9.1 proposed release assignments added (audit L-3). |
+| 1.1.0 | 2026-12-17 | TASK-003 | Seller authentication wording (RD-B01); §9.2 release assignments approved by review decisions. |

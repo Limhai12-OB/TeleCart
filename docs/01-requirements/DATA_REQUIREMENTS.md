@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | DRD-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define conceptual information domains, ownership, sensitivity, lifecycle and integrity rules. |
@@ -51,10 +51,10 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | PII | TeleCart (platform) | Platform-level, not store-owned | B1, B2, B15 |
+| P0 | Derived | PII | TeleCart (platform) | Platform-level, not store-owned | B1, B2, B15, RD-B01 |
 
 - **Business purpose:** Identify each person or system user across roles.
-- **Conceptual information:** Internal user ID; Telegram user ID (validated); Telegram display name; role(s); creation time; status
+- **Conceptual information:** Internal user ID; role(s); creation time; status. Customers: validated Telegram user ID and display name. Sellers: username (normalized) and verified Telegram identity (verification only).
 - **Authorized actors:** System; platform administrators (restricted)
 - **Lifecycle:** Created at first validated use; suspended; deleted/anonymized per policy
 - **Retention considerations:** Pending OI-008 and legal review
@@ -64,10 +64,10 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | PII | TeleCart; seller is data subject | Platform-level; owns stores | A6, B1, B3, B5 |
+| P0 | Derived | PII | TeleCart; seller is data subject | Platform-level; owns stores | A6, B1, B3, B5, RD-B01, RD-B06 |
 
 - **Business purpose:** Manage seller authentication, verification and store ownership.
-- **Conceptual information:** Seller ID; linked Telegram user ID; email (confirmed flag); verified phone; verification status; language; suspension status and reason; created/updated times
+- **Conceptual information:** Seller ID; normalized username; password hash (never the password); verified recovery email; verified phone; verified Telegram user ID (verification only); verification status; account restriction status (Active, Restricted, Security lockdown, Deactivated) and reasons; language; created/updated times
 - **Authorized actors:** Seller (own); platform administrators
 - **Lifecycle:** Registered → verified → active; suspended; closed
 - **Retention considerations:** Pending OI-008 and legal review
@@ -103,12 +103,12 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | Public (name, slug, branding) / Private (status reasons) | Store owner (business data); TeleCart (platform record) | Tenant root | B5, B9, B13 |
+| P0 | Derived | Public (name, slug, branding) / Private (status reasons) | Store owner (business data); TeleCart (platform record) | Tenant root | B5, B9, B13, RD-B07, RD-C02 |
 
 - **Business purpose:** Represent each tenant store and its lifecycle.
-- **Conceptual information:** Store ID; owner seller ID; name; slug; status (unpublished, published, paused, suspended, closed); suspension reason; created/published/closed times
+- **Conceptual information:** Store ID (immutable); owner seller ID; name; current slug; status (Draft, Published, Paused, Suspended, Closing, Closed); suspension reason; created/published/closed times
 - **Authorized actors:** Owner; administrators; customers (public fields of published stores)
-- **Lifecycle:** Created → published → paused/suspended → closed
+- **Lifecycle:** Draft → Published → Paused / Suspended → Closing → Closed (STATE_MACHINES SM-02)
 - **Retention considerations:** Retained after closure per OI-008
 - **Integrity rules:** Exactly one owner; slug unique
 
@@ -142,12 +142,12 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | Public (active) / Private (draft, admin reason) | Store owner | Store | C1.2, C3.6, C3.7 |
+| P0 | Derived | Public (active) / Private (draft, admin reason) | Store owner | Store | C1.2, C3.6, C3.7, RD-A07, RD-E09 |
 
 - **Business purpose:** Describe sellable products.
-- **Conceptual information:** Product ID; store ID; type (simple/variable); names and descriptions (km/en); categories; status (draft/active/archived); hidden-by-admin flag and reason
+- **Conceptual information:** Product ID; store ID; type (simple/variable); names and descriptions (km/en); categories; lifecycle state (Draft, Active, Hidden, Archived); moderation reason
 - **Authorized actors:** Owner; customers (active products); administrators
-- **Lifecycle:** Draft → active → archived; deletion only of unused drafts
+- **Lifecycle:** Draft → Active ↔ Hidden → Archived; deletion only of unused drafts (SM-03)
 - **Retention considerations:** Archived kept with history
 - **Integrity rules:** Every sellable product has ≥ 1 SKU
 
@@ -207,12 +207,12 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | Private business | Store owner | Store | C2.3, C2.4 |
+| P0 | Derived | Private business | Store owner | Store | C2.3, C2.4, RD-A02 |
 
 - **Business purpose:** Stock committed to open orders.
-- **Conceptual information:** Reservation ID; order line ID; SKU ID; quantity; status (active, released, consumed); times
+- **Conceptual information:** Reservation ID; order line ID; SKU ID; quantity; status (Active, Reconciliation hold, Released, Consumed); times
 - **Authorized actors:** Owner; system
-- **Lifecycle:** Active → released or consumed, exactly once
+- **Lifecycle:** Active → Reconciliation hold → Released or Consumed, each exactly once (SM-07)
 - **Retention considerations:** With order
 - **Integrity rules:** At most one active reservation per order line
 
@@ -246,10 +246,10 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | PII; private business | Store owner and customer (shared); TeleCart (record keeper) | Store | D1.3, D1.7, BR-D001, BR-D005 |
+| P0 | Derived | PII; private business | Store owner and customer (shared); TeleCart (record keeper) | Store | D1.3, D1.7, RD-B04, RD-A01, RD-A02 |
 
 - **Business purpose:** Commercial agreement between customer and store.
-- **Conceptual information:** Order ID; reference; store ID; customer ID; contact phone; fulfillment method; address, map pin, instructions; zone and fee; payment method; currency; totals; status dimensions; deadlines; test flag; times
+- **Conceptual information:** Order ID; reference; store ID; customer ID; contact phone; fulfillment method; address, map pin, instructions; zone and fee; payment method; payment instruction snapshot; currency; totals; order, payment and fulfillment states; deadlines; test flag; legal hold flag; times
 - **Authorized actors:** Customer (own); owner (own store); administrators (audited, case-based)
 - **Lifecycle:** Pending → confirmed/rejected/cancelled/expired → completed
 - **Retention considerations:** OI-008 and legal requirements
@@ -298,10 +298,10 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | Sensitive payment-related; audit | Store owner | Store | D2.3, D2.5, D2.6, BR-D019 |
+| P0 | Derived | Sensitive payment-related; audit | Store owner | Store | D2.3, D2.5, D2.6, RD-A02, RD-A05 |
 
 - **Business purpose:** Seller's decisions about payments.
-- **Conceptual information:** Order ID; decision; checklist answers; reference; reconciliation outcome; amounts; cash collected; actor; time
+- **Conceptual information:** Order ID; decision; checklist answers; reference; reconciliation case (opened, window end, escalation, outcome); mismatch type (amount, currency, recipient); amounts; cash collected with actor, amount, currency and time; late payment records
 - **Authorized actors:** Owner; customer (outcome); administrators
 - **Lifecycle:** Append-only decisions
 - **Retention considerations:** With order
@@ -324,10 +324,10 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | Private business | Store owner | Store | D3.4, D3.6, BR-D007 |
+| P0 | Derived | Private business | Store owner | Store | D3.4, D3.6, RD-A03 |
 
 - **Business purpose:** Track goods movement for an order.
-- **Conceptual information:** Order ID; status history (preparing, dispatched, ready, delivered, collected, failed); times; actor; failure reason
+- **Conceptual information:** Order ID; fulfillment status history (Not started, Preparing, Dispatched, Out for delivery, Delivered, Delivery failed, Returned to seller, Ready for pickup, Collected, Cancelled); attempts; failure reasons (failed delivery, customer refusal); times; actor
 - **Authorized actors:** Owner; customer (status)
 - **Lifecycle:** Per transitions
 - **Retention considerations:** With order
@@ -363,10 +363,10 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P0 | Derived | Sensitive payment-related | Store owner | Store | D4.5, BR-D013 |
+| P0 | Derived | Sensitive payment-related | Store owner | Store | D4.5, RD-A10 |
 
 - **Business purpose:** Seller-made refunds tracked by TeleCart.
-- **Conceptual information:** Refund ID; order ID; obligation amount; recorded amount; method; date; reference; status
+- **Conceptual information:** Refund ID; order ID; obligation amount; recorded amount; method; date; reference; status (Required, Acknowledged, Initiated, Completed, Failed, Disputed, Escalated, Closed); target dates
 - **Authorized actors:** Owner; customer (own); administrators
 - **Lifecycle:** Required → recorded → acknowledged/disputed
 - **Retention considerations:** With order
@@ -395,7 +395,7 @@
 - **Conceptual information:** Event ID; actor and role; store; action; target; previous/new values; channel; time; case reference
 - **Authorized actors:** Platform administrators; owner (own store, proposed)
 - **Lifecycle:** Append-only
-- **Retention considerations:** OI-008 (legal input)
+- **Retention considerations:** Provisional 12 months for security and audit records (RD-E07), pending legal review (OI-008)
 - **Integrity rules:** Immutable
 
 ### DR-028 — Platform settings
@@ -415,7 +415,7 @@
 
 | Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
 |---|---|---|---|---|---|
-| P1 | Derived | Operational | TeleCart | Platform | E1.4, E1.5 |
+| P1 | Derived | Operational | TeleCart | Platform | E1.4, E1.5, RD-E01, RD-E02 |
 
 - **Business purpose:** Plan readiness without billing.
 - **Conceptual information:** Entitlement set ID; features; limits; seller assignment
@@ -437,15 +437,54 @@
 - **Retention considerations:** Pending OI-008 and legal review
 - **Integrity rules:** Every administrator data access during a case references the case
 
+### DR-034 — Seller sessions and credentials
+
+| Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
+|---|---|---|---|---|---|
+| P0 | Derived | Confidential — security | TeleCart | Platform-level | B1, RD-B01, RD-B03, RD-B10 |
+
+- **Business purpose:** Authenticate sellers and administrators securely.
+- **Conceptual information:** Session ID; account; device label; created, last activity, expiry; revoked flag and reason; password reset and verification tokens (hashed); administrator MFA enrolment
+- **Authorized actors:** System only
+- **Lifecycle:** Created at login; revoked or expired
+- **Retention considerations:** Expired sessions removed (proposed 30 days)
+- **Integrity rules:** Revoked sessions never authorize requests
+
+### DR-035 — Store slug history
+
+| Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
+|---|---|---|---|---|---|
+| P0 | Derived | Public | TeleCart | Store | B9, RD-C02 |
+
+- **Business purpose:** Redirect and protect previously published slugs.
+- **Conceptual information:** Slug; store ID; valid from/to; redirect end date
+- **Authorized actors:** System; owner
+- **Lifecycle:** Created on slug change
+- **Retention considerations:** Permanent (slugs never reused)
+- **Integrity rules:** A slug belongs to at most one store forever
+
+### DR-036 — Legal holds
+
+| Priority | Classification | Sensitivity | Data ownership | Tenant ownership | Source decisions |
+|---|---|---|---|---|---|
+| P0 | Derived | Audit | TeleCart | Platform (tagged with store) | E3.4, RD-E07 |
+
+- **Business purpose:** Preserve records needed for disputes or legal requests.
+- **Conceptual information:** Hold ID; target records; reason; placed by; placed/lifted times
+- **Authorized actors:** Platform administrators
+- **Lifecycle:** Placed → lifted
+- **Retention considerations:** Life of hold plus audit retention
+- **Integrity rules:** Held records are excluded from deletion
+
 ## 5. Cross-cutting data requirements
 
 ### DR-031 — Monetary amounts and currency
 
 | Priority | Classification | Source | Dependencies |
 |---|---|---|---|
-| P0 | Derived — pending OI-006 | C3.2, BR-E011 | OI-006 |
+| P0 | Derived | C3.2, BR-E011, RD-C05 | — |
 
-All monetary amounts SHALL be stored as exact decimal values (never binary floating point) together with their currency code. USD amounts carry 2 decimal places. KHR precision and all rounding rules are decided in OI-006; the conceptual model SHALL support 0 or 2 decimal places per currency without redesign. Totals SHALL be computed from stored line values using one documented rounding rule per currency.
+All monetary amounts SHALL be stored as exact decimal values (never binary floating point) together with their currency code. USD amounts use 2 decimal places and KHR amounts use whole riel (RD-C05). Totals SHALL be computed from stored line values using one documented rounding rule per currency. Historical amounts are immutable.
 
 ### DR-032 — Historical data preservation
 
@@ -459,9 +498,9 @@ Order snapshots, order item snapshots, payment and refund records, inventory mov
 
 | Priority | Classification | Source | Dependencies |
 |---|---|---|---|
-| P0 | Technical recommendation | D1.5, D2.5 | — |
+| P0 | Technical recommendation | D1.5, D2.5, RD-C10 | — |
 
-All timestamps SHALL be recorded in UTC with at least millisecond precision (proposed) so that events can be ordered, and displayed in Cambodia time (FR-LOC-006).
+All timestamps SHALL be recorded in UTC with at least millisecond precision (proposed technical detail) so that events can be ordered, and displayed in Cambodia local time using the Asia/Phnom_Penh time zone identifier (FR-LOC-006).
 
 ## 6. Personal and sensitive data inventory
 
@@ -480,3 +519,4 @@ All timestamps SHALL be recorded in UTC with at least millisecond precision (pro
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |

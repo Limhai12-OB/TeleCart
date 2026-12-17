@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RV-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Record how the requirements baseline was validated, what was found, and which decisions remain open before the requirements can be approved. |
@@ -14,6 +14,8 @@
 ---
 
 ## 1. Validation status
+
+> Sections 1 to 7 record the TASK-002 validation of requirements baseline 1.0.0 and are kept as history. The validation of baseline 1.1.0 is in [§8](#8-task-003-validation). Open decisions OD-001 to OD-021 are resolved (§5); OD-022 to OD-024 are new and open.
 
 This is an **author's self-validation**. It does not replace product owner review. No requirement is approved by this document. Validation was carried out on 2026-12-17 by automated document checks and by manual review.
 
@@ -97,27 +99,30 @@ Open decisions (OD) are new questions raised while writing the requirements. Que
 
 | Decision ID | Description | Context | Options | Recommended option | Business impact | Dependencies | Owner | Release impact | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| OD-001 | Email login method for sellers | B1 allows email login; the method is not decided | (a) Password; (b) one-time email link or code; (c) both | (b) one-time link or code: avoids password storage and recovery effort | Onboarding speed; account security | OI-018, IR-VER-002 | Product Owner, Security Lead | P0 | Open |
-| OD-002 | Anonymous storefront browsing | Mini App identity data may be missing or invalid | (a) Allow read-only browsing; (b) require validated identity for all access | (a) read-only browsing; cart and checkout always require validated identity | Conversion from shared links | IR-TG-004 | Product Owner, Security Lead | P0 | Open |
-| OD-003 | Seller session parameters | Session length and idle timeout not decided | Values to be set | Proposed: 30 minutes of inactivity; 30 days maximum lifetime for remembered sessions; re-authentication for payment detail changes | Security vs convenience | NFR-SEC-005, OI-010 | Security Lead | P0 | Open |
-| OD-004 | Effect on stores when an approved seller's verification is withdrawn | B3 covers initial verification only | (a) Stores stop accepting new orders; (b) stores suspended; (c) no effect until review | (a) stop new orders; open orders continue | Fraud exposure; seller fairness | OI-004, OI-016 | Product Owner | P0 | Open |
-| OD-005 | Counting toward limits: closed stores and archived products | E2.1 and E2.2 set limits, not counting rules | (a) Count only open stores and active/draft products; (b) count all | (a) | Seller flexibility | E2.1, E2.2 | Product Owner | P0 | Open |
-| OD-006 | Store link (slug) change | B9 gives each store a unique link | (a) Not changeable after publication; (b) changeable with redirect; (c) changeable, old link stops working | (b) changeable with a redirect from the previous link for a proposed 90 days | Broken shared links | IR-TG-003 | Product Owner | P0 | Open |
-| OD-007 | Payment details on ownership transfer | B12 transfer; payment details belong to the previous owner | (a) Clear and require re-entry; (b) keep until changed | (a) clear: prevents payments going to the previous owner | Payment misdirection | OI-005 | Product Owner, Legal Advisor | P1 | Open |
-| OD-008 | Initial attribute template set | C1.3 confirms templates, not their content | List to be defined | Clothing sizes, shoe sizes, colors (to confirm with pilot sellers) | Setup speed | Market Validation Plan | Product Owner | P0 | Open |
-| OD-009 | Default low-stock threshold | C2.7 confirms configurable alerts | Value to be set | 5 units | Alert usefulness | — | Product Owner | P1 | Open |
-| OD-010 | Changing a store's primary currency | C3.2 sets one primary currency | (a) Allowed only before first order; (b) allowed with re-confirmation of all prices; (c) not allowed | (b) | Price consistency | OI-006 | Product Owner | P0 | Open |
-| OD-011 | Additional storefront filters | C1.1, C2.5 confirm categories and stock visibility | Price range, attributes, sort orders | Price range and in-stock filter in P0; attribute filters P1 | Findability | — | Product Owner | P0 / P1 | Open |
-| OD-012 | Paused store catalog visibility | B13 pause; customer view not decided | (a) Read-only catalog with notice; (b) closed notice only | (a) | Customer retention during pause | OI-016 | Product Owner | P0 | Open |
-| OD-013 | Sales definition in analytics and treatment of refunds | E3.1 analytics content | (a) Completed orders only, refunds subtracted in period recorded; (b) confirmed orders | (a) | Accuracy of seller reports | — | Product Owner | P1 | Open |
-| OD-014 | Combined analytics across a seller's stores | E3.1 is per store | (a) Per store only; (b) combined view | (a) for MVP; (b) later | Multi-store seller convenience | B5 | Product Owner | P1 | Open |
-| OD-015 | Administrator strong authentication method | Administrators have platform-wide access | Second factor type | Mandatory second factor for every administrator account | Platform security | NFR-SEC-015 | Security Lead | P0 | Open |
-| OD-016 | Default interface language | E4.5 Khmer and English | (a) Telegram client language, else Khmer; (b) always Khmer; (c) always English | (a) | First impression | — | Product Owner | P0 | Open |
-| OD-017 | Maximum accepted age of Telegram identity data | IR-TG-004 requires an age check | Values to be set | 24 hours for Mini App sessions; 5 minutes for login handshakes | Replay protection vs re-launch frequency | IR-TG-004 | Security Lead | P0 | Open |
-| OD-018 | Performance and load targets | No targets are confirmed beyond KPI-007 and KPI-011 | Values in NFR-PERF and NFR-SCAL | Approve the proposed values as pilot targets, to be revised after load testing | Customer experience; infrastructure cost | NFR-PERF, NFR-SCAL, NFR-REL-004 | Product Owner, Technical Lead | P0 | Open |
-| OD-019 | Accessibility target | No accessibility decision exists | WCAG 2.1 AA, partial AA, none | WCAG 2.1 AA for core flows, verified before beta | Inclusiveness; effort | NFR-USE-004 | Product Owner | P0 | Open |
-| OD-020 | Backup frequency, RPO and RTO | SP-19 requires backup and restore | Values to be set | Daily full plus hourly incremental, 30-day retention; RPO 1 hour, RTO 4 hours | Data loss exposure; cost | NFR-BDR, IR-OPS-004 | Product Owner, Technical Lead | P0 | Open |
-| OD-021 | Email copies of seller notifications | D5.5 requires fallbacks; email copies are optional | (a) None; (b) verification and security events only; (c) all events | (b) | Seller reach when Telegram fails | IR-OPS-001 | Product Owner | P1 | Open |
+| OD-001 | Email login method for sellers | B1 allows email login; the method is not decided | (a) Password; (b) one-time email link or code; (c) both | (b) one-time link or code: avoids password storage and recovery effort | Onboarding speed; account security | OI-018, IR-VER-002 | Product Owner, Security Lead | P0 | Resolved — RD-B01 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-002 | Anonymous storefront browsing | Mini App identity data may be missing or invalid | (a) Allow read-only browsing; (b) require validated identity for all access | (a) read-only browsing; cart and checkout always require validated identity | Conversion from shared links | IR-TG-004 | Product Owner, Security Lead | P0 | Resolved — RD-B02 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-003 | Seller session parameters | Session length and idle timeout not decided | Values to be set | Proposed: 30 minutes of inactivity; 30 days maximum lifetime for remembered sessions; re-authentication for payment detail changes | Security vs convenience | NFR-SEC-005, OI-010 | Security Lead | P0 | Resolved — RD-B03, RD-B04 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-004 | Effect on stores when an approved seller's verification is withdrawn | B3 covers initial verification only | (a) Stores stop accepting new orders; (b) stores suspended; (c) no effect until review | (a) stop new orders; open orders continue | Fraud exposure; seller fairness | OI-004, OI-016 | Product Owner | P0 | Resolved — RD-B06 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-005 | Counting toward limits: closed stores and archived products | E2.1 and E2.2 set limits, not counting rules | (a) Count only open stores and active/draft products; (b) count all | (a) | Seller flexibility | E2.1, E2.2 | Product Owner | P0 | Resolved — RD-E02 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-006 | Store link (slug) change | B9 gives each store a unique link | (a) Not changeable after publication; (b) changeable with redirect; (c) changeable, old link stops working | (b) changeable with a redirect from the previous link for a proposed 90 days | Broken shared links | IR-TG-003 | Product Owner | P0 | Resolved — RD-C02 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-007 | Payment details on ownership transfer | B12 transfer; payment details belong to the previous owner | (a) Clear and require re-entry; (b) keep until changed | (a) clear: prevents payments going to the previous owner | Payment misdirection | OI-005 | Product Owner, Legal Advisor | P1 | Resolved — RD-B09 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-008 | Initial attribute template set | C1.3 confirms templates, not their content | List to be defined | Clothing sizes, shoe sizes, colors (to confirm with pilot sellers) | Setup speed | Market Validation Plan | Product Owner | P0 | Resolved — RD-C01 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-009 | Default low-stock threshold | C2.7 confirms configurable alerts | Value to be set | 5 units | Alert usefulness | — | Product Owner | P1 | Resolved — RD-C03 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-010 | Changing a store's primary currency | C3.2 sets one primary currency | (a) Allowed only before first order; (b) allowed with re-confirmation of all prices; (c) not allowed | (b) | Price consistency | OI-006 | Product Owner | P0 | Resolved — RD-C04 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-011 | Additional storefront filters | C1.1, C2.5 confirm categories and stock visibility | Price range, attributes, sort orders | Price range and in-stock filter in P0; attribute filters P1 | Findability | — | Product Owner | P0 / P1 | Resolved — RD-C06 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-012 | Paused store catalog visibility | B13 pause; customer view not decided | (a) Read-only catalog with notice; (b) closed notice only | (a) | Customer retention during pause | OI-016 | Product Owner | P0 | Resolved — RD-B07 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-013 | Sales definition in analytics and treatment of refunds | E3.1 analytics content | (a) Completed orders only, refunds subtracted in period recorded; (b) confirmed orders | (a) | Accuracy of seller reports | — | Product Owner | P1 | Resolved — RD-E04, RD-E13 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-014 | Combined analytics across a seller's stores | E3.1 is per store | (a) Per store only; (b) combined view | (a) for MVP; (b) later | Multi-store seller convenience | B5 | Product Owner | P1 | Resolved — RD-E05 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-015 | Administrator strong authentication method | Administrators have platform-wide access | Second factor type | Mandatory second factor for every administrator account | Platform security | NFR-SEC-015 | Security Lead | P0 | Resolved — RD-B10 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-016 | Default interface language | E4.5 Khmer and English | (a) Telegram client language, else Khmer; (b) always Khmer; (c) always English | (a) | First impression | — | Product Owner | P0 | Resolved — RD-C10 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-017 | Maximum accepted age of Telegram identity data | IR-TG-004 requires an age check | Values to be set | 24 hours for Mini App sessions; 5 minutes for login handshakes | Replay protection vs re-launch frequency | IR-TG-004 | Security Lead | P0 | Resolved — RD-B11 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-018 | Performance and load targets | No targets are confirmed beyond KPI-007 and KPI-011 | Values in NFR-PERF and NFR-SCAL | Approve the proposed values as pilot targets, to be revised after load testing | Customer experience; infrastructure cost | NFR-PERF, NFR-SCAL, NFR-REL-004 | Product Owner, Technical Lead | P0 | Resolved — RD-D01, RD-D02, RD-D07 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-019 | Accessibility target | No accessibility decision exists | WCAG 2.1 AA, partial AA, none | WCAG 2.1 AA for core flows, verified before beta | Inclusiveness; effort | NFR-USE-004 | Product Owner | P0 | Resolved — RD-D09 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-020 | Backup frequency, RPO and RTO | SP-19 requires backup and restore | Values to be set | Daily full plus hourly incremental, 30-day retention; RPO 1 hour, RTO 4 hours | Data loss exposure; cost | NFR-BDR, IR-OPS-004 | Product Owner, Technical Lead | P0 | Resolved — RD-D06 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-021 | Email copies of seller notifications | D5.5 requires fallbacks; email copies are optional | (a) None; (b) verification and security events only; (c) all events | (b) | Seller reach when Telegram fails | IR-OPS-001 | Product Owner | P1 | Resolved — RD-D13 (TASK-003; see [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md)) |
+| OD-022 | Pickup not collected | A Ready-for-pickup order is not collected; no approved behavior exists for a no-show. | (a) Seller may cancel after a seller-set period with refund if paid; (b) automatic expiry after a platform period; (c) leave open | (a) — keeps control with the seller and preserves the payment gate | Orders and stock stay blocked | FR-FUL-008, SM-06 | Product Owner | P0 | Open |
+| OD-023 | Dispatch while a cancellation request is pending | A customer request may arrive while the seller is preparing dispatch. | (a) Refuse dispatch until the request is decided; (b) allow dispatch, which declines the request automatically | (a) — the customer's request is always answered | Customer trust | FR-RET-002, FR-FUL-007, SM-08 | Product Owner | P0 | Open |
+| OD-024 | Delivery fee in return refunds | Refund amount for returned items does not specify whether delivery fees are refunded. | (a) Merchandise only; (b) include delivery fee; (c) per store policy | (c) — stated in the store return policy, subject to legal minimum standards (OI-021) | Refund amounts and analytics | FR-RET-009, FR-RET-012, RD-E04 | Product Owner, Legal Advisor | P0 | Open |
 
 ## 6. Open issues affecting requirements
 
@@ -164,8 +169,80 @@ The product owner is asked to:
 
 Until approval, all requirements documents remain **Draft — Pending Product Owner Review**, and no implementation starts.
 
+## 8. TASK-003 validation
+
+Validation of requirements baseline 1.1.0 after applying the 60 review decisions. Self-validation by the requirements author on 2026-12-17; it does not replace product owner review.
+
+### 8.1 Coverage counts
+
+| Item | Before (cc53c24) | After (TASK-003) | Explanation |
+|---|---|---|---|
+| Original business decisions | 111 | 111 | Preserved; B1 amended by B1-A1 |
+| Approved review decisions | 0 | 60 | RD-A01 to RD-E15 |
+| Business requirements | 32 | 32 | 16 updated |
+| Functional requirements | 293 | 330 | 37 new; 2 superseded (FR-AUTH-004, FR-AUTH-011) |
+| Non-functional requirements | 74 | 80 | 6 new |
+| Data requirements | 33 | 36 | 3 new |
+| Integration requirements | 21 | 24 | 3 new; 1 superseded (IR-TG-005) |
+| Total requirements | 453 | 502 | |
+| Proposed requirements | 32 | 0 | All 32 classified ([Review Resolution Matrix §3](REVIEW_RESOLUTION_MATRIX.md#3-the-32-proposed-requirements)) |
+| Derived — pending | 44 | 13 | Remaining items depend on open legal, provider or policy issues |
+| Conditional requirements | 0 | 5 | Converted display, customer export, beta capacity |
+| External validation pending | 0 | 12 | Telegram, providers |
+| Deferred requirements | 10 | 10 | Unchanged |
+| Superseded requirements | 0 | 3 | IDs retired, not reused |
+| Business rules | 71 (5 proposed) | 71 (0 proposed) | BR-B013, BR-C018, BR-C019, BR-D025, BR-E012 approved |
+| Workflows | 0 | 12 (+16 payment sub-workflows) | docs/02-workflows |
+| State machines | 0 | 12 | SM-01, SM-01b, SM-02 to SM-11 |
+| Business invariants | 23 (XI) | 23 (XI) + 37 (INV) | INV extends XI |
+| Use cases | 0 | 78 | Including one P2 placeholder |
+| Product acceptance criteria | 0 | 145 | All Not Executed |
+| End-to-end scenarios | 0 | 78 | All Not Executed |
+| Open decisions | 21 open | 24 (21 resolved, 3 open) | OD-022 to OD-024 new |
+| Open issues | 27 (26 open) | 45 (30 open) | OI-028 to OI-045 new |
+
+### 8.2 Semantic checks
+
+| Check | Result |
+|---|---|
+| Seller authentication | Username and password only (FR-AUTH-001, FR-AUTH-003, RD-B01). Remaining mentions of Telegram or email login are in superseded requirements (FR-AUTH-004, FR-AUTH-011, IR-TG-005, marked as historical) or in historical sections (TASK-002 validation §1 to §7, changelog). |
+| Customer authentication | Validated Telegram identity preserved (FR-AUTH-005, FR-AUTH-006). |
+| Administrator MFA | Mandatory (FR-ADMIN-013, FR-ADMIN-015, NFR-SEC-015). |
+| Store lifecycle | Six states used consistently in FR-STORE-019, SM-02, DR-005, WF-02 and Business Overview. |
+| Product lifecycle | Draft, Active, Hidden, Archived in FR-CAT-014, SM-03, DR-008; out of stock is not a state. |
+| Order, payment, fulfillment, reservation states | Canonical names defined in SM-04 to SM-07; requirements and workflows use them; Business Overview diagrams are marked conceptual and corrected. |
+| Reservation release and deduction | Release exactly once on reject, expiry, cancellation before handover; hold during reconciliation; consumption once at dispatch or collection (SM-07, INV-005 to INV-007). |
+| Duplicate checkout | Idempotency key (FR-CHK-012, INV-013). |
+| Late payment | Never reactivates an ended order; creates refund obligation (FR-ORDER-018, FR-PAY-028). |
+| Refund limits | Never exceed received amount (FR-RET-013, INV-022). |
+| Historical price immutability | Snapshots immutable (FR-PRICE-010, FR-PAY-029, INV-012, DR-032). |
+| Tenant authorization and privacy | Isolation extended to caches, files, jobs, exports, notifications, callbacks (NFR-SEC-016); customer records store-isolated (RD-E06). |
+| Release scope | P0/P1/P2 consistent between Product Scope §9.2, SRS §33 and requirement priorities. |
+| Legal and provider dependencies | Kept open (OI-008, OI-011, OI-017, OI-019, OI-021, OI-028 to OI-045); no compliance or provider capability claimed. |
+| KPI definitions | 12 targets and KPI-P01 unchanged; windows and denominators approved (Success Metrics §6). |
+
+### 8.3 New findings
+
+| Finding | Description | Proposed handling | Status |
+|---|---|---|---|
+| VF-09 | Version numbering: the changelog already used version 1.1.0 for TASK-002. Requirement documents moved to 1.1.0 as targeted by PROMPT-003; new documents start at 1.0.0; the TASK-003 changelog entry and governance documents use 1.2.0 so that no version number is reused. | Product owner to confirm the numbering | Open |
+| VF-10 | RD-E13 lists KPI targets with short names that differ from the canonical KPI names. | Canonical IDs and names kept; one-to-one mapping recorded in Success Metrics §6 | Resolved by reconciliation |
+| VF-11 | RD-B06 blocks "new orders" for restricted sellers but does not say whether an already submitted order may be accepted. Interpreted as: a Restricted seller may reject but not accept (SM-04, PAC-ORD-003). | Product owner to confirm | Open |
+| VF-12 | RD-E02 does not state whether Closed stores and Archived products count toward limits (former OD-005). FR-STORE-002 and FR-CAT-007 keep the proposed rule: Closed stores and Archived products do not count. | Product owner to confirm | Open |
+| VF-13 | Pickup not collected has no approved behavior. | OD-022 | Open |
+| VF-14 | Dispatch while a cancellation request is pending has no approved behavior. | OD-023 | Open |
+| VF-15 | Refund of delivery fees on returns has no approved behavior. | OD-024 | Open |
+| VF-16 | RD-B03 says remembered login must not bypass the idle lock. Interpreted as: after 30 minutes of inactivity the password is required again even within the 30-day remembered period; the 30-day value bounds device recognition. | Confirm in security architecture (OI-036) | Open |
+
+### 8.4 Limitations
+
+- All checks are documentation checks. No application, test, load test, restore test, accessibility audit, legal review or provider evaluation exists or was run.
+- Traceability is computed from identifier references; a link shows declared coverage, not proof of semantic completeness.
+- Product acceptance criteria and scenarios were written by the requirements author and have not been reviewed by QA or the product owner.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial validation of the requirements baseline. |
+| 1.1.0 | 2026-12-17 | TASK-003 | OD-001 to OD-021 resolved by review decisions; OD-022 to OD-024 added; §8 TASK-003 validation with new findings VF-09 to VF-16. |

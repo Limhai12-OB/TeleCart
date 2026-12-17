@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-007 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Overview](BUSINESS_OVERVIEW.md), [Product Scope](PRODUCT_SCOPE.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md) |
@@ -43,7 +43,7 @@ Part A policies inherit the status of the rules they cite. Text marked *(propose
 ## 2. Seller registration policy
 
 - Seller registration is open to individuals and businesses (A4, A6).
-- Sellers sign in with Telegram authentication or email-based login (B1).
+- Sellers sign in with username and password only (B1 as amended by B1-A1, RD-B01). Telegram identity is verified during onboarding but is not a login method; email is used for recovery and security notices.
 - A new seller can set up stores and prepare catalogs immediately but cannot publish or accept orders until verified (BR-B001, BR-B002).
 
 ## 3. Verification policy
@@ -242,7 +242,7 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-B010 | Protected payment detail changes | Changing a store's payment account details requires additional security controls. | B14 | Store owner | Payment detail change | Change applied only after the additional control succeeds; audited | Exact controls (OI-010) | P0 | Approved — supplied rule |
 | BR-B011 | Private verification data | Seller verification information is never publicly accessible. | B3 | Platform administrator | Always | Visible only to the seller and authorized administrators | — | P0 | Approved — supplied rule |
 | BR-B012 | Controlled ownership transfer | Ownership transfer requires identity verification beyond onboarding and administrator approval. | B12 | Store owner, Platform administrator | Transfer request | Transfer only after both steps; audited | Procedure (OI-005) | P1 | Approved — decision |
-| BR-B013 | Paused stores closed to new orders | A store paused by its owner accepts no new orders until resumed. | B13 | Store owner, Customer | Store paused | Checkout refused; existing orders continue | Open orders handling (OI-016) | P0 | Proposed — derived |
+| BR-B013 | Paused stores closed to new orders | A store paused by its owner accepts no new orders until resumed. | B13 | Store owner, Customer | Store paused | Checkout refused; existing orders continue | Open orders handling (OI-016) | P0 | Approved — RD-B07 (TASK-003) |
 | BR-B014 | Verification is not identity proof | Phone and Telegram verification must not be presented as proof of legal identity or business legitimacy. | B3, owner-only clarification | Platform administrator, Customer | Any display of verification status | Wording avoids implying legal verification | — | P0 | Approved — supplied rule |
 | BR-B015 | No employee roles in MVP | Only the store owner may manage a store in the MVP; no staff accounts or permissions exist. | B6, B7, B11 | Store owner | Always | Single seller-side role | Employee management is P2 | P0 | Approved — decision |
 
@@ -267,8 +267,8 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-C015 | Balances match history | Inventory balances remain consistent with movement history. | C2.1, B14 | System | Always | Balances reproducible from movements | — | P0 | Approved — supplied rule |
 | BR-C016 | Deduct at dispatch or collection | Physical on-hand stock is deducted when the order is dispatched or collected, consuming its reservation. | C2.4 | Store owner | Dispatch or collection recorded | On-hand and reserved both decrease | Failed delivery (OI-009) | P0 | Approved — decision |
 | BR-C017 | Adjustments preserve reservations | Inventory adjustments do not invalidate existing reservations without an explicit exception-handling process. | Inventory principles | Store owner | Adjustment below reserved quantity | Refused or routed to exception process | Exception process (OI-023) | P0 | Approved — supplied rule |
-| BR-C018 | Open orders survive archival | Archiving a product does not cancel orders that were already submitted for it; those orders proceed normally. | C3.6 (split from BR-C009 in v1.0.1) | Store owner, Customer | Product archived while orders are open | Open orders proceed; no new orders accepted | — | P0 | Proposed — derived |
-| BR-C019 | All-or-nothing import | If any row of a bulk import fails validation, no row of that import is applied. | C2.10 (split from BR-C013 in v1.0.1) | Store owner | CSV or Excel import with errors | Import rejected as a whole with a row-level error report | Alternative: apply valid rows only (product owner choice) | P1 | Proposed — derived |
+| BR-C018 | Open orders survive archival | Archiving a product does not cancel orders that were already submitted for it; those orders proceed normally. | C3.6 (split from BR-C009 in v1.0.1) | Store owner, Customer | Product archived while orders are open | Open orders proceed; no new orders accepted | — | P0 | Approved — RD-A07 (TASK-003) |
+| BR-C019 | All-or-nothing import | If any row of a bulk import fails validation, no row of that import is applied. | C2.10 (split from BR-C013 in v1.0.1) | Store owner | CSV or Excel import with errors | Import rejected as a whole with a row-level error report | Alternative: apply valid rows only (product owner choice) | P1 | Approved — RD-C07 (TASK-003) |
 
 ## 20.3 Transaction rules (BR-D)
 
@@ -298,7 +298,7 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-D022 | Cancellation requests after confirmation | After confirmation and before dispatch or pickup, cancellation needs seller review. | D4.2 | Customer, Store owner | Order confirmed, not dispatched | Request approved or declined by seller | Refund if paid (OI-017) | P0-G | Approved — decision |
 | BR-D023 | No order editing | Submitted orders cannot be edited. | D1.6 | Customer, Store owner | Order submitted | Edit refused; cancel and reorder | — | P0 | Approved — decision |
 | BR-D024 | Cash at delivery or pickup | Cash payments may be collected on delivery or pickup; dispatch does not require prior payment. | D2.1 | Store owner | Cash method | Payment recorded at handover | Recording (OI-022) | P0 | Approved — supplied rule |
-| BR-D025 | Confirmation deadline expiry | An order not confirmed by the deadline expires and its reservation is released. | D1.5 | System | Deadline passed | Order expired; customer informed | Needs approval (OI-002) | P0 | Proposed — derived |
+| BR-D025 | Confirmation deadline expiry | An order not confirmed by the deadline expires and its reservation is released. | D1.5 | System | Deadline passed | Order expired; customer informed | Needs approval (OI-002) | P0 | Approved — RD-A01 (TASK-003) |
 
 ## 20.4 Platform and commercial rules (BR-E)
 
@@ -315,7 +315,7 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-E009 | Retention and deletion | Data retention and deletion follow approved policies and applicable law. | E3.4 | Platform administrator | Retention period reached; deletion request | Data retained or deleted per policy | Periods (OI-008), legal review | P0-G | Approved — decision |
 | BR-E010 | Estimated profit wording | Estimated gross profit is not represented as complete accounting profit. | E3.1, C3.3 | Store owner | Analytics display | Clearly labeled "estimated" | — | P1 | Approved — supplied rule |
 | BR-E011 | Settlement currency unchanged | Converted currency display never changes the order settlement currency. | C3.2 | Customer, Store owner | Converted display enabled | Order settles in store primary currency | Rate source (OI-006) | P0 | Approved — supplied rule |
-| BR-E012 | No plan enforcement in MVP | Illustrative subscription prices and plan-specific limits are not enforced. | E1.4 | Platform administrator | MVP | Only platform-wide configurable limits apply | — | P1 | Proposed — derived |
+| BR-E012 | No plan enforcement in MVP | Illustrative subscription prices and plan-specific limits are not enforced. | E1.4 | Platform administrator | MVP | Only platform-wide configurable limits apply | — | P1 | Approved — RD-E01 (TASK-003) |
 
 ## Revision history
 
@@ -323,3 +323,4 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial version. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Proposed behavior split out of BR-C009 and BR-C013 into new rules BR-C018 and BR-C019, labeled Proposed — derived (audit L-1). |
+| 1.1.0 | 2026-12-17 | TASK-003 | Seller sign-in changed to username and password (RD-B01). Proposed rules BR-B013, BR-C018, BR-C019, BR-D025 and BR-E012 approved by RD-B07, RD-A07, RD-C07, RD-A01 and RD-E01. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-002 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Product Vision](PRODUCT_VISION.md), [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Product Scope](PRODUCT_SCOPE.md) |
@@ -70,7 +70,7 @@ The double arrow at the bottom is outside TeleCart: money moves directly from cu
 
 ```mermaid
 flowchart LR
-    R[Register with Telegram or email] --> V[Submit phone and Telegram verification]
+    R[Register with username and password] --> V[Submit phone and Telegram verification]
     R --> P[Create store and prepare catalog]
     V --> M[Manual review by administrator]
     M -->|approved| OK[Seller verified]
@@ -134,7 +134,7 @@ Customer notifications through the bot are sent **only where Telegram messaging 
 
 ## 6. High-level transaction lifecycle
 
-TeleCart tracks six related but **separate** lifecycles. They are not merged into one status field. The states below are conceptual and will be finalized in Phase 1.
+TeleCart tracks six related but **separate** lifecycles. They are not merged into one status field. The states below are conceptual history. **Canonical state names and transitions are defined in [State Machines](../02-workflows/STATE_MACHINES.md) (TASK-003)**; the diagrams were corrected where they contradicted approved decisions.
 
 | Lifecycle | Question it answers |
 |---|---|
@@ -153,8 +153,9 @@ stateDiagram-v2
     PendingConfirmation --> Confirmed: seller accepts
     PendingConfirmation --> Rejected: seller rejects
     PendingConfirmation --> Cancelled: customer cancels (D4.1)
-    PendingConfirmation --> Expired: confirmation deadline passes (proposed, OI-002)
-    Confirmed --> Cancelled: cancellation request approved / payment expiry resolved
+    PendingConfirmation --> Expired: confirmation deadline passes (RD-A01)
+    Confirmed --> Cancelled: approved cancellation, missing stock or undelivered goods returned
+    Confirmed --> Expired: reconciliation ended without payment (RD-A02)
     Confirmed --> Completed: fulfilled and payment settled
     Rejected --> [*]
     Cancelled --> [*]
@@ -176,7 +177,10 @@ stateDiagram-v2
     AwaitingPayment --> NeedsReconciliation: deadline passed
     ProofSubmitted --> NeedsReconciliation: deadline passed before review
     NeedsReconciliation --> Verified: late payment confirmed
-    NeedsReconciliation --> Unpaid: seller confirms no payment
+    NeedsReconciliation --> Unpaid: seller confirms no payment, or 24 h window ends with no evidence
+    NeedsReconciliation --> Escalated: 24 h window ends with unresolved evidence (RD-A02)
+    Escalated --> Verified: receipt confirmed
+    Escalated --> Unpaid: seller confirms no payment
     AwaitingCashCollection --> CashCollected: seller records cash
     Verified --> [*]
     CashCollected --> [*]
@@ -195,10 +199,12 @@ stateDiagram-v2
     Preparing --> ReadyForPickup: pickup
     Dispatched --> Delivered: seller confirms delivery
     ReadyForPickup --> Collected: handover - online payment verified first, cash collected at handover
-    Dispatched --> DeliveryFailed: not delivered (OI-009)
+    Dispatched --> DeliveryFailed: not delivered or refused (RD-A03)
+    DeliveryFailed --> Dispatched: redelivery attempt
+    DeliveryFailed --> ReturnedToSeller: goods returned, inspected before restock
     Delivered --> [*]
     Collected --> [*]
-    DeliveryFailed --> [*]
+    ReturnedToSeller --> [*]
 ```
 
 Payment gate (BR-D007, BR-D024): for **KHQR and bank transfer** orders, the online payment must be **Verified** before the seller can record **Dispatched** (delivery) or **Collected** (pickup). An order may be marked Ready for pickup before payment is verified, but goods are not handed over until it is. For **cash on delivery** and **cash on pickup**, no prior payment is required; the seller records the cash at handover (Payment status: Cash collected).
@@ -226,7 +232,7 @@ Reconciliation handles payments that do not match the normal path. It is part of
 
 | Situation | Detection | Seller action | Order / stock outcome | Record |
 |---|---|---|---|---|
-| Late payment (after deadline) | Payment in Needs reconciliation; customer submits proof late or seller sees funds | Verify funds | If stock still reserved: continue order. If released and unavailable: cancel and record refund obligation. | Late payment noted |
+| Late payment (after deadline) | Payment in Needs reconciliation; customer submits proof late or seller sees funds | Verify funds | Within the 24-hour reconciliation window (reservations held): order continues. After the order has expired: the order stays expired (no reactivation) and a refund obligation is recorded (RD-A02). | Late payment noted |
 | Duplicate payment (customer pays twice) | Seller sees two transfers; duplicate reference | Verify once; record second as overpayment | Order proceeds once | Refund obligation for duplicate |
 | Incorrect amount (under) | Amount check fails | Request balance or cancel | Order not fulfilled until fully paid (D2.8) | Partial receipt noted; refund obligation if cancelled |
 | Incorrect amount (over) | Amount check | Verify order amount | Order proceeds | Refund obligation for excess |
@@ -235,7 +241,7 @@ Reconciliation handles payments that do not match the normal path. It is part of
 | Payment after cancellation | Funds arrive for a cancelled or expired order | Confirm receipt | Order stays cancelled unless a new order is placed | Refund obligation |
 | Reused transaction reference | Reference already used in the store | Investigate before verifying | Hold | Flag recorded (BR-D019) |
 
-Open points: reconciliation window length and when stock is finally released (OI-003); refund timing (OI-017).
+Reconciliation window: 24 hours; unresolved evidence is escalated with stock held (RD-A02). Provisional refund targets: acknowledge 24 hours, initiate 3 business days, subject to legal review (RD-A10, OI-017).
 
 ## 9. Inventory management model
 
@@ -308,3 +314,4 @@ flowchart LR
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial version. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Pickup collection now gated on verified online payment, matching delivery dispatch; payment gate note added (audit M-3). |
+| 1.1.0 | 2026-12-17 | TASK-003 | Seller registration by username and password (RD-B01); lifecycle diagrams aligned with RD-A01 to RD-A03 and the canonical state machines; reconciliation table updated (RD-A02, RD-A10). |

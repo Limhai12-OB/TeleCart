@@ -6,11 +6,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Development status | **Pre-implementation.** No application code exists yet. |
-| Current phase | Phase 1 — Business and System Requirements (draft); Phase 0 pending product owner approval |
+| Current phase | Phase 1 — Requirements finalization, SRS and business workflows (draft, pending product owner review) |
 | Related documents | [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Project Status](docs/PROJECT_STATUS.md), [AGENTS.md](AGENTS.md) |
 
 ---
@@ -99,7 +99,8 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 |---|---|
 | Business decision planning (Checkpoints A–E) | Confirmed — 111 decisions |
 | Phase 0 documentation | Revision 1.0.1 (audit findings remediated) — Draft, Pending Product Owner Review |
-| Business and system requirements (Phase 1) | Baseline 1.0.0 (8 documents) — Draft, Pending Product Owner Review |
+| Review decisions (requirements review) | Approved — 60 decisions (RD-A01 to RD-E15) |
+| Business and system requirements (Phase 1) | Baseline 1.1.0 with SRS, workflows, state machines, use cases and acceptance criteria — Draft, Pending Product Owner Review |
 | Architecture | Not started. Technology candidates are preliminary only. |
 | Application implementation | **Not started** |
 
@@ -108,8 +109,9 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 | Phase / release | Focus |
 |---|---|
 | Phase 0 | Product discovery and business documentation *(drafted; pending approval)* |
-| Phase 1 | Business and system requirements *(current; draft pending approval)* |
-| Later phases | Product design, architecture, implementation, testing, deployment |
+| Phase 1 | Business and system requirements, SRS and workflows *(current; draft pending approval)* |
+| Next | Product design and UI/UX (PROMPT-004, not started) |
+| Later phases | Architecture, implementation, testing, deployment |
 | P0 — Core pilot | Core commerce flow for a private pilot of 10 sellers, plus the commercial safety gate |
 | P1 — Complete MVP | Remaining confirmed MVP capabilities for the commercial release |
 | P2 — Future | Employees, subscriptions, automated payments, marketplace and other deferred capabilities |
@@ -140,6 +142,10 @@ Start with the [Documentation Index](docs/DOCUMENTATION_INDEX.md).
 | [Functional Requirements](docs/01-requirements/FUNCTIONAL_REQUIREMENTS.md) | Functional requirements by domain and cross-domain invariants |
 | [Requirements Traceability Matrix](docs/01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Decision-to-requirement traceability and coverage |
 | [Requirements Validation](docs/01-requirements/REQUIREMENTS_VALIDATION.md) | Validation results and open decision register |
+| [Software Requirements Specification](docs/01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md) | Consolidated SRS referencing canonical requirement IDs |
+| [Requirements Decision Register](docs/01-requirements/REQUIREMENTS_DECISION_REGISTER.md) | The 60 approved review decisions |
+| [Release Readiness Criteria](docs/01-requirements/RELEASE_READINESS_CRITERIA.md) | Gates 1 to 4 |
+| [Workflow Index](docs/02-workflows/WORKFLOW_INDEX.md) | Business workflows, state machines, use cases, acceptance criteria, scenarios |
 
 ## 11. Proprietary notice
 
@@ -154,3 +160,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial README. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Repository visibility notice corrected (E5.2-A1); status updated. |
 | 1.1.0 | 2026-12-17 | TASK-002 | Phase 1 requirements baseline added to status and document list. |
+| 1.2.0 | 2026-12-17 | TASK-003 | Status, roadmap and document list updated for the requirements finalization package. |

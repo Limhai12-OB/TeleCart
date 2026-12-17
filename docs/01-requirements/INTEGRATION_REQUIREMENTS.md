@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IRD-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define external integrations, distinguishing what exists in the MVP from future integrations. |
@@ -29,11 +29,16 @@
 
 | Classification | Meaning |
 |---|---|
-| **Derived** | Derived directly from confirmed decisions or approved business rules. Approved in substance; wording is pending review of this document. |
-| **Derived — pending &lt;ID&gt;** | Derived from confirmed decisions, but a parameter or detail depends on the named open issue (OI) or open decision (OD). The unresolved part must not be implemented until decided. |
-| **Proposed** | New behavior introduced by the requirements author. **Not approved**; requires product owner approval before implementation. |
-| **Technical recommendation** | Engineering practice needed to meet confirmed goals. Requires architecture-phase approval; not a business decision. |
-| **Deferred** | P2 capability recorded only to make the boundary explicit. Must not be implemented in the MVP. |
+| **Derived** | Derived requirement pending documentation review: derived from confirmed decisions (A1–E5.5), approved review decisions (RD-*) or approved business rules. The wording is pending product owner documentation review. |
+| **Derived — pending &lt;ID&gt;** | Derived, but a parameter or detail depends on the named open issue (OI) or open decision (OD). The unresolved part must not be implemented until decided. |
+| **Conditional** | Conditional requirement: approved only if the named condition is met (for example a reliable exchange-rate source or a privacy review). |
+| **External validation pending** | Business direction approved, but the behavior depends on Telegram, a provider, a legal review or a measurement not yet obtained. |
+| **Proposed** | New behavior not approved by the product owner. None remain after TASK-003; the label is kept for future use. |
+| **Technical recommendation** | Engineering practice needed to meet confirmed goals; requires architecture approval. |
+| **Deferred** | Deferred requirement: P2, recorded only to make the boundary explicit. Must not be implemented in the MVP. |
+| **Superseded** | No longer applicable; replaced by an approved decision named in the source field. The ID is retired and never reused. |
+
+Detailed values written by the requirements author and not approved by the product owner are marked *proposed technical detail* in the text.
 
 ## 2. Integrations
 
@@ -88,7 +93,7 @@
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived | Security Lead | Method published by Telegram; to be confirmed in architecture | B1, B2, SP-02 |
+| P0 | External validation pending | Security Lead | Method published by Telegram; to be confirmed in architecture | B1, B2, SP-02, RD-B11 |
 
 - **Purpose:** Establish trusted customer and seller identity from Telegram data.
 - **Data exchanged:** Signed init data / login data
@@ -97,28 +102,28 @@
 - **Security considerations:** Reject tampered or stale data; log failures
 - **Failure handling:** Validation failure refuses the request
 - **Availability dependencies:** None (local verification)
-- **Unresolved questions:** Maximum accepted age (OD-017)
+- **Unresolved questions:** Validation against current Telegram documentation (OI-029); provisional settings 5 minutes handshake freshness and 24 hours Mini App session
 
 #### IR-TG-005 — Telegram login for the seller dashboard
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived | Product Owner | Telegram platform feature; dashboard domain must be configured for the bot | B1 |
+| — | Superseded | Product Owner | Telegram platform feature; dashboard domain must be configured for the bot | B1 |
 
-- **Purpose:** Let sellers sign in to the web dashboard with Telegram.
-- **Data exchanged:** Telegram login data
+- **Purpose:** Superseded by RD-B01: sellers do not sign in with Telegram. Telegram identity is used only for seller verification (FR-ONB-002) and customer identity.
+- **Data exchanged:** Not applicable (superseded)
 - **Direction:** Inbound
-- **Authentication:** As IR-TG-004
-- **Security considerations:** As IR-TG-004
-- **Failure handling:** Sellers can fall back to email login where linked
-- **Availability dependencies:** Telegram login availability
-- **Unresolved questions:** Exact login mechanism for web (widget or alternative) to confirm in architecture
+- **Authentication:** Not applicable (superseded)
+- **Security considerations:** Not applicable (superseded)
+- **Failure handling:** Not applicable (superseded)
+- **Availability dependencies:** Not applicable (superseded)
+- **Unresolved questions:** —
 
 #### IR-TG-006 — Bot webhook
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived | Security Lead | Telegram platform feature | D5.3, BR-D016 |
+| P0 | External validation pending | Security Lead | Telegram platform feature | D5.3, BR-D016, RD-B11 |
 
 - **Purpose:** Receive bot updates securely.
 - **Data exchanged:** Telegram updates (messages, callback actions)
@@ -127,13 +132,13 @@
 - **Security considerations:** HTTPS only; secret verified; replay-safe processing (FR-NOTIF-014)
 - **Failure handling:** Updates are acknowledged before processing and processed asynchronously; Telegram redelivers unacknowledged updates
 - **Availability dependencies:** TeleCart availability
-- **Unresolved questions:** Polling vs webhook in local development (architecture)
+- **Unresolved questions:** Polling vs webhook in local development; validation against current Telegram documentation (OI-029)
 
 #### IR-TG-007 — Customer messaging permission
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived — pending OI-007 | Product Owner | Telegram platform rules | D5.2 |
+| P0 | Derived — pending OI-007 | Product Owner | Telegram platform rules | D5.2, RD-D07 |
 
 - **Purpose:** Determine whether the bot may message a customer.
 - **Data exchanged:** Permission state from Telegram (bot started, write access granted, blocked)
@@ -180,7 +185,7 @@
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P2 | Deferred | Product Owner | **Not available.** No access, agreement or confirmed capability exists (RISK-021) | D2.3 |
+| P2 | Deferred | Product Owner | **Not available.** No access, agreement or confirmed capability exists (RISK-021) | D2.3, RD-E15 |
 
 - **Purpose:** Automatically verify customer payments to sellers.
 - **Data exchanged:** Payment status queries (future)
@@ -189,7 +194,7 @@
 - **Security considerations:** Requires seller consent model and legal authority (RISK-022)
 - **Failure handling:** —
 - **Availability dependencies:** Provider
-- **Unresolved questions:** Whether access is possible for a third-party platform on behalf of independent sellers
+- **Unresolved questions:** Approved access for a third-party platform (OI-044); P2 and conditional
 
 #### IR-PAY-004 — Future dynamic payment generation
 
@@ -206,13 +211,28 @@
 - **Availability dependencies:** —
 - **Unresolved questions:** Technical and legal feasibility
 
+#### IR-PAY-005 — Payment account ownership verification
+
+| Priority | Classification | Business owner | Provider selection status | Source decisions |
+|---|---|---|---|---|
+| P0 | External validation pending | Product Owner | **Not available**; capability not identified | RD-B04 |
+
+- **Purpose:** Verify that a seller controls a newly configured payment account.
+- **Data exchanged:** Account holder confirmation (method not defined)
+- **Direction:** Outbound / manual
+- **Authentication:** To be defined
+- **Security considerations:** No banking credentials collected
+- **Failure handling:** Changes held for review if verification is unavailable
+- **Availability dependencies:** Provider or manual procedure
+- **Unresolved questions:** Feasible method (OI-028)
+
 ### 2.3 Verification
 
 #### IR-VER-001 — Phone verification provider
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived — pending OI-004 | Operations Lead | **Not selected** (RISK-044) | B3 |
+| P0 | External validation pending | Operations Lead | **Not selected** (RISK-044) | B3, RD-B05 |
 
 - **Purpose:** Verify seller phone numbers.
 - **Data exchanged:** Phone number and verification code exchange
@@ -221,22 +241,22 @@
 - **Security considerations:** Rate limits; no logging of codes; minimal data
 - **Failure handling:** Retry limited; seller may retry later; manual review fallback
 - **Availability dependencies:** Provider availability and Cambodian delivery
-- **Unresolved questions:** Method (SMS, voice, Telegram contact sharing) and provider (OI-004)
+- **Unresolved questions:** Method and provider evaluated in architecture (OI-004)
 
-#### IR-VER-002 — Email delivery for seller authentication
+#### IR-VER-002 — Email delivery for account recovery and security notifications
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived — pending OD-001 | Operations Lead | **Not selected** (RISK-045) | B1 |
+| P0 | External validation pending | Operations Lead | **Not selected** (RISK-045) | B1, RD-B01, RD-D13 |
 
-- **Purpose:** Send confirmation, login and recovery emails.
+- **Purpose:** Send recovery email verification, password reset and critical account security notifications. Email is not a seller login method.
 - **Data exchanged:** Seller email address and message
 - **Direction:** Outbound
 - **Authentication:** Provider API credentials (secret)
 - **Security considerations:** SPF/DKIM/DMARC on sending domain; no secrets in emails beyond single-use links
 - **Failure handling:** Retry; bounce handling marks email unconfirmed
 - **Availability dependencies:** Provider availability
-- **Unresolved questions:** Email login method (OD-001)
+- **Unresolved questions:** Provider selection (OI-031)
 
 ### 2.4 File storage
 
@@ -244,7 +264,7 @@
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived | Technical Lead | Candidate: S3-compatible storage; **not selected** | C1.4, E2.4 |
+| P0 | External validation pending | Technical Lead | Candidate: S3-compatible storage; **not selected** | C1.4, E2.4, RD-C09, RD-E15 |
 
 - **Purpose:** Store and serve product and branding images.
 - **Data exchanged:** Processed image files
@@ -253,13 +273,13 @@
 - **Security considerations:** Content validation before storage; no executable content
 - **Failure handling:** Upload failure reported to seller; storefront shows placeholders
 - **Availability dependencies:** Storage provider
-- **Unresolved questions:** Provider, region, CDN (OI-014)
+- **Unresolved questions:** Provider, region and CDN (OI-033)
 
 #### IR-FILE-002 — Object storage — private files
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived | Security Lead | Candidate: S3-compatible storage; **not selected** | D2.6, SP-11 |
+| P0 | External validation pending | Security Lead | Candidate: S3-compatible storage; **not selected** | D2.6, SP-11, RD-C09, RD-E15 |
 
 - **Purpose:** Store payment evidence, return photos and import files privately.
 - **Data exchanged:** Evidence images, return photos, import files
@@ -268,7 +288,7 @@
 - **Security considerations:** Encryption at rest; no public access; access audited for administrators
 - **Failure handling:** Upload failure lets the customer retry
 - **Availability dependencies:** Storage provider
-- **Unresolved questions:** Retention (OI-008)
+- **Unresolved questions:** Provider (OI-033); retention (OI-008)
 
 ### 2.5 Operational
 
@@ -276,7 +296,7 @@
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived | Product Owner | **Not selected** | D3.3 |
+| P0 | External validation pending | Product Owner | **Not selected** | D3.3, RD-E15 |
 
 - **Purpose:** Let customers place an optional map pin and sellers view it.
 - **Data exchanged:** Coordinates; map tiles
@@ -285,28 +305,28 @@
 - **Security considerations:** Only coordinates stored; no tracking
 - **Failure handling:** Checkout continues without a pin
 - **Availability dependencies:** Map provider
-- **Unresolved questions:** Provider and licensing
+- **Unresolved questions:** Provider and licensing (OI-040)
 
 #### IR-OPS-001 — Email notifications to sellers
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P1 | Proposed | Product Owner | **Not selected**; proposed (OD-021) | D5.5 |
+| P1 | Derived | Product Owner | **Not selected**; proposed (OD-021) | D5.5, RD-D13 |
 
-- **Purpose:** Optional email copies of important seller events (for example verification decisions).
+- **Purpose:** P1: email copies of seller verification decisions. Routine order emails are deferred; marketing emails are outside the MVP.
 - **Data exchanged:** Seller email and event message
 - **Direction:** Outbound
 - **Authentication:** As IR-VER-002
 - **Security considerations:** As IR-VER-002
 - **Failure handling:** Dashboard remains the fallback
 - **Availability dependencies:** Provider availability
-- **Unresolved questions:** Which events, if any (OD-021)
+- **Unresolved questions:** Provider (OI-031)
 
 #### IR-OPS-002 — Monitoring and alerting
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived | Operations Lead | **Not selected** | KPI-011, SP-19 |
+| P0 | External validation pending | Operations Lead | **Not selected** | KPI-011, SP-19, RD-D12, RD-E15 |
 
 - **Purpose:** Uptime, metrics, error monitoring and alerts.
 - **Data exchanged:** Metrics, error reports (no personal data beyond need)
@@ -315,7 +335,7 @@
 - **Security considerations:** Redaction of personal data
 - **Failure handling:** Monitoring outage itself alerts through a secondary channel (proposed)
 - **Availability dependencies:** Provider
-- **Unresolved questions:** Tooling choice (architecture)
+- **Unresolved questions:** Tooling choice (OI-035)
 
 #### IR-OPS-003 — Log management
 
@@ -336,7 +356,7 @@
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P0 | Derived | Operations Lead | **Not selected** | SP-19 |
+| P0 | External validation pending | Operations Lead | **Not selected** | SP-19, RD-D06 |
 
 - **Purpose:** Off-site backups of database and files.
 - **Data exchanged:** Encrypted backups
@@ -345,13 +365,13 @@
 - **Security considerations:** Encryption; separate access
 - **Failure handling:** Backup failure alerts (NFR-OBS-007)
 - **Availability dependencies:** Provider
-- **Unresolved questions:** RPO/RTO (OD-020)
+- **Unresolved questions:** Provider (OI-034); restore verification (OI-039)
 
 #### IR-OPS-005 — Exchange-rate source
 
 | Priority | Classification | Business owner | Provider selection status | Source decisions |
 |---|---|---|---|---|
-| P1 (proposed) | Derived — pending OI-006 | Product Owner | **Not selected** (RISK-048) | C3.2 |
+| P1 (proposed) | Conditional | Product Owner | **Not selected** (RISK-048) | C3.2, RD-C05, RD-E15 |
 
 - **Purpose:** Provide rates for optional converted price display.
 - **Data exchanged:** Exchange rates
@@ -360,10 +380,41 @@
 - **Security considerations:** Rate staleness checks
 - **Failure handling:** Hide converted prices when unavailable
 - **Availability dependencies:** Provider
-- **Unresolved questions:** Source, update frequency, rounding (OI-006)
+- **Unresolved questions:** Source, freshness and rounding (OI-030)
+
+#### IR-OPS-006 — Hosting provider
+
+| Priority | Classification | Business owner | Provider selection status | Source decisions |
+|---|---|---|---|---|
+| P0 | External validation pending | Technical Lead | **Not selected** | RD-D11, RD-E15 |
+
+- **Purpose:** Host staging and production environments.
+- **Data exchanged:** Application deployment
+- **Direction:** —
+- **Authentication:** Service credentials (secret)
+- **Security considerations:** Separate environments per RD-D11
+- **Failure handling:** Rollback procedure
+- **Availability dependencies:** Provider
+- **Unresolved questions:** Provider evaluation (OI-034)
+
+#### IR-OPS-007 — Build and release pipeline
+
+| Priority | Classification | Business owner | Provider selection status | Source decisions |
+|---|---|---|---|---|
+| P0 | Technical recommendation | Technical Lead | Direction approved; **not configured** | RD-D11 |
+
+- **Purpose:** Build, validate and release with GitHub Actions direction.
+- **Data exchanged:** Source code, build artifacts
+- **Direction:** Outbound
+- **Authentication:** Repository-scoped credentials (secret)
+- **Security considerations:** No secrets in the public repository
+- **Failure handling:** Failed releases do not deploy
+- **Availability dependencies:** GitHub
+- **Unresolved questions:** Pipeline design (architecture task)
 
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
