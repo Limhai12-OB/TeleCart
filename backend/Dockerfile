@@ -1,5 +1,8 @@
 # TeleCart backend image (local Compose "full" profile; no production deployment in IM0).
 FROM eclipse-temurin:21-jdk-noble AS build
+# unzip lets the Maven Wrapper use the .zip distribution whose SHA-256 is pinned
+# (without unzip it silently switches to .tar.gz and checksum verification fails).
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./

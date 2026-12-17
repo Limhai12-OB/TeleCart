@@ -30,9 +30,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+      - name: Ensure unzip (Maven Wrapper verifies the pinned .zip distribution)
+        run: command -v unzip || (sudo apt-get update && sudo apt-get install -y unzip)
       - name: Validate Maven configuration
         working-directory: backend
-        run: ./mvnw -B -q validate
+        run: ./mvnw -B validate
       - name: Compile, test (Testcontainers PostgreSQL) and package
         working-directory: backend
         run: ./mvnw -B verify
@@ -117,6 +119,8 @@ jobs:
           done
       - name: Start PostgreSQL
         run: docker compose up -d --wait postgres
+      - name: Ensure unzip (Maven Wrapper verifies the pinned .zip distribution)
+        run: command -v unzip || (sudo apt-get update && sudo apt-get install -y unzip)
       - name: Build and start backend
         run: |
           set -a; source .env; set +a
