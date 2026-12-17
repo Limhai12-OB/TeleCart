@@ -3,11 +3,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-E2E |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify end-to-end verification scenarios with expected results. |
-| Scope | 84 scenarios; none executed. |
+| Scope | 92 scenarios; none executed. |
 | Related documents | [Acceptance Criteria](ACCEPTANCE_CRITERIA.md), [Business Invariants](BUSINESS_INVARIANTS.md) |
 | Source references | PROMPT-003 §16 |
 
@@ -128,7 +128,7 @@
 
 | ID | Scenario | Steps | Expected results | Requirements | Release | Status |
 |---|---|---|---|---|---|---|
-| E2E-077 | Pickup not collected | Ready-for-pickup order is not collected for an extended period. | Handling is undecided (OD-022); until decided, the order remains open and visible to the seller; no automatic action. | FR-FUL-008 | P0 | Not Executed |
+| E2E-077 | Pickup not collected | Ready-for-pickup order is not collected by its recorded collection deadline. | No automatic action; the order stays visible with the deadline shown; after the deadline the seller may cancel it (RD-G01, see E2E-085). | FR-FUL-008, FR-FUL-019 | P0 | Not Executed |
 | E2E-078 | Escalated reconciliation resolved by verification | Payment in Reconciliation escalated; seller later confirms receipt. | Payment Verified; reservations return to Active; fulfillment unblocked; audit. | FR-PAY-027 | P0 | Not Executed |
 | E2E-079 | Suspicious payment account change | Owner changes bank details from a new device; change flagged; customer checks out; administrator verifies the change. | Bank transfer disabled until verified; cash methods available if eligible; existing orders keep snapshots; no unverified instructions shown; audit; method re-enabled after verification. | FR-PAY-031, FR-PAY-005 | P0 | Not Executed |
 | E2E-080 | Redelivery after customer refusal | Dispatched cash-on-delivery order refused; customer later agrees to redelivery; delivered. | Two attempts recorded with agreement; one stock deduction; cash recorded once; order Completed. | FR-FUL-017, FR-FUL-012 | P0 | Not Executed |
@@ -137,9 +137,23 @@
 | E2E-083 | System withdrawal of a cancellation request | Customer request is pending when the order is cancelled for missing stock. | Request Withdrawn by system with reason; audit; customer notified; history preserved. | FR-RET-021 | P0 | Not Executed |
 | E2E-084 | Dispute after a completed refund | Seller records a completed refund; customer disputes it. | Refund stays Completed; dispute handled and closed separately with a recorded resolution; no default dispute window used. | FR-RET-022 | P0 | Not Executed |
 
+## 9. Checkpoint G scenarios (TASK-005)
+
+| ID | Scenario | Steps | Expected results | Requirements | Release | Status |
+|---|---|---|---|---|---|---|
+| E2E-085 | Uncollected pickup cancellation | Store discloses a collection period → order ready → store shortens the period → deadline passes → seller cancels; seller repeats the request. | Order deadline unchanged by the setting change; order Cancelled once; stock released once; refund obligation if paid; customer notified; audit. | FR-FUL-019, FR-FUL-008 | P0 | Not Executed |
+| E2E-086 | Dispatch versus pending cancellation | Customer submits a cancellation request while the seller dispatches from the bot and the dashboard. | Dispatch refused with a business conflict while the request is Submitted; after the seller declines, dispatch succeeds once. | FR-FUL-007, FR-RET-002 | P0 | Not Executed |
+| E2E-087 | Delivery fee refund under a policy snapshot | Order placed under one policy version; policy changed; return approved; refund breakdown recorded. | Original version governs; breakdown within the snapshot and the received amount. | FR-RET-009, FR-RET-013 | P0 | Not Executed |
+| E2E-088 | Restricted seller decisions | Administrator restricts a seller with two pending orders; seller rejects one and attempts to accept the other via bot and dashboard. | Reject succeeds with audit; accept refused in both channels; lockdown refuses both. | FR-ORDER-005, FR-AUTH-010 | P0 | Not Executed |
+| E2E-089 | Idle lock during remembered login | Seller signs in with remember-me; idles 30 minutes; reopens the browser; unlocks with the password. | Locked; no request authorized until password re-entry; new session identifier issued; logout-all revokes remembered devices. | FR-AUTH-007, FR-AUTH-016 | P0 | Not Executed |
+| E2E-090 | Mismatch across the payment deadline | Underpayment recorded; deadline passes; window ends; seller later records a verified balance. | Never Expired; held and escalated at window end; Verified after balance; fulfillment unblocked only then. | FR-PAY-030, FR-PAY-027 | P0 | Not Executed |
+| E2E-091 | Secure store closure | Owner requests closure without recent re-authentication, then with it; obligations listed; final closure after resolution. | Refused, then Closing with confirmation and audit; Closed only with no obligations; data retained. | FR-STORE-014, FR-AUTH-017 | P0 | Not Executed |
+| E2E-092 | Quota counting and concurrency | Seller at the store limit closes a store; creates a new one; two concurrent creations at limit − 1; product archival at the product limit. | Closed and archived items not counted; exactly one concurrent creation succeeds; no record deleted. | FR-STORE-002, FR-CAT-007 | P0 | Not Executed |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial scenarios. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | E2E-077 revised; §9 E2E-085 to E2E-092 for Checkpoint G (92 scenarios). |

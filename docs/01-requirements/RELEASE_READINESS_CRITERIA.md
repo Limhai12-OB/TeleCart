@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RRC-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define the evidence and approvals required at each release gate. |
@@ -27,11 +27,12 @@
 | ID | Criterion | Evidence required | Current status |
 |---|---|---|---|
 | RG1-01 | Consistent requirements baseline | Requirements Validation §8 shows no open critical contradiction | Not passed — pending product owner review |
-| RG1-02 | Approved business direction | Requirements Decision Register (60 decisions) | Business direction approved; documentation review pending |
+| RG1-02 | Approved business direction | Requirements Decision Register (78 decisions incl. Checkpoint G) | Business direction approved; documentation review pending |
 | RG1-03 | Traceable workflows | Traceability Matrix §9 | Not passed — pending review |
-| RG1-04 | Identified architecture dependencies | OI register: items blocking architecture | Identified; not resolved |
+| RG1-04 | Identified architecture dependencies | OI register: items blocking architecture; [Technical Design Validation](../04-technical-design/TECHNICAL_DESIGN_VALIDATION.md); unresolved decision register (TD-004 §2) | Identified; technical design drafted (TASK-005); not approved |
 | RG1-05 | Defined acceptance criteria | ACCEPTANCE_CRITERIA (PAC) | Defined; pending review |
 | RG1-06 | Product owner documentation review | Product owner approval record | Not passed |
+| RG1-07 | Technical design review | Technical owner and product owner approval of TD-001 to TD-030 and IMP-001 to IMP-006 (ADRs, test-order architecture, hosting topology) | Not passed — drafted in TASK-005, pending review |
 
 ## 3. Gate 2 — P0 private pilot readiness
 
@@ -91,3 +92,4 @@
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial gate definitions. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | RG1-07 technical design review added; RG1-02 and RG1-04 evidence updated for TASK-005. No gate passed. |

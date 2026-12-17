@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RRM-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Give every item of the PROMPT-002.1 review package an explicit disposition against the 60 approved review decisions, and record every requirement change. |
@@ -463,9 +463,59 @@ The TASK-003 report itself is kept unchanged as historical evidence.
 
 PROMPT-003.1 was a self-audit performed with scripts written by the same author as TASK-003; it was not fully independent. TASK-004 validation is also self-validation and is not an independent external audit.
 
+## 9. TASK-005 changes
+
+### 9.1 Disposition of open items (Checkpoint G)
+
+| Item | Disposition | Decision | Affected requirements | Affected workflows and state machines |
+|---|---|---|---|---|
+| OD-022 | Resolved | RD-G01 | FR-FUL-008, FR-FUL-009, FR-FUL-019 (new) | WF-08 E3; SM-04, SM-06 |
+| OD-023 | Resolved | RD-G02 | FR-FUL-007, FR-RET-002, FR-RET-003 | WF-08, WF-09; SM-06, SM-08 |
+| OD-024 | Resolved | RD-G03 | FR-RET-009, FR-RET-012, FR-RET-013, FR-CHK-014 | WF-09; SM-10 |
+| OD-025 | Open — conditional | RD-G04 | FR-RET-021 | WF-09 A4; SM-08 |
+| VF-09 | Resolved | RD-G05 | — | — |
+| VF-11 | Resolved | RD-G06 | FR-ORDER-005, FR-ORDER-006, FR-AUTH-010 | WF-06, WF-11; SM-04 |
+| VF-12 | Resolved | RD-G07 | FR-STORE-002, FR-CAT-007 | WF-02, WF-03 |
+| VF-13 to VF-15 | Resolved with OD-022 to OD-024 | RD-G01 to RD-G03 | as above | as above |
+| VF-16 | Resolved | RD-G08 | FR-AUTH-007, NFR-SEC-005 | WF-13 |
+| VF-17 | Resolved | RD-G09 | FR-PAY-015, FR-PAY-027, FR-PAY-030 | WF-07; SM-05, SM-07 |
+| VF-18 | Resolved | RD-G10 | FR-AUTH-017, FR-STORE-014 | WF-02, WF-13; SM-02 |
+
+### 9.2 Requirement change log (v1.2.0 → v1.3.0)
+
+Field codes as in §7: bd = source decisions, beh = expected behavior, br = business rules, st = statement.
+
+| Requirement | Decision | Changed fields | Change |
+|---|---|---|---|
+| FR-AUTH-007 | RD-G08 | bd, br, beh | Idle lock applies during remembered login; unlock requires password re-entry |
+| FR-AUTH-010 | RD-G06 | bd, beh | Restricted seller may reject but not accept pending orders |
+| FR-AUTH-017 | RD-G10 | bd, beh | Store closure is an approved sensitive operation (was proposed) |
+| FR-STORE-002 | RD-G07 | bd, br, beh | Closed stores excluded (was proposed); recheck before any return to a counted state |
+| FR-CAT-007 | RD-G07 | bd, beh | Archived products excluded (was proposed); recheck before reactivation |
+| FR-STORE-014 | RD-G10 | bd, br, beh | Recent re-authentication, explicit confirmation and audit for closure |
+| FR-ORDER-005 | RD-G06 | bd, br, beh | Accept refused for Restricted or locked-down sellers |
+| FR-FUL-007 | RD-G02 | bd, br, beh | Dispatch refused while a cancellation request is Submitted |
+| FR-FUL-008 | RD-G01 | bd, beh | Records ready time and the collection deadline |
+| FR-RET-009 | RD-G03 | bd, br, beh | Policy states delivery-fee refund treatment; versioned and snapshotted |
+| FR-RET-013 | RD-G03 | beh | Refund breakdown; per-component limits |
+| FR-PAY-030 | RD-G09 | bd, br, beh | Ordinary deadline does not expire a mismatch; 24-hour window and escalation apply |
+| FR-PAY-027 | RD-G09 | beh | Escalation covers unresolved mismatch cases |
+| FR-RET-021 | RD-G04 | bd, beh | Mechanism designed and disabled until OD-025 approval; candidate discrepancy OI-049 |
+
+### 9.3 New requirements in TASK-005
+
+| Requirement | Decision | Summary |
+|---|---|---|
+| FR-FUL-019 | RD-G01 | Pickup collection period and seller cancellation of uncollected pickup orders |
+
+### 9.4 New business rules
+
+BR-B016 (RD-G06), BR-B017 (RD-G08), BR-B018 (RD-G10), BR-D026 (RD-G01), BR-D027 (RD-G02), BR-D028 (RD-G03), BR-D029 (RD-G09), BR-E013 (RD-G07). Each restates approved Checkpoint G wording; none adds policy.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial resolution matrix and change log. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | §9 Checkpoint G dispositions and requirement change log. |

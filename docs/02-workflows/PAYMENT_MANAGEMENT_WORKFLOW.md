@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-07 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Record direct customer-to-seller payments, seller verification, reconciliation and refunds. TeleCart never receives, holds or transfers customer funds. |
@@ -67,7 +67,7 @@ flowchart TD
 ## 5. Exception flows
 
 - Payment deadline passes → reconciliation (WF-07.11, WF-07.13).
-- Mismatches (WF-07.07 to WF-07.10).
+- Mismatches (WF-07.07 to WF-07.10). A mismatch is never expired by the ordinary payment deadline; the 24-hour reconciliation window applies and unresolved cases are escalated with reservations held (RD-G09).
 
 ## 6. Sub-workflows
 
@@ -98,3 +98,4 @@ TeleCart never receives, holds or transfers customer funds in any sub-workflow.
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | Mismatch deadline behavior per RD-G09. |

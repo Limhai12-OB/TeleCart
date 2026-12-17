@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-007 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Overview](BUSINESS_OVERVIEW.md), [Product Scope](PRODUCT_SCOPE.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md) |
@@ -142,6 +142,8 @@ Rules: a movement that would make available quantity negative is refused, except
 - Each store has one pickup location (D3.5).
 - Sellers manage delivery themselves and update status manually (D3.4); the seller confirms fulfillment (D3.6).
 - For online payments, dispatch or collection requires a verified payment (BR-D007). For cash, payment is collected at delivery or pickup.
+- Dispatch is not allowed while a cancellation request is pending (BR-D027, RD-G02).
+- Sellers may configure and disclose a pickup collection period; after it expires the seller may cancel the uncollected order with notification, stock release and refund if paid. No automatic cancellation (BR-D026, RD-G01).
 
 ## 12. Cancellation policy
 
@@ -156,6 +158,7 @@ Rules: a movement that would make available quantity negative is refused, except
 - Sellers define their return policy within platform minimums and applicable law (D4.4). Platform minimums are open (OI-021).
 - Returned goods are inspected before they return to sellable stock (D4.6, BR-C012).
 - Sellers process refunds directly; TeleCart records and tracks them (D4.5). A refund can never exceed the verified amount paid (BR-D013).
+- Delivery fee refunds follow the store's disclosed policy in force when the order was placed, subject to applicable law (BR-D028, RD-G03).
 - Customers can report complaints to platform support (D4.7).
 
 ## 14. Notification policy
@@ -185,7 +188,7 @@ Rules: a movement that would make available quantity negative is refused, except
 | Images per product | 10, with compression | Yes | E2.4 |
 | Orders | No commercial quota during pilot; technical abuse protection applies | Rate limits configurable | E2.5 |
 
-Limits are platform-wide during the free launch. Plan-specific limits are not enforced; the illustrative prices in [Business Model](BUSINESS_MODEL.md) are unapproved hypotheses.
+Closed stores and archived products do not count toward the limits; limits are rechecked before any restoration or reactivation (BR-E013, RD-G07). Limits are platform-wide during the free launch. Plan-specific limits are not enforced; the illustrative prices in [Business Model](BUSINESS_MODEL.md) are unapproved hypotheses.
 
 ## 17. Restricted product policy framework
 
@@ -245,6 +248,9 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-B013 | Paused stores closed to new orders | A store paused by its owner accepts no new orders until resumed. | B13 | Store owner, Customer | Store paused | Checkout refused; existing orders continue | Open orders handling (OI-016) | P0 | Approved — RD-B07 (TASK-003) |
 | BR-B014 | Verification is not identity proof | Phone and Telegram verification must not be presented as proof of legal identity or business legitimacy. | B3, owner-only clarification | Platform administrator, Customer | Any display of verification status | Wording avoids implying legal verification | — | P0 | Approved — supplied rule |
 | BR-B015 | No employee roles in MVP | Only the store owner may manage a store in the MVP; no staff accounts or permissions exist. | B6, B7, B11 | Store owner | Always | Single seller-side role | Employee management is P2 | P0 | Approved — decision |
+| BR-B016 | Restricted seller order decisions | A restricted seller may reject pending orders but may not accept them; stronger restrictions prevail. | RD-G06 | Store owner | Pending order while Restricted | Reject allowed; accept refused | — | P0 | Approved — RD-G06 (TASK-005) |
+| BR-B017 | Idle lock with remembered login | The 30-minute idle lock applies during a remembered login of up to 30 days; unlocking requires re-authentication. | RD-G08 | Store owner | 30 minutes without activity | Session locked; password required to unlock | Exact parameters OI-036 | P0 | Approved — RD-G08 (TASK-005) |
+| BR-B018 | Store closure security | Store closure requires recent re-authentication, explicit confirmation and an audit event. | RD-G10 | Store owner | Closure request | Closure proceeds only with all three | Re-authentication window OI-036 | P0 | Approved — RD-G10 (TASK-005) |
 
 ## 20.2 Catalog and inventory rules (BR-C)
 
@@ -299,6 +305,10 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-D023 | No order editing | Submitted orders cannot be edited. | D1.6 | Customer, Store owner | Order submitted | Edit refused; cancel and reorder | — | P0 | Approved — decision |
 | BR-D024 | Cash at delivery or pickup | Cash payments may be collected on delivery or pickup; dispatch does not require prior payment. | D2.1 | Store owner | Cash method | Payment recorded at handover | Recording (OI-022) | P0 | Approved — supplied rule |
 | BR-D025 | Confirmation deadline expiry | An order not confirmed by the deadline expires and its reservation is released. | D1.5 | System | Deadline passed | Order expired; customer informed | Needs approval (OI-002) | P0 | Approved — RD-A01 (TASK-003) |
+| BR-D026 | Uncollected pickup orders | A seller may cancel a pickup order not collected by its disclosed collection deadline, with notification, stock release and refund if paid. Each order keeps the deadline set when it became ready. | RD-G01 | Store owner | Collection deadline passed | Order cancellable by the seller; no automatic cancellation | Period bounds OI-050 | P0 | Approved — RD-G01 (TASK-005) |
+| BR-D027 | No dispatch during pending cancellation | Dispatch is refused while a cancellation request is pending. | RD-G02 | Store owner | Dispatch with a Submitted request | Refused; seller decides the request first | — | P0 | Approved — RD-G02 (TASK-005) |
+| BR-D028 | Delivery fee refunds | Delivery fee refunds follow the store's disclosed refund policy in force when the order was placed, subject to applicable law. | RD-G03 | Store owner | Refund recording | Refund breakdown within the policy snapshot and the received amount | Legal minimums OI-021 | P0 | Approved — RD-G03 (TASK-005) |
+| BR-D029 | Mismatch and payment deadline | A payment in mismatch reconciliation is not expired by the ordinary payment deadline; the approved reconciliation window and escalation apply. | RD-G09 | System | Payment deadline passes during a mismatch | No expiry; escalation at the end of the window | Resolution authority OI-051 | P0 | Approved — RD-G09 (TASK-005) |
 
 ## 20.4 Platform and commercial rules (BR-E)
 
@@ -316,6 +326,7 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-E010 | Estimated profit wording | Estimated gross profit is not represented as complete accounting profit. | E3.1, C3.3 | Store owner | Analytics display | Clearly labeled "estimated" | — | P1 | Approved — supplied rule |
 | BR-E011 | Settlement currency unchanged | Converted currency display never changes the order settlement currency. | C3.2 | Customer, Store owner | Converted display enabled | Order settles in store primary currency | Rate source (OI-006) | P0 | Approved — supplied rule |
 | BR-E012 | No plan enforcement in MVP | Illustrative subscription prices and plan-specific limits are not enforced. | E1.4 | Platform administrator | MVP | Only platform-wide configurable limits apply | — | P1 | Approved — RD-E01 (TASK-003) |
+| BR-E013 | Quota counting | Closed stores and archived products are excluded from active quotas; quotas are rechecked before restoration or reactivation. | RD-G07 | System | Store or product creation, restoration or reactivation | Counted items only; refused at the limit | — | P0 | Approved — RD-G07 (TASK-005) |
 
 ## Revision history
 
@@ -325,3 +336,4 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | 1.0.1 | 2026-12-17 | TASK-002 | Proposed behavior split out of BR-C009 and BR-C013 into new rules BR-C018 and BR-C019, labeled Proposed — derived (audit L-1). |
 | 1.1.0 | 2026-12-17 | TASK-003 | Seller sign-in changed to username and password (RD-B01). Proposed rules BR-B013, BR-C018, BR-C019, BR-D025 and BR-E012 approved by RD-B07, RD-A07, RD-C07, RD-A01 and RD-E01. |
 | 1.2.0 | 2026-12-17 | TASK-004 | BR-D009 uses the canonical payment state Pending verification (audit L1). |
+| 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G: approved rules BR-B016 to BR-B018, BR-D026 to BR-D029 and BR-E013 restate RD-G01 to RD-G03 and RD-G06 to RD-G10; policy sections 11, 13 and 16 updated. |

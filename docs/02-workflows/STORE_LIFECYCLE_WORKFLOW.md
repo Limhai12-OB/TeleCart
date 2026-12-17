@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-02 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Manage a store from creation to closure, including pause, suspension, slug changes, limits and transfer. |
@@ -56,7 +56,7 @@ flowchart LR
 2. Owner configures name, slug, contact, currency, payment methods, fulfillment and policies (FR-STORE-003 to FR-STORE-009, FR-STORE-018).
 3. Owner publishes when requirements are met (FR-STORE-010).
 4. Owner may pause and resume (FR-STORE-012).
-5. Owner requests closure: store becomes Closing; outstanding obligations are listed (FR-STORE-014).
+5. Owner requests closure after recent re-authentication and explicit confirmation; an audit event records the actor and outcome; store becomes Closing; outstanding obligations are listed (FR-STORE-014, RD-G10).
 6. When no obligation remains, owner confirms final closure: store becomes Closed; slug retired permanently (FR-STORE-020).
 
 ## 4. Alternative flows
@@ -79,3 +79,4 @@ flowchart LR
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | Closure security per RD-G10. |

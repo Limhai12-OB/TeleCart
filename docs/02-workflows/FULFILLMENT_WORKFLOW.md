@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-08 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Deliver or hand over goods with the payment gate, stock deduction and failed-delivery handling. |
@@ -68,7 +68,8 @@ flowchart TD
 
 - E1 — Dispatch or collection attempted without verified online payment: refused (FR-FUL-007, FR-FUL-009).
 - E2 — Repeated dispatch: no further stock effect.
-- E3 — Pickup not collected: handling pending OD-022.
+- E3 — Pickup not collected: the collection deadline recorded at Ready for pickup passes; no automatic action; the seller may cancel with customer notification, reservation release and a refund obligation if paid (FR-FUL-019, RD-G01).
+- E4 — Dispatch while a cancellation request is pending: refused with a business conflict; the seller decides the request first (FR-FUL-007, RD-G02).
 
 ## Revision history
 
@@ -76,3 +77,4 @@ flowchart TD
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | E3 resolved by RD-G01; E4 added for RD-G02. |

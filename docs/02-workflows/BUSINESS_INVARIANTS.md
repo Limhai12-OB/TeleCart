@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-INV |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define the canonical rules that must always hold. |
@@ -52,9 +52,17 @@
 | INV-035 | Reliability | Recovery never silently corrupts inventory or financial records. | NFR-BDR-004, NFR-BDR-006 | Integrity checks and reconciliation before resuming. | PAC-OPS-003, E2E-057 |
 | INV-036 | Security | Sellers authenticate only with username and password; customers only with validated Telegram identity. | FR-AUTH-003, FR-AUTH-004, FR-AUTH-005 | No other login paths exist. | PAC-AUTH-002 |
 | INV-037 | Security | Passwords, tokens and payment evidence never appear in logs. | NFR-OBS-001, FR-AUTH-014 | Redaction and review. | PAC-OPS-002 |
-| INV-038 | Order | Test orders never affect real sales, KPIs, real inventory, real payment collection or customer notifications, and are created only in the owner's own store. | FR-GOV-005, FR-ORDER-019 | Isolation mechanism per PROMPT-005 (OI-048). | PAC-GOV-006, E2E-081 |
+| INV-038 | Order | Test orders never affect real sales, KPIs, real inventory, real payment collection or customer notifications, and are created only in the owner's own store. | FR-GOV-005, FR-ORDER-019 | Isolation mechanism proposed in TEST_ORDER_ARCHITECTURE (ADR-022, OI-048). | PAC-GOV-006, E2E-081 |
 | INV-039 | Payment | A mismatched payment is never verified automatically; fulfillment waits for resolution. | FR-PAY-030 | Mismatch reconciliation state blocks verification and fulfillment. | PAC-PAY-020, E2E-020 |
 | INV-040 | Payment | Refund completion never closes a dispute by itself. | FR-RET-022 | Separate dispute closure record. | PAC-RET-012, E2E-084 |
+| INV-041 | Order | No order is dispatched while a cancellation request on it is Submitted. | FR-FUL-007, FR-RET-002 | Guard evaluated under the order row lock in the dispatch transaction; cancellation submission takes the same lock. | PAC-FUL-010, E2E-086 |
+| INV-042 | Order | A pickup order's collection deadline is fixed when it becomes Ready for pickup and never changes when settings change; uncollected cancellation is possible only after that deadline and never after collection. | FR-FUL-008, FR-FUL-019 | Deadline column written once; state-conditional cancellation. | PAC-FUL-008, PAC-FUL-009, E2E-085 |
+| INV-043 | Payment | A payment in Mismatch reconciliation is never expired by the ordinary payment deadline or a scheduled job; it is escalated at the end of the approved window with reservations held. | FR-PAY-030, FR-PAY-027 | Expiry jobs select only eligible states; escalation flag. | PAC-PAY-022, E2E-090 |
+| INV-044 | Payment | Refunds follow the order's refund policy snapshot; a delivery-fee refund never exceeds the fee charged and the total never exceeds the received amount. | FR-RET-009, FR-RET-013 | Allocation checks in the refund transaction. | PAC-RET-013, E2E-087 |
+| INV-045 | Store | Active quota counts exclude Closed stores and Archived products, and concurrent creations or reactivations never exceed a limit. | FR-STORE-002, FR-CAT-007 | Count under a per-seller or per-store lock. | PAC-STORE-011, PAC-CAT-007, E2E-092 |
+| INV-046 | Security | A remembered-device credential never unlocks an idle-locked seller session without password re-entry. | FR-AUTH-007 | Server-side idle check on every request. | PAC-AUTH-013, E2E-089 |
+| INV-047 | Store | Store closure happens only with recent re-authentication, explicit confirmation and an audit event; closure never deletes data. | FR-STORE-014, FR-AUTH-017 | Service-layer checks. | PAC-STORE-010, E2E-091 |
+| INV-048 | Seller | A Restricted seller may reject but never accept a pending order; a seller in security lockdown can do neither. | FR-ORDER-005, FR-AUTH-010 | Service-layer authorization. | PAC-ORD-003, E2E-088 |
 
 ## Revision history
 
@@ -62,3 +70,4 @@
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial invariant catalog. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | INV-041 to INV-048 for Checkpoint G (48 invariants). |

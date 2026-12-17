@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -14,9 +14,9 @@
 
 | Item | Value |
 |---|---|
-| Current phase | Product design and UI/UX (draft). Requirements, workflows and discovery documents also pending owner review. |
-| Current task | TASK-004 (PROMPT-004) — complete; awaiting product owner design review |
-| Documentation baseline | Requirements 1.2.0; workflows 1.1.0 (WF-13 to WF-15 at 1.0.0); product design 1.0.0; documentation set 1.3.0 |
+| Current phase | Technical design (draft). Product design, requirements, workflows and discovery documents also pending owner review. |
+| Current task | TASK-005 (PROMPT-005) — complete; awaiting technical and product owner review |
+| Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
 
 ## 2. Task and audit history
@@ -33,6 +33,8 @@
 | PROMPT-003.1 — requirements quality audit | Self-audit (not independent): PASS WITH MINOR FINDINGS (3 Medium, 6 Low) |
 | Checkpoint F review decisions | **8 approved** (RD-F01 to RD-F08) |
 | Audit remediation and product design (TASK-004) | Completed as draft: M1–M3 and L1–L6 remediated; 3 workflows added; 20 product design documents in `docs/03-product-design/` |
+| Checkpoint G review decisions | **10 approved** (RD-G01 to RD-G10; RD-G04 conditional) — OD-022 to OD-024 and VF-09, VF-11 to VF-18 resolved; OD-025 still open |
+| Technical design (TASK-005) | Completed as draft: 30 technical design documents (TD-001 to TD-030), OpenAPI 3.1 contract (195 operations), 6 implementation planning documents (IMP-001 to IMP-006) |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
 
@@ -42,12 +44,12 @@
 |---|---|
 | Business decision planning (Checkpoints A–E) | **Confirmed** — 111 decisions (D-02) |
 | Phase 0 documentation | **Revision 1.0.1 — pending product owner review** |
-| Business decision planning — review decisions | **Approved** — 68 decisions (RD-A01 to RD-F08); B1 amended by B1-A1 |
-| Business and system requirements (Phase 1) | **Draft 1.2.0 — pending product owner documentation review.** 507 requirements (BREQ 32, FR 335, NFR 80, DR 36, IR 24); 3 superseded; 0 proposed; 111 of 111 original decisions traced |
-| SRS, workflows, state machines, use cases, acceptance criteria | **Draft — pending product owner documentation review.** 15 workflows, 12 state machines, 80 use cases, 153 acceptance criteria and 84 scenarios, none executed |
+| Business decision planning — review decisions | **Approved** — 78 decisions (RD-A01 to RD-G10; RD-G04 conditional); B1 amended by B1-A1 |
+| Business and system requirements (Phase 1) | **Draft 1.3.0 — pending product owner documentation review.** 508 requirements (BREQ 32, FR 336, NFR 80, DR 36, IR 24); 3 superseded; 0 proposed; 111 of 111 original decisions traced |
+| SRS, workflows, state machines, use cases, acceptance criteria | **Draft — pending product owner documentation review.** 15 workflows, 12 state machines, 80 use cases, 162 acceptance criteria and 92 scenarios, 48 invariants, 79 business rules, none executed |
 | Product design and UI/UX | **Draft 1.0.0 — pending product owner design review.** 95 screens, 53 journeys, 60 components, proposed design tokens; textual wireframes only; no usability, accessibility or performance test executed |
 | Release gates | Defined in [Release Readiness Criteria](01-requirements/RELEASE_READINESS_CRITERIA.md); **no gate passed** |
-| Architecture | Not started (technology candidates are preliminary only) |
+| Architecture | **Draft 1.0.0 — pending technical and product owner review.** Modular monolith (16 modules), 72 proposed tables, 195 API operations, 30 proposed ADRs, test-order isolation design (OI-048), Telegram verification record (OI-029 partially verified) |
 | Application implementation | **Not started** |
 | Infrastructure, environments, Telegram bot | Not created; no bot username registered |
 | Pilot | Not started; no sellers recruited |
@@ -75,7 +77,8 @@
 | Remediation commit | `2827cbe` (TASK-002 Part A), pushed to `origin/main` |
 | Requirements commit | `cc53c24` (TASK-002 Part B), pushed to `origin/main` |
 | TASK-003 commit | `52c0ee4`, pushed to `origin/main` |
-| TASK-004 commit | Recorded in the task report once created |
+| TASK-004 commit | `7a15573`, pushed to `origin/main` |
+| TASK-005 commit | Recorded in the task report once created |
 | License | None. No open-source license may be added without product owner approval. |
 
 ## 6. Documentation status
@@ -87,13 +90,14 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 | Item | Effect |
 |---|---|
 | Product owner review of TASK-003 and TASK-004 documents | Required for Gate 1, Phase 1 approval and design approval |
-| Open decisions OD-022 to OD-025 and findings VF-09, VF-11, VF-12, VF-16 to VF-18 | Need product owner confirmation ([Product Design Validation §2](03-product-design/PRODUCT_DESIGN_VALIDATION.md#2-unresolved-owner-items)) |
-| 33 open issues (see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
+| OD-025 (conditional, RD-G04) and unresolved technical/owner decisions TOD-01 to TOD-20 | Need product owner or technical owner decisions ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md#2-consolidated-register-of-unresolved-technical-and-owner-decisions)) |
+| Technical design review | Required before PROMPT-006 (Gate 1, RG1-07) |
+| 36 open issues (see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
 | Legal review not engaged | Blocks real paid orders (commercial safety gate) |
 
 ## 8. Next planned task
 
-Recommended: **PROMPT-005 — technical architecture, ERD, database design and API contracts**, conditionally after product owner design review and decisions on OD-022 to OD-025 and VF-16 (affect architecture). Not started. Implementation, testing and deployment have not started.
+Recommended: **PROMPT-006 — project foundation (IM0)**, only after technical and product owner review of the TASK-005 package and approval of the ADRs it depends on (ADR-001 to ADR-010). Not started. Implementation, testing and deployment have not started.
 
 ## 9. Revision history
 
@@ -104,3 +108,4 @@ Recommended: **PROMPT-005 — technical architecture, ERD, database design and A
 | 1.1.0 | 2026-12-17 | TASK-002 | Requirements baseline 1.0.0 recorded; remediation commit recorded. |
 | 1.2.0 | 2026-12-17 | TASK-003 | 60 review decisions; requirements 1.1.0; SRS and workflow package; remaining dependencies; next phase Product Design and UI/UX. |
 | 1.3.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions, audit remediation and product design package recorded. |
+| 1.4.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions and the technical design package (TASK-005) recorded. |

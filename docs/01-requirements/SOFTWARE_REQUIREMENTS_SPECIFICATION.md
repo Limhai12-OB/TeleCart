@@ -3,11 +3,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | SRS-001 |
-| Version | 1.1.0 (requirements baseline 1.2.0) |
+| Version | 1.2.0 (requirements baseline 1.3.0) |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Integration Requirements](INTEGRATION_REQUIREMENTS.md), [Requirements Decision Register](REQUIREMENTS_DECISION_REGISTER.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md) |
-| Source references | Business Decisions A1–E5.5; review decisions RD-A01 to RD-F08 |
+| Source references | Business Decisions A1–E5.5; review decisions RD-A01 to RD-G10 |
 
 ---
 
@@ -17,6 +17,7 @@
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | Requirements engineer (AI-assisted, TASK-003) | Draft — Pending Product Owner Review |
 | 1.1.0 | 2026-12-17 | Requirements engineer (AI-assisted, TASK-004) | Draft — Pending Product Owner Review |
+| 1.2.0 | 2026-12-17 | Requirements engineer (AI-assisted, TASK-005) | Draft — Pending Product Owner Review |
 
 This SRS is structured using established software requirements engineering practice. No conformance to, or certification against, any formal standard is claimed. It references canonical requirement IDs and does **not** define a second requirement catalog: where this document and a canonical requirement differ, the canonical requirement document governs and the difference is a defect to be reported.
 
@@ -115,7 +116,7 @@ Assumptions ASM-001 to ASM-016 and open issues are in [Risks and Assumptions](..
 
 ## 14. Functional requirements
 
-335 functional requirements in 21 domains: [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md). Areas are summarized in §19 to §30.
+336 functional requirements in 21 domains: [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md). Areas are summarized in §19 to §30.
 
 | Domain | P0 | P1 | P2 | Retired | Total |
 |---|---|---|---|---|---|
@@ -456,6 +457,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | FR-FUL-016 | Out for delivery | P0 | Derived | Test — PAC-FUL-003 |
 | FR-FUL-017 | Redelivery with customer agreement | P0 | Derived | Test — PAC-FUL-005, PAC-FUL-007 |
 | FR-FUL-018 | Returned undelivered goods | P0 | Derived | Test — PAC-FUL-006 |
+| FR-FUL-019 | Pickup collection period and uncollected pickup cancellation | P0 | Derived | Test — PAC-FUL-008, PAC-FUL-009 |
 
 ## 26. Cancellation, returns and refunds
 
@@ -757,7 +759,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | Integration test and review | Telegram and provider integrations |
 | Audit | Accessibility (before beta) |
 
-Product acceptance criteria: [Acceptance Criteria](../02-workflows/ACCEPTANCE_CRITERIA.md) (153 criteria). End-to-end scenarios: [End-to-End Scenarios](../02-workflows/END_TO_END_SCENARIOS.md) (84). **No criterion or scenario has been executed.** Release gates: [Release Readiness Criteria](RELEASE_READINESS_CRITERIA.md).
+Product acceptance criteria: [Acceptance Criteria](../02-workflows/ACCEPTANCE_CRITERIA.md) (162 criteria). End-to-end scenarios: [End-to-End Scenarios](../02-workflows/END_TO_END_SCENARIOS.md) (92). **No criterion or scenario has been executed.** Release gates: [Release Readiness Criteria](RELEASE_READINESS_CRITERIA.md).
 
 ## 35. Outstanding dependencies
 
@@ -794,10 +796,13 @@ Product acceptance criteria: [Acceptance Criteria](../02-workflows/ACCEPTANCE_CR
 | OI-044 | Before P2 implementation | Open — external, P2 |
 | OI-046 | Before P0 real paid orders | Open — legal and business policy review pending |
 | OI-047 | Before implementation | Open |
-| OI-048 | Before architecture completion | Open — technical design pending |
+| OI-048 | Before architecture completion | Design proposed in [Test Order Architecture](../04-technical-design/TEST_ORDER_ARCHITECTURE.md); pending technical and product owner review |
+| OI-049 | Before implementation of FR-RET-021 | Open — OD-025 candidate list discrepancy |
+| OI-050 | Before implementation (only if bounds are required) | Open |
+| OI-051 | Before P0 real paid orders | Open |
 | OI-045 | Before P2 implementation | Open — P2 |
 
-Open product owner decisions OD-022 to OD-024 are in [Requirements Validation §5](REQUIREMENTS_VALIDATION.md#5-open-decision-register).
+OD-022 to OD-024 were resolved by RD-G01 to RD-G03 (TASK-005). The remaining open product owner decision, OD-025 (conditionally addressed by RD-G04), is in [Requirements Validation §5](REQUIREMENTS_VALIDATION.md#5-open-decision-register).
 
 ## 36. Traceability
 
@@ -809,3 +814,4 @@ Forward and backward traceability from original decisions through review decisio
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial SRS. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions; payment mismatch, suspicious payment changes, redelivery, test orders, store lifecycle additions, dispute separation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions; FR-FUL-019; counts; OI-048 design proposal; OI-049 to OI-051. |

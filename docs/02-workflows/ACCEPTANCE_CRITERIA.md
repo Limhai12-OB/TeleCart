@@ -3,11 +3,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-PAC |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define product-level acceptance criteria. These are distinct from TASK-003 documentation criteria (AC-T003-*). |
-| Scope | 153 criteria. Verification status of every criterion: **Not Executed**. |
+| Scope | 162 criteria. Verification status of every criterion: **Not Executed**. |
 | Related documents | [Use Case Catalog](USE_CASE_CATALOG.md), [End-to-End Scenarios](END_TO_END_SCENARIOS.md), [Release Readiness](../01-requirements/RELEASE_READINESS_CRITERIA.md) |
 | Source references | Requirements listed per criterion |
 
@@ -19,21 +19,21 @@
 |---|---|
 | Accessibility | 2 |
 | Audit logging | 4 |
-| Commercial safety | 22 |
-| Concurrent requests | 1 |
+| Commercial safety | 23 |
+| Concurrent requests | 3 |
 | Cross-tenant access | 6 |
 | Data privacy | 6 |
 | Duplicate requests | 7 |
 | Exception | 2 |
-| Functional success | 49 |
+| Functional success | 51 |
 | Localization | 3 |
 | Performance | 7 |
 | Provider failure | 2 |
 | Recovery | 3 |
-| Security | 12 |
-| Timeout | 5 |
+| Security | 14 |
+| Timeout | 6 |
 | Unauthorized access | 5 |
-| Validation failure | 17 |
+| Validation failure | 18 |
 
 Test data is always synthetic (for example `example.test` email addresses and reserved test phone ranges). No real customer, seller or banking data is used.
 
@@ -92,7 +92,7 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-SHOP-007 | Functional success | FR-ORDER-014 | — | UC-SHOP-006 | Completed order with one item now archived | Reorder | Only available items added to the cart; customer informed | Synthetic order | P1 | Automated test | Not Executed |
 | PAC-ORD-001 | Functional success | FR-ORDER-005, FR-PAY-006, FR-PAY-029 | BR-D015 | UC-ORD-001 | Pending order with KHQR | Seller accepts | Order Confirmed; payment Awaiting payment; snapshot captured; customer notified | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-ORD-002 | Functional success | FR-ORDER-006 | — | UC-ORD-002 | Pending order | Seller rejects with reason | Order Rejected; reservations Released; customer notified | Synthetic order | P0 | Automated test | Not Executed |
-| PAC-ORD-003 | Unauthorized access | FR-ORDER-005, FR-AUTH-010 | BR-B008 | UC-ORD-001 | Restricted seller with a pending order | Seller attempts to accept | Refused (interpretation VF-11); reject allowed | Synthetic seller | P0 | Automated test | Not Executed |
+| PAC-ORD-003 | Unauthorized access | FR-ORDER-005, FR-AUTH-010 | BR-B008 | UC-ORD-001 | Restricted seller with a pending order | Seller attempts to accept | Refused (RD-G06); reject allowed; seller in security lockdown can do neither | Synthetic seller | P0 | Automated test | Not Executed |
 | PAC-ORD-004 | Timeout | FR-ORDER-008 | BR-D025 | UC-ORD-003 | Pending order | 24 hours pass | Order Expired; reservations Released atomically; both notified where permitted | Synthetic clock | P0 | Automated test | Not Executed |
 | PAC-ORD-005 | Commercial safety | FR-ORDER-018 | — | UC-PAY-005 | Expired order | Any attempt to accept, verify or fulfill | Refused; order stays Expired | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-ORD-006 | Functional success | FR-ORDER-010, FR-ORDER-011 | BR-D023 | UC-ORD-001 | Any order | State changes occur | Order, payment, fulfillment, reservation, return and refund states change only through defined transitions; each transition recorded | Synthetic orders | P0 | Automated test | Not Executed |
@@ -192,8 +192,17 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-GOV-006 | Commercial safety | FR-GOV-005, FR-ORDER-019 | — | UC-ORD-005 | Seller owns store A, not store B | Seller creates a test order in A and attempts one in B | A: labelled Test, excluded from sales and KPIs, no customer notification, real stock unchanged (mechanism per PROMPT-005); B: refused | Synthetic stores | P0 | Automated test | Not Executed |
 | PAC-AUTH-012 | Security | FR-AUTH-017 | BR-B010 | UC-AUTH-005, UC-STORE-007 | Session older than the recent window | Recovery email change or ownership transfer request | Refused until re-authentication (RD-F05) | Synthetic seller | P0 | Automated test | Not Executed |
 | PAC-STORE-009 | Functional success | FR-STORE-021, FR-STORE-022, FR-ADMIN-005 | BR-B008, BR-B009 | UC-STORE-005, UC-ADMIN-003 | Closing store; Suspended store; Draft store | Owner cancels closure; administrator restores to Paused; owner closes Draft store | Closure cancellation only when eligibility (OI-047) is met; Paused with notice; Draft → Closed; each audited | Synthetic stores | P0 | Automated test | Not Executed |
-| PAC-RET-011 | Functional success | FR-RET-021 | — | UC-RET-002 | Submitted cancellation request | Order cancelled for missing stock | Request Withdrawn by system with reason, audit, notification; history preserved (conditions pending OD-025) | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-RET-011 | Functional success | FR-RET-021 | — | UC-RET-002 | Submitted cancellation request | Order cancelled for missing stock | Request Withdrawn by system with reason, audit, notification; history preserved — **only after the owner approves the condition** (OD-025, RD-G04); while disabled, the request stays Submitted and the seller declines it with a reason | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-RET-012 | Commercial safety | FR-RET-022, FR-RET-014 | BR-D013 | UC-RET-006 | Completed refund | Customer disputes it | Obligation not Closed until dispute resolution recorded; completion and closure recorded separately; no default dispute window (OI-046) | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-FUL-008 | Functional success | FR-FUL-019, FR-FUL-008 | BR-D026 | UC-FUL-004 | Pickup order Ready for pickup with a recorded collection deadline; payment Verified | Deadline passes; store changes its period; owner cancels the uncollected order | Recorded deadline unchanged by the setting change; order Cancelled; reservations released once; refund obligation Required; customer notified; audit | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-FUL-009 | Validation failure | FR-FUL-019 | BR-D026 | UC-FUL-004 | Ready-for-pickup order before its deadline; another order already Collected | Owner attempts uncollected cancellation on each; system deadline job runs | Both refused with the reason; no automatic cancellation occurs | Synthetic orders | P0 | Automated test | Not Executed |
+| PAC-FUL-010 | Concurrent requests | FR-FUL-007, FR-RET-002 | BR-D027 | UC-FUL-001, UC-RET-002 | Verified delivery order in Preparing | Customer cancellation request and seller dispatch submitted concurrently; then dispatch retried | Exactly one of the two wins under the order lock; if the request exists, dispatch is refused with CANCELLATION_REQUEST_PENDING; no stock deducted while the request is Submitted | Synthetic order | P0 | Automated concurrency test | Not Executed |
+| PAC-RET-013 | Commercial safety | FR-RET-009, FR-RET-013 | BR-D028, BR-D013 | UC-RET-003 | Order placed under policy version 1 (delivery fee refundable); store later publishes version 2 (not refundable) | Return approved; owner records merchandise and delivery-fee refunds | Version 1 governs; delivery-fee part ≤ fee charged; total ≤ received; an excess is refused | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-STORE-010 | Security | FR-STORE-014, FR-AUTH-017 | BR-B018 | UC-STORE-005 | Published store; session without recent re-authentication | Owner requests closure; then re-authenticates and confirms | First attempt refused (REAUTHENTICATION_REQUIRED); second succeeds with explicit confirmation; audit names actor and outcome; no data deleted | Synthetic seller | P0 | Automated test | Not Executed |
+| PAC-STORE-011 | Concurrent requests | FR-STORE-002 | BR-E013 | UC-STORE-001 | Seller with 2 counted stores and 1 Closed store; limit 3 | Two store creations submitted concurrently | Exactly one succeeds; the Closed store is not counted; the other is refused at the limit | Synthetic seller | P0 | Automated concurrency test | Not Executed |
+| PAC-CAT-007 | Functional success | FR-CAT-007 | BR-E013 | — | Store with 499 counted products and 20 Archived | Owner creates one product, then another | First succeeds; second refused at 500; archived products not counted | Synthetic catalog | P0 | Automated test | Not Executed |
+| PAC-AUTH-013 | Security | FR-AUTH-007 | BR-B017 | UC-AUTH-006 | Remembered login (within 30 days); 31 minutes without activity | Seller makes a request; then submits the correct password to unlock | Request refused with SESSION_LOCKED; remembered-device cookie alone does not unlock; password unlock rotates the session identifier | Synthetic seller | P0 | Automated test | Not Executed |
+| PAC-PAY-022 | Timeout | FR-PAY-030, FR-PAY-027 | BR-D029 | UC-PAY-003 | KHQR order in Mismatch reconciliation | Payment deadline passes; then the 24-hour window ends | Payment never Expired; reservations on hold; at window end the case is escalated and seller and administrator alerted | Synthetic order | P0 | Automated test | Not Executed |
 
 ## Revision history
 
@@ -201,3 +210,4 @@ Test data is always synthetic (for example `example.test` email addresses and re
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial product acceptance criteria. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: PAC-ORD-003 and PAC-RET-011 updated; 9 criteria added (162). |

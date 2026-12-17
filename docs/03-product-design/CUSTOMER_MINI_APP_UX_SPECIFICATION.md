@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-008 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify the screens of the Customer Mini App using the PROMPT-004 §20 screen standard. |
@@ -410,7 +410,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 5 | Primary action | Action depends on state (pay, submit evidence, cancel, request return) |
 | 6 | Secondary actions | Reorder (P1); contact seller; download receipt (P1) |
 | 7–8 | Form fields and validation | — |
-| 9 | Required data | Order with states |
+| 9 | Required data | Order with states; for pickup orders, the collection deadline once ready (RD-G01) |
 | 10 | Business constraints | Labels from the canonical state mapping; unverified payment never shown as paid; test orders never visible to customers |
 | 11 | Navigation | Entry: My orders; bot link. Related: SCR-CUS-011, SCR-CUS-015, SCR-CUS-016, SCR-CUS-017 |
 | 12 | Loading | PAT-04 skeleton matching layout |
@@ -440,7 +440,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 6 | Secondary actions | Keep order |
 | 7–8 | Form fields and validation | Reason required after confirmation |
 | 9 | Required data | Order state |
-| 10 | Business constraints | Not available after dispatch or collection; request may be withdrawn by the system under approved conditions (OD-025) |
+| 10 | Business constraints | Not available after dispatch or collection; request may be withdrawn by the system only under conditions the owner approves (OD-025; disabled until approved, RD-G04) |
 | 11 | Navigation | Entry: Order details. Related: SCR-CUS-014 |
 | 12 | Loading | PAT-04 skeleton matching layout |
 | 13 | Empty | Not applicable |
@@ -455,7 +455,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-RET-001 to FR-RET-006, FR-RET-021 |
 | 23 | Workflows | WF-09 |
 | 24 | Acceptance criteria | PAC-RET-001, PAC-RET-002, PAC-RET-003, PAC-RET-004, PAC-RET-011 |
-| 25 | Unresolved dependencies | OD-023, OD-025 |
+| 25 | Unresolved dependencies | OD-025 (conditional, RD-G04); OD-023 resolved by RD-G02 |
 
 ### SCR-CUS-016 — Return request
 
@@ -484,7 +484,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-RET-007 to FR-RET-009, FR-RET-015 |
 | 23 | Workflows | WF-09 |
 | 24 | Acceptance criteria | PAC-RET-005, PAC-RET-006 |
-| 25 | Unresolved dependencies | OI-021, OD-024 |
+| 25 | Unresolved dependencies | OI-021 (legal minimums); OD-024 resolved by RD-G03 |
 
 ### SCR-CUS-017 — Refund and dispute status
 
@@ -526,7 +526,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 5 | Primary action | Contact seller |
 | 6 | Secondary actions | Report a problem |
 | 7–8 | Form fields and validation | — |
-| 9 | Required data | Policies, contact, support channel |
+| 9 | Required data | Policies, contact, support channel; pickup collection period and delivery-fee refund treatment where disclosed (RD-G01, RD-G03) |
 | 10 | Business constraints | — |
 | 11 | Navigation | Entry: Store home footer; order details. Related: SCR-CUS-002 |
 | 12 | Loading | PAT-04 skeleton matching layout |
@@ -629,7 +629,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-PAY-012, FR-PAY-030 |
 | 23 | Workflows | WF-07 |
 | 24 | Acceptance criteria | PAC-PAY-004, PAC-PAY-007, PAC-PAY-020 |
-| 25 | Unresolved dependencies | VF-17 |
+| 25 | Unresolved dependencies | — (VF-17 resolved by RD-G09) |
 
 ### SCR-CUS-022 — Filter sheet
 
@@ -665,3 +665,4 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-CUS-014, 015, 016, 018, 021. |

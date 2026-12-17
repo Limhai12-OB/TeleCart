@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-019 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Trace requirements to screens and components and classify design coverage. |
@@ -18,14 +18,14 @@
 
 | Classification | Requirements |
 |---|---|
-| Direct UI coverage | 273 |
+| Direct UI coverage | 287 |
 | Non-UI requirement | 101 |
 | Indirect UI impact | 97 |
-| Unresolved dependency | 13 |
+| Unresolved dependency | 0 |
 | Conditional design | 10 |
 | Deferred design | 10 |
 | Not applicable (superseded) | 3 |
-| **Total** | **507** |
+| **Total** | **508** |
 
 Screens are not invented to raise coverage. Indirect and non-UI classifications are explained per requirement.
 
@@ -41,17 +41,17 @@ Active P0/P1 functional requirements without a dedicated screen: 41 (system rule
 | FR-AUTH-004 | — | Not applicable (superseded) | — | — | Retired requirement |
 | FR-AUTH-005 | P0 | Direct UI coverage | SCR-CUS-001, SCR-CUS-007 | CMP-BTN, CMP-ERR, CMP-SHEET, CMP-SKL, CMP-TOAST | — |
 | FR-AUTH-006 | P0 | Direct UI coverage | SCR-CUS-007 | CMP-BTN, CMP-SHEET, CMP-TOAST | — |
-| FR-AUTH-007 | P0 | Unresolved dependency | SCR-SEL-042, SCR-SHR-001 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ERR, CMP-ICONBTN, CMP-SIDENAV, CMP-TABLE, CMP-TIP … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-AUTH-007 | P0 | Direct UI coverage | SCR-SEL-042, SCR-SHR-001 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ERR, CMP-ICONBTN, CMP-SIDENAV, CMP-TABLE, CMP-TIP … | Dependency resolved by RD-G08 (TASK-005) |
 | FR-AUTH-008 | P0 | Direct UI coverage | SCR-SEL-042 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TABLE, CMP-TIP, CMP-TOAST | — |
 | FR-AUTH-009 | P0 | Direct UI coverage | SCR-SEL-003, SCR-SEL-004 | CMP-ALERT, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-PWD, CMP-SIDENAV, CMP-TIP … | — |
-| FR-AUTH-010 | P0 | Unresolved dependency | SCR-ADM-006, SCR-SEL-001, SCR-SEL-047 | CMP-ALERT, CMP-AUDIT, CMP-BADGE, CMP-BANNER, CMP-BREAD, CMP-BTN, CMP-CARD, CMP-DIALOG … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-AUTH-010 | P0 | Direct UI coverage | SCR-ADM-006, SCR-SEL-001, SCR-SEL-047 | CMP-ALERT, CMP-AUDIT, CMP-BADGE, CMP-BANNER, CMP-BREAD, CMP-BTN, CMP-CARD, CMP-DIALOG … | Dependency resolved by RD-G06 (TASK-005) |
 | FR-AUTH-011 | — | Not applicable (superseded) | — | — | Retired requirement |
 | FR-AUTH-012 | P0 | Direct UI coverage | SCR-CUS-013, SCR-SHR-002, SCR-SHR-003 | CMP-BADGE, CMP-ERR, CMP-LISTITEM, CMP-PAGE, CMP-TOAST | — |
 | FR-AUTH-013 | P0 | Direct UI coverage | SCR-SEL-002 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-ICONBTN, CMP-INPUT, CMP-PWD, CMP-SIDENAV, CMP-TIP … | — |
 | FR-AUTH-014 | P0 | Direct UI coverage | SCR-SEL-002 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-ICONBTN, CMP-INPUT, CMP-PWD, CMP-SIDENAV, CMP-TIP … | — |
 | FR-AUTH-015 | P0 | Direct UI coverage | SCR-SEL-041 | CMP-AUDIT, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-PWD, CMP-SIDENAV, CMP-TIP … | — |
 | FR-AUTH-016 | P0 | Direct UI coverage | SCR-SEL-042 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TABLE, CMP-TIP, CMP-TOAST | — |
-| FR-AUTH-017 | P0 | Unresolved dependency | SCR-SEL-015, SCR-SEL-041, SCR-SEL-044 | CMP-ALERT, CMP-AUDIT, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-INPUT, CMP-PWD … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-AUTH-017 | P0 | Direct UI coverage | SCR-SEL-015, SCR-SEL-041, SCR-SEL-044 | CMP-ALERT, CMP-AUDIT, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-INPUT, CMP-PWD … | Dependency resolved by RD-G10 (TASK-005) |
 | FR-AUTH-018 | P0 | Direct UI coverage | SCR-SEL-001, SCR-SEL-003, SCR-SEL-044 | CMP-ALERT, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-INPUT, CMP-PWD, CMP-SIDENAV … | — |
 | FR-AUTH-019 | P0 | Direct UI coverage | SCR-SEL-041 | CMP-AUDIT, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-PWD, CMP-SIDENAV, CMP-TIP … | — |
 | FR-ONB-001 | P0 | Direct UI coverage | SCR-SEL-006, SCR-SEL-007 | CMP-ALERT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-CHECKLIST, CMP-ICONBTN, CMP-INPUT, CMP-OTP … | — |
@@ -65,7 +65,7 @@ Active P0/P1 functional requirements without a dedicated screen: 41 (system rule
 | FR-ONB-009 | P0 | Direct UI coverage | SCR-SEL-006 | CMP-ALERT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-CHECKLIST, CMP-ICONBTN, CMP-SIDENAV, CMP-TIP … | — |
 | FR-ONB-010 | P0 | Direct UI coverage | SCR-ADM-005, SCR-SEL-006 | CMP-ALERT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-CARD, CMP-CHECKLIST, CMP-ICONBTN, CMP-REASON … | — |
 | FR-STORE-001 | P0 | Direct UI coverage | SCR-SEL-010, SCR-SEL-011 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-LISTITEM, CMP-SELECT, CMP-SIDENAV … | — |
-| FR-STORE-002 | P0 | Unresolved dependency | SCR-SEL-010, SCR-SEL-011 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-LISTITEM, CMP-SELECT, CMP-SIDENAV … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-STORE-002 | P0 | Direct UI coverage | SCR-SEL-010, SCR-SEL-011 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-LISTITEM, CMP-SELECT, CMP-SIDENAV … | Dependency resolved by RD-G07 (TASK-005) |
 | FR-STORE-003 | P0 | Direct UI coverage | SCR-SEL-011, SCR-SEL-012 | CMP-BREAD, CMP-BTN, CMP-COLOR, CMP-ICONBTN, CMP-INPUT, CMP-SELECT, CMP-SIDENAV, CMP-TIP … | — |
 | FR-STORE-004 | P0 | Direct UI coverage | SCR-SEL-012 | CMP-BREAD, CMP-BTN, CMP-COLOR, CMP-ICONBTN, CMP-INPUT, CMP-SIDENAV, CMP-TIP, CMP-TOAST … | — |
 | FR-STORE-005 | P0 | Direct UI coverage | SCR-SEL-012 | CMP-BREAD, CMP-BTN, CMP-COLOR, CMP-ICONBTN, CMP-INPUT, CMP-SIDENAV, CMP-TIP, CMP-TOAST … | — |
@@ -92,7 +92,7 @@ Active P0/P1 functional requirements without a dedicated screen: 41 (system rule
 | FR-CAT-004 | P0 | Direct UI coverage | SCR-SEL-019 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SELECT, CMP-SIDENAV, CMP-SWITCH … | — |
 | FR-CAT-005 | P0 | Direct UI coverage | SCR-SEL-019 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SELECT, CMP-SIDENAV, CMP-SWITCH … | — |
 | FR-CAT-006 | P0 | Direct UI coverage | SCR-SEL-019 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SELECT, CMP-SIDENAV, CMP-SWITCH … | — |
-| FR-CAT-007 | P0 | Unresolved dependency | SCR-SEL-019 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SELECT, CMP-SIDENAV, CMP-SWITCH … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-CAT-007 | P0 | Direct UI coverage | SCR-SEL-019 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SELECT, CMP-SIDENAV, CMP-SWITCH … | Dependency resolved by RD-G07 (TASK-005) |
 | FR-CAT-008 | P0 | Direct UI coverage | SCR-SEL-019 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SELECT, CMP-SIDENAV, CMP-SWITCH … | — |
 | FR-CAT-009 | P0 | Direct UI coverage | SCR-SEL-019 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SELECT, CMP-SIDENAV, CMP-SWITCH … | — |
 | FR-CAT-010 | P0 | Direct UI coverage | SCR-SEL-020 | CMP-BREAD, CMP-GALLERY, CMP-ICONBTN, CMP-SIDENAV, CMP-TIP, CMP-TOAST, CMP-UPLOAD | — |
@@ -186,7 +186,7 @@ Active P0/P1 functional requirements without a dedicated screen: 41 (system rule
 | FR-ORDER-002 | P0 | Direct UI coverage | SCR-CUS-010 | CMP-ALERT, CMP-BTN, CMP-TIMELINE, CMP-TOAST | — |
 | FR-ORDER-003 | P0 | Direct UI coverage | SCR-CUS-014, SCR-SEL-028 | CMP-ALERT, CMP-AUDIT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-PRICE … | — |
 | FR-ORDER-004 | P0 | Direct UI coverage | SCR-SEL-028 | CMP-AUDIT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-PRICE, CMP-SIDENAV … | — |
-| FR-ORDER-005 | P0 | Unresolved dependency | SCR-SEL-028 | CMP-AUDIT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-PRICE, CMP-SIDENAV … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-ORDER-005 | P0 | Direct UI coverage | SCR-SEL-028 | CMP-AUDIT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-PRICE, CMP-SIDENAV … | Dependency resolved by RD-G06 (TASK-005) |
 | FR-ORDER-006 | P0 | Direct UI coverage | SCR-SEL-028 | CMP-AUDIT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-PRICE, CMP-SIDENAV … | — |
 | FR-ORDER-007 | P0 | Direct UI coverage | SCR-SEL-028 | CMP-AUDIT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-PRICE, CMP-SIDENAV … | — |
 | FR-ORDER-008 | P0 | Direct UI coverage | SCR-SEL-028 | CMP-AUDIT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-PRICE, CMP-SIDENAV … | — |
@@ -230,7 +230,7 @@ Active P0/P1 functional requirements without a dedicated screen: 41 (system rule
 | FR-PAY-027 | P0 | Direct UI coverage | SCR-SEL-030 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-COUNTDOWN, CMP-ICONBTN, CMP-SIDENAV, CMP-TABLE, CMP-TIP … | — |
 | FR-PAY-028 | P0 | Direct UI coverage | SCR-SEL-030 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-COUNTDOWN, CMP-ICONBTN, CMP-SIDENAV, CMP-TABLE, CMP-TIP … | — |
 | FR-PAY-029 | P0 | Direct UI coverage | SCR-CUS-011, SCR-SEL-015 | CMP-ALERT, CMP-BREAD, CMP-BTN, CMP-COUNTDOWN, CMP-ICONBTN, CMP-INPUT, CMP-PRICE, CMP-QRPANEL … | — |
-| FR-PAY-030 | P0 | Unresolved dependency | SCR-CUS-021, SCR-SEL-029, SCR-SEL-030 | CMP-ALERT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-CHECKLIST, CMP-COUNTDOWN, CMP-DRAWER, CMP-EVIDENCE … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-PAY-030 | P0 | Direct UI coverage | SCR-CUS-021, SCR-SEL-029, SCR-SEL-030 | CMP-ALERT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-CHECKLIST, CMP-COUNTDOWN, CMP-DRAWER, CMP-EVIDENCE … | Dependency resolved by RD-G09 (TASK-005) |
 | FR-PAY-031 | P0 | Direct UI coverage | SCR-ADM-009, SCR-CUS-009, SCR-SEL-015 | CMP-ALERT, CMP-BREAD, CMP-BTN, CMP-CARD, CMP-ICONBTN, CMP-INPUT, CMP-PRICE, CMP-RADIO … | — |
 | FR-FUL-001 | P0 | Direct UI coverage | SCR-SEL-016 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-MAPPIN, CMP-SIDENAV, CMP-TABLE, CMP-TIP … | — |
 | FR-FUL-002 | P0 | Direct UI coverage | SCR-CUS-008, SCR-SEL-016 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-MAPPIN, CMP-RADIO, CMP-SIDENAV, CMP-STEPPER … | — |
@@ -238,9 +238,9 @@ Active P0/P1 functional requirements without a dedicated screen: 41 (system rule
 | FR-FUL-004 | P0 | Direct UI coverage | SCR-CUS-008, SCR-SEL-016 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-MAPPIN, CMP-RADIO, CMP-SIDENAV, CMP-STEPPER … | — |
 | FR-FUL-005 | P0 | Direct UI coverage | SCR-CUS-008, SCR-SEL-016 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-MAPPIN, CMP-RADIO, CMP-SIDENAV, CMP-STEPPER … | — |
 | FR-FUL-006 | P0 | Direct UI coverage | SCR-SEL-031 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TIMELINE, CMP-TIP … | — |
-| FR-FUL-007 | P0 | Unresolved dependency | SCR-SEL-031 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TIMELINE, CMP-TIP … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
-| FR-FUL-008 | P0 | Unresolved dependency | SCR-SEL-032 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-NUM, CMP-SIDENAV, CMP-TIP, CMP-TOAST | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
-| FR-FUL-009 | P0 | Unresolved dependency | SCR-SEL-032 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-NUM, CMP-SIDENAV, CMP-TIP, CMP-TOAST | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-FUL-007 | P0 | Direct UI coverage | SCR-SEL-031 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TIMELINE, CMP-TIP … | Dependency resolved by RD-G02 (TASK-005) |
+| FR-FUL-008 | P0 | Direct UI coverage | SCR-SEL-032 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-NUM, CMP-SIDENAV, CMP-TIP, CMP-TOAST | Dependency resolved by RD-G01 (TASK-005) |
+| FR-FUL-009 | P0 | Direct UI coverage | SCR-SEL-032 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-NUM, CMP-SIDENAV, CMP-TIP, CMP-TOAST | Dependency resolved by RD-G01 (TASK-005) |
 | FR-FUL-010 | P0 | Direct UI coverage | SCR-SEL-031 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TIMELINE, CMP-TIP … | — |
 | FR-FUL-011 | P0 | Direct UI coverage | SCR-SEL-032 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-NUM, CMP-SIDENAV, CMP-TIP, CMP-TOAST | — |
 | FR-FUL-012 | P0 | Direct UI coverage | SCR-SEL-031 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TIMELINE, CMP-TIP … | — |
@@ -250,18 +250,19 @@ Active P0/P1 functional requirements without a dedicated screen: 41 (system rule
 | FR-FUL-016 | P0 | Direct UI coverage | SCR-SEL-031 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TIMELINE, CMP-TIP … | — |
 | FR-FUL-017 | P0 | Direct UI coverage | SCR-SEL-031 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TIMELINE, CMP-TIP … | — |
 | FR-FUL-018 | P0 | Direct UI coverage | SCR-SEL-031 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-SIDENAV, CMP-TIMELINE, CMP-TIP … | — |
+| FR-FUL-019 | P0 | Direct UI coverage | SCR-SEL-016, SCR-SEL-032, SCR-CUS-014, SCR-CUS-018 | CMP-BTN, CMP-DIALOG, CMP-INPUT, CMP-NUM, CMP-TIMELINE | Added by RD-G01 (TASK-005) |
 | FR-RET-001 | P0 | Direct UI coverage | SCR-CUS-014, SCR-CUS-015 | CMP-ALERT, CMP-BADGE, CMP-BTN, CMP-PRICE, CMP-RADIO, CMP-SHEET, CMP-TEXTAREA, CMP-TIMELINE … | — |
-| FR-RET-002 | P0 | Unresolved dependency | SCR-CUS-015, SCR-SEL-033 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-RADIO, CMP-SHEET, CMP-SIDENAV, CMP-TABLE … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-RET-002 | P0 | Direct UI coverage | SCR-CUS-015, SCR-SEL-033 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-RADIO, CMP-SHEET, CMP-SIDENAV, CMP-TABLE … | Dependency resolved by RD-G02 (TASK-005) |
 | FR-RET-003 | P0 | Direct UI coverage | SCR-CUS-015, SCR-SEL-033 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-RADIO, CMP-SHEET, CMP-SIDENAV, CMP-TABLE … | — |
 | FR-RET-004 | P0 | Direct UI coverage | SCR-CUS-015, SCR-SEL-033 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-RADIO, CMP-SHEET, CMP-SIDENAV, CMP-TABLE … | — |
 | FR-RET-005 | P0 | Direct UI coverage | SCR-CUS-015, SCR-SEL-033, SCR-SEL-035 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-RADIO … | — |
 | FR-RET-006 | P0 | Direct UI coverage | SCR-CUS-015, SCR-SEL-033 | CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-RADIO, CMP-SHEET, CMP-SIDENAV, CMP-TABLE … | — |
 | FR-RET-007 | P0 | Direct UI coverage | SCR-CUS-016, SCR-SEL-034 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-ICONBTN, CMP-QTY, CMP-RADIO, CMP-SIDENAV, CMP-TABLE … | — |
 | FR-RET-008 | P0 | Direct UI coverage | SCR-CUS-016, SCR-SEL-034 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-ICONBTN, CMP-QTY, CMP-RADIO, CMP-SIDENAV, CMP-TABLE … | — |
-| FR-RET-009 | P0 | Unresolved dependency | SCR-CUS-016, SCR-CUS-018, SCR-SEL-017, SCR-SEL-034 | CMP-BREAD, CMP-BTN, CMP-CARD, CMP-CHECK, CMP-ICONBTN, CMP-QTY, CMP-RADIO, CMP-SIDENAV … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-RET-009 | P0 | Direct UI coverage | SCR-CUS-016, SCR-CUS-018, SCR-SEL-017, SCR-SEL-034 | CMP-BREAD, CMP-BTN, CMP-CARD, CMP-CHECK, CMP-ICONBTN, CMP-QTY, CMP-RADIO, CMP-SIDENAV … | Dependency resolved by RD-G03 (legal minimums OI-021 remain) (TASK-005) |
 | FR-RET-010 | P0 | Direct UI coverage | SCR-SEL-034 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-RADIO, CMP-SIDENAV, CMP-TABLE, CMP-TEXTAREA, CMP-TIP … | — |
 | FR-RET-011 | P0 | Direct UI coverage | SCR-SEL-034 | CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-RADIO, CMP-SIDENAV, CMP-TABLE, CMP-TEXTAREA, CMP-TIP … | — |
-| FR-RET-012 | P0 | Unresolved dependency | SCR-SEL-035 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SIDENAV, CMP-TABLE … | Screen designed; part depends on an open owner decision or policy (see Product Design Validation §2) |
+| FR-RET-012 | P0 | Direct UI coverage | SCR-SEL-035 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SIDENAV, CMP-TABLE … | Dependency resolved by RD-G03 (legal minimums OI-021 remain) (TASK-005) |
 | FR-RET-013 | P0 | Direct UI coverage | SCR-SEL-035 | CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-SIDENAV, CMP-TABLE … | — |
 | FR-RET-014 | P0 | Direct UI coverage | SCR-CUS-017, SCR-SEL-035 | CMP-ALERT, CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM, CMP-PRICE … | — |
 | FR-RET-015 | P1 | Direct UI coverage | SCR-CUS-016, SCR-SEL-033, SCR-SEL-034 | CMP-BREAD, CMP-BTN, CMP-CHECK, CMP-DIALOG, CMP-ICONBTN, CMP-QTY, CMP-RADIO, CMP-SIDENAV … | — |
@@ -570,3 +571,4 @@ State machines are presented through the state presentation map; every canonical
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G: 13 unresolved dependencies resolved; FR-FUL-019 added (508 requirements). |

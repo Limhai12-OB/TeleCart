@@ -3,13 +3,13 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
-| Purpose | Record the 68 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004) and their effect on requirements. |
-| Scope | Review decisions RD-A01 to RD-F08. Original discovery decisions (A1–E5.5) remain in Business Decisions and are not renumbered. |
+| Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
+| Scope | Review decisions RD-A01 to RD-G10. Original discovery decisions (A1–E5.5) remain in Business Decisions and are not renumbered. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
-| Source references | PROMPT-003 §5 (Checkpoints A–E, 60 items); PROMPT-004 §5 (Checkpoint F, 8 items) |
+| Source references | PROMPT-003 §5 (Checkpoints A–E, 60 items); PROMPT-004 §5 (Checkpoint F, 8 items); PROMPT-005 §5 (Checkpoint G, 10 items) |
 
 ---
 
@@ -25,7 +25,7 @@
 | Proposed technical detail | A detailed value or mechanism written by the requirements author, not approved by the product owner. |
 | External validation pending | Depends on a provider, Telegram, legal or test result that has not been obtained. |
 
-Approval source: Checkpoints A–E approved by the product owner in PROMPT-003 (TASK-003); Checkpoint F approved in PROMPT-004 (TASK-004); both 2026-12-17.
+Approval source: Checkpoints A–E approved by the product owner in PROMPT-003 (TASK-003); Checkpoint F approved in PROMPT-004 (TASK-004); Checkpoint G approved in PROMPT-005 (TASK-005); all 2026-12-17.
 
 Provisional performance, operational and retention values are **targets**, not measured results. None has been measured.
 
@@ -39,12 +39,13 @@ Provisional performance, operational and retention values are **targets**, not m
 | Checkpoint D — Performance, infrastructure and accessibility | 13 |
 | Checkpoint E — Commercial governance, privacy and release readiness | 15 |
 | Checkpoint F — Audit remediation decisions (PROMPT-004) | 8 |
-| **Total** | **68** |
+| Checkpoint G — Open decision and finding resolution (PROMPT-005) | 10 |
+| **Total** | **78** |
 
 | Status | Records |
 |---|---|
-| Approved | 50 |
-| Approved conditionally | 17 |
+| Approved | 59 |
+| Approved conditionally | 18 |
 | Approved with modification | 1 |
 
 The only approved modification of an earlier decision is RD-B01, which supersedes the seller login methods in B1.
@@ -1421,9 +1422,234 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 
 **Approved wording.** Refund completion is separate from dispute closure. A completed refund does not automatically resolve disputes. The dispute window duration is deferred to legal and business policy review and is a configurable policy dependency, not an approved default.
 
+## 9. Checkpoint G — Open decision and finding resolution (PROMPT-005)
+
+These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-11, VF-12 and VF-16 to VF-18 (and VF-13 to VF-15, which restated OD-022 to OD-024), and conditionally address OD-025. The approval scope is recorded exactly; design requirements listed by PROMPT-005 are implemented in the technical design and are not additional business policy.
+
+### RD-G01 — Uncollected pickup orders
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | D3.5, D3.7, D4.5 |
+| Affected open decisions | OD-022 (resolved) |
+| Affected open issues | OI-050 (collection-period bounds, only if required) |
+| Affected requirements | FR-FUL-008, FR-FUL-009, FR-FUL-019 (new) |
+| Affected business rules | BR-D026 (new) |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | OD-022 option (a) adopted; FR-FUL-008 'no-show handling pending' wording superseded |
+| Verification method | PAC-FUL-008, PAC-FUL-009; scenarios E2E-077 (revised), E2E-085 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** Sellers may configure and disclose a pickup collection period. After the period expires, the seller may cancel the order with notification, inventory reconciliation and a refund if paid. The deadline applicable to each order is preserved and is not changed retroactively when settings change; the time the order became ready for pickup and its collection deadline are recorded; an already collected order cannot be cancelled; cancellation is coordinated with reservation release and preserves payment reconciliation and refund obligations; expiry and cancellation processing are idempotent. No minimum or maximum collection period is introduced, and automatic cancellation is not approved — cancellation after expiry is a seller action.
+
+**Linked artifacts.** SM-04, SM-06; WF-08 E3; INV-042; screens SCR-SEL-016, SCR-SEL-032, SCR-CUS-014, SCR-CUS-018; TD-013 §6, TD-011 (fulfillment), API `cancelUncollectedPickup`.
+
+### RD-G02 — Dispatch during pending cancellation
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | D3.4, D4.2 |
+| Affected open decisions | OD-023 (resolved) |
+| Affected open issues | — |
+| Affected requirements | FR-FUL-007, FR-RET-002, FR-RET-003 |
+| Affected business rules | BR-D027 (new) |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | OD-023 'proposed' guard confirmed |
+| Verification method | PAC-FUL-010; scenario E2E-086 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** Dispatch is not allowed while a cancellation request is pending; the seller must resolve the request first. The rule is enforced in the backend, not only by disabled interface controls; concurrent cancellation and dispatch operations are serialized with defined transaction boundaries and locking; a blocked dispatch returns a meaningful business conflict; order, cancellation and fulfillment histories are preserved.
+
+**Linked artifacts.** SM-06 dispatch guard, SM-08; INV-041; screens SCR-SEL-028, SCR-SEL-031, SCR-SEL-033, SCR-CUS-015; TD-013 §7; API `dispatchOrder` error `CANCELLATION_REQUEST_PENDING`.
+
+### RD-G03 — Delivery fee refunds
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | D4.4, D4.5 |
+| Affected open decisions | OD-024 (resolved) |
+| Affected open issues | OI-021, OI-032 (legal validation) |
+| Affected requirements | FR-RET-009, FR-RET-012, FR-RET-013, FR-CHK-014 |
+| Affected business rules | BR-D028 (new) |
+| Release applicability | P0 |
+| External dependencies | Legal validation of refund standards (OI-021, OI-032) — release dependency |
+| Superseded wording | OD-024 option (c) adopted |
+| Verification method | PAC-RET-013; scenario E2E-087 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** Delivery fee refunds follow the store's disclosed refund policy, subject to applicable legal requirements. The policy applicable when the order was placed is preserved: an immutable policy snapshot is stored with the order, original delivery fee amounts are preserved, refund breakdowns (merchandise and delivery fee) are supported where permitted, refund totals never exceed the verified refundable amount, and historical policy versions are retained. Legal validation remains a release dependency. No mandatory refund percentage or exception is introduced.
+
+**Linked artifacts.** SM-10; INV-022, INV-044; screens SCR-SEL-017, SCR-SEL-034, SCR-SEL-035, SCR-CUS-016, SCR-CUS-017, SCR-CUS-018; TD-011 `store_policy_version`, `order_policy_snapshot`, `refund_allocation`.
+
+### RD-G04 — Automatic cancellation withdrawal
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | D4.2 |
+| Affected open decisions | OD-025 (remains open — conditionally addressed) |
+| Affected open issues | OI-049 (candidate list discrepancy) |
+| Affected requirements | FR-RET-021 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Owner approval of the exact invalidation conditions (OD-025) |
+| Superseded wording | — |
+| Verification method | PAC-RET-011 (revised); scenario E2E-083 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** Exact invalidation conditions stay pending until retrieved and approved. A controlled, extensible withdrawal mechanism is designed but automatic withdrawal stays disabled until explicit owner approval. Every withdrawal requires a recorded reason, an audit event and a notification, and request history is preserved. The normal cancellation workflow operates without this mechanism.
+
+**Linked artifacts.** SM-08; TD-013 §9; TD-022 (rule registry disabled by default, configuration key `cancellation.system-withdrawal.enabled-conditions` empty); exact candidate wording in [Requirements Validation §10.3](REQUIREMENTS_VALIDATION.md#103-od-025-candidate-conditions).
+
+### RD-G05 — Documentation versioning
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | E5.1 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | — (documentation governance) |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Documentation index and changelog review |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** The existing documentation versioning scheme is preserved (requirements documents 1.x, governance documents and changelog entries 1.y, new documents starting at 1.0.0; no version number reused). No incompatible versioning convention is introduced.
+
+**Linked artifacts.** VF-09 resolved; [Documentation Index](../DOCUMENTATION_INDEX.md); TD-001.
+
+### RD-G06 — Restricted seller permissions
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | B13, B14 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-ORDER-005, FR-ORDER-006, FR-AUTH-010, FR-NOTIF-010, FR-NOTIF-011 |
+| Affected business rules | BR-B016 (new), BR-B008 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | VF-11 interpretation confirmed |
+| Verification method | PAC-ORD-003; scenario E2E-088 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** A restricted seller may reject pending orders but may not accept new obligations, subject to existing security restrictions. Restricted operation is distinct from full security lockdown; permitted existing obligations are preserved; acceptance of new obligations is prevented; permissions are enforced in the service layer with explicit authorization rules; sensitive actions are audited; the exception never bypasses stronger account or store restrictions.
+
+**Linked artifacts.** SM-01b, SM-04; INV-048; screens SCR-SEL-028, SCR-SEL-047; bot template actions; TD-017 §4 authorization matrix.
+
+### RD-G07 — Store and product quotas
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | E2.1, E2.2 |
+| Affected open decisions | OD-005 (historical) |
+| Affected open issues | — |
+| Affected requirements | FR-STORE-002, FR-CAT-007, FR-ADMIN-008, FR-ADMIN-017 |
+| Affected business rules | BR-E013 (new), BR-E003 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | VF-12 proposed counting rule confirmed |
+| Verification method | PAC-STORE-001, PAC-STORE-011, PAC-CAT-002, PAC-CAT-007; scenario E2E-092 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** Closed stores and archived products are excluded from active quotas. Quotas are rechecked before any store or product is restored or reactivated. Quota calculations are authoritative and protected against concurrent bypass; historical records are preserved and never deleted solely to enforce limits; approved configurable limits apply; authorized limit overrides are audited; no unapproved billing entitlement is introduced.
+
+**Linked artifacts.** INV-045; screens SCR-SEL-010, SCR-SEL-011, SCR-SEL-018, SCR-ADM-016; TD-013 §11.
+
+### RD-G08 — Remembered login and idle lock
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | B1 |
+| Affected open decisions | — |
+| Affected open issues | OI-036 (exact security parameters) |
+| Affected requirements | FR-AUTH-007, FR-AUTH-016, FR-AUTH-008, NFR-SEC-005 |
+| Affected business rules | BR-B017 (new) |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | VF-16 interpretation confirmed |
+| Verification method | PAC-AUTH-004, PAC-AUTH-013; scenario E2E-089 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** The 30-minute idle lock applies even during a remembered login of up to 30 days; unlocking requires secure re-authentication. Active authentication is distinguished from remembered-device credentials; a remembered credential never silently bypasses the idle lock; inactivity is enforced on the server; unlock, renewal, absolute expiry, revocation and logout from one or all sessions are defined; session fixation and replay are prevented; reusable credentials are never stored in unsafe browser storage; exact parameters stay consistent with approved requirements or are explicitly proposed.
+
+**Linked artifacts.** WF-13; INV-046; screens SCR-SEL-001, SCR-SEL-041, SCR-SEL-042, SCR-SEL-044, SCR-SHR-001; TD-016.
+
+### RD-G09 — Payment deadline during reconciliation
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | D2.5, D2.6, D2.8 |
+| Affected open decisions | — |
+| Affected open issues | OI-051 (escalated mismatch resolution authority) |
+| Affected requirements | FR-PAY-015, FR-PAY-016, FR-PAY-027, FR-PAY-030, FR-INV-007, NFR-REL-005 |
+| Affected business rules | BR-D029 (new) |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | VF-17 'resolved manually, not expired' wording refined: the approved reconciliation window and escalation apply |
+| Verification method | PAC-PAY-022; scenario E2E-090 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** Mismatched payments are not automatically expired at the ordinary payment deadline; the approved controlled reconciliation period (24 hours, RD-A02) and escalation rules apply. Ordinary payment expiry is distinguished from reconciliation expiry; evidence and verified payment facts are preserved; inventory is not released prematurely while funds may have been transferred; scheduled jobs cannot expire reconciliation cases incorrectly; indefinite reservation holds are prevented through escalation, monitoring and recorded resolution; late-payment handling is preserved (no re-reservation of an ended order); no automatic fund recovery capability is assumed.
+
+**Linked artifacts.** SM-05, SM-07; INV-043; screens SCR-CUS-021, SCR-SEL-029, SCR-SEL-030; TD-013 §8, TD-021.
+
+### RD-G10 — Store closure security
+
+| Field | Value |
+|---|---|
+| Checkpoint | G |
+| Approval status | Approved |
+| Approval source | PROMPT-005 §5 (2026-12-17) |
+| Original business decisions | B13, B14 |
+| Affected open decisions | — |
+| Affected open issues | OI-036 (re-authentication window), OI-047 |
+| Affected requirements | FR-AUTH-017, FR-STORE-014, FR-STORE-022 |
+| Affected business rules | BR-B018 (new), BR-B009 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | VF-18 proposed operation confirmed |
+| Verification method | PAC-STORE-010; scenario E2E-091 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) |
+
+**Approved wording.** Store closure requires recent re-authentication, explicit confirmation and an audit event. Closure eligibility is enforced; a valid recent authentication event is required; explicit confirmation is captured; existing order and refund obligations are preserved; unauthorized closure is prevented; the initiating actor and outcome are recorded; closure history is preserved; closure is never physical data deletion.
+
+**Linked artifacts.** SM-02; INV-047; screens SCR-SEL-014, SCR-SEL-044; TD-013 §10; API `requestStoreClosure`, `finalizeStoreClosure`.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial register of 60 review decisions. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions RD-G01 to RD-G10 (78 review decisions). |

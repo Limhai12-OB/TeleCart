@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,30 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.4.0] — 2026-12-17 — Checkpoint G, technical architecture, database design, API contracts and implementation roadmap
+
+**Task:** TASK-005 · **Prompt:** PROMPT-005 · **Baseline:** `7a15573`
+**Status:** Draft — Pending Technical and Product Owner Review. The 10 Checkpoint G decisions are approved (RD-G04 conditionally); every technical design document is a proposal.
+
+### Phase A — Checkpoint G remediation
+
+- RD-G01 to RD-G10 recorded (78 review decisions). OD-022, OD-023, OD-024 resolved; VF-09, VF-11 to VF-18 resolved; OD-025 remains open, conditionally addressed by RD-G04 (mechanism designed, disabled).
+- New requirement FR-FUL-019 (pickup collection period and uncollected pickup cancellation); 14 requirements reconciled; requirements 507 → 508.
+- New business rules BR-B016 to BR-B018, BR-D026 to BR-D029, BR-E013 (79 rules); invariants INV-041 to INV-048 (48); acceptance criteria 153 → 162; scenarios 84 → 92; open issues OI-049 to OI-051 (51; 36 open).
+- State machines SM-02, SM-04, SM-05, SM-06, SM-08 and the compatibility matrix updated; workflows WF-02, WF-07, WF-08, WF-09, WF-13, WF-15; 17 screen specifications, screen inventory, journeys, bot experience and design traceability reconciled.
+- OD-025 candidate wording discrepancy (two candidates in Requirements Validation and SM-08, three in FR-RET-021) recorded as OI-049.
+
+### Phases B–E — technical design
+
+- `docs/04-technical-design/` (TD-001 to TD-030): system architecture, technology stack (versions verified 2026-12-17 where stated), 30 ADRs and the unresolved decision register (TOD-01 to TOD-20), domain model, 16-module architecture, backend and frontend architecture, database architecture with RLS evaluation, ERDs, schema specification (72 tables), data dictionary, data integrity and concurrency, API standard and catalog (195 operations), authentication, authorization matrix, security architecture, STRIDE threat model, Telegram integration with OI-029 verification record, payment, events, files, test-order architecture (OI-048), infrastructure, observability, backup and recovery, testing strategy, technical traceability (508 requirements), validation.
+- `docs/04-technical-design/contracts/telecart-api-v1.openapi.yaml`: OpenAPI 3.1 contract generated from the operation catalog; structurally validated by script; YAML parsed by Prettier.
+- `docs/05-implementation-planning/` (IMP-001 to IMP-006): roadmap IM0–IM10 (renamed from M0–M10 to avoid the MVP Roadmap milestone namespace), development standards, repository structure, environment configuration, CI/CD design, release and migration strategy.
+
+### Not changed
+
+- 111 original decisions, 68 earlier review decisions, 12 KPI targets and KPI-P01.
+- No application code, executable migration, workflow, infrastructure, provider account, Telegram bot or deployment was created. No test, load test, restore or audit was executed.
 
 ## [1.3.0] — 2026-12-17 — Audit remediation, Checkpoint F and product design
 

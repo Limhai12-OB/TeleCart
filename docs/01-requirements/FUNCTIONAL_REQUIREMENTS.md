@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
@@ -163,11 +163,11 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B1, RD-B03 | BREQ-001, BREQ-028 | — | NFR-SEC-005 |
+| P0 | Derived | Store owner | B1, RD-B03, RD-G08 | BREQ-001, BREQ-028 | BR-B017 | NFR-SEC-005 |
 
 - **Requirement:** The system SHALL expire seller sessions after 30 minutes of inactivity and remembered logins after at most 30 days, and SHALL provide current-session logout.
 - **Preconditions:** The seller has signed in.
-- **Expected behavior:** Remembered login SHALL NOT bypass the idle lock or the re-authentication required for sensitive operations (FR-AUTH-017). Logout invalidates the session on the server.
+- **Expected behavior:** Remembered login SHALL NOT bypass the idle lock or the re-authentication required for sensitive operations (FR-AUTH-017). After 30 minutes of inactivity the session is locked even within the remembered period, and unlocking requires the password to be re-entered (RD-G08); a remembered-device credential only identifies the device and never unlocks a session by itself. Logout invalidates the session on the server.
 - **Validation rules:** Expired or revoked sessions SHALL NOT authorize any request.
 - **Exception behavior:** Session expiry during an unsaved edit returns the seller to login; unsaved changes may be lost and the seller is warned.
 - **Authorization:** Sessions authorize only the owning seller.
@@ -205,11 +205,11 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | B13, B14, B3, RD-B06 | BREQ-027 | BR-B008 | — |
+| P0 | Derived | Platform administrator | B13, B14, B3, RD-B06, RD-G06 | BREQ-027 | BR-B008 | — |
 
 - **Requirement:** The system SHALL allow a platform administrator to place a seller account under restriction or security lockdown, and to reinstate it, each with a recorded reason.
 - **Preconditions:** An administrator decides to suspend a seller account.
-- **Expected behavior:** Restriction (ordinary suspension or verification loss): new orders, new publication and payment configuration changes are blocked; the seller keeps restricted access to resolve existing orders, cancellations, returns and refunds. Security lockdown (suspected compromise, fraud or serious incident): all sessions are revoked, sign-in is refused and the account is resolved only by an administrator (FR-ADMIN-019).
+- **Expected behavior:** Restriction (ordinary suspension or verification loss): new orders, new publication and payment configuration changes are blocked; the seller keeps restricted access to resolve existing orders, cancellations, returns and refunds; a restricted seller may reject pending orders but cannot accept them (RD-G06). Security lockdown (suspected compromise, fraud or serious incident): all sessions are revoked, sign-in is refused and the account is resolved only by an administrator (FR-ADMIN-019).
 - **Validation rules:** A reason SHALL be required.
 - **Exception behavior:** Domain default.
 - **Authorization:** Platform administrator only; audited.
@@ -303,11 +303,11 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | RD-B03, RD-B04, RD-F05 | BREQ-028 | BR-B010 | OI-036 |
+| P0 | Derived | Store owner | RD-B03, RD-B04, RD-F05, RD-G10 | BREQ-028 | BR-B010 | OI-036 |
 
 - **Requirement:** The system SHALL require recent re-authentication before password changes, recovery email changes, payment account changes, store ownership changes and other high-risk security changes.
 - **Preconditions:** The seller attempts a sensitive operation.
-- **Expected behavior:** Approved list per RD-F05. Store closure is included as a proposed additional sensitive operation pending owner confirmation. The recent window is finalized in security architecture (OI-036); administrator MFA requirements are unchanged.
+- **Expected behavior:** Approved list per RD-F05. Store closure requires recent re-authentication, explicit confirmation and an audit event (RD-G10). The recent window is finalized in security architecture (OI-036); administrator MFA requirements are unchanged.
 - **Validation rules:** —
 - **Exception behavior:** Without recent re-authentication the operation is refused and re-authentication is requested.
 - **Authorization:** Domain default.
@@ -511,11 +511,11 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | E2.1, RD-E02 | BREQ-003, BREQ-029 | BR-B005, BR-E003 | — |
+| P0 | Derived | System | E2.1, RD-E02, RD-G07 | BREQ-003, BREQ-029 | BR-B005, BR-E003, BR-E013 | — |
 
 - **Requirement:** The system SHALL limit the number of stores a seller may own to a platform-configured value, default 3.
 - **Preconditions:** A seller attempts to create a store.
-- **Expected behavior:** Closed stores do not count toward the limit (proposed, pending product owner confirmation VF-12). The limit is read from configuration (FR-ADMIN-008); audited exceptions per FR-ADMIN-017; reducing the limit never closes or deletes stores.
+- **Expected behavior:** Closed stores do not count toward the limit (RD-G07). The count is authoritative on the server and serialized per seller so that concurrent creations cannot exceed the limit; any path that would return a store to a counted state rechecks the limit first. The limit is read from configuration (FR-ADMIN-008); audited exceptions per FR-ADMIN-017; reducing the limit never closes or deletes stores.
 - **Validation rules:** —
 - **Exception behavior:** At the limit, creation is refused with the limit shown.
 - **Authorization:** Domain default.
@@ -679,12 +679,12 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B13, RD-B07, RD-F06 | BREQ-005 | BR-B009 | FR-STORE-019 |
+| P0 | Derived | Store owner | B13, RD-B07, RD-F06, RD-G10 | BREQ-005 | BR-B009, BR-B018 | FR-STORE-019 |
 
 - **Requirement:** The system SHALL allow the owner to start closing a store, moving it to Closing, and SHALL move it to Closed only when no order, payment, return, dispute or refund obligation remains unresolved.
 - **Preconditions:** The store has no open orders (proposed precondition, OI-016).
 - **Expected behavior:** A Closing store accepts no new orders. The owner may cancel closure subject to eligibility (FR-STORE-021); Draft stores can be closed directly under controlled closure (FR-STORE-022). Historical records are kept according to the retention policy (OI-008). The slug of a closed store is never reassigned (FR-STORE-020).
-- **Validation rules:** Closure SHALL require explicit confirmation.
+- **Validation rules:** Closure SHALL require recent re-authentication, explicit confirmation and an audit event recording the initiating actor and outcome (RD-G10). Closure never physically deletes data.
 - **Exception behavior:** Closure is refused while orders are open (proposed).
 - **Authorization:** Domain default; audited.
 - **Acceptance conditions:** Given a store with an unresolved refund obligation, when final closure is requested, then the store stays Closing and the blocking obligations are listed.
@@ -895,11 +895,11 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | E2.2, RD-E02 | BREQ-006, BREQ-029 | BR-E003 | OD-005 |
+| P0 | Derived | System | E2.2, RD-E02, RD-G07 | BREQ-006, BREQ-029 | BR-E003 | OD-005 |
 
 - **Requirement:** The system SHALL limit products per store to a platform-configured value, default 500.
 - **Preconditions:** Product creation.
-- **Expected behavior:** Default 500 products per store, configurable. Archived products do not count toward the limit (proposed, pending product owner confirmation VF-12). Reducing the limit never deletes products.
+- **Expected behavior:** Default 500 products per store, configurable. Archived products do not count toward the limit (RD-G07). The count is serialized per store; any path that would reactivate a product rechecks the limit first. Reducing the limit never deletes products.
 - **Validation rules:** —
 - **Exception behavior:** Creation beyond the limit is refused with the limit shown.
 - **Authorization:** Domain default.
@@ -2247,13 +2247,13 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D1.4 | BREQ-015 | — | — |
+| P0 | Derived | Store owner | D1.4, RD-G06 | BREQ-015 | BR-B016 | — |
 
 - **Requirement:** The system SHALL let the store owner accept a pending order from the dashboard or the bot.
 - **Preconditions:** Order status Pending confirmation, before the deadline.
 - **Expected behavior:** Status becomes Confirmed; for online payment, payment instructions and deadline are issued (FR-PAY-006); for cash, fulfillment can start.
 - **Validation rules:** —
-- **Exception behavior:** Acceptance after cancellation or expiry is refused.
+- **Exception behavior:** Acceptance after cancellation or expiry is refused. Acceptance by a Restricted seller or a seller in security lockdown is refused; a Restricted seller may still reject (RD-G06).
 - **Authorization:** Domain default.
 - **Acceptance conditions:** Given a pending order, when accepted, then status is Confirmed and the customer sees the change.
 
@@ -2831,7 +2831,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 - **Requirement:** The system SHALL, when the reconciliation window ends, expire the order and release reservations if no payment evidence was submitted, and SHALL escalate the case for controlled resolution, keeping reservations on hold, if payment evidence remains unresolved.
 - **Preconditions:** The 24-hour reconciliation window ends.
-- **Expected behavior:** Escalated cases appear in a seller queue and administrator monitoring; evidence is never discarded.
+- **Expected behavior:** Escalated cases appear in a seller queue and administrator monitoring; evidence is never discarded. Unresolved mismatch reconciliation cases are escalated in the same way and are never expired by the system (RD-G09).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -2869,11 +2869,11 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D2.6, D2.8, RD-A02, RD-F01 | BREQ-018 | BR-D009 | — |
+| P0 | Derived | Store owner | D2.6, D2.8, RD-A02, RD-F01, RD-G09 | BREQ-018 | BR-D009, BR-D029 | — |
 
 - **Requirement:** The system SHALL let the owner record that a payment was received with an incorrect amount, incorrect currency or to an incorrect recipient, SHALL hold the order for manual reconciliation, and SHALL NOT accept the mismatched payment automatically.
 - **Preconditions:** Payment evidence is reviewed.
-- **Expected behavior:** Payment status becomes Mismatch reconciliation (SM-05). Original evidence and the payment instruction snapshot are preserved and every reconciliation decision is recorded. Resolution: a verified balance payment (then Verified) or cancellation with a refund obligation for the amount actually received by the seller. Incorrect recipient: TeleCart records that the store account did not receive the money and does not act on funds it does not control. No exchange-rate, tolerance or automatic refund rule applies.
+- **Expected behavior:** Payment status becomes Mismatch reconciliation (SM-05). Original evidence and the payment instruction snapshot are preserved and every reconciliation decision is recorded. Resolution: a verified balance payment (then Verified) or cancellation with a refund obligation for the amount actually received by the seller. Incorrect recipient: TeleCart records that the store account did not receive the money and does not act on funds it does not control. No exchange-rate, tolerance or automatic refund rule applies. The ordinary payment deadline does not expire a payment in Mismatch reconciliation; the approved 24-hour reconciliation window applies from the payment deadline, after which the case is escalated to the seller and administrators with reservations held (RD-G09). Reservations are never released automatically while received funds are unresolved.
 - **Validation rules:** Verification and fulfillment SHALL be refused while the mismatch is unresolved.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -2987,11 +2987,11 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D3.4, D2.2, RD-A02 | BREQ-020 | BR-D007, BR-C016 | — |
+| P0 | Derived | Store owner | D3.4, D2.2, RD-A02, RD-G02 | BREQ-020 | BR-D007, BR-C016, BR-D027 | — |
 
 - **Requirement:** The system SHALL allow the owner to mark a delivery order Dispatched only if its payment is Verified or its method is cash on delivery, and SHALL then deduct stock (FR-INV-008).
 - **Preconditions:** Delivery order Confirmed or Preparing.
-- **Expected behavior:** Repeated dispatch actions have no further effect.
+- **Expected behavior:** Repeated dispatch actions have no further effect. Dispatch is refused while a cancellation request is Submitted; the seller must decide the request first. The rule is enforced on the server and serialized with cancellation decisions (RD-G02).
 - **Validation rules:** —
 - **Exception behavior:** Dispatch of an unverified online-payment order is refused with the reason.
 - **Authorization:** Domain default.
@@ -3001,11 +3001,11 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D3.4 | BREQ-020 | — | — |
+| P0 | Derived | Store owner | D3.4, RD-G01 | BREQ-020 | — | — |
 
 - **Requirement:** The system SHALL let the owner mark a pickup order Ready for pickup, regardless of payment status, and SHALL inform the customer.
 - **Preconditions:** Pickup order Confirmed or Preparing.
-- **Expected behavior:** For online-payment orders the customer is reminded that payment must be verified before handover.
+- **Expected behavior:** For online-payment orders the customer is reminded that payment must be verified before handover. The time the order became ready and, where the store has a collection period, the order's collection deadline are recorded and shown to the customer (FR-FUL-019).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -3151,6 +3151,20 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 - **Authorization:** Domain default.
 - **Acceptance conditions:** Given a returned undelivered order with verified payment, when goods are recorded returned, then the order is Cancelled, a refund obligation exists and stock is unchanged until inspection.
 
+#### FR-FUL-019 — Pickup collection period and uncollected pickup cancellation
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | D3.5, D3.7, RD-G01 | BREQ-020 | BR-D026 | FR-FUL-008, FR-RET-005, FR-INV-006, OI-050 |
+
+- **Requirement:** The system SHALL let the owner configure and disclose a pickup collection period, and SHALL let the owner cancel a Ready-for-pickup order that was not collected by its collection deadline, with customer notification, reservation release and a refund obligation if payment was received.
+- **Preconditions:** Pickup order Ready for pickup; the order's collection deadline has passed; the order is not Collected.
+- **Expected behavior:** The collection deadline of each order is fixed when the order becomes Ready for pickup using the period in force at that time; later setting changes do not alter existing deadlines. Cancellation is a seller action — the system does not cancel automatically. Reservations are released exactly once; a received payment creates a refund obligation; repeated requests have no further effect.
+- **Validation rules:** No platform minimum or maximum period is defined (OI-050). A reason is recorded.
+- **Exception behavior:** Cancellation before the deadline, after collection or for a store without a disclosed period is refused with the reason.
+- **Authorization:** Owner of the order's store; a Restricted seller may perform it as resolution of an existing obligation; audited.
+- **Acceptance conditions:** Given a Ready-for-pickup order whose deadline has passed, when the owner cancels it, then the order is Cancelled, reserved stock is released once, the customer is notified and a refund obligation exists if payment was Verified; given the store period is changed afterwards, then other orders keep their recorded deadlines.
+
 ### 3.13 Cancellation, returns, refunds and complaints (FR-RET)
 
 Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is P0; dedicated management screens are P1. **Refunds are made by the seller directly; TeleCart records them and never transfers funds.**
@@ -3273,11 +3287,11 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D4.4 | BREQ-022, BREQ-031 | — | OI-021 |
+| P0 | Derived | Store owner | D4.4, RD-G03 | BREQ-022, BREQ-031 | BR-D028 | OI-021 |
 
 - **Requirement:** The system SHALL let the owner define a return policy (window in days, conditions text) and SHALL display it in the storefront and at checkout.
 - **Preconditions:** The seller owns the store.
-- **Expected behavior:** The policy cannot set conditions below platform minimums (OI-021).
+- **Expected behavior:** The policy cannot set conditions below platform minimums (OI-021). The policy states how delivery fees are treated in refunds (RD-G03). Policies are versioned; the version in force when the order is placed is snapshotted with the order and governs its refunds, subject to applicable legal requirements.
 - **Validation rules:** Window ≥ 0 days.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
@@ -3333,7 +3347,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 - **Requirement:** The system SHALL refuse a refund record that would make total refunds for an order exceed the verified or cash-collected amount for that order.
 - **Preconditions:** Refund recording.
-- **Expected behavior:** —
+- **Expected behavior:** Refunds may be broken down into merchandise and delivery fee where the order's policy snapshot permits; the delivery-fee part never exceeds the fee charged and the total never exceeds the received amount (RD-G03).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
@@ -3441,10 +3455,10 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Conditional | System | D4.2, RD-F07 | BREQ-021 | — | OD-025 |
+| P0 | Conditional | System | D4.2, RD-F07, RD-G04 | BREQ-021 | — | OD-025 |
 
 - **Requirement:** The system SHALL withdraw a submitted cancellation request only when an approved invalidation condition occurs, recording the reason, creating an audit event, notifying the customer and preserving the request history.
-- **Preconditions:** A cancellation request is Submitted.
+- **Preconditions:** A cancellation request is Submitted. Automatic withdrawal stays disabled until the owner approves the conditions (RD-G04); until then the seller declines such a request with a reason.
 - **Expected behavior:** Candidate invalidation conditions (require owner confirmation, OD-025): (1) the order is Expired after reconciliation; (2) the order is Cancelled through another approved path (for example missing stock or returned undelivered goods); (3) the store's final closure process cancels the order under an approved rule.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
@@ -4892,3 +4906,4 @@ CSV and Excel operations for authorized store owners (P1).
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
 | 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |
+| 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G (RD-G01 to RD-G10): FR-FUL-019 added; FR-AUTH-007, FR-AUTH-010, FR-AUTH-017, FR-STORE-002, FR-STORE-014, FR-CAT-007, FR-ORDER-005, FR-FUL-007, FR-FUL-008, FR-RET-009, FR-RET-013, FR-RET-021, FR-PAY-027 and FR-PAY-030 reconciled; 336 functional requirements. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-15 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Let owners export their own store's business data safely. |
@@ -59,7 +59,7 @@ flowchart TD
 ## 4. Alternative flows
 
 - A1 — Customer directory export only after the privacy and legal review (FR-DATA-010, OI-042).
-- A2 — Test orders are excluded from commercial exports or clearly labelled (RD-F04; mechanism OI-048).
+- A2 — Test orders are excluded from commercial exports or clearly labelled (RD-F04; mechanism proposed in TEST_ORDER_ARCHITECTURE, OI-048).
 
 ## 5. Exception flows
 
@@ -71,3 +71,4 @@ flowchart TD
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial workflow. |
+| 1.1.0 | 2026-12-17 | TASK-005 | OI-048 reference updated. |

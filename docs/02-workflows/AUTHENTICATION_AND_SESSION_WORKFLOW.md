@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-13 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Authenticate sellers, customers and administrators and manage sessions, recovery, password changes, re-authentication and Telegram linking. |
@@ -54,7 +54,7 @@ flowchart TD
 ## 3. Main flow
 
 1. Seller signs in with username and password only; failed attempts are throttled (FR-AUTH-003, FR-AUTH-018).
-2. Seller session locks after 30 minutes idle; remembered login lasts at most 30 days and never bypasses the idle lock or re-authentication (FR-AUTH-007, VF-16).
+2. Seller session locks after 30 minutes idle; remembered login lasts at most 30 days and never bypasses the idle lock or re-authentication; unlocking an idle-locked session requires the password (FR-AUTH-007, RD-G08). Store closure is a sensitive operation (RD-G10).
 3. Customer actions that need identity validate Telegram data server-side (signature, freshness, replay) and open a TeleCart Mini App session of at most 24 hours (FR-AUTH-005, FR-AUTH-006).
 4. Administrator signs in with credentials and mandatory MFA; accounts are provisioned in a controlled way (FR-ADMIN-013).
 5. Sensitive seller operations (password, recovery email, payment account, store ownership and other high-risk security changes) require recent re-authentication (FR-AUTH-017, RD-F05); sensitive administrator actions require recent MFA (FR-ADMIN-015).
@@ -79,3 +79,4 @@ flowchart TD
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial workflow. |
+| 1.1.0 | 2026-12-17 | TASK-005 | RD-G08 and RD-G10. |

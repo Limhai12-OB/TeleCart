@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-010 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify the screens of the Administration dashboard using the PROMPT-004 §20 screen standard. |
@@ -439,7 +439,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-GOV-005, FR-ORDER-019 |
 | 23 | Workflows | WF-11 |
 | 24 | Acceptance criteria | PAC-GOV-005, PAC-GOV-006 |
-| 25 | Unresolved dependencies | OI-048 |
+| 25 | Unresolved dependencies | — (mechanism proposed in TEST_ORDER_ARCHITECTURE, OI-048; pending review) |
 | Sensitive-action controls | Permission: Administrator. Data visibility: minimized; personal data only with a case reference where applicable. Audit: every action with administrator and reason. Confirmation: CMP-DIALOG for state changes; destructive actions use destructive confirmation. Reason capture: CMP-REASON where the action is audited. |
 
 ### SCR-ADM-015 — Audit log
@@ -499,7 +499,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-ADMIN-008, FR-ADMIN-009, FR-ADMIN-017, FR-PLAN-001 to FR-PLAN-006 |
 | 23 | Workflows | WF-11 |
 | 24 | Acceptance criteria | PAC-ADMIN-008, PAC-CAT-002, PAC-PLAN-001, PAC-PLAN-002 |
-| 25 | Unresolved dependencies | VF-12 |
+| 25 | Unresolved dependencies | — (VF-12 resolved by RD-G07) |
 | Sensitive-action controls | Permission: Administrator; recent MFA. Data visibility: minimized; personal data only with a case reference where applicable. Audit: every action with administrator and reason. Confirmation: CMP-DIALOG for state changes; destructive actions use destructive confirmation. Reason capture: CMP-REASON where the action is audited. |
 
 ### SCR-ADM-017 — Operational health
@@ -657,3 +657,4 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-ADM-014, SCR-ADM-016. |

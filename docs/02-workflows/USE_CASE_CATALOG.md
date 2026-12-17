@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-UC |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify use cases for all approved P0 and P1 capabilities. |
@@ -492,7 +492,7 @@
 | Primary actor | Store owner |
 | Supporting actors | — |
 | Trigger | Seller requests closure |
-| Preconditions | Not Closed; recent re-authentication |
+| Preconditions | Not Closed; recent re-authentication; recent re-authentication and explicit confirmation (RD-G10) |
 | Main success scenario | 1. Request: Closing<br>2. obligations listed<br>3. when none remain, confirm: Closed |
 | Alternative scenarios | Cancel closure subject to eligibility (OI-047); close a Draft store directly (RD-F06) |
 | Exception scenarios | Obligations open: final closure refused |
@@ -1047,7 +1047,7 @@
 | Preconditions | Pending confirmation; seller Active |
 | Main success scenario | 1. Accept in dashboard or bot<br>2. system sets payment requirement and snapshot |
 | Alternative scenarios | — |
-| Exception scenarios | Restricted seller: refused (VF-11); after deadline: refused |
+| Exception scenarios | Restricted seller: accept refused, reject allowed (RD-G06); security lockdown: both refused; after deadline: refused |
 | Success postconditions | Confirmed |
 | Failure postconditions | Unchanged |
 | Business rules | BR-D015 |
@@ -1311,7 +1311,7 @@
 | Preconditions | Confirmed; payment Verified or cash on delivery |
 | Main success scenario | 1. Mark Preparing<br>2. mark Dispatched<br>3. reservations consumed<br>4. stock deducted |
 | Alternative scenarios | Out for delivery |
-| Exception scenarios | Online unpaid: refused; repeat dispatch: no effect |
+| Exception scenarios | Online unpaid: refused; repeat dispatch: no effect; cancellation request Submitted: refused with CANCELLATION_REQUEST_PENDING (RD-G02) |
 | Success postconditions | Dispatched |
 | Failure postconditions | Unchanged |
 | Business rules | BR-C016, BR-D007 |
@@ -1382,7 +1382,7 @@
 | Trigger | Customer arrives |
 | Preconditions | Ready for pickup |
 | Main success scenario | 1. Check payment Verified or collect cash<br>2. mark Collected<br>3. stock deducted |
-| Alternative scenarios | — |
+| Alternative scenarios | Collection deadline passed and not collected: seller cancels with reason; reservations released; refund obligation if paid; customer notified (FR-FUL-019, RD-G01) |
 | Exception scenarios | Online unpaid: refused |
 | Success postconditions | Collected |
 | Failure postconditions | Unchanged |
@@ -2026,3 +2026,4 @@
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial use case catalog. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: UC-ORD-001, UC-FUL-001, UC-FUL-004, UC-STORE-005. |

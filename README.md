@@ -6,7 +6,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Development status | **Pre-implementation.** No application code exists yet. |
@@ -99,10 +99,10 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 |---|---|
 | Business decision planning (Checkpoints A–E) | Confirmed — 111 decisions |
 | Phase 0 documentation | Revision 1.0.1 (audit findings remediated) — Draft, Pending Product Owner Review |
-| Review decisions (requirements review) | Approved — 68 decisions (RD-A01 to RD-F08) |
+| Review decisions (requirements review) | Approved — 78 decisions (RD-A01 to RD-G10; RD-G04 conditional) |
 | Product design and UI/UX | Draft 1.0.0 — 20 documents, pending product owner design review |
-| Business and system requirements (Phase 1) | Baseline 1.1.0 with SRS, workflows, state machines, use cases and acceptance criteria — Draft, Pending Product Owner Review |
-| Architecture | Not started. Technology candidates are preliminary only. |
+| Business and system requirements (Phase 1) | Baseline 1.3.0 (508 requirements) with SRS, workflows, state machines, use cases and acceptance criteria — Draft, Pending Product Owner Review |
+| Technical architecture and implementation planning | Draft 1.0.0 — 30 technical design documents, OpenAPI 3.1 contract and 6 implementation planning documents; pending technical and product owner review |
 | Application implementation | **Not started** |
 
 ## 9. High-level roadmap
@@ -112,7 +112,8 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 | Phase 0 | Product discovery and business documentation *(drafted; pending approval)* |
 | Phase 1 | Business and system requirements, SRS and workflows *(drafted; pending approval)* |
 | Product design | UX, information architecture, design system *(drafted; pending approval)* |
-| Next | Technical architecture (PROMPT-005, not started) |
+| Technical design | Architecture, database, API contracts, security, infrastructure and roadmap *(drafted in PROMPT-005; pending review)* |
+| Next | Project foundation (PROMPT-006), only after review and approval |
 | Later phases | Architecture, implementation, testing, deployment |
 | P0 — Core pilot | Core commerce flow for a private pilot of 10 sellers, plus the commercial safety gate |
 | P1 — Complete MVP | Remaining confirmed MVP capabilities for the commercial release |
@@ -145,10 +146,11 @@ Start with the [Documentation Index](docs/DOCUMENTATION_INDEX.md).
 | [Requirements Traceability Matrix](docs/01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Decision-to-requirement traceability and coverage |
 | [Requirements Validation](docs/01-requirements/REQUIREMENTS_VALIDATION.md) | Validation results and open decision register |
 | [Software Requirements Specification](docs/01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md) | Consolidated SRS referencing canonical requirement IDs |
-| [Requirements Decision Register](docs/01-requirements/REQUIREMENTS_DECISION_REGISTER.md) | The 60 approved review decisions |
+| [Requirements Decision Register](docs/01-requirements/REQUIREMENTS_DECISION_REGISTER.md) | The 78 review decisions (Checkpoints A–G) |
 | [Release Readiness Criteria](docs/01-requirements/RELEASE_READINESS_CRITERIA.md) | Gates 1 to 4 |
 | [Workflow Index](docs/02-workflows/WORKFLOW_INDEX.md) | Business workflows, state machines, use cases, acceptance criteria, scenarios |
 | [Product Design Index](docs/03-product-design/PRODUCT_DESIGN_INDEX.md) | Personas, journeys, information architecture, screens, design system, components, wireframes |
+| [Technical Design Index](docs/04-technical-design/TECHNICAL_DESIGN_INDEX.md) | Architecture, ADRs, database, API contracts, security, infrastructure, testing, implementation roadmap |
 
 ## 11. Proprietary notice
 
@@ -165,3 +167,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 | 1.1.0 | 2026-12-17 | TASK-002 | Phase 1 requirements baseline added to status and document list. |
 | 1.2.0 | 2026-12-17 | TASK-003 | Status, roadmap and document list updated for the requirements finalization package. |
 | 1.3.0 | 2026-12-17 | TASK-004 | Status and document list updated for audit remediation and product design. |
+| 1.4.0 | 2026-12-17 | TASK-005 | Status, roadmap and document list updated for Checkpoint G and the technical design package. |

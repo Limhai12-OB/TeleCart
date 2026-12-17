@@ -3,13 +3,13 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define canonical business state machines and their valid combinations. |
 | Scope | SM-01 to SM-11; cross-state compatibility. |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [Business Invariants](BUSINESS_INVARIANTS.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
-| Source references | RD-A01 to RD-A10, RD-B06, RD-B07, RD-D07 |
+| Source references | RD-A01 to RD-A10, RD-B06, RD-B07, RD-D07, RD-F01 to RD-F08, RD-G01 to RD-G10 |
 
 ---
 
@@ -165,10 +165,10 @@ stateDiagram-v2
 | Closing | Suspended | Suspend | AD | Reason | As above |
 | Suspended | Published | Reinstate | AD | Reason; seller Approved and Active | Owner notified; audit |
 | Suspended | Paused | Restore to Paused (RD-F06) | AD | Authorized administrator; reason; MFA re-authentication | Store readable but not accepting orders; owner notified; audit |
-| Draft | Closing | Controlled Draft closure (RD-F06) | SO | Store is Draft; recent re-authentication (proposed, FR-AUTH-017) | No order obligations can exist; proceeds to Closed; audit |
-| Published | Closing | Close request | SO | Recent re-authentication | No new orders; obligations listed; audit |
-| Paused | Closing | Close request | SO | Recent re-authentication | As above |
-| Closing | Closed | Final closure | SO | No unresolved orders, payments, returns, disputes or refund obligations | Slug retired permanently; audit |
+| Draft | Closing | Controlled Draft closure (RD-F06) | SO | Store is Draft; recent re-authentication and explicit confirmation (RD-G10) | No order obligations can exist; proceeds to Closed; audit |
+| Published | Closing | Close request | SO | Recent re-authentication; explicit confirmation (RD-G10) | No new orders; obligations listed; audit with actor and outcome |
+| Paused | Closing | Close request | SO | Recent re-authentication; explicit confirmation (RD-G10) | As above |
+| Closing | Closed | Final closure | SO | No unresolved orders, payments, returns, disputes or refund obligations; recent re-authentication and explicit confirmation (RD-G10) | Slug retired permanently; audit |
 | Closing | Published | Cancel closure (RD-F06) | SO | Closure-cancellation eligibility policy (OI-047, unresolved); at minimum seller Approved and Active and publication requirements met | Audit; storefront available again |
 
 | Aspect | Specification |
@@ -260,6 +260,7 @@ stateDiagram-v2
     S_Confirmed --> S_Cancelled: Approved cancellation request
     S_Confirmed --> S_Cancelled: Missing stock
     S_Confirmed --> S_Cancelled: Undelivered goods returned
+    S_Confirmed --> S_Cancelled: Uncollected pickup cancelled (RD-G01)
     S_Confirmed --> S_Expired: Reconciliation ended without payment
     S_Confirmed --> S_Completed: Completion
 ```
@@ -267,13 +268,14 @@ stateDiagram-v2
 | From | To | Event | Actor | Guards and preconditions | Side effects (inventory, payment, notifications, audit) |
 |---|---|---|---|---|---|
 | [*] | Pending confirmation | Checkout submitted | CU | Store Published; prices and stock revalidated; idempotency key unused | Reservations Active; seller notified; audit |
-| Pending confirmation | Confirmed | Accept | SO | Seller account Active (a Restricted seller may reject but not accept — interpretation of RD-B06, VF-11); store not Suspended | Online: payment → Awaiting payment, instruction snapshot captured; cash: payment → Cash due; customer notified |
-| Pending confirmation | Rejected | Reject | SO | Reason | Reservations Released; customer notified |
+| Pending confirmation | Confirmed | Accept | SO | Seller account Active (a Restricted seller may reject but not accept — RD-G06; security lockdown refuses both); store not Suspended | Online: payment → Awaiting payment, instruction snapshot captured; cash: payment → Cash due; customer notified |
+| Pending confirmation | Rejected | Reject | SO | Reason; seller Active or Restricted (RD-G06), not in security lockdown | Reservations Released; customer notified |
 | Pending confirmation | Expired | Confirmation deadline passed | SY | Deadline (default 24 h) passed | Reservations Released atomically; both parties notified where permitted |
 | Pending confirmation | Cancelled | Customer cancels | CU | — | Reservations Released; seller notified |
 | Confirmed | Cancelled | Approved cancellation request | SO | Fulfillment not Dispatched or Collected | Reservations Released; refund obligation if payment Verified |
 | Confirmed | Cancelled | Missing stock | SO | Fulfillment not Dispatched or Collected; reason | Reservations Released; inventory correction; refund obligation if Verified |
 | Confirmed | Cancelled | Undelivered goods returned | SO | Fulfillment Returned to seller | Refund obligation if Verified; goods await inspection |
+| Confirmed | Cancelled | Uncollected pickup cancelled (RD-G01) | SO | Fulfillment Ready for pickup; the order's recorded collection deadline has passed; not Collected; reason recorded | Fulfillment → Cancelled; reservations Released once; refund obligation if payment received; customer notified; audit |
 | Confirmed | Expired | Reconciliation ended without payment | SO / SY | Payment confirmed not received, or window ended with no evidence | Reservations Released; customer notified |
 | Confirmed | Completed | Completion | SY | Fulfillment Delivered/Collected and payment Verified/Cash collected | Customer notified; KPI event |
 
@@ -335,6 +337,8 @@ stateDiagram-v2
     S_Pending_verification --> S_Verified: Receipt confirmed
     S_Pending_verification --> S_Verification_failed: No receipt or incorrect recipient
     S_Pending_verification --> S_Mismatch_reconciliation: Amount or currency mismatch recorded (RD-F01)
+    S_Reconciliation_required --> S_Mismatch_reconciliation: Mismatch recorded during reconciliation (RD-G09)
+    S_Reconciliation_escalated --> S_Mismatch_reconciliation: Mismatch recorded after escalation (RD-G09)
     S_Mismatch_reconciliation --> S_Verified: Verified balance payment (RD-F01)
     S_Mismatch_reconciliation --> S_Refund_pending: Order cancelled with refund of amount received (RD-F01)
     S_Verification_failed --> S_Pending_verification: New evidence submitted
@@ -367,6 +371,9 @@ stateDiagram-v2
 | Pending verification | Mismatch reconciliation | Amount or currency mismatch recorded (RD-F01) | SO | Money received in the store account but not matching | Order held; customer notified; decision recorded |
 | Mismatch reconciliation | Verified | Verified balance payment (RD-F01) | SO | Balance received and verified; full amount in order currency | Fulfillment unblocked; audit |
 | Mismatch reconciliation | Refund pending | Order cancelled with refund of amount received (RD-F01) | SO | Reason recorded | Order → Cancelled; reservations Released; refund obligation |
+| Reconciliation required | Mismatch reconciliation | Mismatch recorded during reconciliation (RD-G09) | SO | Evidence reviewed; money received but amount, currency or recipient does not match | Reservations stay on hold; window unchanged; customer notified |
+| Reconciliation escalated | Mismatch reconciliation | Mismatch recorded after escalation (RD-G09) | SO | As above | Escalation flag kept; reservations stay on hold |
+| Mismatch reconciliation | Mismatch reconciliation (escalated) | Reconciliation window ended (RD-G09) | SY | Window (payment deadline + 24 h) ended without resolution | No expiry; escalation flag set; seller and administrator alerted; reservations stay on hold |
 | Verification failed | Pending verification | New evidence submitted | CU | Order not ended | Seller notified |
 | Awaiting payment | Reconciliation required | Payment deadline passed | SY | Not Verified | Reservations → Reconciliation hold; fulfillment blocked; both notified |
 | Pending verification | Reconciliation required | Payment deadline passed | SY | Not Verified | As above |
@@ -387,7 +394,7 @@ stateDiagram-v2
 | Aspect | Specification |
 |---|---|
 | Forbidden transitions | Pending verification → Verified by the system or by evidence alone; any state → Verified for an ended order; refunds exceeding the received amount; Expired → Awaiting payment (no reactivation); any partial-payment state. |
-| Timeout behavior | Payment deadline (default 30 min after confirmation); reconciliation window 24 h after the deadline. A payment in Mismatch reconciliation is resolved manually and is not expired by the deadline (proposed detail pending owner confirmation, VF-17). |
+| Timeout behavior | Payment deadline (default 30 min after confirmation); reconciliation window 24 h after the deadline. A payment in Mismatch reconciliation is never expired by the ordinary payment deadline or by a scheduled job; the approved 24-hour reconciliation window applies from the payment deadline, after which the case is escalated with reservations held and resolved by a recorded decision (RD-G09; resolution authority for neglected cases OI-051). Reservations move to Reconciliation hold at the payment deadline. |
 | Idempotency | Verification and refund recording are idempotent per order and per reference; a transaction reference used on another order is flagged (FR-PAY-013). |
 | Failure recovery | After any restore, orders in Awaiting payment, Pending verification and reconciliation states are reconciled before processing resumes (NFR-BDR-006). |
 | Requirements | FR-PAY-006 to FR-PAY-018, FR-PAY-027 to FR-PAY-030 |
@@ -445,7 +452,7 @@ stateDiagram-v2
 |---|---|---|---|---|---|
 | [*] | Not started | Order submitted | SY | — | — |
 | Not started | Preparing | Start preparing | SO | Order Confirmed | Customer notified |
-| Preparing | Dispatched | Dispatch | SO | Delivery method; payment Verified or method is cash on delivery; no cancellation request Submitted (OD-023 proposed) | Reservations Consumed; on-hand deducted once; customer notified |
+| Preparing | Dispatched | Dispatch | SO | Delivery method; payment Verified or method is cash on delivery; no cancellation request Submitted (RD-G02, enforced on the server under the order lock) | Reservations Consumed; on-hand deducted once; customer notified |
 | Dispatched | Out for delivery | Out for delivery | SO | — | Customer notified |
 | Dispatched | Delivered | Delivered | SO | — | Cash order: completion waits for Cash collected |
 | Out for delivery | Delivered | Delivered | SO | — | As above |
@@ -453,16 +460,16 @@ stateDiagram-v2
 | Out for delivery | Delivery failed | Failed delivery or refusal | SO | Reason | Customer notified |
 | Delivery failed | Out for delivery | Redelivery attempt (RD-F03) | SO | Customer agreement recorded; attempt recorded | No stock movement (already deducted); no second cash collection; customer notified |
 | Delivery failed | Returned to seller | Goods returned | SO | — | Order → Cancelled; refund obligation if Verified; inspection pending |
-| Preparing | Ready for pickup | Ready for pickup | SO | Pickup method | Customer notified with pickup details |
+| Preparing | Ready for pickup | Ready for pickup | SO | Pickup method | Ready time and collection deadline (store period in force at that time) recorded; customer notified with pickup details and deadline (RD-G01) |
 | Ready for pickup | Collected | Collection | SO | Payment Verified, or cash collected at handover | Reservations Consumed; on-hand deducted once |
 | Not started | Cancelled | Order ended | SY | Order Rejected, Expired or Cancelled | — |
 | Preparing | Cancelled | Order ended | SY | Order Cancelled or Expired | — |
-| Ready for pickup | Cancelled | Order ended | SY | Order Cancelled or Expired (pickup no-show handling pending OD-022) | — |
+| Ready for pickup | Cancelled | Order ended | SY | Order Cancelled or Expired, including seller cancellation of an uncollected order after its recorded collection deadline (RD-G01) | Reservations released once |
 
 | Aspect | Specification |
 |---|---|
 | Forbidden transitions | Dispatched or Collected for an online order whose payment is not Verified; Delivered → Delivery failed; Collected → any state; Cancelled after Dispatched (use Delivery failed / Returned to seller); stock restoration from Returned to seller without inspection. |
-| Timeout behavior | None defined. Pickup no-show handling is open decision OD-022. |
+| Timeout behavior | Collection deadline recorded when the order becomes Ready for pickup, if the store discloses a collection period; later setting changes do not alter it. No automatic action at the deadline: the seller may then cancel (RD-G01). |
 | Idempotency | Repeated dispatch or collection actions do not deduct stock again. |
 | Failure recovery | Dispatch/collection and stock deduction are one atomic transaction. |
 | Requirements | FR-FUL-006 to FR-FUL-013, FR-FUL-016 to FR-FUL-018, FR-INV-008 |
@@ -547,12 +554,12 @@ stateDiagram-v2
 | Submitted | Approved | Approve | SO | — | — |
 | Approved | Executed | Execute | SY | Same transaction as approval | Order → Cancelled; reservations Released; refund obligation if Verified; customer notified |
 | Submitted | Declined | Decline | SO | Reason | Customer notified |
-| Submitted | Withdrawn by system | Approved invalidation condition (RD-F07) | SY | Candidate conditions pending owner confirmation (OD-025): order Expired after reconciliation; order Cancelled through another approved path | Reason recorded; audit; customer notified; request history preserved |
+| Submitted | Withdrawn by system | Approved invalidation condition (RD-F07) | SY | **Disabled** until the owner approves the conditions (RD-G04, OD-025). Candidate conditions pending owner confirmation (OD-025): order Expired after reconciliation; order Cancelled through another approved path (FR-RET-021 lists a third candidate, OI-049) | Reason recorded; audit; customer notified; request history preserved |
 
 | Aspect | Specification |
 |---|---|
 | Forbidden transitions | Submitting after Dispatched or Collected; approving after handover; executing twice. |
-| Timeout behavior | None defined; requests stay visible to the seller. Dispatch while a request is Submitted is subject to OD-023 (proposed: refused). |
+| Timeout behavior | None defined; requests stay visible to the seller. Dispatch is refused while a request is Submitted (RD-G02). While system withdrawal is disabled, a Submitted request on an order ended by another path is declined by the seller with a reason. |
 | Idempotency | Approval and execution are one atomic step. |
 | Failure recovery | — |
 | Requirements | FR-RET-001 to FR-RET-006 |
@@ -747,6 +754,9 @@ stateDiagram-v2
 | Confirmed (after Expired) | Verified | Any | Any | — | — | **Invalid** | Expired order silently reactivated by late payment |
 | Confirmed | Reconciliation required | Dispatched | Consumed | — | — | **Invalid** | Fulfillment during reconciliation |
 | Confirmed | Mismatch reconciliation | Dispatched or Collected | Consumed | — | — | **Invalid** | Fulfillment with an unresolved payment mismatch (RD-F01) |
+| Expired | Expired | Cancelled | Released | — | — | **Invalid** if the payment was in Mismatch reconciliation | Mismatch expired by the ordinary deadline (RD-G09) |
+| Confirmed (cancellation request Submitted) | Verified or Cash due | Dispatched | Consumed | — | — | **Invalid** | Dispatch during a pending cancellation request (RD-G02) |
+| Cancelled | Any | Collected | Consumed | — | — | **Invalid** | Uncollected-pickup cancellation of a collected order (RD-G01) |
 | Any (test order) | Any | Any | Any | — | — | **Invalid** if counted in sales, KPIs or real inventory | Test orders are isolated (RD-F04) |
 | Cancelled | Verified | Cancelled | Released | — | — | **Invalid** | Paid cancellation without refund obligation |
 | Any | Refunded | Any | Any | Any | Completed > received | **Invalid** | Refund exceeding received amount |
@@ -776,3 +786,4 @@ Customers see simple labels derived from the internal states.
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial state machines. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: SM-02 closure guards (RD-G10); SM-04 restricted reject and uncollected pickup cancellation (RD-G06, RD-G01); SM-05 mismatch window and escalation (RD-G09); SM-06 dispatch guard and collection deadline (RD-G02, RD-G01); SM-08 withdrawal disabled (RD-G04); compatibility rows. |

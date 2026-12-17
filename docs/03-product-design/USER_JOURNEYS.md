@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-004 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Document user journeys for P0 and P1 features. |
@@ -239,7 +239,7 @@ By release: P0: 48, P1: 5. No feature was added to complete a journey.
 | Trigger | Changes mind |
 | Preconditions | Order before handover |
 | Main path | 1. Before confirmation: cancel<br>2. after confirmation: send request with reason<br>3. see decision |
-| Alternative paths | System withdrawal when the order ends for another reason (OD-025) |
+| Alternative paths | System withdrawal when the order ends for another reason — only under owner-approved conditions; disabled until then (OD-025, RD-G04) |
 | Error paths | After handover → directed to return or complaint |
 | Decision points | Confirmed? |
 | Screens | SCR-CUS-015, SCR-CUS-014 |
@@ -463,7 +463,7 @@ By release: P0: 48, P1: 5. No feature was added to complete a journey.
 | Preconditions | Order Pending confirmation |
 | Main path | 1. Open from bot or dashboard<br>2. review<br>3. accept or reject with reason |
 | Alternative paths | Accept from bot button |
-| Error paths | Deadline passes → expired; restricted seller cannot accept (VF-11) |
+| Error paths | Deadline passes → expired; restricted seller cannot accept but may reject (RD-G06) |
 | Decision points | Accept? |
 | Screens | SCR-SEL-040, SCR-SEL-027, SCR-SEL-028 |
 | Success condition | Order Confirmed or Rejected |
@@ -548,7 +548,7 @@ By release: P0: 48, P1: 5. No feature was added to complete a journey.
 | Preconditions | Pickup order Confirmed |
 | Main path | 1. Mark ready<br>2. customer arrives<br>3. check payment or collect cash<br>4. record collection |
 | Alternative paths | — |
-| Error paths | Online payment unresolved → refuse handover; no-show (OD-022) |
+| Error paths | Online payment unresolved → refuse handover; not collected by the recorded deadline → seller may cancel with notification, stock release and refund if paid (RD-G01) |
 | Decision points | Paid? |
 | Screens | SCR-SEL-032 |
 | Success condition | Order Completed |
@@ -937,3 +937,4 @@ By release: P0: 48, P1: 5. No feature was added to complete a journey.
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation of journey paths. |

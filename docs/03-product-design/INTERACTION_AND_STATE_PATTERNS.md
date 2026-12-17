@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-012 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define reusable interaction patterns and the presentation of canonical business states. |
@@ -27,7 +27,7 @@
 | PAT-07 | Success feedback | Toast for routine saves; persistent alert for outcomes that change state |
 | PAT-08 | Persistent alerts | CMP-ALERT for conditions that remain true (restriction, paused store, mismatch) |
 | PAT-09 | Confirmation dialogs | For state changes with consequences; state the consequence in the title |
-| PAT-10 | Destructive actions | Destructive style; consequence text; typed confirmation for irreversible store closure (proposed) |
+| PAT-10 | Destructive actions | Destructive style; consequence text; explicit confirmation plus recent re-authentication for store closure (RD-G10); typed confirmation remains a proposed presentation |
 | PAT-11 | Unsaved changes | Warn on navigation away; never on read-only pages |
 | PAT-12 | Pagination | Numbered in dashboards (≤ 100 per page); load more in the Mini App |
 | PAT-13 | Search, filters, sorting | Active filters shown as removable chips; result count announced |
@@ -110,3 +110,4 @@ Seller-account states (Not submitted, Pending review, Approved, Rejected, Revoke
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-005 | PAT-10 aligned with RD-G10. |

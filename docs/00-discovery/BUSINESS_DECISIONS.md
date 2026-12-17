@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-008 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Source | Product owner decisions confirmed at Checkpoints A–E (PROMPT-001, TASK-001) |
@@ -320,6 +320,7 @@ On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15 (
 | C1.3, C1.4, C2.7, C3.2, C3.4 | RD-C01, RD-C09, RD-C03, RD-C04, RD-C05, RD-E03 |
 | E1.x, E2.x, E3.x, E4.x | RD-E01 to RD-E14 |
 | D2.6, D2.8, D3.4, D4.2, D4.5, B13, B14, E4.7 | Checkpoint F: RD-F01 to RD-F08 (PROMPT-004, approved 2026-12-17) |
+| D3.5, D3.7, D3.4, D4.2, D4.4, D4.5, B1, B13, B14, D2.5, D2.6, D2.8, E2.1, E2.2, E5.1 | Checkpoint G: RD-G01 to RD-G10 (PROMPT-005, approved 2026-12-17; RD-G04 conditional) |
 
 ## 13. Revision history
 
@@ -329,3 +330,4 @@ On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15 (
 | 1.0.1 | 2026-12-17 | TASK-002 | OI-001 resolved (D-02: 111 confirmed). E5.2 amended (E5.2-A1). Proposed release assignments recorded for B4 automation, C3.2 converted display and E1.5 (audit finding L-3). |
 | 1.1.0 | 2026-12-17 | TASK-003 | B1 amended by B1-A1 (RD-B01); §12 links the 60 review decisions; all 111 records preserved. |
 | 1.2.0 | 2026-12-17 | TASK-004 | §12 links Checkpoint F decisions RD-F01 to RD-F08; all 111 records preserved. |
+| 1.3.0 | 2026-12-17 | TASK-005 | §12 links Checkpoint G decisions RD-G01 to RD-G10; all 111 records preserved. |

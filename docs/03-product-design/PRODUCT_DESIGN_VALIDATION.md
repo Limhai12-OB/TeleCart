@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-020 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Record validation of the product design package and the unresolved owner items. |
@@ -30,6 +30,8 @@ This is self-validation by the design author. **No usability test, accessibility
 | Accessibility criteria | 16 (Not Executed) |
 
 ## 2. Unresolved owner items
+
+> **TASK-005 update.** Checkpoint G (RD-G01 to RD-G10) resolved OD-022 to OD-024, VF-09, VF-11, VF-12 and VF-16 to VF-18. OD-025 remains open and conditionally addressed by RD-G04. The table below is kept as the historical record of the items as they stood at TASK-004; current status is in [Requirements Validation §10](../01-requirements/REQUIREMENTS_VALIDATION.md#10-task-005-validation-phase-a--checkpoint-g).
 
 Exact descriptions are quoted from [Requirements Validation](../01-requirements/REQUIREMENTS_VALIDATION.md). None is approved by this document.
 
@@ -66,10 +68,10 @@ Exact descriptions are quoted from [Requirements Validation](../01-requirements/
 |---|---|
 | Payment status accuracy | Customer labels never say 'paid' before Verified; evidence is 'payment evidence'; mismatch and reconciliation have their own labels |
 | Inventory status | Availability shown from on-hand − reserved; exact quantities hidden when the store hides them |
-| Test order isolation | Test banner on every test surface; no customer visibility; admin audit read-only (mechanism OI-048) |
+| Test order isolation | Test banner on every test surface; no customer visibility; admin audit read-only (mechanism proposed in TEST_ORDER_ARCHITECTURE, OI-048) |
 | Store lifecycle | Six states with labels; suspended reason hidden from customers; RD-F06 transitions designed with eligibility dependency |
 | Permission and tenant boundaries | Store selector; identical denial for missing and other-tenant resources; case-based admin data access |
-| Security-sensitive interactions | Re-authentication dialog for RD-F05 operations (store closure as proposed, VF-18); MFA re-authentication for admin actions; reason capture |
+| Security-sensitive interactions | Re-authentication dialog for RD-F05 operations (store closure approved, RD-G10); MFA re-authentication for admin actions; reason capture |
 | Release priorities | P1 screens marked; no P2 feature designed (employees, branded bots, billing, automated KHQR) |
 | Localization | Khmer and English for all labels; Khmer strings pending native review |
 | Accessibility | WCAG 2.1 AA target; criteria A11Y-01 to A11Y-16 Not Executed |
@@ -80,13 +82,13 @@ Exact descriptions are quoted from [Requirements Validation](../01-requirements/
 
 | Area | Status | Dependency |
 |---|---|---|
-| Pickup no-show | Conditional | OD-022 |
-| Dispatch with pending cancellation request | Conditional | OD-023 |
-| Delivery fee in return refunds | Conditional | OD-024 |
-| System withdrawal reasons | Conditional | OD-025 |
+| Pickup no-show | Resolved — seller cancellation after the recorded deadline | RD-G01 |
+| Dispatch with pending cancellation request | Resolved — dispatch refused | RD-G02 |
+| Delivery fee in return refunds | Resolved — store policy snapshot; legal minimums open | RD-G03, OI-021 |
+| System withdrawal reasons | Conditional — disabled until approved | OD-025, RD-G04, OI-049 |
 | Dispute window | Conditional | OI-046 |
 | Closure cancellation eligibility | Conditional | OI-047 |
-| Test order mechanism | Conditional | OI-048 |
+| Test order mechanism | Design proposed; pending review | OI-048, ADR-022 |
 | Converted currency display | Conditional P1 | OI-030 |
 | Customer directory export | Conditional P1 | OI-042 |
 | Telegram viewport, safe area, back button, theme parameters | External validation | OI-029 |
@@ -107,3 +109,4 @@ Exact descriptions are quoted from [Requirements Validation](../01-requirements/
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G: owner items resolved or conditional; §5 statuses updated; 17 screen specifications reconciled. |

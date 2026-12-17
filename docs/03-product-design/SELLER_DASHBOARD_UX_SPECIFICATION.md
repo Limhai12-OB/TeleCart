@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-009 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify the screens of the Seller dashboard using the PROMPT-004 §20 screen standard. |
@@ -310,7 +310,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-STORE-001, FR-STORE-002, FR-ANLY-007 |
 | 23 | Workflows | WF-02 |
 | 24 | Acceptance criteria | PAC-ANLY-004, PAC-STORE-001 |
-| 25 | Unresolved dependencies | VF-12 |
+| 25 | Unresolved dependencies | — (VF-12 resolved by RD-G07) |
 
 ### SCR-SEL-011 — Create store
 
@@ -339,7 +339,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-STORE-001 to FR-STORE-003 |
 | 23 | Workflows | WF-02 |
 | 24 | Acceptance criteria | PAC-STORE-001 |
-| 25 | Unresolved dependencies | VF-12 |
+| 25 | Unresolved dependencies | — (VF-12 resolved by RD-G07) |
 
 ### SCR-SEL-012 — Store profile and branding
 
@@ -411,7 +411,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 6 | Secondary actions | — |
 | 7–8 | Form fields and validation | Closure reason optional |
 | 9 | Required data | Store state, outstanding obligations |
-| 10 | Business constraints | Final closure only with no obligations; closure cancellation subject to eligibility (OI-047); suspended stores only show status |
+| 10 | Business constraints | Final closure only with no obligations; closure cancellation subject to eligibility (OI-047); suspended stores only show status; closure requires recent re-authentication (SCR-SEL-044) and explicit confirmation; audited; no data deletion (RD-G10) |
 | 11 | Navigation | Entry: Settings. Related: SCR-SEL-044 |
 | 12 | Loading | PAT-04 skeleton matching layout |
 | 13 | Empty | Not applicable |
@@ -426,7 +426,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-STORE-012 to FR-STORE-014, FR-STORE-019, FR-STORE-021, FR-STORE-022 |
 | 23 | Workflows | WF-02 |
 | 24 | Acceptance criteria | PAC-STORE-003, PAC-STORE-004, PAC-STORE-005, PAC-STORE-006, PAC-STORE-009 |
-| 25 | Unresolved dependencies | OI-047, VF-18 |
+| 25 | Unresolved dependencies | OI-047 (closure-cancellation eligibility); VF-18 resolved by RD-G10 |
 
 ### SCR-SEL-015 — Payment settings
 
@@ -468,7 +468,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 4 | Content hierarchy | Title and state → CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-MAPPIN, CMP-SIDENAV → actions |
 | 5 | Primary action | Save |
 | 6 | Secondary actions | Add zone |
-| 7–8 | Form fields and validation | Fee ≥ 0 in store currency; one pickup location |
+| 7–8 | Form fields and validation | Fee ≥ 0 in store currency; one pickup location; optional pickup collection period, disclosed to customers; changes apply only to orders that become ready afterwards (RD-G01) |
 | 9 | Required data | Zones, pickup |
 | 10 | Business constraints | Orders keep zone snapshot |
 | 11 | Navigation | Entry: Settings. Related: SCR-SEL-013 |
@@ -497,7 +497,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 4 | Content hierarchy | Title and state → CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-SIDENAV, CMP-TEXTAREA, CMP-TIP → actions |
 | 5 | Primary action | Save |
 | 6 | Secondary actions | Preview |
-| 7–8 | Form fields and validation | Required for publication |
+| 7–8 | Form fields and validation | Required for publication; delivery-fee refund treatment stated in the return policy; each saved change creates a new policy version (RD-G03) |
 | 9 | Required data | Policy text |
 | 10 | Business constraints | Must meet minimum standards (OI-021) |
 | 11 | Navigation | Entry: Settings. Related: SCR-SEL-013 |
@@ -818,7 +818,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 6 | Secondary actions | Cancel for missing stock; contact customer |
 | 7–8 | Form fields and validation | Reject reason required |
 | 9 | Required data | Order, payment, fulfillment, reservation, requests |
-| 10 | Business constraints | Actions follow SM-04 to SM-08; restricted seller may reject but not accept (VF-11) |
+| 10 | Business constraints | Actions follow SM-04 to SM-08; restricted seller may reject but not accept (RD-G06); dispatch refused while a cancellation request is Submitted (RD-G02) |
 | 11 | Navigation | Entry: Order list; bot; notification. Related: SCR-SEL-029, SCR-SEL-031, SCR-SEL-032, SCR-SEL-033 |
 | 12 | Loading | PAT-04 skeleton matching layout |
 | 13 | Empty | Not applicable |
@@ -833,7 +833,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-ORDER-003 to FR-ORDER-012, FR-ORDER-015, FR-ORDER-017, FR-ORDER-019 |
 | 23 | Workflows | WF-06, WF-07, WF-08 |
 | 24 | Acceptance criteria | PAC-GOV-006, PAC-INV-006, PAC-ORD-001, PAC-ORD-002, PAC-ORD-003, PAC-ORD-004, PAC-ORD-006, PAC-PAY-014, PAC-PRICE-004 |
-| 25 | Unresolved dependencies | VF-11, OD-023 |
+| 25 | Unresolved dependencies | — (VF-11 resolved by RD-G06; OD-023 resolved by RD-G02) |
 
 ### SCR-SEL-029 — Payment verification drawer
 
@@ -862,7 +862,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-PAY-010 to FR-PAY-014, FR-PAY-017, FR-PAY-030 |
 | 23 | Workflows | WF-07 |
 | 24 | Acceptance criteria | PAC-PAY-003, PAC-PAY-004, PAC-PAY-005, PAC-PAY-006, PAC-PAY-007, PAC-PAY-015, PAC-PAY-020 |
-| 25 | Unresolved dependencies | VF-17 |
+| 25 | Unresolved dependencies | OI-051 (escalated mismatch authority); VF-17 resolved by RD-G09 |
 
 ### SCR-SEL-030 — Payment reconciliation queue
 
@@ -891,7 +891,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-PAY-015, FR-PAY-016, FR-PAY-027, FR-PAY-028, FR-PAY-030 |
 | 23 | Workflows | WF-07 |
 | 24 | Acceptance criteria | PAC-PAY-007, PAC-PAY-008, PAC-PAY-009, PAC-PAY-010, PAC-PAY-011, PAC-PAY-012, PAC-PAY-020 |
-| 25 | Unresolved dependencies | VF-17 |
+| 25 | Unresolved dependencies | OI-051 (escalated mismatch authority); VF-17 resolved by RD-G09 |
 
 ### SCR-SEL-031 — Delivery management
 
@@ -905,7 +905,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 6 | Secondary actions | Record failure; record redelivery agreement; record returned goods |
 | 7–8 | Form fields and validation | Failure reason required; redelivery requires customer agreement |
 | 9 | Required data | Fulfillment state and attempts |
-| 10 | Business constraints | Dispatch only when payment Verified or cash on delivery; no second deduction or cash collection on redelivery |
+| 10 | Business constraints | Dispatch only when payment Verified or cash on delivery; no second deduction or cash collection on redelivery; dispatch refused while a cancellation request is Submitted, with a link to the request (RD-G02) |
 | 11 | Navigation | Entry: Order details; bot. Related: SCR-SEL-034 |
 | 12 | Loading | PAT-04 skeleton matching layout |
 | 13 | Empty | Not applicable |
@@ -920,7 +920,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-FUL-006, FR-FUL-007, FR-FUL-010, FR-FUL-012, FR-FUL-016 to FR-FUL-018, FR-PAY-018 |
 | 23 | Workflows | WF-08 |
 | 24 | Acceptance criteria | PAC-FUL-002, PAC-FUL-003, PAC-FUL-005, PAC-FUL-006, PAC-FUL-007, PAC-PAY-014 |
-| 25 | Unresolved dependencies | OD-023 |
+| 25 | Unresolved dependencies | — (OD-023 resolved by RD-G02) |
 
 ### SCR-SEL-032 — Pickup management
 
@@ -931,10 +931,10 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 3 | Layout regions | Header (store selector, notifications, account) → side navigation → content; detail drawer for verification tasks |
 | 4 | Content hierarchy | Title and state → CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN, CMP-NUM, CMP-SIDENAV → actions |
 | 5 | Primary action | Record collection |
-| 6 | Secondary actions | Mark ready |
+| 6 | Secondary actions | Mark ready; Cancel uncollected order (enabled only after the order's collection deadline, RD-G01; reason and confirmation required) |
 | 7–8 | Form fields and validation | Cash amount and currency required for cash orders |
-| 9 | Required data | Fulfillment and payment state |
-| 10 | Business constraints | Collection only with Verified payment or cash recorded at handover |
+| 9 | Required data | Fulfillment and payment state; ready time and recorded collection deadline |
+| 10 | Business constraints | Collection only with Verified payment or cash recorded at handover; uncollected cancellation only after the deadline and never after collection; no automatic cancellation (RD-G01) |
 | 11 | Navigation | Entry: Order details. Related: — |
 | 12 | Loading | PAT-04 skeleton matching layout |
 | 13 | Empty | Not applicable |
@@ -946,10 +946,10 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 19 | Responsive | Side navigation becomes a drawer below bp.lg; tables become stacked cards below bp.md; drawers become full-screen on mobile |
 | 20 | Accessibility | Components' accessibility rules (CMP-BREAD, CMP-BTN, CMP-DIALOG, CMP-ICONBTN…); status by text and icon; focus order follows content |
 | 21 | Localization | Khmer and English; status labels from the state presentation map |
-| 22 | Requirements | FR-FUL-008, FR-FUL-009, FR-FUL-011, FR-PAY-018 |
+| 22 | Requirements | FR-FUL-008, FR-FUL-009, FR-FUL-011, FR-PAY-018, FR-FUL-019 |
 | 23 | Workflows | WF-08 |
-| 24 | Acceptance criteria | PAC-FUL-002, PAC-FUL-004, PAC-PAY-014 |
-| 25 | Unresolved dependencies | OD-022 |
+| 24 | Acceptance criteria | PAC-FUL-002, PAC-FUL-004, PAC-PAY-014, PAC-FUL-008, PAC-FUL-009 |
+| 25 | Unresolved dependencies | OI-050 (collection-period bounds, only if required); OD-022 resolved by RD-G01 |
 
 ### SCR-SEL-033 — Cancellation requests
 
@@ -978,7 +978,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-RET-002 to FR-RET-006, FR-RET-015, FR-RET-021 |
 | 23 | Workflows | WF-09 |
 | 24 | Acceptance criteria | PAC-RET-002, PAC-RET-003, PAC-RET-004, PAC-RET-011 |
-| 25 | Unresolved dependencies | OD-023, OD-025 |
+| 25 | Unresolved dependencies | OD-025 (conditional; system withdrawal disabled until approved, RD-G04); OD-023 resolved by RD-G02 |
 
 ### SCR-SEL-034 — Returns and inspection
 
@@ -1007,7 +1007,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-RET-007 to FR-RET-011, FR-RET-015, FR-INV-021, FR-INV-024 |
 | 23 | Workflows | WF-09, WF-04 |
 | 24 | Acceptance criteria | PAC-FUL-006, PAC-INV-007, PAC-RET-005, PAC-RET-006 |
-| 25 | Unresolved dependencies | OD-024 |
+| 25 | Unresolved dependencies | OI-021 (legal minimums); OD-024 resolved by RD-G03 |
 
 ### SCR-SEL-035 — Refunds
 
@@ -1019,7 +1019,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 4 | Content hierarchy | Title and state → CMP-BADGE, CMP-BREAD, CMP-BTN, CMP-ICONBTN, CMP-INPUT, CMP-NUM → actions |
 | 5 | Primary action | Record refund |
 | 6 | Secondary actions | Acknowledge; initiate; record failure |
-| 7–8 | Form fields and validation | Amount ≤ remaining refundable; method, date and reference required |
+| 7–8 | Form fields and validation | Amount ≤ remaining refundable; method, date and reference required; optional breakdown into merchandise and delivery fee within the order's policy snapshot and the received amount (RD-G03) |
 | 9 | Required data | Obligations with targets |
 | 10 | Business constraints | Seller transfers funds directly; overdue targets shown; completion separate from dispute closure |
 | 11 | Navigation | Entry: Order details; navigation. Related: SCR-SEL-028 |
@@ -1065,7 +1065,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-GOV-005, FR-ORDER-019 |
 | 23 | Workflows | WF-06 |
 | 24 | Acceptance criteria | PAC-GOV-005, PAC-GOV-006 |
-| 25 | Unresolved dependencies | OI-048 |
+| 25 | Unresolved dependencies | — (mechanism proposed in TEST_ORDER_ARCHITECTURE, OI-048; pending review) |
 
 ### SCR-SEL-037 — Customers
 
@@ -1224,7 +1224,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 6 | Secondary actions | Sign out this session |
 | 7–8 | Form fields and validation | — |
 | 9 | Required data | Sessions |
-| 10 | Business constraints | — |
+| 10 | Business constraints | —; a remembered device never unlocks an idle-locked session without the password (RD-G08) |
 | 11 | Navigation | Entry: Account and security. Related: SCR-SEL-001 |
 | 12 | Loading | PAT-04 skeleton matching layout |
 | 13 | Empty | Not applicable |
@@ -1385,7 +1385,7 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 22 | Requirements | FR-AUTH-010, FR-ONB-007 |
 | 23 | Workflows | WF-11, WF-13 |
 | 24 | Acceptance criteria | PAC-ADMIN-003, PAC-ADMIN-004, PAC-ONB-003, PAC-ORD-003 |
-| 25 | Unresolved dependencies | VF-11 |
+| 25 | Unresolved dependencies | — (VF-11 resolved by RD-G06) |
 
 ## 3. Shared surfaces
 
@@ -1539,3 +1539,4 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-SEL-010, 011, 014, 016, 017, 028 to 036, 042, 047. |

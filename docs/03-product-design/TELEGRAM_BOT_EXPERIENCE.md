@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-011 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify the TeleCart Bot experience for customers and sellers. |
@@ -34,7 +34,7 @@
 
 | Action | Allowed for | Guards | Invalid or expired callback |
 |---|---|---|---|
-| Accept / Reject | Linked owner of the order's store | Order Pending confirmation; seller Active (VF-11) | Reply: 'This action is no longer available' + dashboard link; no state change |
+| Accept / Reject | Linked owner of the order's store | Order Pending confirmation; Accept: seller Active; Reject: seller Active or Restricted, never in security lockdown (RD-G06) | Reply: 'This action is no longer available' + dashboard link; no state change |
 | Mark preparing / dispatched / ready / collected | Linked owner | Payment gate (online Verified or cash) | Same |
 | Open in dashboard | Linked owner | — | — |
 
@@ -78,3 +78,4 @@ Failed or suppressed messages appear in SCR-SEL-040 for sellers; business change
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-17 | TASK-005 | Accept/Reject guard per RD-G06. |

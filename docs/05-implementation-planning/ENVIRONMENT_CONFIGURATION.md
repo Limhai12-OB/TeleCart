@@ -1,0 +1,97 @@
+# TeleCart — Environment Configuration
+
+| Attribute | Value |
+|---|---|
+| Document ID | IMP-004 |
+| Version | 1.0.0 |
+| Status | Draft — Pending Technical and Product Owner Review |
+| Last updated | 2026-12-17 |
+| Purpose | Configuration conventions, environment variable catalog, platform setting keys and fail-fast validation. |
+| Related documents | [Infrastructure and Deployment](../04-technical-design/INFRASTRUCTURE_AND_DEPLOYMENT_ARCHITECTURE.md), [Security Architecture](../04-technical-design/SECURITY_ARCHITECTURE.md), [CI/CD Design](CI_CD_DESIGN.md) |
+| Source references | PROMPT-005 §36; NFR-MAINT-005, NFR-MAINT-007, NFR-SEC-012 |
+
+---
+
+> Placeholders only. No real secret, hostname or account appears in this document or in any `.env.example`.
+
+## 1. Conventions
+
+- Deployment configuration via environment variables prefixed `TELECART_` (mapped to Spring properties); frontend build-time variables prefixed `VITE_` (public values only — never secrets).
+- Secrets come from the environment's secret store; local development uses `.env` files ignored by Git (`.gitignore` already excludes `.env`).
+- Business-adjustable values (limits, deadline bounds, rate limits, feature flags, retention) live in `platform_setting` (§3), not in environment variables.
+- Each environment (local, staging, production) has **distinct** credentials, databases, buckets and Telegram bots (RD-D11).
+
+## 2. Environment variable catalog
+
+Secret classification: **S** secret, **C** confidential (not secret but not public), **P** public.
+
+| Name | Purpose | Type | Required in | Class | Validation | Safe placeholder | Rotation |
+|---|---|---|---|---|---|---|---|
+| `TELECART_PROFILE` | `local`/`staging`/`production` | enum | all | P | one of list | `local` | — |
+| `TELECART_ROLES` | `web`, `worker` or both | list | all | P | subset | `web,worker` | — |
+| `TELECART_HTTP_PORT` | App port | int | all | P | 1024–65535 | `8080` | — |
+| `TELECART_MANAGEMENT_PORT` | Actuator port (private) | int | all | P | ≠ HTTP port | `8081` | — |
+| `TELECART_PUBLIC_API_BASE_URL` | Public API URL for links | URL | staging, prod | P | https in prod | `https://api.example.test` | — |
+| `TELECART_APP_URLS` | Customer, seller, admin app origins | URL list | all | P | https in prod | `https://shop.example.test,…` | — |
+| `TELECART_ALLOWED_ORIGINS` | CORS/Origin allow-list | URL list | all | P | no wildcard | same as app URLs | — |
+| `TELECART_DB_URL` | JDBC URL | URL | all | C | `sslmode=require` in prod | `jdbc:postgresql://localhost:5432/telecart` | — |
+| `TELECART_DB_USERNAME` / `TELECART_DB_PASSWORD` | App role `telecart_app` | string | all | S (password) | non-empty | `telecart_app` / `change-me-local-only` | On suspicion; yearly (proposed) |
+| `TELECART_DB_MIGRATION_USERNAME` / `_PASSWORD` | Owner role for Flyway job | string | all | S | non-empty; not equal to app user | `telecart_owner` / `change-me-local-only` | As above |
+| `TELECART_DB_POOL_MAX` | Hikari max pool | int | all | P | 2–100 | `20` | — |
+| `TELECART_SESSION_COOKIE_DOMAIN` | Not used with `__Host-` cookies | — | — | — | must be empty | — | — |
+| `TELECART_CSRF_SECRET` | CSRF token signing (if signed tokens) | base64 ≥ 32 bytes | all | S | length | `<generate-locally>` | On suspicion |
+| `TELECART_CURSOR_HMAC_KEY` | Signs pagination cursors | base64 ≥ 32 bytes | all | S | length | `<generate-locally>` | Rotation with dual-key window |
+| `TELECART_ENCRYPTION_KEYS` | Envelope encryption keys (bank account numbers, MFA secrets) with key ids | key list | all | S | ≥ 1 active key, 256-bit | `<generate-locally>` | Yearly + re-encryption job |
+| `TELECART_IP_HASH_KEY` | Keyed hash of IP prefixes | base64 | all | S | length | `<generate-locally>` | Yearly |
+| `TELECART_STORAGE_ENDPOINT` | S3 endpoint | URL | all | C | URL | `http://localhost:9000` | — |
+| `TELECART_STORAGE_REGION` | Region | string | all | P | — | `local` | — |
+| `TELECART_STORAGE_PUBLIC_BUCKET` / `_PRIVATE_BUCKET` | Bucket names | string | all | P | distinct | `tc-local-public-media` / `tc-local-private` | — |
+| `TELECART_STORAGE_ACCESS_KEY` / `_SECRET_KEY` | Storage credentials | string | all | S | non-empty | `local-access-key` / `local-secret-key` | On suspicion; yearly |
+| `TELECART_MEDIA_PUBLIC_BASE_URL` | CDN/public URL for derivatives | URL | all | P | https in prod | `http://localhost:9000/tc-local-public-media` | — |
+| `TELECART_TELEGRAM_BOT_TOKEN` | Central bot token | string | staging, prod (local optional) | S | format check | `<test-bot-token-from-botfather>` | On suspicion (TD-020 §8) |
+| `TELECART_TELEGRAM_BOT_USERNAME` | Bot username for links | string | all | P | — | `example_test_bot` | — |
+| `TELECART_TELEGRAM_MINIAPP_SHORT_NAME` | Mini App short name for `t.me/<bot>/<app>` | string | all | P | — | `shop` | — |
+| `TELECART_TELEGRAM_WEBHOOK_SECRET` | Webhook secret header value | 64 chars `[A-Za-z0-9_-]` | staging, prod | S | charset/length (V-09) | `<generate-locally>` | Quarterly (proposed) |
+| `TELECART_TELEGRAM_API_BASE_URL` | Bot API base (stub in tests) | URL | all | P | https | `https://api.telegram.org` | — |
+| `TELECART_EMAIL_PROVIDER` | `smtp` / provider adapter | enum | all | P | list | `smtp` | — |
+| `TELECART_SMTP_HOST`/`_PORT`/`_USERNAME`/`_PASSWORD` | Email delivery | mixed | all | S (password) | — | `localhost` / `1025` / — / — | On suspicion |
+| `TELECART_EMAIL_FROM` | Sender address | email | all | P | domain authenticated (SPF/DKIM) in prod | `no-reply@example.test` | — |
+| `TELECART_MONITORING_DSN` | Error tracking DSN | string | staging, prod | C | — | empty | On suspicion |
+| `TELECART_METRICS_EXPORT` | Metrics exporter config | string | staging, prod | C | — | `prometheus` | — |
+| `TELECART_LOG_LEVEL` | Root level | enum | all | P | INFO in prod | `INFO` | — |
+| `TELECART_BACKUP_*` | Backup tool targets and keys (ops host only, not app) | mixed | prod | S | — | — | Yearly |
+| `TELECART_FEATURE_FLAGS_BOOTSTRAP` | Initial flag defaults on first start | JSON | all | P | schema | `{}` | — |
+| `VITE_API_BASE_URL` | Frontend API base | URL | all | P | — | `/api/v1` | — |
+| `VITE_APP_KIND` | `customer`/`seller`/`admin` | enum | all | P | — | `customer` | — |
+| `VITE_MEDIA_BASE_URL` | Media CDN | URL | all | P | — | as above | — |
+
+## 3. Platform setting keys (database, administrator-managed)
+
+| Key | Default | Source |
+|---|---|---|
+| `limits.stores_per_seller` | 3 | RD-E02 |
+| `limits.products_per_store` | 500 | RD-E02 |
+| `limits.variants_per_product` | 100 | RD-E02 |
+| `limits.images_per_product` | 10 | RD-E02 |
+| `deadlines.confirmation_hours` (+ min/max bounds) | 24 | RD-A01, RD-B10 |
+| `deadlines.payment_minutes` (+ bounds) | 30 | RD-A02, RD-B10 |
+| `deadlines.reconciliation_window_hours` | 24 | RD-A02 |
+| `ratelimits.*` | RD-D08 values | RD-D08 |
+| `security.reauth_window_minutes` | 10 (proposed) | OI-036 |
+| `cancellation.system-withdrawal.enabled-conditions` | `[]` (empty — disabled) | RD-G04 |
+| `features.converted_price_display` | false | RD-C05 |
+| `features.customer_directory_export` | false | OI-042 |
+| `features.map_pin` | false until OI-040 | RD-E15 |
+| `retention.*` | RD-E07 provisional values; destructive jobs `enabled=false` | RD-E07, OI-008 |
+| `refunds.acknowledge_target_hours` / `initiate_target_business_days` | 24 / 3 | RD-A10 |
+| `support.ack_targets` | RD-E10 values | RD-E10 |
+
+## 4. Fail-fast startup validation
+
+In `staging` and `production` the application refuses to start when: any **S** variable is missing or equals a placeholder; DB URL lacks TLS; allowed origins contain `*` or `http://`; Telegram token/secret missing; encryption keys shorter than 256 bits; bucket names equal across public/private; management port equals HTTP port; the app DB user is the migration owner; RLS is not enabled on tenant tables (startup check query); Flyway reports pending migrations. Local profile warns instead of failing for optional integrations.
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |

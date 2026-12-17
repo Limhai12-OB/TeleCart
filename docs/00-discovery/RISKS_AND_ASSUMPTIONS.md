@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-011 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Project Status](../PROJECT_STATUS.md) |
@@ -183,7 +183,7 @@ Updated in TASK-003. An issue is marked **Resolved** only when no decision, lega
 | OI-026 | Release assignment for automated seller verification (B4 "automation later"). It is not in the confirmed P2 list. Proposed: P2. | — | Product Owner | — | Before P2 implementation | Resolved (RD-B05): automated seller approval is P2 | RD-B05 | None |
 | OI-027 | How the permanent basic free plan (E1.5) is defined: proposed to define free-plan entitlements together with entitlement readiness (E1.4, P1), with plan limits and pricing in P2. | FR-PLAN-002 | Product Owner | — | — | Resolved (RD-E01, RD-E02); pricing open (OI-045) | RD-E01 | None |
 | OI-028 | Payment account ownership verification: no verified method exists for confirming that a seller controls a newly configured KHQR or bank account. | FR-PAY-005, IR-PAY-005 | Security Lead, Product Owner | Identify a feasible verification method or an approved manual procedure | Before architecture completion | Open — external validation pending | Method assessment | Assess options in architecture |
-| OI-029 | Telegram technical validation: identity validation, freshness and replay protection, webhook secret and callback handling must be confirmed against current official Telegram documentation. | FR-AUTH-006, IR-TG-004, IR-TG-006, NFR-SEC-004 | Technical Lead | Documented validation of each mechanism | Before architecture completion | Open — external validation pending | Architecture decision record | Review official documentation |
+| OI-029 | Telegram technical validation: identity validation, freshness and replay protection, webhook secret and callback handling must be confirmed against current official Telegram documentation. | FR-AUTH-006, IR-TG-004, IR-TG-006, NFR-SEC-004 | Technical Lead | Documented validation of each mechanism | Before architecture completion | Partially verified 2026-12-17 against official Telegram documentation ([Telegram Integration Architecture §2](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md#2-platform-verification-oi-029)); implementation tests pending | Architecture decision record | Review official documentation |
 | OI-030 | Exchange-rate provider and freshness and rounding policy for conditional converted display. | FR-PRICE-005, IR-OPS-005 | Product Owner, Technical Lead | Select a reliable source; define freshness and rounding | Before P1 public beta | Open | Provider evaluation | Evaluate before P1 |
 | OI-031 | Email provider for recovery, reset and security notifications. | IR-VER-002, IR-OPS-001 | Technical Lead | Select provider; configure sending-domain authentication | Before architecture completion | Open | Provider evaluation | Evaluate in architecture |
 | OI-032 | Cambodian legal and regulatory review: terms of service, seller agreement, privacy policy, e-commerce registration and licensing, tax and invoice obligations, payment regulatory obligations, third-party software licensing. | FR-GOV-007, FR-PAY-020, FR-PAY-021 | Product Owner, Legal Advisor | Complete legal review | Before P0 real paid orders | Open — legal review pending | Legal review record | Engage qualified Cambodian legal advisor |
@@ -201,10 +201,13 @@ Updated in TASK-003. An issue is marked **Resolved** only when no decision, lega
 | OI-044 | Automated Bakong/KHQR verification access for a third-party platform. | FR-PAY-025, IR-PAY-003 | Product Owner | Approved access, if any | Before P2 implementation | Open — external, P2 | Provider authorization | None before P2 |
 | OI-046 | Dispute window duration for completed refunds (RD-F08). | FR-RET-022, FR-RET-014 | Product Owner, Legal Advisor | Approve a duration or confirm disputes are handled without a fixed window | Before P0 real paid orders | Open — legal and business policy review pending | Approved policy | Include in legal review |
 | OI-047 | Closure-cancellation eligibility policy for Closing stores (RD-F06). | FR-STORE-021 | Product Owner | Define eligibility conditions | Before implementation | Open | Approved policy | Product owner decision |
-| OI-048 | Test order simulation and inventory-isolation mechanism (RD-F04). | FR-GOV-005, FR-ORDER-019 | Technical Lead | Design the mechanism in PROMPT-005 | Before architecture completion | Open — technical design pending | Architecture decision record | Design in PROMPT-005 |
+| OI-048 | Test order simulation and inventory-isolation mechanism (RD-F04). | FR-GOV-005, FR-ORDER-019 | Technical Lead | Design the mechanism in PROMPT-005 | Before architecture completion | Design proposed — [Test Order Architecture](../04-technical-design/TEST_ORDER_ARCHITECTURE.md) (ADR-022); pending technical and product owner review | Approved ADR | Review TD-024 |
 | OI-045 | Future subscription pricing and billing. | FR-PLAN-007 | Product Owner | Pricing decision | Before P2 implementation | Open — P2 | Approved pricing | None before P2 |
+| OI-049 | OD-025 candidate list discrepancy: FR-RET-021 lists three candidate invalidation conditions (including store final closure); Requirements Validation §5 and SM-08 list two. | FR-RET-021 | Product Owner | Confirm the candidate list when deciding OD-025 | Before implementation of FR-RET-021 | Open | Owner decision | Decide with OD-025 |
+| OI-050 | Whether platform minimum or maximum bounds are required for seller pickup collection periods (RD-G01 introduces none). | FR-FUL-019 | Product Owner | Confirm that no bounds are required, or approve bounds | Before implementation (only if bounds are required) | Open | Owner decision | None required for design |
+| OI-051 | Escalated mismatch reconciliation: who may resolve a case the seller leaves unresolved, and whether an administrator may close it, so that reservations are not held indefinitely (RD-G09). | FR-PAY-027, FR-PAY-030 | Product Owner, Operations Lead | Approve escalation resolution authority and procedure | Before P0 real paid orders | Open | Approved procedure | Decide with operations runbook |
 
-New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-023 dispatch with a pending cancellation request, OD-024 delivery fee in return refunds, and OD-025 cancellation-request invalidation conditions from TASK-004) are in [Requirements Validation §5](../01-requirements/REQUIREMENTS_VALIDATION.md#5-open-decision-register).
+TASK-005: OD-022 to OD-024 resolved by RD-G01 to RD-G03; OD-025 remains open (conditionally addressed by RD-G04). New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-023 dispatch with a pending cancellation request, OD-024 delivery fee in return refunds, and OD-025 cancellation-request invalidation conditions from TASK-004) are in [Requirements Validation §5](../01-requirements/REQUIREMENTS_VALIDATION.md#5-open-decision-register).
 
 ## 6. External dependencies
 
@@ -237,8 +240,8 @@ New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-
 |---|---|
 | Telegram Mini App capabilities across clients | Behavior differs by client; to be tested (RISK-012). |
 | Bot messaging permission model | To be verified against current Telegram documentation (OI-007). |
-| Concurrency approach for reservations | Architecture phase; must guarantee no overselling. |
-| Need for Redis or other caching | Candidate only; use where justified. |
+| Concurrency approach for reservations | Proposed in [Data Integrity and Concurrency](../04-technical-design/DATA_INTEGRITY_AND_CONCURRENCY.md) (pending review). |
+| Need for Redis or other caching | Proposed: not adopted for the pilot (ADR-023); re-evaluate on measured need. |
 | Hosting region and latency for Cambodian users | Architecture phase. |
 
 ## 9. Required future approvals
@@ -263,3 +266,4 @@ New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-
 | 1.0.1 | 2026-12-17 | TASK-002 | Likelihood set for RISK-021, RISK-022 and RISK-044 to RISK-055 (audit M-2). RISK-056 added for public repository exposure (D-01). OI-001 resolved (D-02). OI-026 and OI-027 added (audit L-3). |
 | 1.1.0 | 2026-12-17 | TASK-003 | Open issues reclassified against review decisions; OI-028 to OI-045 added for unresolved external, legal, provider and measurement dependencies with blocking milestones; external dependency statuses linked. |
 | 1.2.0 | 2026-12-17 | TASK-004 | OI-046 (dispute window), OI-047 (closure-cancellation eligibility) and OI-048 (test order isolation mechanism) added for Checkpoint F. |
+| 1.3.0 | 2026-12-17 | TASK-005 | OI-049 to OI-051 added (Checkpoint G); OI-029 partially verified; OI-048 design proposed; technical uncertainties linked to technical design. |
