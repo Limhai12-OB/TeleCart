@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IRD-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define external integrations, distinguishing what exists in the MVP from future integrations. |
@@ -418,3 +418,4 @@ Detailed values written by the requirements author and not approved by the produ
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
+| 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define canonical business state machines and their valid combinations. |
@@ -146,12 +146,12 @@ stateDiagram-v2
     S_Paused --> S_Suspended: Suspend
     S_Closing --> S_Suspended: Suspend
     S_Suspended --> S_Published: Reinstate
-    S_Suspended --> S_Paused: Reinstate to paused
-    S_Draft --> S_Closing: Close request
+    S_Suspended --> S_Paused: Restore to Paused (RD-F06)
+    S_Draft --> S_Closing: Controlled Draft closure (RD-F06)
     S_Published --> S_Closing: Close request
     S_Paused --> S_Closing: Close request
     S_Closing --> S_Closed: Final closure
-    S_Closing --> S_Published: Cancel closure
+    S_Closing --> S_Published: Cancel closure (RD-F06)
 ```
 
 | From | To | Event | Actor | Guards and preconditions | Side effects (inventory, payment, notifications, audit) |
@@ -164,12 +164,12 @@ stateDiagram-v2
 | Paused | Suspended | Suspend | AD | Reason | As above |
 | Closing | Suspended | Suspend | AD | Reason | As above |
 | Suspended | Published | Reinstate | AD | Reason; seller Approved and Active | Owner notified; audit |
-| Suspended | Paused | Reinstate to paused | AD | Reason | Owner notified; audit |
-| Draft | Closing | Close request | SO | Recent re-authentication | Audit |
+| Suspended | Paused | Restore to Paused (RD-F06) | AD | Authorized administrator; reason; MFA re-authentication | Store readable but not accepting orders; owner notified; audit |
+| Draft | Closing | Controlled Draft closure (RD-F06) | SO | Store is Draft; recent re-authentication (proposed, FR-AUTH-017) | No order obligations can exist; proceeds to Closed; audit |
 | Published | Closing | Close request | SO | Recent re-authentication | No new orders; obligations listed; audit |
 | Paused | Closing | Close request | SO | Recent re-authentication | As above |
 | Closing | Closed | Final closure | SO | No unresolved orders, payments, returns, disputes or refund obligations | Slug retired permanently; audit |
-| Closing | Published | Cancel closure | SO | Seller Approved and Active | Audit |
+| Closing | Published | Cancel closure (RD-F06) | SO | Closure-cancellation eligibility policy (OI-047, unresolved); at minimum seller Approved and Active and publication requirements met | Audit; storefront available again |
 
 | Aspect | Specification |
 |---|---|
@@ -295,7 +295,8 @@ stateDiagram-v2
 | Unpaid | Order not yet confirmed; no payment due. | initial |
 | Awaiting payment | Online method; confirmed; waiting for payment within the deadline (default 30 min). | — |
 | Pending verification | Customer submitted evidence; seller must check actual receipt. | — |
-| Verification failed | Seller found no matching receipt or a mismatch; customer may pay correctly before the deadline. | — |
+| Verification failed | Seller found no receipt in the store account (including payment to an incorrect recipient); customer may pay correctly before the deadline. | — |
+| Mismatch reconciliation | Seller received a payment with an incorrect amount or currency; order held for manual reconciliation; verification and fulfillment blocked; evidence and snapshot preserved (RD-F01). | — |
 | Reconciliation required | Payment deadline passed without verification; fulfillment blocked; reservations on hold; 24-hour window. | — |
 | Reconciliation escalated | Window ended with unresolved evidence; reservations still held; seller and administrator resolution required. | — |
 | Verified | Seller confirmed actual receipt of the full amount in the correct currency to the correct account. | — |
@@ -315,6 +316,7 @@ stateDiagram-v2
     state "Awaiting payment" as S_Awaiting_payment
     state "Pending verification" as S_Pending_verification
     state "Verification failed" as S_Verification_failed
+    state "Mismatch reconciliation" as S_Mismatch_reconciliation
     state "Reconciliation required" as S_Reconciliation_required
     state "Reconciliation escalated" as S_Reconciliation_escalated
     state "Verified" as S_Verified
@@ -331,7 +333,10 @@ stateDiagram-v2
     S_Unpaid --> S_Void: Order rejected, expired or cancelled before confirmation
     S_Awaiting_payment --> S_Pending_verification: Evidence submitted
     S_Pending_verification --> S_Verified: Receipt confirmed
-    S_Pending_verification --> S_Verification_failed: Mismatch or no receipt
+    S_Pending_verification --> S_Verification_failed: No receipt or incorrect recipient
+    S_Pending_verification --> S_Mismatch_reconciliation: Amount or currency mismatch recorded (RD-F01)
+    S_Mismatch_reconciliation --> S_Verified: Verified balance payment (RD-F01)
+    S_Mismatch_reconciliation --> S_Refund_pending: Order cancelled with refund of amount received (RD-F01)
     S_Verification_failed --> S_Pending_verification: New evidence submitted
     S_Awaiting_payment --> S_Reconciliation_required: Payment deadline passed
     S_Pending_verification --> S_Reconciliation_required: Payment deadline passed
@@ -358,7 +363,10 @@ stateDiagram-v2
 | Unpaid | Void | Order rejected, expired or cancelled before confirmation | SY | — | — |
 | Awaiting payment | Pending verification | Evidence submitted | CU | Before or after deadline while order not ended | Seller notified |
 | Pending verification | Verified | Receipt confirmed | SO | Amount, currency and recipient match; reference not already used | Fulfillment unblocked; audit |
-| Pending verification | Verification failed | Mismatch or no receipt | SO | Reason (amount, currency, recipient, not received, duplicate reference) | Customer notified with reason |
+| Pending verification | Verification failed | No receipt or incorrect recipient | SO | Reason (not received, incorrect recipient, duplicate reference) | Customer notified with reason |
+| Pending verification | Mismatch reconciliation | Amount or currency mismatch recorded (RD-F01) | SO | Money received in the store account but not matching | Order held; customer notified; decision recorded |
+| Mismatch reconciliation | Verified | Verified balance payment (RD-F01) | SO | Balance received and verified; full amount in order currency | Fulfillment unblocked; audit |
+| Mismatch reconciliation | Refund pending | Order cancelled with refund of amount received (RD-F01) | SO | Reason recorded | Order → Cancelled; reservations Released; refund obligation |
 | Verification failed | Pending verification | New evidence submitted | CU | Order not ended | Seller notified |
 | Awaiting payment | Reconciliation required | Payment deadline passed | SY | Not Verified | Reservations → Reconciliation hold; fulfillment blocked; both notified |
 | Pending verification | Reconciliation required | Payment deadline passed | SY | Not Verified | As above |
@@ -379,7 +387,7 @@ stateDiagram-v2
 | Aspect | Specification |
 |---|---|
 | Forbidden transitions | Pending verification → Verified by the system or by evidence alone; any state → Verified for an ended order; refunds exceeding the received amount; Expired → Awaiting payment (no reactivation); any partial-payment state. |
-| Timeout behavior | Payment deadline (default 30 min after confirmation); reconciliation window 24 h after the deadline. |
+| Timeout behavior | Payment deadline (default 30 min after confirmation); reconciliation window 24 h after the deadline. A payment in Mismatch reconciliation is resolved manually and is not expired by the deadline (proposed detail pending owner confirmation, VF-17). |
 | Idempotency | Verification and refund recording are idempotent per order and per reference; a transaction reference used on another order is flagged (FR-PAY-013). |
 | Failure recovery | After any restore, orders in Awaiting payment, Pending verification and reconciliation states are reconciled before processing resumes (NFR-BDR-006). |
 | Requirements | FR-PAY-006 to FR-PAY-018, FR-PAY-027 to FR-PAY-030 |
@@ -424,7 +432,7 @@ stateDiagram-v2
     S_Out_for_delivery --> S_Delivered: Delivered
     S_Dispatched --> S_Delivery_failed: Failed delivery or refusal
     S_Out_for_delivery --> S_Delivery_failed: Failed delivery or refusal
-    S_Delivery_failed --> S_Out_for_delivery: Redelivery attempt
+    S_Delivery_failed --> S_Out_for_delivery: Redelivery attempt (RD-F03)
     S_Delivery_failed --> S_Returned_to_seller: Goods returned
     S_Preparing --> S_Ready_for_pickup: Ready for pickup
     S_Ready_for_pickup --> S_Collected: Collection
@@ -443,7 +451,7 @@ stateDiagram-v2
 | Out for delivery | Delivered | Delivered | SO | — | As above |
 | Dispatched | Delivery failed | Failed delivery or refusal | SO | Reason | Customer notified |
 | Out for delivery | Delivery failed | Failed delivery or refusal | SO | Reason | Customer notified |
-| Delivery failed | Out for delivery | Redelivery attempt | SO | — | Customer notified |
+| Delivery failed | Out for delivery | Redelivery attempt (RD-F03) | SO | Customer agreement recorded; attempt recorded | No stock movement (already deducted); no second cash collection; customer notified |
 | Delivery failed | Returned to seller | Goods returned | SO | — | Order → Cancelled; refund obligation if Verified; inspection pending |
 | Preparing | Ready for pickup | Ready for pickup | SO | Pickup method | Customer notified with pickup details |
 | Ready for pickup | Collected | Collection | SO | Payment Verified, or cash collected at handover | Reservations Consumed; on-hand deducted once |
@@ -530,7 +538,7 @@ stateDiagram-v2
     S_Submitted --> S_Approved: Approve
     S_Approved --> S_Executed: Execute
     S_Submitted --> S_Declined: Decline
-    S_Submitted --> S_Withdrawn_by_system: Order ended
+    S_Submitted --> S_Withdrawn_by_system: Approved invalidation condition (RD-F07)
 ```
 
 | From | To | Event | Actor | Guards and preconditions | Side effects (inventory, payment, notifications, audit) |
@@ -539,7 +547,7 @@ stateDiagram-v2
 | Submitted | Approved | Approve | SO | — | — |
 | Approved | Executed | Execute | SY | Same transaction as approval | Order → Cancelled; reservations Released; refund obligation if Verified; customer notified |
 | Submitted | Declined | Decline | SO | Reason | Customer notified |
-| Submitted | Withdrawn by system | Order ended | SY | Order Expired or Cancelled otherwise | — |
+| Submitted | Withdrawn by system | Approved invalidation condition (RD-F07) | SY | Candidate conditions pending owner confirmation (OD-025): order Expired after reconciliation; order Cancelled through another approved path | Reason recorded; audit; customer notified; request history preserved |
 
 | Aspect | Specification |
 |---|---|
@@ -601,7 +609,7 @@ stateDiagram-v2
 
 ## 11. SM-10 — Refund
 
-*Entity:* Refund obligation. TeleCart records refunds; the seller transfers money directly (RD-A10). Targets are provisional and subject to legal review.
+*Entity:* Refund obligation. TeleCart records refunds; the seller transfers money directly (RD-A10). Targets are provisional and subject to legal review. Refund completion (Completed) is separate from dispute closure (RD-F08): a completed refund does not resolve a dispute.
 
 | State | Definition | Type |
 |---|---|---|
@@ -633,12 +641,12 @@ stateDiagram-v2
     S_Initiated --> S_Completed: Record completion
     S_Initiated --> S_Failed: Record failure
     S_Failed --> S_Initiated: Retry
-    S_Completed --> S_Closed: Customer acknowledges or no dispute within window
+    S_Completed --> S_Closed: Customer acknowledges, or configurable dispute window ends without dispute (RD-F08)
     S_Completed --> S_Disputed: Dispute
     S_Disputed --> S_Escalated: Escalate
     S_Required --> S_Escalated: Overdue escalation
     S_Escalated --> S_Closed: Resolved
-    S_Disputed --> S_Closed: Resolved by seller
+    S_Disputed --> S_Closed: Dispute resolved
 ```
 
 | From | To | Event | Actor | Guards and preconditions | Side effects (inventory, payment, notifications, audit) |
@@ -650,12 +658,12 @@ stateDiagram-v2
 | Initiated | Completed | Record completion | SO | Amount ≤ remaining refundable; method, date, reference | Customer notified; payment status updated |
 | Initiated | Failed | Record failure | SO | Reason | Customer notified |
 | Failed | Initiated | Retry | SO | — | — |
-| Completed | Closed | Customer acknowledges or no dispute within window | CU / SY | — | — |
+| Completed | Closed | Customer acknowledges, or configurable dispute window ends without dispute (RD-F08) | CU / SY | Dispute window duration is an unresolved policy dependency (OI-046); no default | Refund completion and dispute closure recorded separately |
 | Completed | Disputed | Dispute | CU | — | Seller notified |
 | Disputed | Escalated | Escalate | SY / AD | Not resolved by seller | Complaint case |
 | Required | Escalated | Overdue escalation | SY | Targets exceeded | Complaint case; administrator visibility |
 | Escalated | Closed | Resolved | AD | Resolution recorded | Parties notified |
-| Disputed | Closed | Resolved by seller | SO / CU | Customer accepts | — |
+| Disputed | Closed | Dispute resolved | SO / CU / AD | Recorded dispute resolution (RD-F08) | Dispute closure recorded separately from refund completion |
 
 | Aspect | Specification |
 |---|---|
@@ -738,6 +746,8 @@ stateDiagram-v2
 | Any | Any | Any | Active and Consumed for the same reservation | — | — | **Invalid** | A reservation ends exactly once |
 | Confirmed (after Expired) | Verified | Any | Any | — | — | **Invalid** | Expired order silently reactivated by late payment |
 | Confirmed | Reconciliation required | Dispatched | Consumed | — | — | **Invalid** | Fulfillment during reconciliation |
+| Confirmed | Mismatch reconciliation | Dispatched or Collected | Consumed | — | — | **Invalid** | Fulfillment with an unresolved payment mismatch (RD-F01) |
+| Any (test order) | Any | Any | Any | — | — | **Invalid** if counted in sales, KPIs or real inventory | Test orders are isolated (RD-F04) |
 | Cancelled | Verified | Cancelled | Released | — | — | **Invalid** | Paid cancellation without refund obligation |
 | Any | Refunded | Any | Any | Any | Completed > received | **Invalid** | Refund exceeding received amount |
 | Store Closed | — | — | — | Open | Required / Initiated / Failed / Disputed / Escalated | **Invalid** | Closed store with unresolved obligations |
@@ -751,6 +761,7 @@ Customers see simple labels derived from the internal states.
 | Waiting for the seller | Order Pending confirmation |
 | Accepted — please pay | Confirmed; payment Awaiting payment or Verification failed |
 | Payment being checked | Pending verification, Reconciliation required or Reconciliation escalated |
+| Payment needs attention | Mismatch reconciliation or Verification failed |
 | Preparing your order | Confirmed; payment Verified or Cash due; fulfillment Preparing |
 | On the way | Dispatched or Out for delivery |
 | Ready for pickup | Ready for pickup |
@@ -764,3 +775,4 @@ Customers see simple labels derived from the internal states.
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial state machines. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

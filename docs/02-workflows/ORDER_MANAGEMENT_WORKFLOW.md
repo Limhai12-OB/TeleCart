@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-06 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Take a submitted order to completion or a recorded end state. |
@@ -67,6 +67,7 @@ flowchart TD
 - A2 — Customer cancels before confirmation (FR-RET-001).
 - A3 — Cancellation after confirmation through a request (WF-09).
 - A4 — Missing stock after acceptance: cancel with reason, release, correction, refund obligation if paid (FR-ORDER-017).
+- A6 — Seller test order: created only in the seller's own store, labelled Test, excluded from sales and KPIs, no real payment collection, fulfillment or customer notification; isolation mechanism pending PROMPT-005 (FR-GOV-005, FR-ORDER-019, RD-F04).
 - A5 — Returns and refunds after completion (WF-09).
 
 ## 5. Exception flows
@@ -79,3 +80,4 @@ flowchart TD
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

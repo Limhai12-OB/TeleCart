@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-07 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Record direct customer-to-seller payments, seller verification, reconciliation and refunds. TeleCart never receives, holds or transfers customer funds. |
@@ -81,19 +81,20 @@ TeleCart never receives, holds or transfers customer funds in any sub-workflow.
 | WF-07.04 | Cash on pickup | Order confirmed with cash on pickup | Payment Cash due; seller records cash at collection. | Cash collected; completion when Collected | FR-PAY-004, FR-PAY-018, FR-FUL-009 |
 | WF-07.05 | Payment evidence submission | Customer has paid | Customer uploads a screenshot and/or reference; stored privately; seller notified. | Pending verification (evidence is not proof) | FR-PAY-009, FR-PAY-010, FR-PAY-024 |
 | WF-07.06 | Manual payment verification | Evidence submitted or seller checks account | Seller confirms receipt in their own bank or KHQR records using the checklist. | Verified, or Verification failed with reason | FR-PAY-011, FR-PAY-012, FR-PAY-014 |
-| WF-07.07 | Incorrect amount | Received amount differs from order total | Seller records amount mismatch; fulfillment blocked; customer pays the difference or order is cancelled with refund obligation for the amount received. | Verified after correction, or Cancelled with refund | FR-PAY-030, FR-PAY-017 |
-| WF-07.08 | Incorrect currency | Payment in another currency | Seller records currency mismatch; same resolution as incorrect amount (no automatic conversion). | As WF-07.07 | FR-PAY-030 |
-| WF-07.09 | Incorrect recipient | Customer paid another account | Seller records that no money was received in the store account; customer is told to resolve with the recipient; order not fulfilled. | Verification failed or Expired | FR-PAY-030, FR-PAY-012 |
+| WF-07.07 | Incorrect amount | Received amount differs from order total | Seller records amount mismatch; payment → Mismatch reconciliation; order held; evidence and snapshot preserved; resolved by a verified balance payment or cancellation with refund of the amount received (RD-F01). Never accepted automatically. | Verified after a verified balance payment, or Cancelled with refund | FR-PAY-030, FR-PAY-017 |
+| WF-07.08 | Incorrect currency | Payment in another currency | Seller records currency mismatch; payment → Mismatch reconciliation; same resolution as WF-07.07; no exchange-rate or tolerance rule (RD-F01). | As WF-07.07 | FR-PAY-030 |
+| WF-07.09 | Incorrect recipient | Customer paid another account | Seller records that no money was received in the store account; TeleCart does not act on funds it does not control; customer is told to resolve with the recipient; order not fulfilled (RD-F01). | Verification failed or Expired | FR-PAY-030, FR-PAY-012 |
 | WF-07.10 | Duplicate transaction reference | Reference already used on another order | System flags the duplicate; seller must confirm a separate receipt; a reference is never accepted as two payments. | Verification failed unless a distinct receipt is confirmed | FR-PAY-013, INV-019 |
 | WF-07.11 | Expired payment | Payment deadline (default 30 min) passes without verification | Payment → Reconciliation required; fulfillment blocked; reservations on hold; both notified. | Reconciliation (WF-07.13) | FR-PAY-015, FR-INV-007 |
 | WF-07.12 | Late payment | Payment received after the order ended | Seller records late payment; refund obligation created; order stays Expired or Cancelled; customer may place a new order. | Refund pending | FR-PAY-028, FR-ORDER-018 |
 | WF-07.13 | Reconciliation | Payment in Reconciliation required | Within 24 h the seller records: verified (order continues), not received (order Expired, stock released) or mismatch. At window end: no evidence → Expired; unresolved evidence → Reconciliation escalated with stock held and administrator visibility. | Verified, Expired or Reconciliation escalated | FR-PAY-016, FR-PAY-027 |
 | WF-07.14 | Refund initiation | Refund obligation created | Seller acknowledges (target 24 h) and initiates (target 3 business days) the transfer directly to the customer. | Refund Acknowledged / Initiated | FR-RET-005, FR-RET-019 |
 | WF-07.15 | Refund recording and verification | Seller transferred the refund | Seller records amount, method, date and reference; system enforces the received-amount limit; customer can acknowledge or dispute. | Completed → Closed, or Disputed → Escalated | FR-RET-012 to FR-RET-014, FR-RET-020 |
-| WF-07.16 | Payment configuration change | Owner changes KHQR or bank details | Recent re-authentication; ownership verification where available; change audited; security notification; other sessions revoked; suspicious changes held for administrator review; existing orders keep snapshots. | New configuration applies to new confirmations only | FR-PAY-005, FR-PAY-029, FR-PAY-031, FR-AUTH-017 |
+| WF-07.16 | Payment configuration change | Owner changes KHQR or bank details | Recent re-authentication (RD-F05); ownership verification where available; change audited; security notification; other sessions revoked. A suspicious change disables the affected online methods until verified, cash methods stay available if eligible, and unverified instructions are never shown (RD-F02); existing orders keep snapshots. | New configuration applies to new confirmations only | FR-PAY-005, FR-PAY-029, FR-PAY-031, FR-AUTH-017 |
 
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

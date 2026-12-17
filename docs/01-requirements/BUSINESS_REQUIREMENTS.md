@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | BRD-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | State the business requirements that the TeleCart MVP must satisfy and how business success will be judged. |
@@ -142,7 +142,7 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Seller control and platform enforcement.
 - **Stakeholders:** Store owners, platform administrators
 - **Success measure:** Suspended/paused stores accept 0 new orders
-- **Realized by:** 10 functional requirements (FR-ADMIN-005, FR-ADMIN-014, FR-SHOP-013, FR-SHOP-014, FR-STORE-012, FR-STORE-013, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 12 functional requirements (FR-ADMIN-005, FR-ADMIN-014, FR-SHOP-013, FR-SHOP-014, FR-STORE-012, FR-STORE-013, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-006 — Structured bilingual catalog
 
@@ -350,7 +350,7 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Commercial safety; customer fairness.
 - **Stakeholders:** Customers, store owners
 - **Success measure:** 100% of approved cancellations release stock once
-- **Realized by:** 7 functional requirements (FR-INV-006, FR-RET-001, FR-RET-002, FR-RET-003, FR-RET-004, FR-RET-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 8 functional requirements (FR-INV-006, FR-RET-001, FR-RET-002, FR-RET-003, FR-RET-004, FR-RET-006, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-022 — Returns and refund tracking
 
@@ -363,7 +363,7 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Commercial safety; accountability.
 - **Stakeholders:** Customers, store owners
 - **Success measure:** Refund records never exceed received amounts
-- **Realized by:** 15 functional requirements (FR-INV-021, FR-INV-024, FR-RET-005, FR-RET-007, FR-RET-008, FR-RET-009, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 16 functional requirements (FR-INV-021, FR-INV-024, FR-RET-005, FR-RET-007, FR-RET-008, FR-RET-009, …); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ### BREQ-023 — Support and complaints
 
@@ -493,7 +493,7 @@ All business requirements are classified **Derived**: each restates confirmed de
 - **Business value:** Evidence-based beta decision.
 - **Stakeholders:** Product owner
 - **Success measure:** Every system-measured KPI computable from recorded events
-- **Realized by:** 2 functional requirements (FR-GOV-005, FR-GOV-006); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
+- **Realized by:** 3 functional requirements (FR-GOV-005, FR-GOV-006, FR-ORDER-019); full list in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md#3-business-requirements-to-functional-requirements).
 
 ## 6. Scope and exclusions
 
@@ -544,3 +544,4 @@ These conditions define how the delivered product will be judged. **None has bee
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
+| 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |

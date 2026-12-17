@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-002 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Product Vision](PRODUCT_VISION.md), [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Product Scope](PRODUCT_SCOPE.md) |
@@ -187,7 +187,9 @@ stateDiagram-v2
     Unpaid --> [*]
 ```
 
-Payment expiry moves the payment to **Needs reconciliation**, never directly to unpaid (BR-D010).
+Payment expiry moves the payment to **Reconciliation required**, never directly to unpaid (BR-D010).
+
+> **Historical conceptual names (audit finding L1).** The diagram above uses TASK-001 conceptual names. Canonical names are defined in [State Machines SM-05](../02-workflows/STATE_MACHINES.md): NotYetDue = *Unpaid*; AwaitingPayment = *Awaiting payment*; ProofSubmitted = *Pending verification*; VerificationFailed = *Verification failed*; NeedsReconciliation = *Reconciliation required*; Escalated = *Reconciliation escalated*; AwaitingCashCollection = *Cash due*; CashCollected = *Cash collected*; the terminal "Unpaid" in this diagram corresponds to canonical *Expired*, not to the canonical initial state *Unpaid*. Mismatch handling (*Mismatch reconciliation*, RD-F01) is defined only in SM-05.
 
 ### 6.3 Fulfillment status (conceptual)
 
@@ -315,3 +317,4 @@ flowchart LR
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial version. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Pickup collection now gated on verified online payment, matching delivery dispatch; payment gate note added (audit M-3). |
 | 1.1.0 | 2026-12-17 | TASK-003 | Seller registration by username and password (RD-B01); lifecycle diagrams aligned with RD-A01 to RD-A03 and the canonical state machines; reconciliation table updated (RD-A02, RD-A10). |
+| 1.2.0 | 2026-12-17 | TASK-004 | §6.2 canonical name mapping added (audit L1). |

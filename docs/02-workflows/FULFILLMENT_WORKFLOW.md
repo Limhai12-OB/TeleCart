@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-08 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Deliver or hand over goods with the payment gate, stock deduction and failed-delivery handling. |
@@ -61,7 +61,7 @@ flowchart TD
 
 ## 4. Alternative flows
 
-- A1 — Failed delivery or customer refusal: Delivery failed with reason; redelivery attempt allowed (FR-FUL-012, FR-FUL-017).
+- A1 — Failed delivery or customer refusal: Delivery failed with reason; redelivery only with recorded customer agreement and recorded attempts; no second stock deduction or cash collection (FR-FUL-012, FR-FUL-017, RD-F03).
 - A2 — Undelivered goods returned to seller: order Cancelled; refund obligation if paid; goods inspected before restock (FR-FUL-018, FR-INV-021, FR-INV-024).
 
 ## 5. Exception flows
@@ -75,3 +75,4 @@ flowchart TD
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-010 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Product Vision](PRODUCT_VISION.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Business Decisions](BUSINESS_DECISIONS.md) |
@@ -73,7 +73,7 @@ Approved by the product owner as initial targets (E4.7):
 
 ## 3. Measurement definitions
 
-Definitions below (formula details, data sources, windows) are **proposals** to be approved in Phase 1 unless stated otherwise.
+Definitions below are the KPI definitions. Measurement windows, denominators, data sources, eligibility, exclusions and reporting responsibilities were approved by the product owner in RD-E13 and are recorded in §6, which governs where this table differs. KPI targets are unchanged.
 
 | KPI | Definition | Business objective | Formula (numerator / denominator) | Frequency | Proposed data source | Target | Responsible role | Known limitations |
 |---|---|---|---|---|---|---|---|---|
@@ -174,3 +174,4 @@ The pilot is evaluated against all KPI targets. The product owner decides on pub
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial KPI definitions. |
 | 1.0.1 | 2026-12-17 | TASK-002 | §2.1 added: KPI count confirmed as 12 (D-03), wording verified against source, confirmed vs proposed elements marked, release applicability recorded (audit H-2). |
 | 1.1.0 | 2026-12-17 | TASK-003 | Measurement windows, denominators, sources, exclusions and responsibilities approved by RD-E13 (§6); KPI targets and IDs unchanged. |
+| 1.2.0 | 2026-12-17 | TASK-004 | §3 wording aligned with the approved RD-E13 definitions (audit L3). |

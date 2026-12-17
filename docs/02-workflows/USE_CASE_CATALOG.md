@@ -3,11 +3,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-UC |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify use cases for all approved P0 and P1 capabilities. |
-| Scope | 78 use cases; P2 capabilities only as a deferred placeholder. |
+| Scope | 80 use cases; P2 capabilities only as a deferred placeholder. |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [Acceptance Criteria](ACCEPTANCE_CRITERIA.md) |
 | Source references | Requirements listed per use case |
 
@@ -94,6 +94,8 @@
 | UC-ANLY-001 | View seller analytics | Store owner | P1 |
 | UC-CUST-001 | View store customer directory | Store owner | P1 |
 | UC-LOC-001 | Choose language | Customer | P0 |
+| UC-ORD-005 | Create and review a test order | Store owner | P0 |
+| UC-RET-006 | Dispute a completed refund | Customer | P0 |
 | UC-P2-001 | Deferred capabilities (placeholder) | — | P2 (Deferred) |
 
 ## 2. Specifications
@@ -216,7 +218,7 @@
 | Notifications | Security email |
 | Release priority | P0 |
 | Related requirements | FR-AUTH-015, FR-AUTH-008 |
-| Related acceptance criteria | PAC-AUTH-005 |
+| Related acceptance criteria | PAC-AUTH-005, PAC-AUTH-012 |
 
 ### UC-AUTH-006 — Manage sessions
 
@@ -492,7 +494,7 @@
 | Trigger | Seller requests closure |
 | Preconditions | Not Closed; recent re-authentication |
 | Main success scenario | 1. Request: Closing<br>2. obligations listed<br>3. when none remain, confirm: Closed |
-| Alternative scenarios | Cancel closure |
+| Alternative scenarios | Cancel closure subject to eligibility (OI-047); close a Draft store directly (RD-F06) |
 | Exception scenarios | Obligations open: final closure refused |
 | Success postconditions | Closed |
 | Failure postconditions | Closing |
@@ -504,7 +506,7 @@
 | Notifications | — |
 | Release priority | P0 |
 | Related requirements | FR-STORE-014, FR-STORE-019 |
-| Related acceptance criteria | PAC-STORE-005 |
+| Related acceptance criteria | PAC-STORE-005, PAC-STORE-009 |
 
 ### UC-STORE-006 — Change store slug
 
@@ -552,7 +554,7 @@
 | Notifications | Both parties |
 | Release priority | P1 |
 | Related requirements | FR-STORE-015, FR-STORE-016, FR-ADMIN-014 |
-| Related acceptance criteria | PAC-STORE-008 |
+| Related acceptance criteria | PAC-STORE-008, PAC-AUTH-012 |
 
 ### UC-STORE-008 — Configure payment methods
 
@@ -984,7 +986,7 @@
 | Notifications | Seller |
 | Release priority | P0 |
 | Related requirements | FR-CHK-001 to FR-CHK-014 |
-| Related acceptance criteria | PAC-STORE-004, PAC-INV-001, PAC-SHOP-002, PAC-SHOP-004, PAC-SHOP-005, PAC-SHOP-006, PAC-LOC-004, PAC-PERF-004, PAC-PERF-006 |
+| Related acceptance criteria | PAC-STORE-004, PAC-INV-001, PAC-SHOP-002, PAC-SHOP-004, PAC-SHOP-005, PAC-SHOP-006, PAC-LOC-004, PAC-PERF-004, PAC-PERF-006, PAC-PAY-021 |
 
 ### UC-SHOP-005 — View order history and track orders
 
@@ -1200,7 +1202,7 @@
 | Notifications | Customer |
 | Release priority | P0 |
 | Related requirements | FR-PAY-030, FR-PAY-017 |
-| Related acceptance criteria | PAC-PAY-007, PAC-PAY-015 |
+| Related acceptance criteria | PAC-PAY-007, PAC-PAY-015, PAC-PAY-020 |
 
 ### UC-PAY-004 — Reconcile expired payment
 
@@ -1355,7 +1357,7 @@
 | Supporting actors | — |
 | Trigger | Delivery fails or customer refuses |
 | Preconditions | Dispatched |
-| Main success scenario | 1. Record reason<br>2. redeliver or record returned to seller<br>3. inspection |
+| Main success scenario | 1. Record reason<br>2. with recorded customer agreement record a redelivery attempt (no new stock deduction or cash collection), or record returned to seller<br>3. inspection |
 | Alternative scenarios | — |
 | Exception scenarios | — |
 | Success postconditions | Delivered after retry, or order Cancelled with refund if paid |
@@ -1368,7 +1370,7 @@
 | Notifications | Customer |
 | Release priority | P0 |
 | Related requirements | FR-FUL-012, FR-FUL-017, FR-FUL-018 |
-| Related acceptance criteria | PAC-FUL-005, PAC-FUL-006 |
+| Related acceptance criteria | PAC-FUL-005, PAC-FUL-006, PAC-FUL-007 |
 
 ### UC-FUL-004 — Hand over pickup order
 
@@ -1440,7 +1442,7 @@
 | Notifications | Both parties |
 | Release priority | P0 / P1 interface |
 | Related requirements | FR-RET-002 to FR-RET-006, FR-RET-015 |
-| Related acceptance criteria | PAC-INV-002, PAC-RET-002, PAC-RET-003, PAC-RET-004 |
+| Related acceptance criteria | PAC-INV-002, PAC-RET-002, PAC-RET-003, PAC-RET-004, PAC-RET-011 |
 
 ### UC-RET-003 — Request and process return
 
@@ -1643,7 +1645,7 @@
 | Supporting actors | — |
 | Trigger | Store breach |
 | Preconditions | Recent MFA |
-| Main success scenario | 1. Suspend or reinstate with reason |
+| Main success scenario | 1. Suspend, reinstate to Published, or restore to Paused, with reason (RD-F06) |
 | Alternative scenarios | — |
 | Exception scenarios | — |
 | Success postconditions | Suspended or reinstated |
@@ -1656,7 +1658,7 @@
 | Notifications | Owner |
 | Release priority | P0 |
 | Related requirements | FR-ADMIN-003, FR-ADMIN-005 |
-| Related acceptance criteria | PAC-STORE-006 |
+| Related acceptance criteria | PAC-STORE-006, PAC-STORE-009 |
 
 ### UC-ADMIN-004 — Moderate product
 
@@ -1691,7 +1693,7 @@
 | Supporting actors | Store owner |
 | Trigger | Change flagged suspicious |
 | Preconditions | — |
-| Main success scenario | 1. Hold, confirm or revert with reason |
+| Main success scenario | 1. Verify the change, keep the affected online methods disabled, or revert it, with reason<br>2. cash methods stay available if eligible (RD-F02) |
 | Alternative scenarios | — |
 | Exception scenarios | — |
 | Success postconditions | Resolved |
@@ -1704,7 +1706,7 @@
 | Notifications | Owner |
 | Release priority | P0 |
 | Related requirements | FR-PAY-031 |
-| Related acceptance criteria | PAC-ADMIN-009 |
+| Related acceptance criteria | PAC-ADMIN-009, PAC-PAY-021 |
 
 ### UC-ADMIN-006 — Handle complaint
 
@@ -1946,6 +1948,54 @@
 | Related requirements | FR-LOC-001 to FR-LOC-009 |
 | Related acceptance criteria | PAC-LOC-001, PAC-LOC-002 |
 
+### UC-ORD-005 — Create and review a test order
+
+| Field | Value |
+|---|---|
+| Objective | Create and review a test order |
+| Primary actor | Store owner |
+| Supporting actors | Administrator (audit) |
+| Trigger | Owner wants to check the store flow |
+| Preconditions | Owns the store |
+| Main success scenario | 1. Create test order in own store<br>2. order labelled Test<br>3. walk through acceptance and simulated steps<br>4. review result |
+| Alternative scenarios | — |
+| Exception scenarios | Other store: refused |
+| Success postconditions | Test order recorded and excluded from sales and KPIs |
+| Failure postconditions | No order |
+| Business rules | — |
+| Authorization | Owner for own store; administrators audit |
+| Data | DR-016 |
+| State transitions | SM-04 (test) |
+| Audit | Test order created |
+| Notifications | None to customers |
+| Release priority | P0 |
+| Related requirements | FR-GOV-005, FR-ORDER-019 |
+| Related acceptance criteria | PAC-GOV-006 |
+
+### UC-RET-006 — Dispute a completed refund
+
+| Field | Value |
+|---|---|
+| Objective | Dispute a completed refund |
+| Primary actor | Customer |
+| Supporting actors | Store owner; administrator |
+| Trigger | Customer disagrees with a refund |
+| Preconditions | Refund Completed |
+| Main success scenario | 1. Open dispute within the configurable window (OI-046)<br>2. seller responds<br>3. escalated cases resolved by an administrator<br>4. dispute closure recorded |
+| Alternative scenarios | — |
+| Exception scenarios | Window not configured: dispute handled as complaint |
+| Success postconditions | Dispute closed with resolution |
+| Failure postconditions | Escalated |
+| Business rules | BR-D013 |
+| Authorization | Customer; owner; administrator |
+| Data | DR-025, DR-030 |
+| State transitions | SM-10 Completed → Disputed → Closed |
+| Audit | Dispute events |
+| Notifications | Both parties |
+| Release priority | P0 |
+| Related requirements | FR-RET-020, FR-RET-022, FR-ADMIN-007 |
+| Related acceptance criteria | PAC-RET-012 |
+
 ### UC-P2-001 — Deferred capabilities (placeholder)
 
 | Field | Value |
@@ -1975,3 +2025,4 @@
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial use case catalog. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

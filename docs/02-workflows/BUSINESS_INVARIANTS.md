@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-INV |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define the canonical rules that must always hold. |
@@ -52,9 +52,13 @@
 | INV-035 | Reliability | Recovery never silently corrupts inventory or financial records. | NFR-BDR-004, NFR-BDR-006 | Integrity checks and reconciliation before resuming. | PAC-OPS-003, E2E-057 |
 | INV-036 | Security | Sellers authenticate only with username and password; customers only with validated Telegram identity. | FR-AUTH-003, FR-AUTH-004, FR-AUTH-005 | No other login paths exist. | PAC-AUTH-002 |
 | INV-037 | Security | Passwords, tokens and payment evidence never appear in logs. | NFR-OBS-001, FR-AUTH-014 | Redaction and review. | PAC-OPS-002 |
+| INV-038 | Order | Test orders never affect real sales, KPIs, real inventory, real payment collection or customer notifications, and are created only in the owner's own store. | FR-GOV-005, FR-ORDER-019 | Isolation mechanism per PROMPT-005 (OI-048). | PAC-GOV-006, E2E-081 |
+| INV-039 | Payment | A mismatched payment is never verified automatically; fulfillment waits for resolution. | FR-PAY-030 | Mismatch reconciliation state blocks verification and fulfillment. | PAC-PAY-020, E2E-020 |
+| INV-040 | Payment | Refund completion never closes a dispute by itself. | FR-RET-022 | Separate dispute closure record. | PAC-RET-012, E2E-084 |
 
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial invariant catalog. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

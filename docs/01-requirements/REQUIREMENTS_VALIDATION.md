@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RV-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Record how the requirements baseline was validated, what was found, and which decisions remain open before the requirements can be approved. |
@@ -123,6 +123,7 @@ Open decisions (OD) are new questions raised while writing the requirements. Que
 | OD-022 | Pickup not collected | A Ready-for-pickup order is not collected; no approved behavior exists for a no-show. | (a) Seller may cancel after a seller-set period with refund if paid; (b) automatic expiry after a platform period; (c) leave open | (a) — keeps control with the seller and preserves the payment gate | Orders and stock stay blocked | FR-FUL-008, SM-06 | Product Owner | P0 | Open |
 | OD-023 | Dispatch while a cancellation request is pending | A customer request may arrive while the seller is preparing dispatch. | (a) Refuse dispatch until the request is decided; (b) allow dispatch, which declines the request automatically | (a) — the customer's request is always answered | Customer trust | FR-RET-002, FR-FUL-007, SM-08 | Product Owner | P0 | Open |
 | OD-024 | Delivery fee in return refunds | Refund amount for returned items does not specify whether delivery fees are refunded. | (a) Merchandise only; (b) include delivery fee; (c) per store policy | (c) — stated in the store return policy, subject to legal minimum standards (OI-021) | Refund amounts and analytics | FR-RET-009, FR-RET-012, RD-E04 | Product Owner, Legal Advisor | P0 | Open |
+| OD-025 | Invalidation conditions for system withdrawal of cancellation requests | RD-F07 allows system withdrawal only under defined conditions; the candidate conditions were proposed by the requirements author. | (a) Confirm candidates: order Expired after reconciliation; order Cancelled through another approved path; (b) add or remove conditions | (a) — both candidates already end the order, so the request can no longer be acted on | Customer trust; auditability | FR-RET-021, SM-08 | Product Owner | P0 | Open |
 
 ## 6. Open issues affecting requirements
 
@@ -240,9 +241,59 @@ Validation of requirements baseline 1.1.0 after applying the 60 review decisions
 - Traceability is computed from identifier references; a link shows declared coverage, not proof of semantic completeness.
 - Product acceptance criteria and scenarios were written by the requirements author and have not been reviewed by QA or the product owner.
 
+## 9. TASK-004 validation (Phase A)
+
+Self-validation by the requirements author on 2026-12-17. It is **not** an independent audit (audit finding L6).
+
+### 9.1 Remediation of PROMPT-003.1 findings
+
+| Finding | Remediation | Evidence |
+|---|---|---|
+| M1 | Payment state names in FR-PAY-009 to FR-PAY-012 and FR-PAY-016 and the FRD conventions changed to *Pending verification* and *Reconciliation required*; BR-D009 aligned; Business Overview §6.2 mapped as historical | [Review Resolution Matrix §8.2](REVIEW_RESOLUTION_MATRIX.md#82-requirement-change-log-v110--v120); scan finds no non-canonical name outside historical text |
+| M2 | Eight rules reconciled with RD-F01 to RD-F08; remaining author proposals labelled (store closure re-authentication; mismatch deadline behavior VF-17; withdrawal conditions OD-025) | [Review Resolution Matrix §8.1](REVIEW_RESOLUTION_MATRIX.md#81-audit-finding-m2--rules-reconciled-with-checkpoint-f) |
+| M3 | WF-13 Authentication and session, WF-14 Analytics and reporting, WF-15 Data export added; functional requirements without a workflow reference reduced from 47 to 22, each justified; §7.2 claim corrected | [Traceability Matrix §9.2](REQUIREMENTS_TRACEABILITY_MATRIX.md#92-functional-requirements-without-a-workflow-reference) |
+| L1 | Business Overview §6.2 canonical mapping; BR-D009 canonical name | Business Overview §6.2; Business Policies BR-D009 |
+| L2 | Documentation index inventory regenerated from each document's metadata | Documentation Index §1 |
+| L3 | Success Metrics §3 wording aligned with RD-E13 | Success Metrics §3 |
+| L4 | Corrected statistics recorded; historical report unchanged | [Review Resolution Matrix §8.4](REVIEW_RESOLUTION_MATRIX.md#84-corrected-statistics-audit-findings-l4-and-l5) |
+| L5 | Deliverable count corrected to 23 | Same |
+| L6 | Audit independence limitation recorded | [Review Resolution Matrix §8.5](REVIEW_RESOLUTION_MATRIX.md#85-audit-independence-finding-l6) |
+
+### 9.2 Counts after Phase A
+
+| Item | After TASK-003 | After TASK-004 |
+|---|---|---|
+| Requirements | 502 | 507 (BREQ 32, FR 335, NFR 80, DR 36, IR 24) |
+| Review decisions | 60 | 68 (RD-F01 to RD-F08 added) |
+| Conditional requirements | 5 | 10 |
+| Superseded requirements | 3 | 3 |
+| Workflows | 12 | 15 |
+| Use cases | 78 | 80 |
+| Product acceptance criteria | 145 | 153 |
+| End-to-end scenarios | 78 | 84 |
+| Business invariants (INV) | 37 | 40 |
+| Open decisions | 3 open | 4 open (OD-022 to OD-025) |
+| Open issues | 30 open of 45 | 33 open of 48 (OI-046 to OI-048 added) |
+
+### 9.3 New findings
+
+| Finding | Description | Proposed handling | Status |
+|---|---|---|---|
+| VF-17 | RD-F01 does not say whether the payment deadline can expire an order whose payment is in *Mismatch reconciliation*. Proposed: it cannot; the mismatch is resolved manually (SM-05 timeout field). | Product owner to confirm | Open |
+| VF-18 | RD-F05 does not list store closure. FR-AUTH-017 keeps store closure as a proposed additional sensitive operation. | Product owner to confirm | Open |
+
+### 9.4 Unresolved owner items
+
+Exact descriptions, affected requirements, workflows and screens, blocking assessment, options and recommendations for OD-022, OD-023, OD-024, VF-09, VF-11, VF-12 and VF-16 (plus OD-025, VF-17 and VF-18) are in [Product Design Validation §2](../03-product-design/PRODUCT_DESIGN_VALIDATION.md#2-unresolved-owner-items).
+
+### 9.5 Phase A gate
+
+Result: **passed for design work** — no Critical or High documentation inconsistency remains. Conditional design areas: pickup no-show (OD-022), dispatch with a pending cancellation request (OD-023), delivery fee refunds (OD-024), withdrawal conditions (OD-025), dispute window (OI-046), closure-cancellation eligibility (OI-047), test order mechanism (OI-048).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial validation of the requirements baseline. |
 | 1.1.0 | 2026-12-17 | TASK-003 | OD-001 to OD-021 resolved by review decisions; OD-022 to OD-024 added; §8 TASK-003 validation with new findings VF-09 to VF-16. |
+| 1.2.0 | 2026-12-17 | TASK-004 | OD-025 added; §9 Phase A remediation, counts and findings VF-17 and VF-18. |

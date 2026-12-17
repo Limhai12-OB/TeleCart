@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-ACT |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Assign responsibilities per workflow. Actor definitions and the authorization matrix are in Stakeholders and Actors (STA-001) and are not duplicated. |
@@ -42,6 +42,9 @@ R = responsible, A = accountable.
 | WF-10 Notifications and bot actions | R for linking and bot actions | — | Monitoring of backlog | R/A |
 | WF-11 Platform administration | Affected party | Affected party | R/A | Enforcement and audit |
 | WF-12 Business exceptions and recovery | Resolves own store's obligations | — | A for operational recovery | R |
+| WF-13 Authentication and session management | R for own credentials and sessions | Opens Mini App | R/A for own MFA; provisioning | Validation, throttling, revocation, audit |
+| WF-14 Analytics and reporting | R/A | — | — | Computation |
+| WF-15 Data export | R/A | — | — | Authorization, generation, audit |
 
 ## 3. Responsibilities that never belong to TeleCart
 
@@ -55,3 +58,4 @@ R = responsible, A = accountable.
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial responsibilities. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

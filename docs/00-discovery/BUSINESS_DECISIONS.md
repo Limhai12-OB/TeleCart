@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-008 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Source | Product owner decisions confirmed at Checkpoints A–E (PROMPT-001, TASK-001) |
@@ -309,7 +309,7 @@ Amendments are recorded here; the original decision text stays in the register.
 
 ## 12. Requirements review decisions (TASK-003)
 
-On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15, recorded in the [Requirements Decision Register](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md). They refine the decisions in this register without renumbering or removing any of the 111 records. Only one changes an earlier decision: B1, amended by B1-A1 (RD-B01). The others add detail, for example:
+On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15 (TASK-003), and 8 further decisions, RD-F01 to RD-F08 (TASK-004), recorded in the [Requirements Decision Register](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md). They refine the decisions in this register without renumbering or removing any of the 111 records. Only one changes an earlier decision: B1, amended by B1-A1 (RD-B01). The others add detail, for example:
 
 | Original decisions | Refined by |
 |---|---|
@@ -319,6 +319,7 @@ On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15, 
 | B12, B13 store transfer and suspension | RD-B06, RD-B07, RD-B09 |
 | C1.3, C1.4, C2.7, C3.2, C3.4 | RD-C01, RD-C09, RD-C03, RD-C04, RD-C05, RD-E03 |
 | E1.x, E2.x, E3.x, E4.x | RD-E01 to RD-E14 |
+| D2.6, D2.8, D3.4, D4.2, D4.5, B13, B14, E4.7 | Checkpoint F: RD-F01 to RD-F08 (PROMPT-004, approved 2026-12-17) |
 
 ## 13. Revision history
 
@@ -327,3 +328,4 @@ On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15, 
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial register of 111 decision identifiers; count discrepancy recorded as OI-001. |
 | 1.0.1 | 2026-12-17 | TASK-002 | OI-001 resolved (D-02: 111 confirmed). E5.2 amended (E5.2-A1). Proposed release assignments recorded for B4 automation, C3.2 converted display and E1.5 (audit finding L-3). |
 | 1.1.0 | 2026-12-17 | TASK-003 | B1 amended by B1-A1 (RD-B01); §12 links the 60 review decisions; all 111 records preserved. |
+| 1.2.0 | 2026-12-17 | TASK-004 | §12 links Checkpoint F decisions RD-F01 to RD-F08; all 111 records preserved. |

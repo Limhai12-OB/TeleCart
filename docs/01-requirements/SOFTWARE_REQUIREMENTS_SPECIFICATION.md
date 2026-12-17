@@ -3,11 +3,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | SRS-001 |
-| Version | 1.0.0 (requirements baseline 1.1.0) |
+| Version | 1.1.0 (requirements baseline 1.2.0) |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Integration Requirements](INTEGRATION_REQUIREMENTS.md), [Requirements Decision Register](REQUIREMENTS_DECISION_REGISTER.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md) |
-| Source references | Business Decisions A1–E5.5; review decisions RD-A01 to RD-E15 |
+| Source references | Business Decisions A1–E5.5; review decisions RD-A01 to RD-F08 |
 
 ---
 
@@ -16,6 +16,7 @@
 | Version | Date | Author role | Status |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | Requirements engineer (AI-assisted, TASK-003) | Draft — Pending Product Owner Review |
+| 1.1.0 | 2026-12-17 | Requirements engineer (AI-assisted, TASK-004) | Draft — Pending Product Owner Review |
 
 This SRS is structured using established software requirements engineering practice. No conformance to, or certification against, any formal standard is claimed. It references canonical requirement IDs and does **not** define a second requirement catalog: where this document and a canonical requirement differ, the canonical requirement document governs and the difference is a defect to be reported.
 
@@ -114,23 +115,23 @@ Assumptions ASM-001 to ASM-016 and open issues are in [Risks and Assumptions](..
 
 ## 14. Functional requirements
 
-330 functional requirements in 21 domains: [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md). Areas are summarized in §19 to §30.
+335 functional requirements in 21 domains: [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md). Areas are summarized in §19 to §30.
 
 | Domain | P0 | P1 | P2 | Retired | Total |
 |---|---|---|---|---|---|
 | FR-AUTH | 17 | 0 | 0 | 2 | 19 |
 | FR-ONB | 10 | 0 | 0 | 0 | 10 |
-| FR-STORE | 18 | 2 | 0 | 0 | 20 |
+| FR-STORE | 20 | 2 | 0 | 0 | 22 |
 | FR-CAT | 19 | 0 | 0 | 0 | 19 |
 | FR-INV | 20 | 4 | 0 | 0 | 24 |
 | FR-PRICE | 7 | 3 | 0 | 0 | 10 |
 | FR-SHOP | 17 | 1 | 0 | 0 | 18 |
 | FR-CART | 11 | 0 | 0 | 0 | 11 |
 | FR-CHK | 14 | 0 | 0 | 0 | 14 |
-| FR-ORDER | 17 | 1 | 0 | 0 | 18 |
+| FR-ORDER | 18 | 1 | 0 | 0 | 19 |
 | FR-PAY | 28 | 1 | 2 | 0 | 31 |
 | FR-FUL | 16 | 0 | 2 | 0 | 18 |
-| FR-RET | 17 | 3 | 0 | 0 | 20 |
+| FR-RET | 19 | 3 | 0 | 0 | 22 |
 | FR-NOTIF | 20 | 1 | 2 | 0 | 23 |
 | FR-ANLY | 0 | 8 | 0 | 0 | 8 |
 | FR-CUST | 2 | 3 | 0 | 0 | 5 |
@@ -184,7 +185,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | FR-AUTH-014 | Secure password storage | P0 | Derived | Test — PAC-AUTH-001, PAC-SEC-007 |
 | FR-AUTH-015 | Secure password change | P0 | Derived | Test — PAC-AUTH-005 |
 | FR-AUTH-016 | Logout from all devices | P0 | Derived | Test — PAC-AUTH-005 |
-| FR-AUTH-017 | Recent re-authentication for sensitive operations | P0 | Derived | Test — PAC-AUTH-006 |
+| FR-AUTH-017 | Recent re-authentication for sensitive operations | P0 | Derived | Test — PAC-AUTH-006, PAC-AUTH-012 |
 | FR-AUTH-018 | Credential abuse protection | P0 | Derived | Test — PAC-AUTH-008 |
 | FR-AUTH-019 | Security notification emails | P0 | Derived | Test — PAC-AUTH-007, PAC-PAY-018 |
 | FR-ONB-001 | Phone number verification | P0 | Derived — pending OI-004 | Test — PAC-ONB-001 |
@@ -375,6 +376,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | FR-ORDER-016 | Order record retention | P0 | Derived — pending OI-008 | Test (requirement acceptance condition) |
 | FR-ORDER-017 | Cancel accepted order for missing stock | P0 | Derived | Test — PAC-INV-006 |
 | FR-ORDER-018 | No silent reactivation | P0 | Derived | Test — PAC-ORD-005, PAC-PAY-011 |
+| FR-ORDER-019 | Test order visibility | P0 | Conditional | Test — PAC-GOV-006 |
 
 ## 24. Payment management
 
@@ -383,6 +385,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 - Customers SHALL pay sellers directly; TeleCart SHALL NOT receive, hold, pool, escrow or settle funds.
 - Payment evidence SHALL NOT verify a payment; only the seller's confirmation of actual receipt SHALL.
 - The payment deadline (default 30 min) SHALL lead to a 24-hour reconciliation with reservations held, and to escalation when evidence remains unresolved (RD-A02).
+- Amount or currency mismatches SHALL be held for manual reconciliation and never accepted automatically (RD-F01); suspicious payment configuration changes SHALL disable only the affected online methods until verified (RD-F02).
 - Payment instruction snapshots SHALL NOT change when configuration changes (RD-B04).
 - Full payment only; no deposits, installments or partial payments.
 
@@ -416,9 +419,9 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | FR-PAY-026 | Dynamic payment generation | P2 | Deferred | Not applicable (P2) |
 | FR-PAY-027 | Reconciliation escalation | P0 | Derived | Test — PAC-PAY-010, PAC-PAY-011 |
 | FR-PAY-028 | Late payment handling | P0 | Derived | Test — PAC-PAY-011 |
-| FR-PAY-029 | Payment instruction snapshot | P0 | Derived | Test — PAC-ORD-001, PAC-PAY-017 |
-| FR-PAY-030 | Payment mismatch handling | P0 | Derived | Test — PAC-PAY-007 |
-| FR-PAY-031 | Suspicious payment configuration review | P0 | Derived | Test — PAC-ADMIN-009 |
+| FR-PAY-029 | Payment instruction snapshot | P0 | Derived | Test — PAC-ORD-001, PAC-PAY-017, PAC-PAY-021 |
+| FR-PAY-030 | Payment mismatch reconciliation | P0 | Derived | Test — PAC-PAY-007, PAC-PAY-020 |
+| FR-PAY-031 | Suspicious payment configuration handling | P0 | Derived | Test — PAC-ADMIN-009, PAC-PAY-021 |
 | IR-PAY-001 | Manual KHQR workflow | P0 | Derived | Integration test and review |
 | IR-PAY-002 | Manual bank transfer workflow | P0 | Derived | Integration test and review |
 | IR-PAY-003 | Future Bakong / KHQR automated verification | P2 | Deferred | Not applicable (P2) |
@@ -430,7 +433,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 **Key mandatory behavior** (each bullet is traced in the table below):
 
 - Online-payment orders SHALL be dispatched or collected only after payment is Verified; cash orders SHALL record collection with actor, amount, currency and time (RD-A05).
-- Failed delivery, customer refusal and returned undelivered goods SHALL follow a separate workflow (RD-A03).
+- Failed delivery, customer refusal and returned undelivered goods SHALL follow a separate workflow (RD-A03); redelivery SHALL require recorded customer agreement and SHALL NOT deduct stock or collect cash twice (RD-F03).
 - No courier integration and no delivery OTP in the MVP.
 
 | ID | Title | Priority | Classification | Verification |
@@ -451,7 +454,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | FR-FUL-014 | Delivery OTP | P2 | Deferred | Not applicable (P2) |
 | FR-FUL-015 | Courier integrations | P2 | Deferred | Not applicable (P2) |
 | FR-FUL-016 | Out for delivery | P0 | Derived | Test — PAC-FUL-003 |
-| FR-FUL-017 | Customer refusal and redelivery | P0 | Derived | Test — PAC-FUL-005 |
+| FR-FUL-017 | Redelivery with customer agreement | P0 | Derived | Test — PAC-FUL-005, PAC-FUL-007 |
 | FR-FUL-018 | Returned undelivered goods | P0 | Derived | Test — PAC-FUL-006 |
 
 ## 26. Cancellation, returns and refunds
@@ -459,7 +462,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 **Key mandatory behavior** (each bullet is traced in the table below):
 
 - Cancellation SHALL be direct before confirmation, by seller-reviewed request after confirmation, and not possible after dispatch or collection (RD-A08).
-- Refund obligations SHALL be tracked; refunds SHALL never exceed received amounts; provisional targets are acknowledgment in 24 h and initiation in 3 business days (RD-A10).
+- Refund obligations SHALL be tracked; refunds SHALL never exceed received amounts; provisional targets are acknowledgment in 24 h and initiation in 3 business days (RD-A10). Refund completion SHALL be separate from dispute closure (RD-F08).
 - Missing stock after acceptance SHALL cancel the order with reason, release reservations and create a refund obligation if paid (RD-A04).
 
 | ID | Title | Priority | Classification | Verification |
@@ -477,13 +480,15 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | FR-RET-011 | Inspection outcome | P0 | Derived | Test (requirement acceptance condition) |
 | FR-RET-012 | Refund record | P0 | Derived | Test — PAC-RET-007 |
 | FR-RET-013 | Refund limit | P0 | Derived | Test — PAC-RET-008 |
-| FR-RET-014 | Refund status | P0 | Derived | Test — PAC-RET-007 |
+| FR-RET-014 | Refund status | P0 | Derived | Test — PAC-RET-007, PAC-RET-012 |
 | FR-RET-015 | Cancellation and return management interface | P1 | Derived | Test (requirement acceptance condition) |
 | FR-RET-016 | Refund tracking interface | P1 | Derived | Test (requirement acceptance condition) |
 | FR-RET-017 | Complaint submission channel | P0 | Derived | Test — PAC-ADMIN-006, PAC-RET-010 |
 | FR-RET-018 | Complaint reporting interface | P1 | Derived | Test (requirement acceptance condition) |
 | FR-RET-019 | Refund acknowledgment and initiation targets | P0 | Derived | Test — PAC-RET-009 |
 | FR-RET-020 | Refund failure and escalation | P0 | Derived | Test — PAC-RET-010 |
+| FR-RET-021 | System withdrawal of cancellation requests | P0 | Conditional | Test — PAC-RET-011 |
+| FR-RET-022 | Dispute closure separate from refund completion | P0 | Conditional | Test — PAC-RET-012 |
 
 ## 27. Notification management
 
@@ -567,6 +572,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 **Key mandatory behavior** (each bullet is traced in the table below):
 
 - Every sensitive operation SHALL be audited with actor and reason.
+- Sellers MAY create isolated test orders in their own stores; test orders SHALL be excluded from sales, KPIs and real inventory (RD-F04).
 - Administrator data access SHALL require a case reference.
 - Limits SHALL be configurable with audited exceptions and non-destructive enforcement (RD-E02).
 - Legal holds SHALL prevent deletion (RD-E07).
@@ -577,7 +583,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | FR-ADMIN-002 | Seller account administration | P0 | Derived | Test (requirement acceptance condition) |
 | FR-ADMIN-003 | Store administration | P0 | Derived | Test (requirement acceptance condition) |
 | FR-ADMIN-004 | Order lookup for support | P0 | Derived | Test (requirement acceptance condition) |
-| FR-ADMIN-005 | Store suspension and reinstatement | P0 | Derived | Test — PAC-STORE-006 |
+| FR-ADMIN-005 | Store suspension and reinstatement | P0 | Derived | Test — PAC-STORE-006, PAC-STORE-009 |
 | FR-ADMIN-006 | Prohibited product enforcement | P0 | Derived | Test — PAC-ADMIN-005 |
 | FR-ADMIN-007 | Complaint management | P0 | Derived | Test — PAC-ADMIN-006 |
 | FR-ADMIN-008 | Configurable platform limits | P0 | Derived | Test — PAC-ADMIN-008, PAC-CAT-002, PAC-PLAN-002 |
@@ -596,7 +602,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | FR-GOV-002 | Audit immutability | P0 | Derived | Test — PAC-GOV-001 |
 | FR-GOV-003 | Retention enforcement | P0 | Derived — pending OI-008 | Test — PAC-GOV-002 |
 | FR-GOV-004 | Deletion requests | P0 | Derived — pending OI-008 | Test — PAC-GOV-003 |
-| FR-GOV-005 | Test order flag | P0 | Derived | Test — PAC-GOV-005 |
+| FR-GOV-005 | Isolated seller test orders | P0 | Conditional | Test — PAC-GOV-005, PAC-GOV-006 |
 | FR-GOV-006 | KPI event capture | P0 | Derived | Test — PAC-GOV-005 |
 | FR-GOV-007 | Commercial safety gate checklist | P0 | Derived | Test — PAC-GOV-004 |
 | FR-GOV-008 | Legal holds | P0 | Derived | Test — PAC-GOV-003 |
@@ -751,7 +757,7 @@ Business rules BR-B001 to BR-E012 are in [Business Policies](../00-discovery/BUS
 | Integration test and review | Telegram and provider integrations |
 | Audit | Accessibility (before beta) |
 
-Product acceptance criteria: [Acceptance Criteria](../02-workflows/ACCEPTANCE_CRITERIA.md) (145 criteria). End-to-end scenarios: [End-to-End Scenarios](../02-workflows/END_TO_END_SCENARIOS.md) (78). **No criterion or scenario has been executed.** Release gates: [Release Readiness Criteria](RELEASE_READINESS_CRITERIA.md).
+Product acceptance criteria: [Acceptance Criteria](../02-workflows/ACCEPTANCE_CRITERIA.md) (153 criteria). End-to-end scenarios: [End-to-End Scenarios](../02-workflows/END_TO_END_SCENARIOS.md) (84). **No criterion or scenario has been executed.** Release gates: [Release Readiness Criteria](RELEASE_READINESS_CRITERIA.md).
 
 ## 35. Outstanding dependencies
 
@@ -786,6 +792,9 @@ Product acceptance criteria: [Acceptance Criteria](../02-workflows/ACCEPTANCE_CR
 | OI-042 | Before P1 public beta | Open — legal review pending |
 | OI-043 | Before P1 public beta | Open |
 | OI-044 | Before P2 implementation | Open — external, P2 |
+| OI-046 | Before P0 real paid orders | Open — legal and business policy review pending |
+| OI-047 | Before implementation | Open |
+| OI-048 | Before architecture completion | Open — technical design pending |
 | OI-045 | Before P2 implementation | Open — P2 |
 
 Open product owner decisions OD-022 to OD-024 are in [Requirements Validation §5](REQUIREMENTS_VALIDATION.md#5-open-decision-register).
@@ -799,3 +808,4 @@ Forward and backward traceability from original decisions through review decisio
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial SRS. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions; payment mismatch, suspicious payment changes, redelivery, test orders, store lifecycle additions, dispute separation. |

@@ -3,13 +3,13 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
-| Purpose | Record the 60 product owner review decisions approved in PROMPT-003 and their effect on requirements. |
-| Scope | Review decisions RD-A01 to RD-E15. Original discovery decisions (A1–E5.5) remain in Business Decisions and are not renumbered. |
+| Purpose | Record the 68 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004) and their effect on requirements. |
+| Scope | Review decisions RD-A01 to RD-F08. Original discovery decisions (A1–E5.5) remain in Business Decisions and are not renumbered. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
-| Source references | PROMPT-003 §5 (product owner approval of Checkpoints A–E, 60 items) |
+| Source references | PROMPT-003 §5 (Checkpoints A–E, 60 items); PROMPT-004 §5 (Checkpoint F, 8 items) |
 
 ---
 
@@ -25,7 +25,7 @@
 | Proposed technical detail | A detailed value or mechanism written by the requirements author, not approved by the product owner. |
 | External validation pending | Depends on a provider, Telegram, legal or test result that has not been obtained. |
 
-Approval source for every record: product owner approval of Checkpoints A–E in PROMPT-003 (TASK-003), 2026-12-17.
+Approval source: Checkpoints A–E approved by the product owner in PROMPT-003 (TASK-003); Checkpoint F approved in PROMPT-004 (TASK-004); both 2026-12-17.
 
 Provisional performance, operational and retention values are **targets**, not measured results. None has been measured.
 
@@ -38,12 +38,13 @@ Provisional performance, operational and retention values are **targets**, not m
 | Checkpoint C — Catalog, pricing and seller operations | 10 |
 | Checkpoint D — Performance, infrastructure and accessibility | 13 |
 | Checkpoint E — Commercial governance, privacy and release readiness | 15 |
-| **Total** | **60** |
+| Checkpoint F — Audit remediation decisions (PROMPT-004) | 8 |
+| **Total** | **68** |
 
 | Status | Records |
 |---|---|
-| Approved | 46 |
-| Approved conditionally | 13 |
+| Approved | 50 |
+| Approved conditionally | 17 |
 | Approved with modification | 1 |
 
 The only approved modification of an earlier decision is RD-B01, which supersedes the seller login methods in B1.
@@ -85,7 +86,7 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 | Release applicability | P0 |
 | External dependencies | — |
 | Superseded wording | — |
-| Verification method | Acceptance criteria PAC-FUL-002, PAC-ORD-005, PAC-ORD-006, PAC-PAY-007, PAC-PAY-008, PAC-PAY-009, PAC-PAY-010, PAC-PAY-011, PAC-PAY-012; scenarios E2E-003, E2E-020, E2E-021, E2E-022, E2E-025, E2E-026, E2E-027, E2E-078 |
+| Verification method | Acceptance criteria PAC-FUL-002, PAC-ORD-005, PAC-ORD-006, PAC-PAY-007, PAC-PAY-008, PAC-PAY-009, PAC-PAY-010, PAC-PAY-011, PAC-PAY-012, PAC-PAY-020; scenarios E2E-003, E2E-020, E2E-021, E2E-022, E2E-025, E2E-026, E2E-027, E2E-078 |
 | Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
 
 **Approved wording.** Default online payment deadline 30 minutes after seller confirmation. On expiry: normal fulfillment is prevented; a controlled reconciliation workflow starts; up to 24 hours are allowed for reconciliation; reservations are preserved while payment status is uncertain; stock is released only when reconciliation rules permit; late payments are handled explicitly; screenshots are never automatically treated as verified; expired orders are never silently reactivated; unresolved evidence at the end of the window is escalated for controlled resolution, not discarded.
@@ -105,7 +106,7 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 | Release applicability | P0 |
 | External dependencies | — |
 | Superseded wording | — |
-| Verification method | Acceptance criteria PAC-FUL-003, PAC-FUL-005, PAC-FUL-006, PAC-INV-007; scenarios E2E-007, E2E-017, E2E-018 |
+| Verification method | Acceptance criteria PAC-FUL-003, PAC-FUL-005, PAC-FUL-006, PAC-FUL-007, PAC-INV-007; scenarios E2E-007, E2E-017, E2E-018, E2E-080 |
 | Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
 
 **Approved wording.** A separate failed-delivery workflow covers failed delivery, customer refusal and undelivered goods. Returned physical goods are inspected before being restored to sellable stock.
@@ -245,7 +246,7 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 | Release applicability | P0 |
 | External dependencies | Legal review of refund obligations (OI-017) |
 | Superseded wording | — |
-| Verification method | Acceptance criteria PAC-RET-007, PAC-RET-009, PAC-RET-010; scenarios E2E-013, E2E-028, E2E-029, E2E-030 |
+| Verification method | Acceptance criteria PAC-RET-007, PAC-RET-009, PAC-RET-010, PAC-RET-012; scenarios E2E-013, E2E-028, E2E-029, E2E-030 |
 | Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
 
 **Approved wording.** Provisional seller refund targets: acknowledge within 24 hours; initiate within three business days; subject to legal review. TeleCart records and tracks refunds; the seller transfers funds directly.
@@ -307,7 +308,7 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 | Release applicability | P0 |
 | External dependencies | — |
 | Superseded wording | — |
-| Verification method | Acceptance criteria PAC-AUTH-004, PAC-AUTH-005, PAC-AUTH-006, PAC-AUTH-007, PAC-PAY-018; scenarios E2E-032 |
+| Verification method | Acceptance criteria PAC-AUTH-004, PAC-AUTH-005, PAC-AUTH-006, PAC-AUTH-007, PAC-AUTH-012, PAC-PAY-018; scenarios E2E-032 |
 | Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
 
 **Approved wording.** Seller idle timeout 30 minutes; maximum remembered login 30 days; current-session logout; logout from all devices; revocable sessions; recent re-authentication for sensitive operations; revoke other sessions after credential or payment configuration changes; revoke ordinary sessions on suspension. Remembered login does not bypass idle-lock or sensitive-operation policy.
@@ -327,7 +328,7 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 | Release applicability | P0 |
 | External dependencies | Payment account ownership verification capability (OI-028) |
 | Superseded wording | — |
-| Verification method | Acceptance criteria PAC-ADMIN-009, PAC-AUTH-005, PAC-AUTH-006, PAC-AUTH-007, PAC-ORD-001, PAC-PAY-017, PAC-PAY-018; scenarios E2E-031, E2E-032 |
+| Verification method | Acceptance criteria PAC-ADMIN-009, PAC-AUTH-005, PAC-AUTH-006, PAC-AUTH-007, PAC-AUTH-012, PAC-ORD-001, PAC-PAY-017, PAC-PAY-018, PAC-PAY-021; scenarios E2E-031, E2E-032, E2E-079 |
 | Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
 
 **Approved wording.** Payment configuration changes require recent re-authentication, applicable payment account ownership verification, audit logging, a seller security notification, revocation of other sessions and controlled review of suspicious changes. Existing orders keep their original payment instruction snapshots; existing payments are never silently redirected. Ownership verification capability is an external dependency.
@@ -367,7 +368,7 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 | Release applicability | P0 |
 | External dependencies | — |
 | Superseded wording | — |
-| Verification method | Acceptance criteria PAC-ADMIN-003, PAC-ADMIN-004, PAC-AUTH-005, PAC-ONB-003, PAC-ORD-003, PAC-STORE-006; scenarios E2E-043, E2E-044, E2E-045, E2E-060 |
+| Verification method | Acceptance criteria PAC-ADMIN-003, PAC-ADMIN-004, PAC-AUTH-005, PAC-ONB-003, PAC-ORD-003, PAC-STORE-006, PAC-STORE-009; scenarios E2E-043, E2E-044, E2E-045, E2E-060, E2E-082 |
 | Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
 
 **Approved wording.** Ordinary suspension or verification loss: block new orders, new store publication and payment account changes; allow restricted access to resolve existing orders and refunds. Suspected compromise, fraud or serious incidents: full security lockdown, session revocation and controlled administrative resolution. All suspension and reinstatement actions require reasons and audit records.
@@ -387,7 +388,7 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 | Release applicability | P0 |
 | External dependencies | — |
 | Superseded wording | — |
-| Verification method | Acceptance criteria PAC-STORE-003, PAC-STORE-004, PAC-STORE-005, PAC-STORE-006; scenarios E2E-043, E2E-059, E2E-060, E2E-061 |
+| Verification method | Acceptance criteria PAC-STORE-003, PAC-STORE-004, PAC-STORE-005, PAC-STORE-006, PAC-STORE-009; scenarios E2E-043, E2E-059, E2E-060, E2E-061, E2E-082 |
 | Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
 
 **Approved wording.** Store states: Draft, Published, Paused, Suspended, Closing, Closed. Paused stores remain publicly readable but accept no new orders. Suspended, Closing and Closed stores accept no new orders. Existing obligations are resolved through authorized workflows. Final closure requires resolution of outstanding orders, payments, returns, disputes and refund obligations. Historical records are preserved per retention policy.
@@ -1208,7 +1209,7 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 | Original business decisions | E4.7 |
 | Affected open decisions | OD-013 |
 | Affected open issues | OI-012 |
-| Affected requirements | BREQ-032, FR-GOV-005, FR-GOV-006 |
+| Affected requirements | BREQ-032, FR-GOV-006 |
 | Affected business rules | — |
 | Release applicability | P0 |
 | External dependencies | — |
@@ -1258,8 +1259,171 @@ The only approved modification of an earlier decision is RD-B01, which supersede
 
 **Approved wording.** Official Telegram Bot and Mini App APIs; manual KHQR verification initially; automated Bakong verification P2 and conditional on approved access; phone verification, email and hosting providers evaluated in architecture; S3-compatible object storage; reliable exchange-rate source before the conditional P1 feature; optional map pin with provider evaluation; cost-effective monitoring. Provider-independent interfaces preferred. No provider commitments, credentials, production access or contracts are assumed.
 
+## 8. Checkpoint F — Audit remediation decisions (PROMPT-004)
+
+### RD-F01 — Payment mismatch reconciliation
+
+| Field | Value |
+|---|---|
+| Checkpoint | F |
+| Approval status | Approved |
+| Approval source | PROMPT-004 §5 (2026-12-17) |
+| Original business decisions | D2.6, D2.8 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-PAY-030 |
+| Affected business rules | BR-D009 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-PAY-007, PAC-PAY-020; scenarios E2E-020, E2E-021, E2E-022 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Orders with payment amount, currency or recipient mismatches are held for manual reconciliation. A verified balance payment or a refund is allowed where appropriate. Mismatched payments are never accepted automatically. Original evidence is preserved, reconciliation decisions are recorded, payment verification and fulfillment are not allowed prematurely, payment account snapshots are preserved, and incorrect recipients are handled without assuming TeleCart controls funds. No exchange-rate, tolerance or automatic refund policy is introduced.
+
+### RD-F02 — Suspicious payment account changes
+
+| Field | Value |
+|---|---|
+| Checkpoint | F |
+| Approval status | Approved |
+| Approval source | PROMPT-004 §5 (2026-12-17) |
+| Original business decisions | B14, D2.4 |
+| Affected open decisions | — |
+| Affected open issues | OI-028 |
+| Affected requirements | FR-PAY-005, FR-PAY-031 |
+| Affected business rules | BR-B010 |
+| Release applicability | P0 |
+| External dependencies | Payment account ownership verification capability (OI-028) |
+| Superseded wording | RD-B04 'controlled review of suspicious changes' detailed |
+| Verification method | Acceptance criteria PAC-ADMIN-009, PAC-PAY-017, PAC-PAY-018, PAC-PAY-021; scenarios E2E-031, E2E-032, E2E-079 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Affected online payment methods are temporarily disabled until verification is complete; cash on delivery and cash on pickup stay available if otherwise eligible. The restriction applies only to the affected methods unless a separately approved security restriction requires more. Existing order instructions and snapshots are preserved; sellers and customers see clear status messages; security-sensitive changes are audited; unverified replacement instructions are never shown.
+
+### RD-F03 — Failed delivery and redelivery
+
+| Field | Value |
+|---|---|
+| Checkpoint | F |
+| Approval status | Approved |
+| Approval source | PROMPT-004 §5 (2026-12-17) |
+| Original business decisions | D3.4 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-FUL-017 |
+| Affected business rules | BR-C012 |
+| Release applicability | P0 |
+| External dependencies | — |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-FUL-005, PAC-FUL-007; scenarios E2E-017, E2E-080 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Seller-managed redelivery is allowed with customer agreement, recorded attempts and inventory reconciliation. Attempt history is preserved; duplicate inventory deduction and duplicate payment collection are prevented; approved failed-delivery and inspection rules remain. No maximum attempts, fees or time limits are introduced.
+
+### RD-F04 — Isolated test orders
+
+| Field | Value |
+|---|---|
+| Checkpoint | F |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-004 §5 (2026-12-17) |
+| Original business decisions | E4.7 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-ANLY-001, FR-GOV-005, FR-ORDER-019 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Isolation mechanism (OI-048, PROMPT-005) |
+| Superseded wording | FR-GOV-005 'only administrators can flag test orders' superseded |
+| Verification method | Acceptance criteria PAC-ANLY-001, PAC-ANLY-002, PAC-GOV-005, PAC-GOV-006; scenarios E2E-074, E2E-081 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Sellers may create isolated test orders for their own stores; administrators may audit them; test orders are excluded from real sales and KPIs. Test orders are clearly distinguished, cannot be created across stores, never trigger real payment collection or fulfillment and never corrupt real inventory or reporting. The simulation and inventory-isolation mechanism is a proposed technical design for PROMPT-005.
+
+### RD-F05 — Sensitive operations
+
+| Field | Value |
+|---|---|
+| Checkpoint | F |
+| Approval status | Approved |
+| Approval source | PROMPT-004 §5 (2026-12-17) |
+| Original business decisions | B1, B14 |
+| Affected open decisions | — |
+| Affected open issues | OI-036 |
+| Affected requirements | FR-AUTH-017 |
+| Affected business rules | BR-B010 |
+| Release applicability | P0 |
+| External dependencies | Re-authentication window (OI-036) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-AUTH-006, PAC-AUTH-012; scenarios E2E-032 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Recent re-authentication is required for password changes, recovery email changes, payment account changes, store ownership changes and other high-risk security changes. Existing session, security and administrator MFA requirements are preserved. Exact validity periods and any further mandatory operations are proposed until approved.
+
+### RD-F06 — Additional store lifecycle transitions
+
+| Field | Value |
+|---|---|
+| Checkpoint | F |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-004 §5 (2026-12-17) |
+| Original business decisions | B13 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-ADMIN-005, FR-STORE-014, FR-STORE-021, FR-STORE-022 |
+| Affected business rules | BR-B008, BR-B009 |
+| Release applicability | P0 |
+| External dependencies | Closure-cancellation eligibility policy (OI-047) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-STORE-005, PAC-STORE-006, PAC-STORE-009; scenarios E2E-060, E2E-061, E2E-082 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Cancellation of store closure subject to eligibility; restoration from Suspended to Paused by authorized administrators; controlled closure of Draft stores. Permissions, preconditions, audit events and visible states are defined; unapproved closure eligibility rules remain explicit policy dependencies.
+
+### RD-F07 — System withdrawal of cancellation requests
+
+| Field | Value |
+|---|---|
+| Checkpoint | F |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-004 §5 (2026-12-17) |
+| Original business decisions | D4.2 |
+| Affected open decisions | — |
+| Affected open issues | — |
+| Affected requirements | FR-RET-021 |
+| Affected business rules | — |
+| Release applicability | P0 |
+| External dependencies | Owner confirmation of invalidation conditions (OD-025) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-RET-011; scenarios E2E-083 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** The system may withdraw a cancellation request only under defined invalidation conditions, with recorded reason, audit event, appropriate notification and preserved request history. Candidate conditions require owner confirmation.
+
+### RD-F08 — Refund completion and dispute closure
+
+| Field | Value |
+|---|---|
+| Checkpoint | F |
+| Approval status | Approved conditionally |
+| Approval source | PROMPT-004 §5 (2026-12-17) |
+| Original business decisions | D4.5, D4.7 |
+| Affected open decisions | — |
+| Affected open issues | OI-017 |
+| Affected requirements | FR-RET-014, FR-RET-022 |
+| Affected business rules | BR-D013 |
+| Release applicability | P0 |
+| External dependencies | Dispute window duration (OI-046) |
+| Superseded wording | — |
+| Verification method | Acceptance criteria PAC-RET-007, PAC-RET-012; scenarios E2E-030, E2E-084 |
+| Related documents | [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
+
+**Approved wording.** Refund completion is separate from dispute closure. A completed refund does not automatically resolve disputes. The dispute window duration is deferred to legal and business policy review and is a configurable policy dependency, not an approved default.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial register of 60 review decisions. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

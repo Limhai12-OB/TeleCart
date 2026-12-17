@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
@@ -20,7 +20,7 @@
 - Each domain starts with **domain defaults** for authorization and exception behavior. A requirement field showing "Domain default" applies those defaults; requirement-specific text adds to them.
 - Actors: see [Stakeholders and Actors](STAKEHOLDERS_AND_ACTORS.md). "System" means automatic platform behavior.
 - Business rules (BR) and decisions are not restated in full; follow the references.
-- Status names used here (for example *Pending confirmation*, *Proof submitted*) are conceptual; final state models are produced in the design phase.
+- State names follow the canonical state machines in [State Machines](../02-workflows/STATE_MACHINES.md) (for example *Pending confirmation*, *Pending verification*, *Reconciliation required*). User-facing labels are defined separately in the product design documents.
 
 ### 1.1 Approval classification
 
@@ -303,11 +303,11 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | RD-B03, RD-B04 | BREQ-028 | BR-B010 | OI-036 |
+| P0 | Derived | Store owner | RD-B03, RD-B04, RD-F05 | BREQ-028 | BR-B010 | OI-036 |
 
-- **Requirement:** The system SHALL require the seller to re-enter the password within a recent window before changing password, recovery email or payment configuration, requesting ownership transfer or closing a store.
+- **Requirement:** The system SHALL require recent re-authentication before password changes, recovery email changes, payment account changes, store ownership changes and other high-risk security changes.
 - **Preconditions:** The seller attempts a sensitive operation.
-- **Expected behavior:** The length of the recent window is finalized in security architecture (OI-036).
+- **Expected behavior:** Approved list per RD-F05. Store closure is included as a proposed additional sensitive operation pending owner confirmation. The recent window is finalized in security architecture (OI-036); administrator MFA requirements are unchanged.
 - **Validation rules:** —
 - **Exception behavior:** Without recent re-authentication the operation is refused and re-authentication is requested.
 - **Authorization:** Domain default.
@@ -679,11 +679,11 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B13, RD-B07 | BREQ-005 | BR-B009 | FR-STORE-019 |
+| P0 | Derived | Store owner | B13, RD-B07, RD-F06 | BREQ-005 | BR-B009 | FR-STORE-019 |
 
 - **Requirement:** The system SHALL allow the owner to start closing a store, moving it to Closing, and SHALL move it to Closed only when no order, payment, return, dispute or refund obligation remains unresolved.
 - **Preconditions:** The store has no open orders (proposed precondition, OI-016).
-- **Expected behavior:** A Closing store accepts no new orders. Historical records are kept according to the retention policy (OI-008). The slug of a closed store is never reassigned to another store (FR-STORE-020).
+- **Expected behavior:** A Closing store accepts no new orders. The owner may cancel closure subject to eligibility (FR-STORE-021); Draft stores can be closed directly under controlled closure (FR-STORE-022). Historical records are kept according to the retention policy (OI-008). The slug of a closed store is never reassigned (FR-STORE-020).
 - **Validation rules:** Closure SHALL require explicit confirmation.
 - **Exception behavior:** Closure is refused while orders are open (proposed).
 - **Authorization:** Domain default; audited.
@@ -772,6 +772,34 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 - **Exception behavior:** Domain default.
 - **Authorization:** —
 - **Acceptance conditions:** Given a slug changed 30 days ago, when a customer opens the old link, then the store opens; given another store, when it requests the old slug, then the request is refused.
+
+#### FR-STORE-021 — Cancel store closure
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Conditional | Store owner | B13, RD-F06 | BREQ-005 | BR-B009 | OI-047 |
+
+- **Requirement:** The system SHALL let the owner cancel a store closure and return the store to Published only when the closure-cancellation eligibility policy is satisfied.
+- **Preconditions:** The store is Closing.
+- **Expected behavior:** Eligibility conditions are an unresolved policy dependency (OI-047); until defined, the guard is: seller Approved and Active and publication requirements met (existing RD-B07/RD-B08 rules). The transition is audited.
+- **Validation rules:** —
+- **Exception behavior:** Ineligible requests are refused with the reason.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a Closing store whose seller is Restricted, when closure cancellation is requested, then it is refused.
+
+#### FR-STORE-022 — Controlled closure of Draft stores
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Derived | Store owner | B13, RD-F06 | BREQ-005 | BR-B009 | — |
+
+- **Requirement:** The system SHALL let the owner close a Draft store, moving it to Closed through Closing, and SHALL record the action.
+- **Preconditions:** The store is Draft.
+- **Expected behavior:** A Draft store has never accepted orders, so no order obligations exist; the transition is audited and its slug is never reassigned.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Domain default.
+- **Acceptance conditions:** Given a Draft store, when the owner closes it, then it becomes Closed and an audit event exists.
 
 ### 3.4 Product catalog (FR-CAT)
 
@@ -2411,6 +2439,20 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 - **Authorization:** Applies to all actors.
 - **Acceptance conditions:** Given an Expired order, when a payment for it is reported, then the order stays Expired and a refund obligation is created after the seller confirms receipt.
 
+#### FR-ORDER-019 — Test order visibility
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Conditional | Store owner | RD-F04 | BREQ-032 | — | OI-048 |
+
+- **Requirement:** The system SHALL label test orders as test in every seller, customer-facing preview and administrator view, and SHALL never send them to the real order notification channels of customers.
+- **Preconditions:** A test order exists.
+- **Expected behavior:** Mechanism per PROMPT-005 (OI-048).
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Owner; administrators audit.
+- **Acceptance conditions:** Given a test order, then every view shows a Test label and no customer notification is sent.
+
 ### 3.11 Payment management (FR-PAY)
 
 Direct-to-seller payments with manual seller verification. **TeleCart never holds, pools, escrows, settles or transfers customer funds** (A10). No Bakong or bank API access is assumed.
@@ -2477,7 +2519,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | B14, D2.4, RD-B04 | BREQ-017, BREQ-028 | BR-B010 | OI-028 |
+| P0 | Derived | Store owner | B14, D2.4, RD-B04, RD-F02 | BREQ-017, BREQ-028 | BR-B010 | OI-028 |
 
 - **Requirement:** The system SHALL apply a payment configuration change only after recent re-authentication and applicable ownership verification, and SHALL then audit it, notify the seller, revoke other sessions and flag suspicious changes for administrator review.
 - **Preconditions:** The owner edits payment details.
@@ -2537,11 +2579,11 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 - **Requirement:** The system SHALL let the customer submit payment evidence consisting of an image and an optional transaction reference.
 - **Preconditions:** Payment status Awaiting payment or Verification failed.
-- **Expected behavior:** Payment status becomes Proof submitted; the owner is notified (FR-NOTIF-006).
+- **Expected behavior:** Payment status becomes Pending verification; the owner is notified (FR-NOTIF-006).
 - **Validation rules:** Image per file upload policy; reference up to 64 characters (proposed).
 - **Exception behavior:** Domain default.
 - **Authorization:** Order's customer only.
-- **Acceptance conditions:** Given an awaiting order, when evidence is uploaded, then status is Proof submitted and the owner is notified.
+- **Acceptance conditions:** Given an awaiting order, when evidence is uploaded, then status is Pending verification and the owner is notified.
 
 #### FR-PAY-010 — Evidence is not proof
 
@@ -2551,7 +2593,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 
 - **Requirement:** The system SHALL NOT mark a payment as received, paid or verified on the basis of submitted evidence alone.
 - **Preconditions:** Evidence submitted.
-- **Expected behavior:** Customer and seller interfaces label the state 'Proof submitted — awaiting seller verification'.
+- **Expected behavior:** Customer and seller interfaces label the state 'Pending verification — awaiting seller verification'.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** —
@@ -2564,7 +2606,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 | P0 | Derived | Store owner | D2.3, D2.6 | BREQ-018 | BR-D007, BR-D008 | — |
 
 - **Requirement:** The system SHALL let the owner mark a payment Verified only after confirming a checklist: funds received in the store's own account, amount, currency, recipient, and transaction reference where available.
-- **Preconditions:** Payment status Proof submitted or Needs reconciliation.
+- **Preconditions:** Payment status Pending verification or Reconciliation required.
 - **Expected behavior:** The verification decision, checklist answers, actor and time are recorded.
 - **Validation rules:** Every checklist item SHALL be confirmed.
 - **Exception behavior:** Domain default.
@@ -2578,7 +2620,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 | P0 | Derived | Store owner | D2.6 | BREQ-018 | — | — |
 
 - **Requirement:** The system SHALL let the owner mark submitted evidence as Verification failed with a reason, after which the customer may submit new evidence before the deadline.
-- **Preconditions:** Payment status Proof submitted.
+- **Preconditions:** Payment status Pending verification.
 - **Expected behavior:** —
 - **Validation rules:** A reason SHALL be given.
 - **Exception behavior:** Domain default.
@@ -2634,7 +2676,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 | P0 | Derived | Store owner | D2.5, D2.6, RD-A02 | BREQ-018, BREQ-031 | BR-D010 | FR-PAY-027 |
 
 - **Requirement:** The system SHALL let the owner resolve reconciliation cases by recording one outcome: late payment verified (order continues), no payment received (order cancelled, reservations released), underpayment, overpayment, payment to wrong recipient, or payment after cancellation; outcomes that leave money owed to the customer SHALL create a refund obligation (FR-RET-005).
-- **Preconditions:** Payment status Needs reconciliation, or a payment arrives for a cancelled or expired order.
+- **Preconditions:** Payment status Reconciliation required, or a payment arrives for a cancelled or expired order.
 - **Expected behavior:** The reconciliation window is 24 hours from the payment deadline. Outcomes: verified (order continues), confirmed not received (order expires and reservations are released), or wrong amount, currency or recipient (handled per the payment workflows). Screenshots never verify a payment automatically.
 - **Validation rules:** An outcome SHALL be recorded with a note.
 - **Exception behavior:** Domain default.
@@ -2823,33 +2865,33 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 - **Authorization:** —
 - **Acceptance conditions:** Given a confirmed order, when the owner changes bank details, then the order still shows the original instructions.
 
-#### FR-PAY-030 — Payment mismatch handling
+#### FR-PAY-030 — Payment mismatch reconciliation
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D2.6, RD-A02 | BREQ-018 | BR-D009 | — |
+| P0 | Derived | Store owner | D2.6, D2.8, RD-A02, RD-F01 | BREQ-018 | BR-D009 | — |
 
-- **Requirement:** The system SHALL let the owner record that a payment was received with an incorrect amount, incorrect currency or to an incorrect recipient, and SHALL keep the order blocked from fulfillment until the mismatch is resolved.
+- **Requirement:** The system SHALL let the owner record that a payment was received with an incorrect amount, incorrect currency or to an incorrect recipient, SHALL hold the order for manual reconciliation, and SHALL NOT accept the mismatched payment automatically.
 - **Preconditions:** Payment evidence is reviewed.
-- **Expected behavior:** Resolution options: customer pays the difference (order continues once verified), or the order is cancelled with a refund obligation for the amount received.
-- **Validation rules:** —
+- **Expected behavior:** Payment status becomes Mismatch reconciliation (SM-05). Original evidence and the payment instruction snapshot are preserved and every reconciliation decision is recorded. Resolution: a verified balance payment (then Verified) or cancellation with a refund obligation for the amount actually received by the seller. Incorrect recipient: TeleCart records that the store account did not receive the money and does not act on funds it does not control. No exchange-rate, tolerance or automatic refund rule applies.
+- **Validation rules:** Verification and fulfillment SHALL be refused while the mismatch is unresolved.
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given evidence for 9 USD on a 10 USD order, when the owner records an amount mismatch, then dispatch is refused.
+- **Acceptance conditions:** Given evidence for 9.00 USD on a 10.00 USD order, when the owner records an amount mismatch, then the payment is in Mismatch reconciliation, dispatch is refused and the evidence is retained; after a verified 1.00 USD balance payment the payment becomes Verified.
 
-#### FR-PAY-031 — Suspicious payment configuration review
+#### FR-PAY-031 — Suspicious payment configuration handling
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | RD-B04 | BREQ-027 | BR-B010 | — |
+| P0 | Derived | Platform administrator | B14, RD-B04, RD-F02 | BREQ-027 | BR-B010 | — |
 
-- **Requirement:** The system SHALL let administrators review flagged payment configuration changes and hold, confirm or revert them with a recorded reason.
+- **Requirement:** The system SHALL temporarily disable the affected online payment methods of a store when a payment configuration change is flagged as suspicious, until the change is verified, while keeping cash on delivery and cash on pickup available if otherwise eligible.
 - **Preconditions:** A payment configuration change is flagged as suspicious.
-- **Expected behavior:** Flags include changes shortly after login from a new device or after a reset (rules finalized in security architecture, OI-036).
+- **Expected behavior:** Only the affected methods are disabled unless a separately approved security restriction requires more. Existing orders keep their instruction snapshots; unverified replacement instructions are never shown. Sellers see why the method is disabled; customers see that the method is temporarily unavailable. Administrators verify, keep disabled or revert the change with a recorded reason. Flag rules are finalized in security architecture (OI-036).
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
-- **Authorization:** Administrator only; audited.
-- **Acceptance conditions:** Given a flagged change, when an administrator holds it, then new orders show no payment instructions until resolved.
+- **Authorization:** Administrator decides; audited.
+- **Acceptance conditions:** Given a flagged change to KHQR details, when a customer checks out, then KHQR is unavailable, cash on pickup remains available, and existing orders still show their original KHQR instructions.
 
 ### 3.12 Delivery and pickup (FR-FUL)
 
@@ -3081,19 +3123,19 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 - **Authorization:** Domain default.
 - **Acceptance conditions:** Given a dispatched order, when marked Out for delivery, then the customer sees the new status.
 
-#### FR-FUL-017 — Customer refusal and redelivery
+#### FR-FUL-017 — Redelivery with customer agreement
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | — | — |
+| P0 | Derived | Store owner | D3.4, RD-A03, RD-F03 | BREQ-020 | — | — |
 
-- **Requirement:** The system SHALL let the owner record customer refusal as a delivery failure reason and SHALL let the owner arrange one or more further delivery attempts before the goods are returned.
+- **Requirement:** The system SHALL let the owner arrange a redelivery after a failed delivery only after recording the customer's agreement, and SHALL record every delivery attempt.
 - **Preconditions:** Delivery failed or the customer refused the goods.
-- **Expected behavior:** —
+- **Expected behavior:** Attempt history (time, outcome, reason, agreement) is preserved. Stock deducted at the first dispatch is not deducted again; cash is collected at most once; failed-delivery and inspection rules (FR-FUL-012, FR-FUL-018) still apply. No maximum attempts, fee or time limit is defined.
 - **Validation rules:** —
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
-- **Acceptance conditions:** Given Delivery failed, when the owner records a new attempt, then fulfillment returns to Out for delivery.
+- **Acceptance conditions:** Given Delivery failed, when the owner records customer agreement and a new attempt, then fulfillment returns to Out for delivery, no stock movement is created and the attempt is recorded.
 
 #### FR-FUL-018 — Returned undelivered goods
 
@@ -3301,9 +3343,9 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | D4.5, RD-A10 | BREQ-022 | BR-D019 | — |
+| P0 | Derived | System | D4.5, RD-A10, RD-F08 | BREQ-022 | BR-D019 | — |
 
-- **Requirement:** The system SHALL track each refund obligation through Required, Acknowledged, Initiated, Completed, Failed, Disputed, Escalated and Closed, and SHALL prevent duplicate recording of the same refund.
+- **Requirement:** The system SHALL track each refund obligation through Required, Acknowledged, Initiated, Completed, Failed, Disputed, Escalated and Closed, SHALL keep refund completion separate from dispute closure, and SHALL prevent duplicate recording of the same refund.
 - **Preconditions:** Refund obligation exists.
 - **Expected behavior:** —
 - **Validation rules:** —
@@ -3394,6 +3436,34 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 - **Exception behavior:** Domain default.
 - **Authorization:** Domain default.
 - **Acceptance conditions:** Given a refund recorded failed, then the obligation stays open and visible to the customer and administrators.
+
+#### FR-RET-021 — System withdrawal of cancellation requests
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Conditional | System | D4.2, RD-F07 | BREQ-021 | — | OD-025 |
+
+- **Requirement:** The system SHALL withdraw a submitted cancellation request only when an approved invalidation condition occurs, recording the reason, creating an audit event, notifying the customer and preserving the request history.
+- **Preconditions:** A cancellation request is Submitted.
+- **Expected behavior:** Candidate invalidation conditions (require owner confirmation, OD-025): (1) the order is Expired after reconciliation; (2) the order is Cancelled through another approved path (for example missing stock or returned undelivered goods); (3) the store's final closure process cancels the order under an approved rule.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Applies to the system only.
+- **Acceptance conditions:** Given a Submitted request, when the order is cancelled for missing stock, then the request is Withdrawn by system with reason, audit and customer notification.
+
+#### FR-RET-022 — Dispute closure separate from refund completion
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Conditional | Platform administrator | D4.5, D4.7, RD-F08 | BREQ-022 | BR-D013 | OI-046 |
+
+- **Requirement:** The system SHALL record refund completion and dispute closure as separate events, and SHALL NOT treat a completed refund as automatically resolving a dispute.
+- **Preconditions:** A refund is Completed or Disputed.
+- **Expected behavior:** A customer may dispute a completed refund within a configurable dispute window whose duration is an unresolved policy dependency (OI-046); no default duration is approved. Disputes close only with a recorded resolution.
+- **Validation rules:** —
+- **Exception behavior:** Domain default.
+- **Authorization:** Administrator closes escalated disputes; audited.
+- **Acceptance conditions:** Given a Completed refund with an open dispute, then the obligation is not Closed until the dispute has a recorded resolution.
 
 ### 3.14 Telegram bot and notifications (FR-NOTIF)
 
@@ -3733,7 +3803,7 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P1 | Derived | Store owner | E3.1, RD-E04 | BREQ-025 | — | — |
+| P1 | Derived | Store owner | E3.1, RD-E04, RD-F04 | BREQ-025 | — | — |
 
 - **Requirement:** The system SHALL show, for a selected store and period, gross sales, net sales, number of completed orders and average order value in the store's primary currency.
 - **Preconditions:** Signed in.
@@ -3983,9 +4053,9 @@ Platform administrator functions in the Platform Administration Dashboard.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | Platform administrator | B13, RD-B06, RD-B07 | BREQ-005, BREQ-027 | BR-B008 | OI-016 |
+| P0 | Derived | Platform administrator | B13, RD-B06, RD-B07, RD-F06 | BREQ-005, BREQ-027 | BR-B008 | OI-016 |
 
-- **Requirement:** The system SHALL let administrators suspend and reinstate a store with a recorded reason, and SHALL notify the owner.
+- **Requirement:** The system SHALL let administrators suspend a store and restore it to Published or, under RD-F06, to Paused, each with a recorded reason, and SHALL notify the owner.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** Effects per FR-STORE-013.
 - **Validation rules:** A reason SHALL be required.
@@ -4251,19 +4321,19 @@ Audit, retention, safety-gate readiness and measurement.
 - **Authorization:** Domain default; audited.
 - **Acceptance conditions:** Given an approved deletion, then personal data is removed or anonymized while order totals remain for the store.
 
-#### FR-GOV-005 — Test order flag
+#### FR-GOV-005 — Isolated seller test orders
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
-| P0 | Derived | System | E4.7, RD-E13 | BREQ-032 | — | — |
+| P0 | Conditional | Store owner | E4.7, RD-F04 | BREQ-032 | — | — |
 
-- **Requirement:** The system SHALL allow orders to be flagged as test orders and SHALL exclude them from KPIs and analytics.
+- **Requirement:** The system SHALL let a store owner create test orders only for stores they own, SHALL mark them visibly as test orders, and SHALL exclude them from real sales, analytics and KPIs.
 - **Preconditions:** Order creation in pilot.
-- **Expected behavior:** Only administrators can flag or unflag a test order; every change is audited so that real orders cannot be hidden from KPIs.
+- **Expected behavior:** Test orders never trigger real payment collection, real fulfillment or customer notifications, and never change real inventory or commercial reports. Administrators can audit them. The simulation and inventory-isolation mechanism is a proposed technical design for PROMPT-005 (OI-048).
 - **Validation rules:** —
 - **Exception behavior:** —
-- **Authorization:** Administrator and store owner of the order.
-- **Acceptance conditions:** Given a test order, then it is excluded from KPI reports.
+- **Authorization:** Owner for own stores; administrators audit (read-only).
+- **Acceptance conditions:** Given a test order in store A, then sales and KPIs exclude it, real available stock is unchanged and seller B cannot create a test order in store A.
 
 #### FR-GOV-006 — KPI event capture
 
@@ -4821,3 +4891,4 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
+| 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |

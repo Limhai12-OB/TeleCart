@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,30 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.3.0] — 2026-12-17 — Audit remediation, Checkpoint F and product design
+
+**Task:** TASK-004 · **Prompt:** PROMPT-004 · **Baseline:** `52c0ee4`
+**Status:** Draft — Pending Product Owner Review. The 8 Checkpoint F decisions are approved; the documents written from them and the product design are not yet reviewed.
+
+### Phase A — audit remediation (PROMPT-003.1) and Checkpoint F
+
+- RD-F01 to RD-F08 recorded in the [Requirements Decision Register](01-requirements/REQUIREMENTS_DECISION_REGISTER.md) (68 review decisions).
+- M1: canonical payment state names in FR-PAY-009 to FR-PAY-012, FR-PAY-016, the FRD conventions and BR-D009.
+- M2: eight unapproved rules reconciled with RD-F01 to RD-F08; new payment state *Mismatch reconciliation*; new requirements FR-STORE-021, FR-STORE-022, FR-RET-021, FR-RET-022, FR-ORDER-019; FR-GOV-005 now allows seller test orders (RD-F04).
+- M3: workflows WF-13 Authentication and session, WF-14 Analytics and reporting, WF-15 Data export; 22 remaining requirements without a workflow are justified; Review Resolution Matrix §7.2 claim corrected.
+- L1 to L6: historical term mapping (Business Overview §6.2), index versions, Success Metrics §3, corrected TASK-003 statistics (46/13/1 decision statuses; 29 Derived and 3 Conditional), deliverable count 23, audit-independence limitation.
+- New open items: OD-025; OI-046 to OI-048; findings VF-17 and VF-18.
+- Counts: requirements 502 → 507 (FR 330 → 335); use cases 80; acceptance criteria 153; scenarios 84; invariants 40.
+
+### Phase B — product design
+
+20 documents in `docs/03-product-design/` (PDS-001 to PDS-020): experience vision, 7 provisional personas, 53 journeys, information architecture, navigation, 95 screens, three UX specifications, bot experience with 16 message templates, 28 interaction patterns and the state presentation map, responsive rules, localization (Khmer proposed, not linguistically validated), accessibility criteria (Not Executed), proposed design tokens with computed contrast, 60 components, 19 textual wireframes and a Figma-ready brief, design traceability and validation.
+
+### Not changed
+
+- 111 original decisions and 60 earlier review decisions; 12 KPI targets and KPI-P01.
+- No code, schema, API, infrastructure, pipeline, font or design file; no Figma file created.
 
 ## [1.2.0] — 2026-12-17 — Requirements finalization, SRS and business workflows
 

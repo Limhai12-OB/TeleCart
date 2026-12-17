@@ -3,11 +3,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-PAC |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define product-level acceptance criteria. These are distinct from TASK-003 documentation criteria (AC-T003-*). |
-| Scope | 145 criteria. Verification status of every criterion: **Not Executed**. |
+| Scope | 153 criteria. Verification status of every criterion: **Not Executed**. |
 | Related documents | [Use Case Catalog](USE_CASE_CATALOG.md), [End-to-End Scenarios](END_TO_END_SCENARIOS.md), [Release Readiness](../01-requirements/RELEASE_READINESS_CRITERIA.md) |
 | Source references | Requirements listed per criterion |
 
@@ -19,18 +19,18 @@
 |---|---|
 | Accessibility | 2 |
 | Audit logging | 4 |
-| Commercial safety | 19 |
+| Commercial safety | 22 |
 | Concurrent requests | 1 |
 | Cross-tenant access | 6 |
 | Data privacy | 6 |
-| Duplicate requests | 6 |
+| Duplicate requests | 7 |
 | Exception | 2 |
-| Functional success | 47 |
+| Functional success | 49 |
 | Localization | 3 |
 | Performance | 7 |
 | Provider failure | 2 |
 | Recovery | 3 |
-| Security | 10 |
+| Security | 12 |
 | Timeout | 5 |
 | Unauthorized access | 5 |
 | Validation failure | 17 |
@@ -102,7 +102,7 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-PAY-004 | Validation failure | FR-PAY-012 | — | UC-PAY-002 | Pending verification | Seller records not received | Verification failed with reason; customer may resubmit before the deadline | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-PAY-005 | Commercial safety | FR-PAY-010 | BR-D008 | UC-PAY-002 | Evidence uploaded | No seller decision | Payment never becomes Verified automatically | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-PAY-006 | Duplicate requests | FR-PAY-013, FR-PAY-014 | BR-D019 | UC-PAY-002 | Reference used on another order | Submitted again | Flagged; not accepted as an independent payment | Synthetic references | P0 | Automated test | Not Executed |
-| PAC-PAY-007 | Validation failure | FR-PAY-030 | BR-D009 | UC-PAY-003 | Evidence for wrong amount, currency or recipient | Seller records mismatch | Dispatch and collection refused until resolved | Synthetic orders | P0 | Automated test | Not Executed |
+| PAC-PAY-007 | Validation failure | FR-PAY-030 | BR-D009 | UC-PAY-003 | Evidence for wrong amount or currency, or payment to a wrong recipient | Seller records mismatch | Amount/currency: Mismatch reconciliation; recipient: Verification failed; dispatch and collection refused until resolved; evidence preserved (RD-F01) | Synthetic orders | P0 | Automated test | Not Executed |
 | PAC-PAY-008 | Timeout | FR-PAY-015, FR-INV-007 | BR-D010 | UC-PAY-004 | Awaiting payment | 30 minutes pass | Reconciliation required; reservations on hold; fulfillment blocked; both notified | Synthetic clock | P0 | Automated test | Not Executed |
 | PAC-PAY-009 | Functional success | FR-PAY-016 | BR-D010 | UC-PAY-004 | Reconciliation required | Seller verifies within 24 h | Verified; reservations Active | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-PAY-010 | Timeout | FR-PAY-027 | BR-D010 | UC-PAY-004 | Reconciliation required with no evidence | 24 hours pass | Order Expired; reservations Released | Synthetic clock | P0 | Automated test | Not Executed |
@@ -119,7 +119,7 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-FUL-002 | Commercial safety | FR-FUL-007, FR-FUL-009, FR-NOTIF-012 | BR-D007 | UC-FUL-001, UC-FUL-004 | Online order not Verified | Dispatch or collection from dashboard or bot | Refused | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-FUL-003 | Functional success | FR-FUL-006, FR-FUL-010, FR-FUL-016 | — | UC-FUL-001, UC-FUL-002 | Verified delivery order | Preparing → Dispatched → Out for delivery → Delivered | Each transition recorded; customer notified; order Completed | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-FUL-004 | Functional success | FR-FUL-008, FR-FUL-009 | — | UC-FUL-004 | Verified pickup order | Ready → Collected | Stock deducted once; order Completed | Synthetic order | P0 | Automated test | Not Executed |
-| PAC-FUL-005 | Exception | FR-FUL-012, FR-FUL-017 | — | UC-FUL-003 | Dispatched order | Customer refuses; redelivery attempted | Delivery failed with reason; then Out for delivery again | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-FUL-005 | Exception | FR-FUL-012, FR-FUL-017 | — | UC-FUL-003 | Dispatched order | Customer refuses; customer agreement recorded; redelivery attempted | Delivery failed with reason; then Out for delivery again; attempt recorded; no second stock deduction (RD-F03) | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-FUL-006 | Commercial safety | FR-FUL-018, FR-INV-021 | BR-C012 | UC-FUL-003 | Delivery failed | Goods returned to seller | Order Cancelled; refund obligation if paid; no restock before inspection | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-RET-001 | Functional success | FR-RET-001 | — | UC-RET-001 | Pending order | Customer cancels | Cancelled; reservations released; seller notified | Synthetic order | P0 | Automated test | Not Executed |
 | PAC-RET-002 | Functional success | FR-RET-002, FR-RET-003, FR-RET-004 | BR-D021 | UC-RET-002 | Confirmed order before handover | Request approved | Order Cancelled; reservations released | Synthetic order | P0 | Automated test | Not Executed |
@@ -146,7 +146,7 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-ADMIN-006 | Functional success | FR-ADMIN-007, FR-RET-017 | — | UC-ADMIN-006 | Complaint received | Recorded with severity | Case tracked with provisional acknowledgment targets and escalation | Synthetic case | P0 | Process review and test | Not Executed |
 | PAC-ADMIN-007 | Data privacy | FR-ADMIN-016, FR-ADMIN-011 | BR-E007 | UC-ADMIN-008 | Administrator without case reference | Customer details requested | Refused; with case reference allowed and audited | Synthetic case | P0 | Automated test | Not Executed |
 | PAC-ADMIN-008 | Functional success | FR-ADMIN-017, FR-ADMIN-008 | — | UC-ADMIN-007 | Seller at store limit | Exception granted | Additional store allowed; exception audited | Synthetic seller | P0 | Automated test | Not Executed |
-| PAC-ADMIN-009 | Functional success | FR-PAY-031 | BR-B010 | UC-ADMIN-005 | Flagged payment configuration change | Administrator holds it | No payment instructions on new confirmations until resolved; audit | Synthetic store | P0 | Automated test | Not Executed |
+| PAC-ADMIN-009 | Functional success | FR-PAY-031 | BR-B010 | UC-ADMIN-005 | Flagged payment configuration change | Administrator reviews it | Affected online methods stay disabled until verified; cash methods remain if eligible; no unverified instructions shown; decision audited (RD-F02) | Synthetic store | P0 | Automated test | Not Executed |
 | PAC-SEC-001 | Cross-tenant access | FR-AUTH-012, NFR-SEC-003 | BR-B006 | UC-ORD-001 | Seller A and store B | Any store B resource requested by seller A | Refused; logged; no existence leak | Two synthetic tenants | P0 | Automated isolation test | Not Executed |
 | PAC-SEC-002 | Cross-tenant access | FR-CUST-004, NFR-PRIV-002 | BR-E007 | UC-CUST-001 | Customer bought from stores A and B | Owner A views customers | Only store A's relationship shown | Two synthetic tenants | P0 | Automated isolation test | Not Executed |
 | PAC-SEC-003 | Unauthorized access | FR-AUTH-012, FR-ORDER-013 | BR-D018 | UC-SHOP-005 | Customer X | Requests customer Y's order | Refused and logged | Synthetic customers | P0 | Automated test | Not Executed |
@@ -186,9 +186,18 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-DATA-004 | Validation failure | FR-DATA-006 | BR-C002 | UC-DATA-001 | File with duplicate SKU codes; SKU existing in another store | Uploaded | Duplicates rejected; other store unaffected; existing same-store SKU updated after confirmation without reducing on-hand below reserved | Synthetic files | P1 | Automated test | Not Executed |
 | PAC-DATA-005 | Security | FR-DATA-012, FR-DATA-011 | BR-E008 | UC-DATA-002 | Values starting with = + - @ | Exported | Neutralized; export audited | Synthetic catalog | P1 | Automated test | Not Executed |
 | PAC-DATA-006 | Cross-tenant access | FR-DATA-007 to FR-DATA-010, FR-DATA-013, FR-DATA-016, FR-DATA-017 | BR-E008 | UC-DATA-002 | Two tenants | Exports requested | Only the requesting owner's store data; customer export only after privacy review (OI-042) | Two synthetic tenants | P1 | Automated test | Not Executed |
+| PAC-PAY-020 | Commercial safety | FR-PAY-030 | BR-D009 | UC-PAY-003 | Payment of 9.00 USD on a 10.00 USD order in Mismatch reconciliation | Customer pays a 1.00 USD balance and the seller verifies it | Payment Verified only after the balance is verified; never auto-accepted; reconciliation decisions recorded; no tolerance rule applied | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-PAY-021 | Security | FR-PAY-031, FR-PAY-029 | BR-B010 | UC-ADMIN-005, UC-SHOP-004 | Suspicious change to KHQR details | Customer checks out; existing order viewed | KHQR unavailable with a neutral message; cash on pickup available if eligible; existing order shows original KHQR snapshot (RD-F02) | Synthetic store | P0 | Automated test | Not Executed |
+| PAC-FUL-007 | Duplicate requests | FR-FUL-017 | — | UC-FUL-003 | Delivery failed for a cash-on-delivery order | Redelivery with agreement, then delivered | One dispatch deduction only; cash recorded once; two attempts in history | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-GOV-006 | Commercial safety | FR-GOV-005, FR-ORDER-019 | — | UC-ORD-005 | Seller owns store A, not store B | Seller creates a test order in A and attempts one in B | A: labelled Test, excluded from sales and KPIs, no customer notification, real stock unchanged (mechanism per PROMPT-005); B: refused | Synthetic stores | P0 | Automated test | Not Executed |
+| PAC-AUTH-012 | Security | FR-AUTH-017 | BR-B010 | UC-AUTH-005, UC-STORE-007 | Session older than the recent window | Recovery email change or ownership transfer request | Refused until re-authentication (RD-F05) | Synthetic seller | P0 | Automated test | Not Executed |
+| PAC-STORE-009 | Functional success | FR-STORE-021, FR-STORE-022, FR-ADMIN-005 | BR-B008, BR-B009 | UC-STORE-005, UC-ADMIN-003 | Closing store; Suspended store; Draft store | Owner cancels closure; administrator restores to Paused; owner closes Draft store | Closure cancellation only when eligibility (OI-047) is met; Paused with notice; Draft → Closed; each audited | Synthetic stores | P0 | Automated test | Not Executed |
+| PAC-RET-011 | Functional success | FR-RET-021 | — | UC-RET-002 | Submitted cancellation request | Order cancelled for missing stock | Request Withdrawn by system with reason, audit, notification; history preserved (conditions pending OD-025) | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-RET-012 | Commercial safety | FR-RET-022, FR-RET-014 | BR-D013 | UC-RET-006 | Completed refund | Customer disputes it | Obligation not Closed until dispute resolution recorded; completion and closure recorded separately; no default dispute window (OI-046) | Synthetic order | P0 | Automated test | Not Executed |
 
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial product acceptance criteria. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-007 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Overview](BUSINESS_OVERVIEW.md), [Product Scope](PRODUCT_SCOPE.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md) |
@@ -282,7 +282,7 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-D006 | Store-isolated orders | Sellers cannot access another store's orders. | B15, E3.5 | Store owner | Any order access | Denied | — | P0 | Approved — supplied rule |
 | BR-D007 | Verified before fulfillment | Online payments are verified before dispatch or collection. | D2.2, D2.6 | Store owner | Online payment method | Dispatch/collection blocked until verified | — | P0 | Approved — supplied rule |
 | BR-D008 | Verification checklist | Payment verification checks amount, currency and recipient, plus transaction reference where available. | D2.6 | Store owner | Approving a payment | Seller confirms each check | — | P0 | Approved — supplied rule |
-| BR-D009 | Screenshot is evidence only | A payment screenshot alone does not establish payment. | D2.6 | Store owner, Customer | Proof submitted | Status "submitted for review", not "paid" | — | P0 | Approved — supplied rule |
+| BR-D009 | Screenshot is evidence only | A payment screenshot alone does not establish payment. | D2.6 | Store owner, Customer | Payment Pending verification | Status "submitted for review", not "paid" | — | P0 | Approved — supplied rule |
 | BR-D010 | Expiry triggers reconciliation | Payment expiration requires reconciliation; it does not assume non-payment. | D2.5 | Store owner | Deadline passed | Order flagged for reconciliation | Window (OI-003) | P0-G | Approved — supplied rule |
 | BR-D011 | Release on rejection or cancellation | Rejected and cancelled orders release eligible reservations. | C2.3, D1.4 | System | Rejection or cancellation | Reservation released | — | P0 | Approved — supplied rule |
 | BR-D012 | Completion criteria | An order is completed only after successful fulfillment and settled payment. | D3.6, D2.6 | Store owner | Delivery or collection done | Completed only when both hold | Cash recording (OI-022) | P0 | Approved — supplied rule |
@@ -324,3 +324,4 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial version. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Proposed behavior split out of BR-C009 and BR-C013 into new rules BR-C018 and BR-C019, labeled Proposed — derived (audit L-1). |
 | 1.1.0 | 2026-12-17 | TASK-003 | Seller sign-in changed to username and password (RD-B01). Proposed rules BR-B013, BR-C018, BR-C019, BR-D025 and BR-E012 approved by RD-B07, RD-A07, RD-C07, RD-A01 and RD-E01. |
+| 1.2.0 | 2026-12-17 | TASK-004 | BR-D009 uses the canonical payment state Pending verification (audit L1). |

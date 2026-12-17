@@ -3,11 +3,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-E2E |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify end-to-end verification scenarios with expected results. |
-| Scope | 78 scenarios; none executed. |
+| Scope | 84 scenarios; none executed. |
 | Related documents | [Acceptance Criteria](ACCEPTANCE_CRITERIA.md), [Business Invariants](BUSINESS_INVARIANTS.md) |
 | Source references | PROMPT-003 §16 |
 
@@ -46,8 +46,8 @@
 
 | ID | Scenario | Steps | Expected results | Requirements | Release | Status |
 |---|---|---|---|---|---|---|
-| E2E-020 | Incorrect payment amount | Customer pays 9.00 USD on a 10.00 USD order. | Seller records amount mismatch; dispatch refused; customer pays the difference (then Verified) or order cancelled with refund obligation for 9.00 USD. | FR-PAY-030 | P0 | Not Executed |
-| E2E-021 | Incorrect currency | Customer pays in KHR on a USD order. | Mismatch recorded; no automatic conversion; resolution as for amount mismatch. | FR-PAY-030 | P0 | Not Executed |
+| E2E-020 | Incorrect payment amount | Customer pays 9.00 USD on a 10.00 USD order. | Payment Mismatch reconciliation; order held; dispatch refused; customer pays a verified 1.00 USD balance (then Verified) or order cancelled with refund obligation for 9.00 USD; never auto-accepted (RD-F01). | FR-PAY-030 | P0 | Not Executed |
+| E2E-021 | Incorrect currency | Customer pays in KHR on a USD order. | Mismatch reconciliation; no exchange-rate or tolerance rule; resolution as for amount mismatch (RD-F01). | FR-PAY-030 | P0 | Not Executed |
 | E2E-022 | Incorrect payment recipient | Customer paid another account. | Seller records not received in store account; Verification failed; order not fulfilled; customer informed. | FR-PAY-030, FR-PAY-012 | P0 | Not Executed |
 | E2E-023 | Fraudulent or misleading payment screenshot | Customer uploads an edited screenshot; seller finds no receipt. | Payment never becomes Verified from evidence; seller records Verification failed; fulfillment blocked. | FR-PAY-010, FR-PAY-011 | P0 | Not Executed |
 | E2E-024 | Duplicate transaction reference | Customer submits a reference already used on another order. | Duplicate flagged; not accepted as a second payment unless the seller confirms a distinct receipt. | FR-PAY-013 | P0 | Not Executed |
@@ -130,9 +130,16 @@
 |---|---|---|---|---|---|---|
 | E2E-077 | Pickup not collected | Ready-for-pickup order is not collected for an extended period. | Handling is undecided (OD-022); until decided, the order remains open and visible to the seller; no automatic action. | FR-FUL-008 | P0 | Not Executed |
 | E2E-078 | Escalated reconciliation resolved by verification | Payment in Reconciliation escalated; seller later confirms receipt. | Payment Verified; reservations return to Active; fulfillment unblocked; audit. | FR-PAY-027 | P0 | Not Executed |
+| E2E-079 | Suspicious payment account change | Owner changes bank details from a new device; change flagged; customer checks out; administrator verifies the change. | Bank transfer disabled until verified; cash methods available if eligible; existing orders keep snapshots; no unverified instructions shown; audit; method re-enabled after verification. | FR-PAY-031, FR-PAY-005 | P0 | Not Executed |
+| E2E-080 | Redelivery after customer refusal | Dispatched cash-on-delivery order refused; customer later agrees to redelivery; delivered. | Two attempts recorded with agreement; one stock deduction; cash recorded once; order Completed. | FR-FUL-017, FR-FUL-012 | P0 | Not Executed |
+| E2E-081 | Seller test order | Owner creates a test order in own store and walks it through acceptance. | Labelled Test everywhere; excluded from sales and KPIs; no customer notification; real stock unchanged; attempt in another store refused; administrator can audit. | FR-GOV-005, FR-ORDER-019 | P0 | Not Executed |
+| E2E-082 | Store lifecycle additions | Owner cancels a closure; administrator restores a suspended store to Paused; owner closes a Draft store. | Closure cancellation only if eligible (OI-047); Paused with notice; Draft store Closed; all audited. | FR-STORE-021, FR-STORE-022, FR-ADMIN-005 | P0 | Not Executed |
+| E2E-083 | System withdrawal of a cancellation request | Customer request is pending when the order is cancelled for missing stock. | Request Withdrawn by system with reason; audit; customer notified; history preserved. | FR-RET-021 | P0 | Not Executed |
+| E2E-084 | Dispute after a completed refund | Seller records a completed refund; customer disputes it. | Refund stays Completed; dispute handled and closed separately with a recorded resolution; no default dispute window used. | FR-RET-022 | P0 | Not Executed |
 
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial scenarios. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

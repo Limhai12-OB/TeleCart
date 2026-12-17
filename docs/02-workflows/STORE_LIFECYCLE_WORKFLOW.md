@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-02 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Manage a store from creation to closure, including pause, suspension, slug changes, limits and transfer. |
@@ -66,6 +66,7 @@ flowchart LR
 - A3 — Verification revoked: seller Restricted; stores stop accepting new orders; existing obligations resolved (FR-ONB-007, FR-AUTH-010).
 - A4 — Ownership transfer (P1): request → both parties verified → obligations resolved → administrator approval → atomic owner change; previous owner's access, payment configuration and bot linkage removed; no new orders until new owner's payment configuration is verified (FR-STORE-015, FR-STORE-016, FR-ADMIN-014).
 - A5 — Platform limit reduced below usage: existing stores and products are kept; only new creation above the limit is refused (FR-ADMIN-008).
+- A6 — Cancel closure: Closing → Published subject to the eligibility policy (OI-047); restore Suspended → Paused by an authorized administrator; controlled closure of a Draft store (FR-STORE-021, FR-STORE-022, FR-ADMIN-005, RD-F06).
 
 ## 5. Exception flows
 
@@ -77,3 +78,4 @@ flowchart LR
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

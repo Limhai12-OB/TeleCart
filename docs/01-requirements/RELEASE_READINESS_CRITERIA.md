@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RRC-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define the evidence and approvals required at each release gate. |
@@ -53,6 +53,7 @@
 | RG2-12 | No unresolved critical security, financial integrity or tenant isolation defect | Defect register | Not passed |
 | RG2-13 | Commercial safety items G-01 to G-10 evidenced | FR-GOV-007 checklist | Not passed |
 | RG2-14 | Explicit product owner approval | Approval record | Not passed |
+| RG2-15 | Test order isolation verified (RD-F04) | PAC-GOV-006, E2E-081 | Not passed |
 
 ## 4. Gate 3 — P1 public beta readiness
 
@@ -89,3 +90,4 @@
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial gate definitions. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |

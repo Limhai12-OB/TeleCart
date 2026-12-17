@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-011 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Project Status](../PROJECT_STATUS.md) |
@@ -199,9 +199,12 @@ Updated in TASK-003. An issue is marked **Resolved** only when no decision, lega
 | OI-042 | Privacy and legal review of customer directory export. | FR-DATA-010 | Legal Advisor | Approve, modify or reject the export | Before P1 public beta | Open — legal review pending | Review record | Include in legal review |
 | OI-043 | Beta historical workload confirmation (up to one million synthetic orders). | NFR-SCAL-003, NFR-SCAL-004 | Product Owner, Technical Lead | Confirm beta workload | Before P1 public beta | Open | Approved workload | Confirm before beta |
 | OI-044 | Automated Bakong/KHQR verification access for a third-party platform. | FR-PAY-025, IR-PAY-003 | Product Owner | Approved access, if any | Before P2 implementation | Open — external, P2 | Provider authorization | None before P2 |
+| OI-046 | Dispute window duration for completed refunds (RD-F08). | FR-RET-022, FR-RET-014 | Product Owner, Legal Advisor | Approve a duration or confirm disputes are handled without a fixed window | Before P0 real paid orders | Open — legal and business policy review pending | Approved policy | Include in legal review |
+| OI-047 | Closure-cancellation eligibility policy for Closing stores (RD-F06). | FR-STORE-021 | Product Owner | Define eligibility conditions | Before implementation | Open | Approved policy | Product owner decision |
+| OI-048 | Test order simulation and inventory-isolation mechanism (RD-F04). | FR-GOV-005, FR-ORDER-019 | Technical Lead | Design the mechanism in PROMPT-005 | Before architecture completion | Open — technical design pending | Architecture decision record | Design in PROMPT-005 |
 | OI-045 | Future subscription pricing and billing. | FR-PLAN-007 | Product Owner | Pricing decision | Before P2 implementation | Open — P2 | Approved pricing | None before P2 |
 
-New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-023 dispatch with a pending cancellation request, OD-024 delivery fee in return refunds) are in [Requirements Validation §5](../01-requirements/REQUIREMENTS_VALIDATION.md#5-open-decision-register).
+New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-023 dispatch with a pending cancellation request, OD-024 delivery fee in return refunds, and OD-025 cancellation-request invalidation conditions from TASK-004) are in [Requirements Validation §5](../01-requirements/REQUIREMENTS_VALIDATION.md#5-open-decision-register).
 
 ## 6. External dependencies
 
@@ -259,3 +262,4 @@ New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial registers: RISK-001 to RISK-055, ASM-001 to ASM-016, OI-001 to OI-025. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Likelihood set for RISK-021, RISK-022 and RISK-044 to RISK-055 (audit M-2). RISK-056 added for public repository exposure (D-01). OI-001 resolved (D-02). OI-026 and OI-027 added (audit L-3). |
 | 1.1.0 | 2026-12-17 | TASK-003 | Open issues reclassified against review decisions; OI-028 to OI-045 added for unresolved external, legal, provider and measurement dependencies with blocking milestones; external dependency statuses linked. |
+| 1.2.0 | 2026-12-17 | TASK-004 | OI-046 (dispute window), OI-047 (closure-cancellation eligibility) and OI-048 (test order isolation mechanism) added for Checkpoint F. |

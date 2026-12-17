@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-IDX |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | List the business workflows and their supporting specifications. |
@@ -29,6 +29,9 @@
 | WF-10 | Notifications and bot actions | P0 | [NOTIFICATION_WORKFLOW.md](NOTIFICATION_WORKFLOW.md) |
 | WF-11 | Platform administration | P0 | [ADMINISTRATION_WORKFLOW.md](ADMINISTRATION_WORKFLOW.md) |
 | WF-12 | Business exceptions and recovery | P0 | [BUSINESS_EXCEPTION_WORKFLOWS.md](BUSINESS_EXCEPTION_WORKFLOWS.md) |
+| WF-13 | Authentication and session management | P0 | [AUTHENTICATION_AND_SESSION_WORKFLOW.md](AUTHENTICATION_AND_SESSION_WORKFLOW.md) |
+| WF-14 | Analytics and reporting | P1 | [ANALYTICS_AND_REPORTING_WORKFLOW.md](ANALYTICS_AND_REPORTING_WORKFLOW.md) |
+| WF-15 | Data export | P1 (customer export conditional) | [DATA_EXPORT_WORKFLOW.md](DATA_EXPORT_WORKFLOW.md) |
 
 ## 2. Supporting specifications
 
@@ -48,3 +51,4 @@ Identifier note: business invariants use `INV-nnn`; functional inventory require
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial index. |
+| 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
