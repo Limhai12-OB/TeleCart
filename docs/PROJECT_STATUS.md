@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.5.0 |
+| Version | 1.5.1 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -80,8 +80,8 @@
 | TASK-003 commit | `52c0ee4`, pushed to `origin/main` |
 | TASK-004 commit | `24ff2f0` on `origin/main` (replaced the original `7a15573` on the remote; same document content plus `.vscode/`, font files and a rewritten `.gitignore`) |
 | TASK-005 commit | `e5a7d5d`, pushed to `origin/main` (rebased onto `24ff2f0`) |
-| TASK-006 commit | Recorded in the task report once created |
-| Remote CI | Workflow `.github/workflows/ci.yml` added; **no remote run observed yet** (local runs only) |
+| TASK-006 commits | `305f8c5` (IM0 foundation), `e0be9aa` (build fix: Maven Wrapper checksum needs `unzip`), pushed to `origin/main` |
+| Remote CI | GitHub Actions run 50186525408 on `e0be9aa`: **all 5 jobs passed** (backend, frontend, contract, e2e, security). The first run on `305f8c5` failed in the backend job (Maven Wrapper checksum without `unzip`); fixed in `e0be9aa` |
 | License | None. No open-source license may be added without product owner approval. |
 
 ## 6. Documentation status
@@ -114,3 +114,4 @@ Recommended: **IM1 — identity and platform foundation** (seller authentication
 | 1.4.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions and the technical design package (TASK-005) recorded. |
 | 1.4.1 | 2026-12-17 | TASK-005 | Commit hashes corrected: TASK-004 `24ff2f0`, TASK-005 `e5a7d5d`. |
 | 1.5.0 | 2026-12-18 | TASK-006 | IM0 local foundation implemented (TASK-006). |
+| 1.5.1 | 2026-12-18 | TASK-006 | Commit hashes and remote CI result recorded. |
