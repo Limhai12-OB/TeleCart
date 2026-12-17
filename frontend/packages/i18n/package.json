@@ -1,0 +1,19 @@
+{
+  "name": "@telecart/i18n",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "i18next": "27.2.13",
+    "react-i18next": "18.0.3"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  }
+}

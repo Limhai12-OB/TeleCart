@@ -1,0 +1,27 @@
+{
+  "language": {
+    "label": "Language",
+    "km": "ខ្មែរ",
+    "en": "English"
+  },
+  "status": {
+    "checking": "Checking the TeleCart service…",
+    "connected": "Connected to TeleCart",
+    "maintenance": "Planned maintenance is scheduled",
+    "unreachable": "The TeleCart service cannot be reached right now.",
+    "retry": "Try again",
+    "reference": "Reference: {{id}}"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "pageNotFound": "Page not found",
+    "unexpected": "An unexpected error occurred. Please reload the page."
+  },
+  "foundation": {
+    "notice": "Foundation build (IM0). No shop, order or account features are available yet."
+  },
+  "format": {
+    "exampleDate": "Example date",
+    "examplePrices": "Example prices"
+  }
+}

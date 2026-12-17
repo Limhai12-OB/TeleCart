@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
 | Related documents | [Technical Design Index](../04-technical-design/TECHNICAL_DESIGN_INDEX.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md), [MVP Roadmap](../00-discovery/MVP_ROADMAP.md), [Release Readiness Criteria](../01-requirements/RELEASE_READINESS_CRITERIA.md), [Development Standards](DEVELOPMENT_STANDARDS.md) |
 | Source references | PROMPT-005 §45 |
@@ -207,8 +207,23 @@ A **P0-only pilot** is possible after IM8 + IM10 (P1 items in IM9 are not requir
 
 Each milestone is split into tasks of one module slice each (migration + domain + application + API + tests + docs), for example IM5 = (a) checkout and reservations, (b) seller order commands and expiry, (c) test orders, (d) outbox relay and notification sender, (e) customer and seller screens. Every task follows the Definition of Done in [Development Standards](DEVELOPMENT_STANDARDS.md).
 
+## 5. IM0 implementation record (TASK-006, 2026-12-18)
+
+**Status: implemented locally and verified; pending owner review.** Cloud deployment is postponed by product owner direction; no cloud resource exists.
+
+| Area | Implemented |
+|---|---|
+| Repository | `backend/`, `frontend/` (apps `customer-miniapp`, `seller-dashboard`, `admin-dashboard`; packages `ui`, `api-client`, `i18n`, `telegram`), `infrastructure/postgres/init/`, `scripts/dev.sh`, `compose.yaml`, `.env.example`, `.github/workflows/ci.yml`, `.gitleaks.toml` |
+| Backend | 16 Spring Modulith modules (boundaries verified); platform kernel (UTC clock, UUIDv7, Money, correlation IDs, RFC 9457 problems, validated configuration, deny-by-default security with CSRF, CORS, headers, tenant transactions, outbox, idempotency); audit with hash chain and redaction; operation `getPlatformStatus` |
+| Database | Migration `V202612170001__platform_foundation`: `platform_setting`, `platform_setting_history`, `idempotency_record`, `outbox_event`, `audit_event`; RLS helper functions; roles `telecart_owner` (migrations) and `telecart_app` (runtime, least privilege) |
+| Deferred from the IM0 entity list | `stored_object` (no object storage until IM2/IM3), `job_run` and `shedlock` (no scheduled jobs until IM5); FKs to `administrator` (IM1). `audit_event` gained `sequence_no` (identity) to order the hash chain deterministically |
+| Frontend | Three independently built apps with routing, shells, loading/error/empty states, language switching (km/en, provisional Khmer), real connectivity via `getPlatformStatus`; Telegram environment abstraction without authentication |
+| Tests | Backend 47 (unit, architecture, PostgreSQL integration); frontend 29 unit/component; 28 Playwright smoke + axe checks against the real backend |
+| CI | One workflow: backend, frontend, contract, e2e, security jobs (designed in IMP-005; deployment jobs not created) |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-006 | §5 IM0 implementation record. |

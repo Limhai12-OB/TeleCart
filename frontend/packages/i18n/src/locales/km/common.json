@@ -1,0 +1,28 @@
+{
+  "_note": "PROVISIONAL Khmer text — not linguistically reviewed (TOD-16).",
+  "language": {
+    "label": "ភាសា",
+    "km": "ខ្មែរ",
+    "en": "English"
+  },
+  "status": {
+    "checking": "កំពុងពិនិត្យសេវា TeleCart…",
+    "connected": "បានភ្ជាប់ទៅ TeleCart",
+    "maintenance": "មានការថែទាំដែលបានគ្រោងទុក",
+    "unreachable": "មិនអាចភ្ជាប់ទៅសេវា TeleCart បានទេនៅពេលនេះ។",
+    "retry": "ព្យាយាមម្តងទៀត",
+    "reference": "លេខយោង៖ {{id}}"
+  },
+  "error": {
+    "title": "មានបញ្ហាកើតឡើង",
+    "pageNotFound": "រកមិនឃើញទំព័រ",
+    "unexpected": "មានកំហុសដែលមិនបានរំពឹងទុក។ សូមផ្ទុកទំព័រឡើងវិញ។"
+  },
+  "foundation": {
+    "notice": "កំណែមូលដ្ឋាន (IM0)។ មិនទាន់មានមុខងារហាង ការបញ្ជាទិញ ឬគណនីនៅឡើយទេ។"
+  },
+  "format": {
+    "exampleDate": "កាលបរិច្ឆេទឧទាហរណ៍",
+    "examplePrices": "តម្លៃឧទាហរណ៍"
+  }
+}

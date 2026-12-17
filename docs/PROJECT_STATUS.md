@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.4.1 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
 
 ---
@@ -14,8 +14,8 @@
 
 | Item | Value |
 |---|---|
-| Current phase | Technical design (draft). Product design, requirements, workflows and discovery documents also pending owner review. |
-| Current task | TASK-005 (PROMPT-005) — complete; awaiting technical and product owner review |
+| Current phase | Implementation — IM0 local foundation complete. Earlier documentation remains pending owner review. Cloud deployment postponed (product owner direction). |
+| Current task | TASK-006 (PROMPT-006, IM0) — complete; awaiting owner review before IM1 |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
 
@@ -35,6 +35,7 @@
 | Audit remediation and product design (TASK-004) | Completed as draft: M1–M3 and L1–L6 remediated; 3 workflows added; 20 product design documents in `docs/03-product-design/` |
 | Checkpoint G review decisions | **10 approved** (RD-G01 to RD-G10; RD-G04 conditional) — OD-022 to OD-024 and VF-09, VF-11 to VF-18 resolved; OD-025 still open |
 | Technical design (TASK-005) | Completed as draft: 30 technical design documents (TD-001 to TD-030), OpenAPI 3.1 contract (195 operations), 6 implementation planning documents (IMP-001 to IMP-006) |
+| IM0 local foundation (TASK-006) | Implemented 2026-12-18: Spring Boot 4.2 / Java 21 backend with 16 module boundaries, PostgreSQL 18 with restricted roles and RLS helpers, 5 foundation tables, audit and outbox, three React apps, shared UI/i18n/API packages, CI workflow. Tests executed locally: backend 47, frontend 29, browser 28 — all passing. OpenAPI contract fully validated (Redocly, 0 errors/warnings) |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
 
@@ -50,8 +51,8 @@
 | Product design and UI/UX | **Draft 1.0.0 — pending product owner design review.** 95 screens, 53 journeys, 60 components, proposed design tokens; textual wireframes only; no usability, accessibility or performance test executed |
 | Release gates | Defined in [Release Readiness Criteria](01-requirements/RELEASE_READINESS_CRITERIA.md); **no gate passed** |
 | Architecture | **Draft 1.0.0 — pending technical and product owner review.** Modular monolith (16 modules), 72 proposed tables, 195 API operations, 30 proposed ADRs, test-order isolation design (OI-048), Telegram verification record (OI-029 partially verified) |
-| Application implementation | **Not started** |
-| Infrastructure, environments, Telegram bot | Not created; no bot username registered |
+| Application implementation | **IM0 implemented locally** (foundation only; no business features). IM1 not started |
+| Infrastructure, environments, Telegram bot | Local Docker only (PostgreSQL; optional full profile). No cloud resource, staging, production or Telegram bot exists — cloud deployment postponed |
 | Pilot | Not started; no sellers recruited |
 
 ## 4. Completed checkpoints
@@ -79,6 +80,8 @@
 | TASK-003 commit | `52c0ee4`, pushed to `origin/main` |
 | TASK-004 commit | `24ff2f0` on `origin/main` (replaced the original `7a15573` on the remote; same document content plus `.vscode/`, font files and a rewritten `.gitignore`) |
 | TASK-005 commit | `e5a7d5d`, pushed to `origin/main` (rebased onto `24ff2f0`) |
+| TASK-006 commit | Recorded in the task report once created |
+| Remote CI | Workflow `.github/workflows/ci.yml` added; **no remote run observed yet** (local runs only) |
 | License | None. No open-source license may be added without product owner approval. |
 
 ## 6. Documentation status
@@ -97,7 +100,7 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 
 ## 8. Next planned task
 
-Recommended: **PROMPT-006 — project foundation (IM0)**, only after technical and product owner review of the TASK-005 package and approval of the ADRs it depends on (ADR-001 to ADR-010). Not started. Implementation, testing and deployment have not started.
+Recommended: **IM1 — identity and platform foundation** (seller authentication, administrator MFA, Telegram init-data validation, sessions, authorization scaffolding), after owner review of IM0 and approval of ADR-011 to ADR-014 and the OI-036 security values. Not started.
 
 ## 9. Revision history
 
@@ -110,3 +113,4 @@ Recommended: **PROMPT-006 — project foundation (IM0)**, only after technical a
 | 1.3.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions, audit remediation and product design package recorded. |
 | 1.4.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions and the technical design package (TASK-005) recorded. |
 | 1.4.1 | 2026-12-17 | TASK-005 | Commit hashes corrected: TASK-004 `24ff2f0`, TASK-005 `e5a7d5d`. |
+| 1.5.0 | 2026-12-18 | TASK-006 | IM0 local foundation implemented (TASK-006). |

@@ -15,13 +15,21 @@ servers:
     description: "Placeholder; real hostnames are environment configuration"
 tags:
   - name: "Public storefront"
+    description: "Anonymous read-only storefront and platform status (RD-B02)."
   - name: "Customer authentication"
+    description: "Exchange of validated Telegram Mini App init data for a customer session (ADR-014)."
   - name: "Customer"
+    description: "Customer carts, checkout, orders, payments and aftersales, scoped to one store."
   - name: "Seller authentication"
+    description: "Seller registration, sessions, idle lock, re-authentication and recovery (TD-016)."
   - name: "Seller"
+    description: "Store owner operations on owned stores; ownership verified server-side."
   - name: "Administrator authentication"
+    description: "Administrator password and TOTP steps (RD-B10)."
   - name: "Administration"
+    description: "Platform administration with MFA step-up and case-bound data access."
   - name: "Integrations"
+    description: "Telegram Bot API webhook authenticated by secret header."
 paths:
   "/public/stores/{storeSlug}":
     get:

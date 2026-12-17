@@ -1,0 +1,64 @@
+// Contract consistency checks beyond OpenAPI linting (TD-015): operation catalog parity and
+// TeleCart-specific conventions. Run via `pnpm contract:validate`.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const docs = path.resolve(here, '../../docs/04-technical-design');
+const { parse } = require('yaml');
+
+const spec = parse(readFileSync(path.join(docs, 'contracts/telecart-api-v1.openapi.yaml'), 'utf8'));
+const catalog = readFileSync(path.join(docs, 'API_ENDPOINT_CATALOG.md'), 'utf8');
+
+const errors = [];
+const ops = [];
+for (const [p, methods] of Object.entries(spec.paths)) {
+  for (const [method, op] of Object.entries(methods)) {
+    ops.push({ id: op.operationId, method: method.toUpperCase(), path: p, op });
+    const declared = new Set((op.parameters ?? []).filter((x) => x.in === 'path').map((x) => x.name));
+    for (const name of p.matchAll(/{(\w+)}/g)) {
+      if (!declared.has(name[1])) errors.push(`${op.operationId}: path parameter {${name[1]}} not declared`);
+    }
+    const x = op['x-telecart'];
+    if (!x || !['P0', 'P1'].includes(x.priority))
+      errors.push(`${op.operationId}: missing x-telecart priority`);
+    if (!Array.isArray(x?.errorCodes)) errors.push(`${op.operationId}: missing x-telecart.errorCodes`);
+    if (!Object.keys(op.responses ?? {}).some((c) => /^[23]/.test(c)))
+      errors.push(`${op.operationId}: no success response`);
+  }
+}
+const ids = ops.map((o) => o.id);
+const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+if (dupes.length) errors.push(`duplicate operationIds: ${dupes.join(', ')}`);
+
+const catalogRows = [...catalog.matchAll(/^\| `(\w+)` \| (GET|POST|PUT|PATCH|DELETE) \| `([^`]+)` \|/gm)].map(
+  (m) => ({
+    id: m[1],
+    method: m[2],
+    path: m[3],
+  }),
+);
+const byId = new Map(catalogRows.map((r) => [r.id, r]));
+for (const o of ops) {
+  const row = byId.get(o.id);
+  if (!row) errors.push(`${o.id}: not in API_ENDPOINT_CATALOG.md`);
+  else if (row.method !== o.method || row.path !== o.path)
+    errors.push(`${o.id}: catalog says ${row.method} ${row.path}, contract says ${o.method} ${o.path}`);
+}
+for (const r of catalogRows) if (!ids.includes(r.id)) errors.push(`${r.id}: in catalog but not in contract`);
+
+// Implemented operations (IM0). Keep in sync with the backend controllers.
+const IMPLEMENTED = ['getPlatformStatus'];
+for (const id of IMPLEMENTED)
+  if (!ids.includes(id)) errors.push(`implemented operation ${id} missing from contract`);
+
+if (errors.length) {
+  console.error(`Contract consistency check FAILED (${errors.length}):\n- ${errors.join('\n- ')}`);
+  process.exit(1);
+}
+console.log(
+  `Contract consistency OK: ${ops.length} operations, ${catalogRows.length} catalog rows, ${IMPLEMENTED.length} implemented (${IMPLEMENTED.join(', ')}).`,
+);

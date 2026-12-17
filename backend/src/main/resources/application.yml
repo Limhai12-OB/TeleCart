@@ -1,0 +1,97 @@
+# TeleCart backend configuration. No secrets in this file: credentials come from environment
+# variables (see /.env.example). Missing required values stop the application at startup.
+spring:
+  application:
+    name: telecart-backend
+  profiles:
+    default: local
+  threads:
+    virtual:
+      enabled: false
+  datasource:
+    # Runtime role: telecart_app (not owner, NOBYPASSRLS). Never a superuser.
+    url: ${TELECART_DB_URL:jdbc:postgresql://localhost:5432/telecart}
+    username: ${TELECART_DB_APP_USER:telecart_app}
+    password: ${TELECART_DB_APP_PASSWORD}
+    hikari:
+      pool-name: telecart-app
+      maximum-pool-size: ${TELECART_DB_POOL_MAX:20}
+      connection-timeout: 5000
+      connection-init-sql: SET TIME ZONE 'UTC'
+  flyway:
+    # Migrations run as the schema owner, separately from the runtime role (ADR-010).
+    enabled: true
+    url: ${spring.datasource.url}
+    user: ${TELECART_DB_MIGRATION_USER:telecart_owner}
+    password: ${TELECART_DB_MIGRATION_PASSWORD}
+    schemas: telecart
+    default-schema: telecart
+    create-schemas: false
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    clean-disabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.default_schema: telecart
+  mvc:
+    problemdetails:
+      enabled: false
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+      include-exception: false
+
+server:
+  port: ${TELECART_HTTP_PORT:8080}
+  address: ${TELECART_HTTP_ADDRESS:127.0.0.1}
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  server:
+    port: ${TELECART_MANAGEMENT_PORT:8081}
+    address: ${TELECART_MANAGEMENT_ADDRESS:127.0.0.1}
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  info:
+    env:
+      enabled: false
+
+telecart:
+  environment: ${TELECART_ENVIRONMENT:local}
+  cors:
+    allowed-origins: ${TELECART_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:3002}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: WARN
+---
+spring:
+  config:
+    activate:
+      on-profile: docker | ci
+logging:
+  structured:
+    format:
+      console: ecs

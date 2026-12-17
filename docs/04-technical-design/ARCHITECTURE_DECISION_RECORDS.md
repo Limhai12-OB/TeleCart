@@ -3,31 +3,33 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-004 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Record architecture decisions, their alternatives and consequences, and the consolidated register of unresolved technical and owner decisions. |
 | Related documents | [System Architecture](SYSTEM_ARCHITECTURE.md), [Technology Stack](TECHNOLOGY_STACK.md), [Technical Design Validation](TECHNICAL_DESIGN_VALIDATION.md) |
 | Source references | PROMPT-005 §11, §48 |
 
 ---
 
+> **Status (updated 2026-12-18):** ADR-001 to ADR-010 were adopted for implementation by product owner direction in PROMPT-006 and implemented in IM0. **ADR-011 to ADR-030 remain Proposed.** Original note:
+>
 > **Status of every ADR: Proposed.** None is approved by the technical owner or the product owner. Where an ADR implements an approved constraint (RD-D03, RD-D04, RD-D11) that constraint is named; the specific design remains proposed.
 
 ## 1. Index
 
 | ADR | Title | Status |
 |---|---|---|
-| [ADR-001](#adr-001--modular-monolith-instead-of-microservices) | Modular monolith instead of microservices | Proposed |
-| [ADR-002](#adr-002--backend-module-organization-and-build) | Backend module organization and build | Proposed |
-| [ADR-003](#adr-003--frontend-application-organization) | Frontend application organization | Proposed |
-| [ADR-004](#adr-004--monorepo) | Monorepo | Proposed |
-| [ADR-005](#adr-005--postgresql-as-the-only-system-of-record) | PostgreSQL as the only system of record | Proposed |
-| [ADR-006](#adr-006--tenant-isolation-strategy) | Tenant isolation strategy | Proposed |
-| [ADR-007](#adr-007--postgresql-row-level-security-as-defense-in-depth) | PostgreSQL Row-Level Security as defense in depth | Proposed |
-| [ADR-008](#adr-008--identifier-strategy) | Identifier strategy | Proposed |
-| [ADR-009](#adr-009--monetary-representation) | Monetary representation | Proposed |
-| [ADR-010](#adr-010--database-migration-strategy) | Database migration strategy | Proposed |
+| [ADR-001](#adr-001--modular-monolith-instead-of-microservices) | Modular monolith instead of microservices | **Adopted for implementation (IM0)** |
+| [ADR-002](#adr-002--backend-module-organization-and-build) | Backend module organization and build | **Adopted for implementation (IM0)** |
+| [ADR-003](#adr-003--frontend-application-organization) | Frontend application organization | **Adopted for implementation (IM0)** |
+| [ADR-004](#adr-004--monorepo) | Monorepo | **Adopted for implementation (IM0)** |
+| [ADR-005](#adr-005--postgresql-as-the-only-system-of-record) | PostgreSQL as the only system of record | **Adopted for implementation (IM0)** |
+| [ADR-006](#adr-006--tenant-isolation-strategy) | Tenant isolation strategy | **Adopted for implementation (IM0)** |
+| [ADR-007](#adr-007--postgresql-row-level-security-as-defense-in-depth) | PostgreSQL Row-Level Security as defense in depth | **Adopted for implementation (IM0)** |
+| [ADR-008](#adr-008--identifier-strategy) | Identifier strategy | **Adopted for implementation (IM0)** |
+| [ADR-009](#adr-009--monetary-representation) | Monetary representation | **Adopted for implementation (IM0)** |
+| [ADR-010](#adr-010--database-migration-strategy) | Database migration strategy | **Adopted for implementation (IM0)** |
 | [ADR-011](#adr-011--session-and-authentication-architecture) | Session and authentication architecture | Proposed |
 | [ADR-012](#adr-012--remembered-device-design) | Remembered-device design | Proposed |
 | [ADR-013](#adr-013--administrator-mfa) | Administrator MFA | Proposed |
@@ -53,7 +55,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | Small team, pilot scale (20 checkouts/min), strong consistency needs across order, payment and inventory. |
 | Decision drivers | Consistency; cost; simplicity; RD-D03; NFR-SCAL-005 |
 | Alternatives | Microservices; modular monolith; layered monolith |
@@ -70,7 +72,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | Requirements span 21 FR domains; modules must map to domains (NFR-MAINT-001). |
 | Decision drivers | Cohesion; testability; agent-friendly structure |
 | Alternatives | Package by layer; package by feature with internal layers; Maven multi-module |
@@ -87,7 +89,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | Three audiences with different security, bundle and deployment needs. |
 | Decision drivers | Admin isolation; Mini App bundle size; shared design system |
 | Alternatives | One SPA with role routes; three apps in one workspace; separate repositories |
@@ -104,7 +106,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | Contracts, migrations, frontends and backend change together. |
 | Decision drivers | Atomic changes; traceability with docs |
 | Alternatives | Multiple repositories; monorepo |
@@ -121,7 +123,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | Approved direction; needs transactions, constraints, JSON, search. |
 | Decision drivers | RD-D03, RD-D04; integrity |
 | Alternatives | PostgreSQL; MySQL; document DB |
@@ -138,7 +140,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | Shared schema with strict store isolation (RD-D04); zero leakage (KPI-010). |
 | Decision drivers | Isolation; cost; scalability |
 | Alternatives | Database per tenant; schema per tenant; shared schema with tenant key |
@@ -155,7 +157,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | NFR-SEC-017 requires an RLS evaluation. |
 | Decision drivers | Fail-closed safety net; pooling compatibility |
 | Alternatives | No RLS; RLS on all tenant tables; RLS on sensitive tables only |
@@ -172,7 +174,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | Need non-enumerable public IDs, sortable keys, store-scoped references. |
 | Decision drivers | Security; index locality; UX |
 | Alternatives | Bigint sequences; UUIDv4; UUIDv7; ULID |
@@ -189,7 +191,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | USD 2 decimals, KHR whole riel, exact arithmetic (DR-031). |
 | Decision drivers | Exactness; simplicity; API clarity |
 | Alternatives | Integer minor units; NUMERIC; floating point (rejected) |
@@ -206,7 +208,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Adopted for implementation by product owner direction (PROMPT-006, 2026-12-18); implemented in IM0 |
 | Context | Schema evolves through milestones; zero-downtime preferred. |
 | Decision drivers | Safety; reviewability |
 | Alternatives | Flyway; Liquibase; Hibernate auto-DDL (rejected) |
@@ -591,3 +593,4 @@ Identifiers `TOD-nn` are local to this register; each links to the governing ope
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft: ADR-001 to ADR-030 and unresolved decision register TOD-01 to TOD-20. |
+| 1.1.0 | 2026-12-18 | TASK-006 | ADR-001 to ADR-010 adopted for implementation (product owner direction, PROMPT-006) and implemented in IM0; others unchanged. |

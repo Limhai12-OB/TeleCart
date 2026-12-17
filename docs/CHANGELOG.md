@@ -3,14 +3,38 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
 
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.5.0] — 2026-12-18 — IM0 local application foundation
+
+**Task:** TASK-006 · **Prompt:** PROMPT-006 · **Baseline:** `be46605`
+**Status:** Implemented locally and verified; pending owner review. Cloud deployment postponed by product owner direction.
+
+### Added (software)
+
+- `backend/`: Spring Boot 4.2.0 / Java 21 modular monolith — 16 module boundaries verified by Spring Modulith; platform kernel (UTC clock, UUIDv7, exact Money, correlation IDs, RFC 9457 problems, validated configuration, deny-by-default security with CSRF/CORS/headers, tenant transactions for RLS, transactional outbox, idempotency); hash-chained audit with redaction; public operation `getPlatformStatus`; Flyway migration with 5 foundation tables.
+- `infrastructure/postgres/init/`: role bootstrap (`telecart_owner` for migrations, `telecart_app` runtime without superuser or BYPASSRLS); `compose.yaml` (PostgreSQL 18.7; optional `full` profile with backend and Caddy-served frontends); `.env.example`.
+- `frontend/`: pnpm workspace — `customer-miniapp`, `seller-dashboard`, `admin-dashboard`; packages `ui` (provisional tokens, accessible components), `api-client` (typed client generated from the contract), `i18n` (Khmer/English, provisional Khmer), `telegram` (environment abstraction, no authentication).
+- `scripts/dev.sh`, `.github/workflows/ci.yml` (backend, frontend, contract, e2e, security — CI only), `.gitleaks.toml`.
+
+### Verified (executed locally, 2026-12-18)
+
+- Backend tests 47/47 (incl. PostgreSQL integration via Testcontainers), frontend unit tests 29/29, Playwright smoke + axe 28/28 against the real backend (mobile and desktop), OpenAPI contract valid (Redocly 0 errors/0 warnings; 195/195 catalog parity), migrations on a clean database, restart without re-migration, data persistence across restarts, full Docker profile.
+
+### Changed (documentation)
+
+- OpenAPI contract: descriptions added to 8 tags (no semantic change). ADR-001 to ADR-010 marked adopted for implementation. Technology Stack §8 (pinned versions, deviations), Environment Configuration §5, Implementation Roadmap §5, Technical Design Validation §6, README quick start, Project Status.
+
+### Not changed
+
+- No business feature, IM1 work, cloud resource, deployment, Telegram bot or real data. Product acceptance criteria remain Not Executed; no release gate passed.
 
 ## [1.4.0] — 2026-12-17 — Checkpoint G, technical architecture, database design, API contracts and implementation roadmap
 

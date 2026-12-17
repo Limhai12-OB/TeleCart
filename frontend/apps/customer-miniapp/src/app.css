@@ -1,0 +1,44 @@
+@import '@telecart/ui/tokens.css';
+
+.customer-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.customer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tc-space-3);
+  padding: var(--tc-space-3) var(--tc-space-4);
+  padding-top: max(var(--tc-space-3), env(safe-area-inset-top));
+  background: var(--tc-color-surface);
+  border-bottom: 1px solid var(--tc-color-border);
+  position: sticky;
+  top: 0;
+}
+.customer-main {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--tc-space-4);
+  padding-bottom: max(var(--tc-space-4), env(safe-area-inset-bottom));
+}
+.app-brand {
+  font-weight: 800;
+  font-size: var(--tc-font-size-lg);
+  color: var(--tc-color-text);
+  text-decoration: none;
+}
+.app-muted {
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+.tc-language {
+  display: flex;
+  gap: var(--tc-space-2);
+}
+h1 {
+  font-size: var(--tc-font-size-xl);
+  margin: 0;
+}

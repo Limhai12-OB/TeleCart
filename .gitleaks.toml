@@ -1,0 +1,12 @@
+# Gitleaks configuration: default rules plus narrowly scoped allowlists for synthetic examples.
+title = "TeleCart gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic Idempotency-Key UUID in the API endpoint catalog example (not a secret)"
+condition = "AND"
+paths = ['''^docs/04-technical-design/API_ENDPOINT_CATALOG\.md$''']
+regexTarget = "line"
+regexes = ['''Idempotency-Key: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}''']

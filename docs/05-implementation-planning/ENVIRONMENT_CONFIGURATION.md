@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-004 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Configuration conventions, environment variable catalog, platform setting keys and fail-fast validation. |
 | Related documents | [Infrastructure and Deployment](../04-technical-design/INFRASTRUCTURE_AND_DEPLOYMENT_ARCHITECTURE.md), [Security Architecture](../04-technical-design/SECURITY_ARCHITECTURE.md), [CI/CD Design](CI_CD_DESIGN.md) |
 | Source references | PROMPT-005 §36; NFR-MAINT-005, NFR-MAINT-007, NFR-SEC-012 |
@@ -90,8 +90,29 @@ Secret classification: **S** secret, **C** confidential (not secret but not publ
 
 In `staging` and `production` the application refuses to start when: any **S** variable is missing or equals a placeholder; DB URL lacks TLS; allowed origins contain `*` or `http://`; Telegram token/secret missing; encryption keys shorter than 256 bits; bucket names equal across public/private; management port equals HTTP port; the app DB user is the migration owner; RLS is not enabled on tenant tables (startup check query); Flyway reports pending migrations. Local profile warns instead of failing for optional integrations.
 
+## 5. Variables implemented in IM0
+
+The implemented names refine §2 (§2 remains the long-term catalog). Templates: `/.env.example` (placeholders only); local `.env` is Git-ignored.
+
+| Variable | Used by | Purpose |
+|---|---|---|
+| `POSTGRES_SUPERUSER_PASSWORD` | Compose PostgreSQL | Container bootstrap only; never used by the application |
+| `TELECART_DB_MIGRATION_USER` / `TELECART_DB_MIGRATION_PASSWORD` | Flyway | Schema owner `telecart_owner` |
+| `TELECART_DB_APP_USER` / `TELECART_DB_APP_PASSWORD` | Application datasource | Runtime role `telecart_app` (no superuser, no BYPASSRLS) |
+| `TELECART_DB_URL`, `TELECART_DB_POOL_MAX` | Application | JDBC URL and pool size |
+| `TELECART_ENVIRONMENT` | Application | `local`, `test`, `ci`, `staging`, `production` (validated) |
+| `TELECART_ALLOWED_ORIGINS` | Application | CORS allow-list (no wildcard; https only outside local/test/ci) |
+| `TELECART_HTTP_PORT` / `TELECART_HTTP_ADDRESS` | Application | Default `8080` on `127.0.0.1` (`0.0.0.0` only inside containers) |
+| `TELECART_MANAGEMENT_PORT` / `TELECART_MANAGEMENT_ADDRESS` | Actuator | Health probes on `8081`, `127.0.0.1` by default |
+| `TELECART_DB_PORT`, `TELECART_CUSTOMER_PORT`, `TELECART_SELLER_PORT`, `TELECART_ADMIN_PORT` | Compose, Vite | Alternative ports when defaults are occupied |
+| `TELECART_API_PROXY_TARGET` | Vite dev/preview, Playwright | Backend URL for the `/api` proxy (default `http://localhost:8080`) |
+| `VITE_API_BASE_URL` | Frontend build | Overrides the same-origin `/api/v1` base |
+
+Fail-fast in IM0: missing database passwords stop startup (no defaults); `TeleCartProperties` rejects unknown environments, wildcard or malformed origins, and plain-HTTP origins outside local/test/ci; Flyway validates migrations on start. The remaining §4 checks (secret placeholders, TLS, RLS presence) are added with the staging configuration.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-006 | §5 variables implemented in IM0. |

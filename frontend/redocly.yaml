@@ -1,0 +1,13 @@
+# OpenAPI validation for the TeleCart design contract (docs/04-technical-design/contracts).
+extends:
+  - recommended
+rules:
+  # The contract is a design artifact whose servers are placeholders.
+  no-server-example.com: off
+  # Problem responses (4xx/5xx) are shared components; some operations legitimately have no 2xx body.
+  operation-4xx-response: error
+  operation-operationId-unique: error
+  path-parameters-defined: error
+  no-unresolved-refs: error
+  no-unused-components: warn
+  security-defined: error

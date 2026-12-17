@@ -58,3 +58,11 @@ node_modules/
 coverage/
 .gradle/
 config.bat
+
+# --- TeleCart IM0 build and test outputs --------------------------------------
+.pnpm-store/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo
+.vite/

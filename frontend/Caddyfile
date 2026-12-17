@@ -1,0 +1,39 @@
+{
+	admin off
+	auto_https off
+}
+
+(spa) {
+	encode gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+:3000 {
+	root * /srv/customer
+	import spa
+	header Content-Security-Policy "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'"
+}
+
+:3001 {
+	root * /srv/seller
+	import spa
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+}
+
+:3002 {
+	root * /srv/admin
+	import spa
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+	header Referrer-Policy no-referrer
+}

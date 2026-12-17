@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-003 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Evaluate and propose the technologies, versions and providers for TeleCart. |
 | Related documents | [Architecture Decision Records](ARCHITECTURE_DECISION_RECORDS.md), [Infrastructure and Deployment](INFRASTRUCTURE_AND_DEPLOYMENT_ARCHITECTURE.md), [Development Standards](../05-implementation-planning/DEVELOPMENT_STANDARDS.md) |
 | Source references | PROMPT-005 §9.3, §10; RD-D03, RD-E15 |
@@ -124,8 +124,36 @@ No service was purchased, provisioned or contacted. **No price below is verified
 | Future KHQR/Bakong automation | Automated payment verification (P2) | None assumed | **No access verified**; no NBC API capability claimed | — | — | — | Yes (OI-044) | Yes (P2 only) |
 | Exchange rate (P1 conditional) | Reliable rate for converted display | National Bank of Cambodia published rates, commercial APIs | None verified | — | Unverified | — | Yes (OI-030) | Yes |
 
+## 8. Versions resolved and pinned in IM0 (2026-12-18)
+
+Resolved from Maven Central, the npm registry and Docker Hub on 2026-12-17/18 and pinned (Maven parent/BOMs + wrapper checksum; `frontend/pnpm-lock.yaml` with exact versions; image tags).
+
+| Area | Pinned |
+|---|---|
+| JDK / runtime | Temurin 21.0.13 (local Homebrew OpenJDK 21.0.13; images `eclipse-temurin:21-jdk-noble` / `21-jre-noble`, arm64 verified) |
+| Build | Maven 3.9.16 via Maven Wrapper 3.3.4 (only-script, SHA-256 pinned) |
+| Spring | Spring Boot 4.2.0 (Spring Framework 7, Spring Security 7.2.0, Hibernate 7.4.15, Jackson 3.1.8, Tomcat 11.0.27), Spring Modulith 2.2.0 |
+| Database | PostgreSQL 18.7 (`postgres:18.7-alpine`, arm64), JDBC 42.7.14, Flyway 12.11.0 (Boot-managed; Flyway 13.x exists but is not yet the Boot-managed line) |
+| Tests | JUnit 6.1.3, Testcontainers 2.0.5, ArchUnit 1.5.1, Playwright 1.66.0 (Chromium headless shell), axe-core/playwright 4.14.1 |
+| Frontend | Node 24 LTS (24.24.0 in CI/images, 24.22.1 local), pnpm 12.29.0, React 19.3.1, React Router 8.5.5, Vite 8.4.4, Vitest 5.1.2, i18next 27.2.13 / react-i18next 18.0.3 |
+| Tooling | TypeScript 5.9.3, ESLint 9.39.5, typescript-eslint 8.76.0, Prettier 3.10.3, Redocly CLI 2.94.1, openapi-typescript 7.13.0 |
+| Local web server | Caddy 2.10.2 (`caddy:2.10-alpine`) for the Compose `full` profile |
+| CI scanners | gitleaks 8.30.1, actionlint 1.7.12 (local check) |
+
+**Deviations from §3–§6 (recorded, not silent):**
+
+| Deviation | Reason |
+|---|---|
+| TypeScript 5.9.3 instead of 7.0.x / 6.x | typescript-eslint 8.76 supports TS < 6.1; openapi-typescript 7.13 requires TS ^5 |
+| ESLint 9.39.5 instead of 10.x | eslint-plugin-jsx-a11y 6.10.2 does not yet support ESLint 10 (ESLint 9 is marked deprecated upstream) |
+| Tailwind, TanStack Query, React Hook Form, Zod not installed | Not needed by IM0 screens (one read-only status call, no forms); design tokens are CSS custom properties; added when a milestone needs them |
+| No UUID library | RFC 9562 v7 generator implemented in `platform.id` (≈40 lines, unit-tested) |
+| Spring Data JPA present without entities | First entities arrive in IM1; IM0 persistence uses `JdbcClient` (explicit SQL, ADR-016) |
+| Structured logs | Spring Boot ECS JSON format in `docker` and `ci` profiles; human-readable in `local` |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-006 | §8 versions resolved and pinned in IM0 and recorded deviations. |

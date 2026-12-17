@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
 
 ---
@@ -14,11 +14,11 @@
 
 | Doc ID | Document | Path | Version | Approval status |
 |---|---|---|---|---|
-| TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.4.0 | Draft — Pending Product Owner Review |
+| TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.5.0 | Draft — Pending Product Owner Review |
 | TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.1 | Draft — Pending Product Owner Review |
-| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.4.0 | Draft — Pending Product Owner Review |
-| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.3.0 | Draft — Pending Product Owner Review |
-| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.4.1 | Draft — Pending Product Owner Review |
+| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.5.0 | Draft — Pending Product Owner Review |
+| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.5.0 | Draft — Pending Product Owner Review |
+| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.5.0 | Draft — Pending Product Owner Review |
 | TC-DISC-008 | Business Decisions Register | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.3.0 | Draft — Pending Product Owner Review |
 | TC-DISC-003 | Business Model | [BUSINESS_MODEL.md](00-discovery/BUSINESS_MODEL.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-002 | Business Overview | [BUSINESS_OVERVIEW.md](00-discovery/BUSINESS_OVERVIEW.md) | 1.2.0 | Draft — Pending Product Owner Review |
@@ -86,7 +86,7 @@
 | PDS-018 | Wireframe and Prototype Specification | [WIREFRAME_AND_PROTOTYPE_SPECIFICATION.md](03-product-design/WIREFRAME_AND_PROTOTYPE_SPECIFICATION.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | TD-014 | API Design Standard | [API_DESIGN_STANDARD.md](04-technical-design/API_DESIGN_STANDARD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-015 | API Endpoint Catalog | [API_ENDPOINT_CATALOG.md](04-technical-design/API_ENDPOINT_CATALOG.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
-| TD-004 | Architecture Decision Records | [ARCHITECTURE_DECISION_RECORDS.md](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| TD-004 | Architecture Decision Records | [ARCHITECTURE_DECISION_RECORDS.md](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | TD-016 | Authentication Architecture | [AUTHENTICATION_ARCHITECTURE.md](04-technical-design/AUTHENTICATION_ARCHITECTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-017 | Authorization and Tenant Isolation | [AUTHORIZATION_AND_TENANT_ISOLATION.md](04-technical-design/AUTHORIZATION_AND_TENANT_ISOLATION.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-007 | Backend Architecture | [BACKEND_ARCHITECTURE.md](04-technical-design/BACKEND_ARCHITECTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
@@ -108,22 +108,24 @@
 | TD-002 | System Architecture | [SYSTEM_ARCHITECTURE.md](04-technical-design/SYSTEM_ARCHITECTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-001 | Technical Design Index | [TECHNICAL_DESIGN_INDEX.md](04-technical-design/TECHNICAL_DESIGN_INDEX.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-029 | Technical Traceability Matrix | [TECHNICAL_TRACEABILITY_MATRIX.md](04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
-| TD-003 | Technology Stack | [TECHNOLOGY_STACK.md](04-technical-design/TECHNOLOGY_STACK.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| TD-003 | Technology Stack | [TECHNOLOGY_STACK.md](04-technical-design/TECHNOLOGY_STACK.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | TD-020 | Telegram Integration Architecture | [TELEGRAM_INTEGRATION_ARCHITECTURE.md](04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-028 | Testing Strategy | [TESTING_STRATEGY.md](04-technical-design/TESTING_STRATEGY.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-024 | Test Order Architecture | [TEST_ORDER_ARCHITECTURE.md](04-technical-design/TEST_ORDER_ARCHITECTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-019 | Threat Model | [THREAT_MODEL.md](04-technical-design/THREAT_MODEL.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-005 | CI/CD Design | [CI_CD_DESIGN.md](05-implementation-planning/CI_CD_DESIGN.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-002 | Development Standards | [DEVELOPMENT_STANDARDS.md](05-implementation-planning/DEVELOPMENT_STANDARDS.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
-| IMP-004 | Environment Configuration | [ENVIRONMENT_CONFIGURATION.md](05-implementation-planning/ENVIRONMENT_CONFIGURATION.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
-| IMP-001 | Implementation Roadmap | [IMPLEMENTATION_ROADMAP.md](05-implementation-planning/IMPLEMENTATION_ROADMAP.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-004 | Environment Configuration | [ENVIRONMENT_CONFIGURATION.md](05-implementation-planning/ENVIRONMENT_CONFIGURATION.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-001 | Implementation Roadmap | [IMPLEMENTATION_ROADMAP.md](05-implementation-planning/IMPLEMENTATION_ROADMAP.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-006 | Release and Migration Strategy | [RELEASE_AND_MIGRATION_STRATEGY.md](05-implementation-planning/RELEASE_AND_MIGRATION_STRATEGY.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
-| — | TeleCart API contract (OpenAPI 3.1, machine-readable) | [telecart-api-v1.openapi.yaml](04-technical-design/contracts/telecart-api-v1.openapi.yaml) | 1.0.0-draft | Draft — Pending Technical and Product Owner Review |
+
 
 The repository also contains `.gitignore` (repository configuration, not a document).
 
 **Discovery revision 1.0.1 (2026-12-17).** Documents changed by the TASK-002 remediation carry version 1.0.1. Documents not affected by any audit finding remain at 1.0.0; they are part of the same 1.0.1 baseline without content changes.
+
+**TASK-006 (2026-12-18).** IM0 implementation: README 1.5.0, Project Status 1.5.0, Changelog 1.5.0; ADR register, Technology Stack, Technical Design Validation, Implementation Roadmap and Environment Configuration 1.1.0. Software lives in `backend/`, `frontend/`, `infrastructure/`, `scripts/` and `.github/workflows/` (not documents). The table above is regenerated from document metadata.
 
 **TASK-005 (2026-12-17).** Checkpoint G changed requirement documents to 1.3.0 (SRS 1.2.0, decision register 1.2.0, review resolution matrix 1.2.0), affected workflow documents to 1.2.0 (WF-13 and WF-15 to 1.1.0), affected product design documents to 1.1.0 and governance documents to 1.4.0 — the existing versioning scheme is preserved (RD-G05). New technical design (TD-001 to TD-030) and implementation planning (IMP-001 to IMP-006) documents start at 1.0.0 with status *Draft — Pending Technical and Product Owner Review*. The table above is regenerated from each document's metadata.
 
@@ -308,3 +310,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.2.0 | 2026-12-17 | TASK-003 | Inventory regenerated from document metadata; 23 new documents; new namespaces RD, UC, PAC, E2E, INV, WF, SM, RG, VF, AC-T003. |
 | 1.3.0 | 2026-12-17 | TASK-004 | Inventory regenerated after version changes; 23 new documents (3 workflows, 20 product design); new namespaces. |
 | 1.4.0 | 2026-12-17 | TASK-005 | Inventory regenerated (36 new documents + OpenAPI contract); Checkpoint G versions; new namespaces RD-G, TD, IMP, ADR, TOD, IM, V, T, TO, PERF, AC-T005. |
+| 1.5.0 | 2026-12-18 | TASK-006 | Versions refreshed for IM0 (TASK-006). |

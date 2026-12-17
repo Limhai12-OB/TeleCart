@@ -1,0 +1,79 @@
+# TeleCart local development infrastructure (IM0). Local only: nothing here is a deployment.
+#
+#   docker compose up -d postgres            # database only (run backend/frontends natively)
+#   docker compose --profile full up -d      # database + backend + the three frontends
+#
+# Values come from .env (copy .env.example). All ports bind to 127.0.0.1 only.
+name: telecart
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: telecart
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Set POSTGRES_SUPERUSER_PASSWORD in .env}
+      TELECART_DB_OWNER_PASSWORD: ${TELECART_DB_MIGRATION_PASSWORD:?Set TELECART_DB_MIGRATION_PASSWORD in .env}
+      TELECART_DB_APP_PASSWORD: ${TELECART_DB_APP_PASSWORD:?Set TELECART_DB_APP_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${TELECART_DB_PORT:-5432}:5432"
+    volumes:
+      - telecart-pgdata:/var/lib/postgresql
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d telecart"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    restart: unless-stopped
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      TELECART_ENVIRONMENT: local
+      TELECART_DB_URL: jdbc:postgresql://postgres:5432/telecart
+      TELECART_DB_APP_PASSWORD: ${TELECART_DB_APP_PASSWORD:?Set TELECART_DB_APP_PASSWORD in .env}
+      TELECART_DB_MIGRATION_PASSWORD: ${TELECART_DB_MIGRATION_PASSWORD:?Set TELECART_DB_MIGRATION_PASSWORD in .env}
+      TELECART_HTTP_ADDRESS: 0.0.0.0
+      TELECART_MANAGEMENT_ADDRESS: 0.0.0.0
+      TELECART_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002
+    ports:
+      - "127.0.0.1:${TELECART_HTTP_PORT:-8080}:8080"
+      - "127.0.0.1:${TELECART_MANAGEMENT_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+    restart: unless-stopped
+
+  web:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:${TELECART_CUSTOMER_PORT:-3000}:3000"
+      - "127.0.0.1:${TELECART_SELLER_PORT:-3001}:3001"
+      - "127.0.0.1:${TELECART_ADMIN_PORT:-3002}:3002"
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    restart: unless-stopped
+
+volumes:
+  telecart-pgdata:

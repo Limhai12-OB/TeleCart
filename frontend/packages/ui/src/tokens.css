@@ -1,0 +1,230 @@
+/*
+ * TeleCart provisional design tokens (Design System PDS-016). NOT final brand approval:
+ * every value is centralized here and can change without touching components.
+ * Fonts: system stacks only until the font decision and licensing are confirmed.
+ */
+:root {
+  --tc-font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Khmer', 'Khmer OS', sans-serif;
+  --tc-font-size-xs: 0.75rem;
+  --tc-font-size-sm: 0.875rem;
+  --tc-font-size-md: 1rem;
+  --tc-font-size-lg: 1.25rem;
+  --tc-font-size-xl: 1.5rem;
+  --tc-line-height: 1.6; /* generous for Khmer script */
+
+  --tc-space-1: 0.25rem;
+  --tc-space-2: 0.5rem;
+  --tc-space-3: 0.75rem;
+  --tc-space-4: 1rem;
+  --tc-space-6: 1.5rem;
+  --tc-space-8: 2rem;
+
+  --tc-radius-sm: 6px;
+  --tc-radius-md: 10px;
+  --tc-radius-lg: 16px;
+
+  --tc-color-bg: #f7f8fa;
+  --tc-color-surface: #ffffff;
+  --tc-color-text: #1a1d23;
+  --tc-color-text-muted: #545b66;
+  --tc-color-border: #d5d9e0;
+  --tc-color-primary: #1d5fd6;
+  --tc-color-primary-hover: #174ca9;
+  --tc-color-on-primary: #ffffff;
+  --tc-color-success: #1c7a3f;
+  --tc-color-warning: #8a5a00;
+  --tc-color-danger: #b42318;
+  --tc-color-info: #1d5fd6;
+  --tc-color-focus: #0b57d0;
+
+  --tc-shadow-card: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 10%);
+  --tc-touch-target: 44px;
+
+  /* Breakpoints (reference values; CSS uses them in media queries). */
+  --tc-bp-md: 768px;
+  --tc-bp-lg: 1024px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--tc-font-sans);
+  font-size: var(--tc-font-size-md);
+  line-height: var(--tc-line-height);
+  color: var(--tc-color-text);
+  background: var(--tc-color-bg);
+}
+
+:focus-visible {
+  outline: 3px solid var(--tc-color-focus);
+  outline-offset: 2px;
+}
+
+.tc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tc-space-2);
+  min-height: var(--tc-touch-target);
+  padding: 0 var(--tc-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--tc-radius-md);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tc-button--primary {
+  background: var(--tc-color-primary);
+  color: var(--tc-color-on-primary);
+}
+.tc-button--primary:hover:not(:disabled) {
+  background: var(--tc-color-primary-hover);
+}
+.tc-button--secondary {
+  background: var(--tc-color-surface);
+  color: var(--tc-color-text);
+  border-color: var(--tc-color-border);
+}
+.tc-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tc-field {
+  display: grid;
+  gap: var(--tc-space-1);
+}
+.tc-field__label {
+  font-weight: 600;
+  font-size: var(--tc-font-size-sm);
+}
+.tc-field__hint {
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+.tc-field__error {
+  color: var(--tc-color-danger);
+  font-size: var(--tc-font-size-sm);
+}
+.tc-input {
+  min-height: var(--tc-touch-target);
+  padding: 0 var(--tc-space-3);
+  border: 1px solid var(--tc-color-border);
+  border-radius: var(--tc-radius-sm);
+  font: inherit;
+  background: var(--tc-color-surface);
+}
+.tc-input[aria-invalid='true'] {
+  border-color: var(--tc-color-danger);
+}
+
+.tc-card {
+  background: var(--tc-color-surface);
+  border: 1px solid var(--tc-color-border);
+  border-radius: var(--tc-radius-lg);
+  box-shadow: var(--tc-shadow-card);
+  padding: var(--tc-space-6);
+}
+.tc-card__title {
+  margin: 0 0 var(--tc-space-3);
+  font-size: var(--tc-font-size-lg);
+}
+
+.tc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tc-space-2);
+  padding: var(--tc-space-1) var(--tc-space-3);
+  border-radius: 999px;
+  font-size: var(--tc-font-size-sm);
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+.tc-status--success {
+  color: var(--tc-color-success);
+}
+.tc-status--warning {
+  color: var(--tc-color-warning);
+}
+.tc-status--danger {
+  color: var(--tc-color-danger);
+}
+.tc-status--info {
+  color: var(--tc-color-info);
+}
+.tc-status--neutral {
+  color: var(--tc-color-text-muted);
+}
+
+.tc-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--tc-color-border);
+  border-top-color: var(--tc-color-primary);
+  border-radius: 50%;
+  animation: tc-spin 0.8s linear infinite;
+}
+@keyframes tc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-spinner {
+    animation-duration: 2.4s;
+  }
+}
+.tc-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-3);
+  color: var(--tc-color-text-muted);
+}
+
+.tc-alert {
+  border: 1px solid var(--tc-color-danger);
+  border-left-width: 6px;
+  border-radius: var(--tc-radius-sm);
+  padding: var(--tc-space-3) var(--tc-space-4);
+  background: #fff5f4;
+}
+.tc-alert__title {
+  margin: 0;
+  font-weight: 700;
+}
+.tc-alert__reference {
+  margin: var(--tc-space-2) 0 0;
+  font-size: var(--tc-font-size-xs);
+  color: var(--tc-color-text-muted);
+}
+
+.tc-empty {
+  text-align: center;
+  padding: var(--tc-space-8) var(--tc-space-4);
+  color: var(--tc-color-text-muted);
+}
+.tc-empty__title {
+  color: var(--tc-color-text);
+  margin: 0 0 var(--tc-space-2);
+  font-size: var(--tc-font-size-lg);
+}
+
+.tc-stack {
+  display: grid;
+  gap: var(--tc-space-4);
+}

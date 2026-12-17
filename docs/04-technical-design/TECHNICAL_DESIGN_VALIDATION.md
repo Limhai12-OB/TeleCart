@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-030 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Record the validation of the technical design package: checks executed, results, findings, limitations and readiness. |
 | Related documents | [Technical Design Index](TECHNICAL_DESIGN_INDEX.md), [Technical Traceability Matrix](TECHNICAL_TRACEABILITY_MATRIX.md), [Architecture Decision Records §2](ARCHITECTURE_DECISION_RECORDS.md#2-consolidated-register-of-unresolved-technical-and-owner-decisions), [Requirements Validation §10](../01-requirements/REQUIREMENTS_VALIDATION.md#10-task-005-validation-phase-a--checkpoint-g) |
 | Source references | PROMPT-005 §47, §48 |
@@ -104,8 +104,21 @@ The consolidated register is [ADR document §2](ARCHITECTURE_DECISION_RECORDS.md
 | Ready to start PROMPT-006 (IM0 project foundation) | **Conditionally**: after approval of ADR-001 to ADR-010, TD-003 baseline versions and IMP-001 to IMP-005; IM0 does not depend on open business decisions |
 | Production readiness | **No.** No release gate has passed |
 
+## 6. TASK-006 update — OpenAPI validation completed
+
+| Check | Method | Result |
+|---|---|---|
+| OpenAPI 3.1 specification validation | Redocly CLI 2.94.1, `recommended` ruleset plus stricter rules (`frontend/redocly.yaml`) | **Valid; 0 errors, 0 warnings** after adding descriptions to the 8 tags (the only warnings; no semantic change) |
+| Reference resolution, duplicate operation IDs, path parameters, security schemes | Redocly rules + `frontend/scripts/check-contract.mjs` | Pass |
+| Catalog consistency | `check-contract.mjs`: every operation in API_ENDPOINT_CATALOG.md with identical method and path, and vice versa | 195 = 195 |
+| Generated client types | `openapi-typescript` 7.13.0; CI fails if `schema.d.ts` is stale | Up to date |
+| Repeatable command | `cd frontend && pnpm contract:validate && pnpm contract:check-types` (also `scripts/dev.sh contract`, CI job `contract`) | Available |
+
+Finding F-10 is resolved for OpenAPI (Mermaid remains structurally checked only). Planned versus implemented operations: 195 planned; **1 implemented** (`getPlatformStatus`).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial validation record. |
+| 1.1.0 | 2026-12-18 | TASK-006 | §6 full OpenAPI validation (Redocly) and repeatable command; contract tag descriptions added. |
