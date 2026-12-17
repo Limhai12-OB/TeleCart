@@ -5,8 +5,10 @@
 # =============================================================================
 
 # --- Secrets, credentials and environment configuration ----------------------
-!.env.example
+.env
+.env.*
 *.env
+!.env.example
 *.pem
 *.key
 *.p12

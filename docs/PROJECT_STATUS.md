@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.4.0 |
+| Version | 1.4.1 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -77,8 +77,8 @@
 | Remediation commit | `2827cbe` (TASK-002 Part A), pushed to `origin/main` |
 | Requirements commit | `cc53c24` (TASK-002 Part B), pushed to `origin/main` |
 | TASK-003 commit | `52c0ee4`, pushed to `origin/main` |
-| TASK-004 commit | `7a15573`, pushed to `origin/main` |
-| TASK-005 commit | Recorded in the task report once created |
+| TASK-004 commit | `24ff2f0` on `origin/main` (replaced the original `7a15573` on the remote; same document content plus `.vscode/`, font files and a rewritten `.gitignore`) |
+| TASK-005 commit | `e5a7d5d`, pushed to `origin/main` (rebased onto `24ff2f0`) |
 | License | None. No open-source license may be added without product owner approval. |
 
 ## 6. Documentation status
@@ -109,3 +109,4 @@ Recommended: **PROMPT-006 — project foundation (IM0)**, only after technical a
 | 1.2.0 | 2026-12-17 | TASK-003 | 60 review decisions; requirements 1.1.0; SRS and workflow package; remaining dependencies; next phase Product Design and UI/UX. |
 | 1.3.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions, audit remediation and product design package recorded. |
 | 1.4.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions and the technical design package (TASK-005) recorded. |
+| 1.4.1 | 2026-12-17 | TASK-005 | Commit hashes corrected: TASK-004 `24ff2f0`, TASK-005 `e5a7d5d`. |
