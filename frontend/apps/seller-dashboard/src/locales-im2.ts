@@ -61,6 +61,9 @@ const status = {
 };
 
 export const im2En = {
+  form: { optional: 'optional' },
+  upload: { choose: 'Choose file', replace: 'Replace file', drop: 'or drag a file here' },
+  switcher: { label: 'Active store', choose: 'Choose a store', create: 'Create a store' },
   lang: { km: 'Khmer', en: 'English' },
   verify: {
     title: 'Seller verification',
@@ -82,7 +85,11 @@ export const im2En = {
     telegramDone: 'Telegram account verified',
     checkAgain: 'I pressed Start — check again',
     phoneTitle: 'Phone number',
-    phoneText: 'We send a one-time code to your phone.',
+    phoneText: 'Enter your number, then share it from your verified Telegram account in the TeleCart bot.',
+    phoneShareTitle: 'Share your number in Telegram',
+    phoneShareText:
+      'In the bot, press Start and then “Share my phone number”. The number must match the one you entered. The link is valid for 10 minutes.',
+    phoneOpenTelegram: 'Open Telegram',
     phone: 'Phone number',
     phoneHint: 'For example 012 345 678 or +855 12 345 678',
     sendCode: 'Send code',
@@ -134,6 +141,10 @@ export const im2En = {
     contactPhone: 'Contact phone',
     address: 'Address',
     themeColor: 'Theme colour',
+    themeColorHint: 'Hex colour, for example #1E5AA8',
+    logoHint: 'Square image works best. JPEG or PNG, up to 5 MB.',
+    bannerHint: 'Wide image (3:1) works best. JPEG or PNG, up to 5 MB.',
+    telegramLinkLabel: 'Telegram store link',
     save: 'Save profile',
     saved: 'Saved.',
     brandingTitle: 'Logo and banner',
@@ -176,6 +187,7 @@ export const im2En = {
     save: 'Save',
     saved: 'Saved. Your other devices were signed out for safety.',
     evidenceTitle: 'Proof of account ownership',
+    evidenceLabel: 'Statement or screenshot',
     evidenceText:
       'Upload a statement or screenshot that shows the account holder name and account (JPEG, PNG or PDF, up to 10 MB). Never send passwords or PINs.',
     evidenceUploaded: 'Evidence uploaded. TeleCart will review it.',
@@ -185,6 +197,7 @@ export const im2En = {
     title: 'Delivery',
     text: 'Delivery zones and fees in {{currency}}.',
     enabled: 'Offer delivery',
+    zone: 'Delivery zone {{number}}',
     zoneName: 'Zone name',
     fee: 'Fee ({{currency}})',
     khrHint: 'Whole riel, no decimals',
@@ -221,6 +234,7 @@ export const im2En = {
   publish: {
     title: 'Publication checklist',
     text: 'Your store can go live when every item is complete.',
+    progress: '{{done}} of {{total}} requirements complete',
     item: {
       SELLER_VERIFIED: 'Seller verified',
       STORE_NAME: 'Store name',
@@ -255,6 +269,9 @@ export const im2En = {
 };
 
 export const im2Km = {
+  form: { optional: 'មិនចាំបាច់' },
+  upload: { choose: 'ជ្រើសរើសឯកសារ', replace: 'ប្តូរឯកសារ', drop: 'ឬអូសឯកសារមកទីនេះ' },
+  switcher: { label: 'ហាងសកម្ម', choose: 'ជ្រើសរើសហាង', create: 'បង្កើតហាង' },
   lang: { km: 'ខ្មែរ', en: 'អង់គ្លេស' },
   verify: {
     title: 'ការផ្ទៀងផ្ទាត់អ្នកលក់',
@@ -276,7 +293,11 @@ export const im2Km = {
     telegramDone: 'គណនី Telegram បានផ្ទៀងផ្ទាត់',
     checkAgain: 'ខ្ញុំបានចុច Start — ពិនិត្យម្តងទៀត',
     phoneTitle: 'លេខទូរស័ព្ទ',
-    phoneText: 'យើងផ្ញើលេខកូដប្រើម្តងទៅទូរស័ព្ទរបស់អ្នក។',
+    phoneText: 'បញ្ចូលលេខរបស់អ្នក បន្ទាប់មកចែករំលែកវាពីគណនី Telegram ដែលបានផ្ទៀងផ្ទាត់ក្នុង bot TeleCart។',
+    phoneShareTitle: 'ចែករំលែកលេខរបស់អ្នកក្នុង Telegram',
+    phoneShareText:
+      'ក្នុង bot សូមចុច Start រួចចុច “ចែករំលែកលេខទូរស័ព្ទរបស់ខ្ញុំ”។ លេខត្រូវតែដូចលេខដែលអ្នកបានបញ្ចូល។ តំណមានសុពលភាព ១០ នាទី។',
+    phoneOpenTelegram: 'បើក Telegram',
     phone: 'លេខទូរស័ព្ទ',
     phoneHint: 'ឧទាហរណ៍ 012 345 678 ឬ +855 12 345 678',
     sendCode: 'ផ្ញើលេខកូដ',
@@ -327,6 +348,10 @@ export const im2Km = {
     contactPhone: 'លេខទូរស័ព្ទទំនាក់ទំនង',
     address: 'អាសយដ្ឋាន',
     themeColor: 'ពណ៌ប្រធានបទ',
+    themeColorHint: 'ពណ៌ hex ឧទាហរណ៍ #1E5AA8',
+    logoHint: 'រូបភាពការ៉េល្អបំផុត។ JPEG ឬ PNG រហូតដល់ 5 MB។',
+    bannerHint: 'រូបភាពទទឹង (3:1) ល្អបំផុត។ JPEG ឬ PNG រហូតដល់ 5 MB។',
+    telegramLinkLabel: 'តំណហាង Telegram',
     save: 'រក្សាទុកព័ត៌មានហាង',
     saved: 'បានរក្សាទុក។',
     brandingTitle: 'ឡូហ្គោ និងបដា',
@@ -369,6 +394,7 @@ export const im2Km = {
     save: 'រក្សាទុក',
     saved: 'បានរក្សាទុក។ ឧបករណ៍ផ្សេងទៀតរបស់អ្នកត្រូវបានចាកចេញដើម្បីសុវត្ថិភាព។',
     evidenceTitle: 'ភស្តុតាងនៃម្ចាស់គណនី',
+    evidenceLabel: 'របាយការណ៍ ឬរូបថតអេក្រង់',
     evidenceText:
       'ផ្ទុកឡើងរបាយការណ៍ ឬរូបថតអេក្រង់ដែលបង្ហាញឈ្មោះម្ចាស់គណនី និងគណនី (JPEG, PNG ឬ PDF រហូតដល់ 10 MB)។ កុំផ្ញើពាក្យសម្ងាត់ ឬលេខ PIN។',
     evidenceUploaded: 'ភស្តុតាងបានផ្ទុកឡើង។ TeleCart នឹងពិនិត្យវា។',
@@ -378,6 +404,7 @@ export const im2Km = {
     title: 'ការដឹកជញ្ជូន',
     text: 'តំបន់ដឹកជញ្ជូន និងថ្លៃជា {{currency}}។',
     enabled: 'ផ្តល់ការដឹកជញ្ជូន',
+    zone: 'តំបន់ដឹកជញ្ជូន {{number}}',
     zoneName: 'ឈ្មោះតំបន់',
     fee: 'ថ្លៃ ({{currency}})',
     khrHint: 'រៀលគត់ គ្មានទសភាគ',
@@ -414,6 +441,7 @@ export const im2Km = {
   publish: {
     title: 'បញ្ជីត្រួតពិនិត្យការបោះផ្សាយ',
     text: 'ហាងរបស់អ្នកអាចដាក់ឱ្យដំណើរការនៅពេលធាតុទាំងអស់រួចរាល់។',
+    progress: 'បានបំពេញ {{done}} ក្នុងចំណោម {{total}} លក្ខខណ្ឌ',
     item: {
       SELLER_VERIFIED: 'អ្នកលក់បានផ្ទៀងផ្ទាត់',
       STORE_NAME: 'ឈ្មោះហាង',

@@ -9,7 +9,9 @@ import {
   ErrorMessage,
   LoadingIndicator,
   PageHeader,
+  Select,
   StatusBadge,
+  TextArea,
 } from '@telecart/ui';
 import { api } from '../api';
 import { useAdminAuth } from '../auth/useAdminAuth';
@@ -65,20 +67,14 @@ export function VerificationReviewPage() {
   return (
     <div className="tc-stack tc-stack--lg">
       <PageHeader eyebrow={t('nav.verification')} title={t('review.title')} description={t('review.text')} />
-      <label className="tc-field">
-        <span className="tc-field__label">{t('review.filter')}</span>
-        <select
-          className="dash-select"
+      <div className="dash-filter">
+        <Select
+          label={t('review.filter')}
           value={status}
           onChange={(e) => setStatus(e.target.value as (typeof STATUSES)[number])}
-        >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`review.status.${s}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={STATUSES.map((s) => ({ value: s, label: t(`review.status.${s}`) }))}
+        />
+      </div>
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
       {!items ? (
         <LoadingIndicator label={t('auth.common.loading')} />
@@ -135,16 +131,15 @@ export function VerificationReviewPage() {
           <AdminFeedback action={action} />
           {selected.status === 'PENDING_REVIEW' ? (
             <div className="tc-stack">
-              <label className="tc-field">
-                <span className="tc-field__label">{t('review.note')}</span>
-                <textarea
-                  className="dash-textarea"
-                  maxLength={4000}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                />
-                <span className="tc-field__hint">{t('review.noteHint')}</span>
-              </label>
+              <TextArea
+                label={t('review.note')}
+                hint={t('review.noteHint')}
+                rows={3}
+                required
+                maxLength={4000}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
               <div className="dash-inline">
                 <Button loading={action.busy === 'APPROVE'} onClick={() => void decide('APPROVE')}>
                   {t('review.approve')}

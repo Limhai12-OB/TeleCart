@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Store } from 'lucide-react';
+import { Search, Store } from 'lucide-react';
 import type { AdminStore } from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
 import {
@@ -10,6 +10,7 @@ import {
   LoadingIndicator,
   PageHeader,
   StatusBadge,
+  TextArea,
   TextField,
 } from '@telecart/ui';
 import { api } from '../api';
@@ -68,8 +69,14 @@ export function StoresAdminPage() {
         title={t('adminStores.title')}
         description={t('adminStores.text')}
       />
-      <form className="dash-inline" onSubmit={submitSearch} role="search">
-        <TextField label={t('adminStores.search')} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <form className="tc-toolbar" onSubmit={submitSearch} role="search">
+        <TextField
+          leadingIcon={Search}
+          type="search"
+          label={t('adminStores.search')}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <Button type="submit" variant="secondary">
           {t('sellers.searchButton')}
         </Button>
@@ -109,15 +116,14 @@ export function StoresAdminPage() {
           ) : null}
           {(ACTIONS[selected.status] ?? []).length ? (
             <>
-              <label className="tc-field">
-                <span className="tc-field__label">{t('sellers.reason')}</span>
-                <textarea
-                  className="dash-textarea"
-                  maxLength={4000}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </label>
+              <TextArea
+                label={t('sellers.reason')}
+                rows={3}
+                required
+                maxLength={4000}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
               <div className="dash-inline">
                 {(ACTIONS[selected.status] ?? []).map((kind) => (
                   <Button

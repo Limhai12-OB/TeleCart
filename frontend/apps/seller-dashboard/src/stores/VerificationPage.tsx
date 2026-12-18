@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   ErrorMessage,
+  FormActions,
   LoadingIndicator,
   PageHeader,
   StatusBadge,
@@ -37,6 +38,7 @@ export function VerificationPage() {
   const [loadError, setLoadError] = useState<unknown>(null);
   const [phone, setPhone] = useState('');
   const [challenge, setChallenge] = useState<string | null>(null);
+  const [phoneLink, setPhoneLink] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [phoneUnavailable, setPhoneUnavailable] = useState(false);
   const [linkOpened, setLinkOpened] = useState(false);
@@ -88,8 +90,14 @@ export function VerificationPage() {
     await action.run('phone', async () => {
       try {
         const started = await api.seller.startPhoneVerification(phone);
-        setChallenge(started.challengeId);
         setCode('');
+        if (started.telegramLink) {
+          // RD-K01: the number is shared from the verified Telegram account in the bot.
+          setPhoneLink(started.telegramLink);
+          window.open(started.telegramLink, '_blank', 'noopener,noreferrer');
+        } else {
+          setChallenge(started.challengeId);
+        }
       } catch (e) {
         if (e instanceof ApiError && e.code === 'PROVIDER_UNAVAILABLE') {
           setPhoneUnavailable(true);
@@ -162,6 +170,27 @@ export function VerificationPage() {
         <Card title={t('verify.phoneTitle')} icon={Phone} subtitle={t('verify.phoneText')}>
           {account.phoneVerified ? (
             <StatusBadge tone="success">{t('verify.phoneDone')}</StatusBadge>
+          ) : phoneLink ? (
+            <div className="tc-stack">
+              <Alert tone="info" title={t('verify.phoneShareTitle')}>
+                <p>{t('verify.phoneShareText')}</p>
+              </Alert>
+              <FormActions>
+                <Button icon={Send} onClick={() => window.open(phoneLink, '_blank', 'noopener,noreferrer')}>
+                  {t('verify.phoneOpenTelegram')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  loading={action.busy === 'reload'}
+                  onClick={() => void action.run('reload', reload)}
+                >
+                  {t('verify.checkAgain')}
+                </Button>
+                <Button variant="ghost" onClick={() => setPhoneLink(null)}>
+                  {t('auth.common.cancel')}
+                </Button>
+              </FormActions>
+            </div>
           ) : phoneUnavailable ? (
             <Alert tone="info" title={t('verify.phoneUnavailable')} />
           ) : challenge ? (

@@ -133,4 +133,54 @@ describe('seller stores and verification (IM2)', () => {
     expect(screen.getByRole('button', { name: 'Publish store' })).toBeDisabled();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Close store' })).toBeDisabled());
   });
+
+  it('verifies the phone through Telegram: opens the bot link instead of asking for a code', async () => {
+    const open = vi.fn();
+    vi.stubGlobal('open', open);
+    const { fetchImpl } = backend({
+      'GET /seller/account': () => json(ACCOUNT),
+      'GET /seller/telegram-link': () => json({ linked: false }),
+      'POST /seller/verification/phone-challenges': () =>
+        json({
+          challengeId: 'c1',
+          expiresAt: '2099-01-01T00:00:00Z',
+          method: 'TELEGRAM_CONTACT',
+          telegramLink: 'https://t.me/bot?start=p_x',
+        }),
+    });
+    await renderAt('/verification', fetchImpl);
+    await userEvent.type(await screen.findByLabelText(/^Phone number/), '012 345 678');
+    await userEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    expect(await screen.findByText('Share your number in Telegram')).toBeInTheDocument();
+    expect(open).toHaveBeenCalledWith('https://t.me/bot?start=p_x', '_blank', 'noopener,noreferrer');
+    expect(screen.queryByLabelText('Code')).not.toBeInTheDocument();
+  });
+
+  it('the store selector lists only the server-provided stores and switches keeping the section', async () => {
+    const other = {
+      ...STORE,
+      storeId: '0190a0b0-0000-7000-8000-0000000000bb',
+      name: 'Second Shop',
+      slug: 'second-shop',
+    };
+    const { fetchImpl } = backend({
+      'GET /seller/stores': () =>
+        json({
+          items: [
+            { storeId: STORE.storeId, name: STORE.name, slug: STORE.slug, status: 'DRAFT', counted: true },
+            { storeId: other.storeId, name: other.name, slug: other.slug, status: 'DRAFT', counted: true },
+          ],
+        }),
+      [`GET /seller/stores/${STORE.storeId}`]: () => json(STORE),
+      [`GET /seller/stores/${other.storeId}`]: () => json(other),
+      [`GET /seller/stores/${STORE.storeId}/policies`]: () => json({ items: [] }),
+      [`GET /seller/stores/${other.storeId}/policies`]: () => json({ items: [] }),
+    });
+    await renderAt(`/stores/${STORE.storeId}/policies`, fetchImpl);
+    const selector = await screen.findByRole('combobox', { name: 'Active store' });
+    expect(selector).toHaveValue(STORE.storeId);
+    await userEvent.selectOptions(selector, other.storeId);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Second Shop' })).toBeInTheDocument();
+    expect(localStorage.getItem('telecart.seller.activeStore')).toBe(other.storeId);
+  });
 });

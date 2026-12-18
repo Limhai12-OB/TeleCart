@@ -73,13 +73,13 @@ export function StorePage() {
 
   const contact = policies?.contact;
   const money = (amount: string, currency: string) =>
-    currency === 'KHR' ? `៛${Number(amount).toLocaleString(i18n.language)}` : `$${amount}`;
+    currency === 'KHR' ? `${Number(amount).toLocaleString(i18n.language)} ៛` : `$${amount}`;
   return (
     <div className="mini-stack">
       <CustomerStatus />
       <section
         className="mini-card mini-shop"
-        style={store.themeColor ? { borderTop: `4px solid ${store.themeColor}` } : undefined}
+        style={store.themeColor ? { boxShadow: `inset 0 4px 0 ${store.themeColor}` } : undefined}
         aria-labelledby="shop-title"
       >
         {store.bannerUrl ? <img className="mini-shop__banner" src={store.bannerUrl} alt="" /> : null}

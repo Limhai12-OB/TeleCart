@@ -40,6 +40,7 @@ import { SecurityPage } from './auth/SecurityPage';
 import { VerificationPage } from './stores/VerificationPage';
 import { StoresPage } from './stores/StoresPage';
 import { StorePage } from './stores/StorePage';
+import { StoreSwitcher } from './stores/StoreSwitcher';
 
 const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon; planned?: boolean }> = [
   { to: '/', key: 'overview', icon: LayoutDashboard },
@@ -227,6 +228,7 @@ function Dashboard() {
           <Brand suffix={t('brandSuffix')} />
         </Link>
         <div className="dash-header__actions">
+          <StoreSwitcher />
           <LanguageSwitcher />
           <span className="dash-account">
             <Avatar name={session?.username} size={34} />

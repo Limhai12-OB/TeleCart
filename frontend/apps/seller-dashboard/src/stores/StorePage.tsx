@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Route, Routes, useParams } from 'react-router';
-import { Copy, CreditCard, FileText, ImageUp, Plus, Rocket, Trash2, Truck, Upload } from 'lucide-react';
+import { CreditCard, FileText, ImageUp, Link2, Plus, Rocket, Trash2, Truck } from 'lucide-react';
 import type {
   FulfillmentSettings,
   PaymentMethodSetting,
@@ -14,62 +14,70 @@ import {
   Alert,
   Button,
   Card,
+  Checkbox,
+  CopyField,
   ErrorMessage,
+  FileUpload,
+  FormActions,
+  FormGrid,
+  ImagePreview,
   LoadingIndicator,
   PageHeader,
+  Select,
   StatusBadge,
+  TextArea,
   TextField,
+  toneFor,
 } from '@telecart/ui';
 import { api } from '../api';
 import { useAuth } from '../auth/useAuth';
 import { errorText, fieldError } from '../auth/errors';
 import { ActionFeedback } from './hooks';
 import { localized, useAction } from './actions';
-import { STORE_TONE } from './format';
+import { rememberActiveStore } from './activeStore';
 
 type Text = { km?: string; en?: string };
 
+/** One field per language, Khmer first (FR-LOC); single-line or multi-line. */
 function LocalizedFields({
   label,
   value,
   onChange,
   multiline,
+  disabled,
 }: {
   label: string;
   value: Text;
   onChange: (v: Text) => void;
   multiline?: boolean;
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
-  if (multiline) {
-    return (
-      <div className="dash-form-grid">
-        {(['km', 'en'] as const).map((lang) => (
-          <label key={lang} className="tc-field">
-            <span className="tc-field__label">{`${label} (${t(`lang.${lang}`)})`}</span>
-            <textarea
-              className="dash-textarea"
-              maxLength={500}
-              value={value[lang] ?? ''}
-              onChange={(e) => onChange({ ...value, [lang]: e.target.value })}
-            />
-          </label>
-        ))}
-      </div>
-    );
-  }
   return (
-    <div className="dash-form-grid">
-      {(['km', 'en'] as const).map((lang) => (
-        <TextField
-          key={lang}
-          label={`${label} (${t(`lang.${lang}`)})`}
-          maxLength={100}
-          value={value[lang] ?? ''}
-          onChange={(e) => onChange({ ...value, [lang]: e.target.value })}
-        />
-      ))}
-    </div>
+    <FormGrid>
+      {(['km', 'en'] as const).map((lang) =>
+        multiline ? (
+          <TextArea
+            key={lang}
+            label={`${label} (${t(`lang.${lang}`)})`}
+            maxLength={500}
+            rows={3}
+            value={value[lang] ?? ''}
+            disabled={disabled}
+            onChange={(e) => onChange({ ...value, [lang]: e.target.value })}
+          />
+        ) : (
+          <TextField
+            key={lang}
+            label={`${label} (${t(`lang.${lang}`)})`}
+            maxLength={100}
+            value={value[lang] ?? ''}
+            disabled={disabled}
+            onChange={(e) => onChange({ ...value, [lang]: e.target.value })}
+          />
+        ),
+      )}
+    </FormGrid>
   );
 }
 
@@ -85,7 +93,11 @@ export function StorePage() {
     let active = true;
     api.seller
       .store(storeId)
-      .then((s) => active && setStore(s))
+      .then((s) => {
+        if (!active) return;
+        setStore(s);
+        rememberActiveStore(s.storeId);
+      })
       .catch((e: unknown) => {
         if (active && !handleAuthError(e)) setError(e);
       });
@@ -107,13 +119,18 @@ export function StorePage() {
 
   return (
     <div className="tc-stack tc-stack--lg">
-      <PageHeader eyebrow={t('nav.stores')} title={store.name} description={store.slug} />
-      <div className="dash-inline">
-        <StatusBadge tone={STORE_TONE[store.status] ?? 'neutral'}>
-          {t(`stores.status.${store.status}`)}
-        </StatusBadge>
-        <span className="app-muted">{store.primaryCurrency}</span>
-      </div>
+      <PageHeader
+        eyebrow={t('nav.stores')}
+        title={store.name}
+        description={
+          <span className="dash-inline">
+            <StatusBadge tone={toneFor(store.status)}>{t(`stores.status.${store.status}`)}</StatusBadge>
+            <span>
+              {store.slug} · {store.primaryCurrency}
+            </span>
+          </span>
+        }
+      />
       <nav className="dash-tabs" aria-label={t('store.tabs')}>
         {tabs.map(([path, key]) => (
           <NavLink key={key} to={`${base}${path}`} end>
@@ -146,6 +163,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
   });
   const [themeColor, setThemeColor] = useState(store.themeColor ?? '');
   const [slug, setSlug] = useState(store.slug);
+  const [uploaded, setUploaded] = useState<Record<string, string>>({});
   const readOnly = store.status === 'CLOSED';
 
   async function save(event: FormEvent) {
@@ -166,12 +184,12 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
     );
   }
 
-  function upload(kind: 'LOGO' | 'BANNER', file: File | undefined) {
-    if (!file) return;
+  function upload(kind: 'LOGO' | 'BANNER', file: File) {
     void action.run(
       kind,
       async () => {
         await api.seller.uploadBranding(store.storeId, kind, file);
+        setUploaded((u) => ({ ...u, [kind]: file.name }));
         onChange(await api.seller.store(store.storeId));
       },
       t('store.uploaded'),
@@ -197,8 +215,9 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             value={description}
             onChange={setDescription}
             multiline
+            disabled={readOnly}
           />
-          <div className="dash-form-grid">
+          <FormGrid>
             <TextField
               label={t('store.telegramUsername')}
               hint={t('store.telegramUsernameHint')}
@@ -210,6 +229,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             <TextField
               label={t('store.contactPhone')}
               type="tel"
+              optionalLabel={t('form.optional')}
               value={contact.phone}
               error={fieldError(t, action.error, 'contact.phone')}
               onChange={(e) => setContact({ ...contact, phone: e.target.value })}
@@ -217,53 +237,61 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             />
             <TextField
               label={t('store.address')}
+              optionalLabel={t('form.optional')}
               value={contact.address}
               onChange={(e) => setContact({ ...contact, address: e.target.value })}
               disabled={readOnly}
             />
             <TextField
               label={t('store.themeColor')}
-              hint="#1A73E8"
+              hint={t('store.themeColorHint')}
+              optionalLabel={t('form.optional')}
               value={themeColor}
               error={fieldError(t, action.error, 'themeColor')}
               onChange={(e) => setThemeColor(e.target.value)}
               disabled={readOnly}
             />
-          </div>
-          <div>
+          </FormGrid>
+          <FormActions>
             <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
               {t('store.save')}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Card>
       <Card title={t('store.brandingTitle')} icon={ImageUp} subtitle={t('store.brandingText')}>
-        <div className="dash-form-grid">
+        <FormGrid>
           {(['LOGO', 'BANNER'] as const).map((kind) => {
+            const key = kind.toLowerCase();
             const url = kind === 'LOGO' ? store.logoUrl : store.bannerUrl;
             return (
-              <div key={kind} className="tc-stack">
-                <span className="tc-field__label">{t(`store.${kind.toLowerCase()}`)}</span>
-                {url ? (
-                  <img className="dash-preview" src={url} alt={t(`store.${kind.toLowerCase()}`)} />
-                ) : (
-                  <span className="app-muted">{t('store.noImage')}</span>
-                )}
-                <label className="tc-field">
-                  <span className="tc-visually-hidden">{t(`store.${kind.toLowerCase()}`)}</span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    disabled={readOnly || action.busy === kind}
-                    onChange={(e) => upload(kind, e.target.files?.[0])}
-                  />
-                </label>
+              <div key={kind}>
+                <FileUpload
+                  preview={
+                    <ImagePreview
+                      src={url}
+                      alt={t(`store.${key}`)}
+                      shape={kind === 'LOGO' ? 'square' : 'wide'}
+                      emptyLabel={t('store.noImage')}
+                    />
+                  }
+                  label={t(`store.${key}`)}
+                  hint={t(kind === 'LOGO' ? 'store.logoHint' : 'store.bannerHint')}
+                  accept="image/jpeg,image/png"
+                  buttonLabel={url ? t('upload.replace') : t('upload.choose')}
+                  dropLabel={t('upload.drop')}
+                  busy={action.busy === kind}
+                  busyLabel={t('pay.uploading')}
+                  fileName={uploaded[kind]}
+                  disabled={readOnly}
+                  onFile={(file) => upload(kind, file)}
+                />
               </div>
             );
           })}
-        </div>
+        </FormGrid>
       </Card>
-      <Card title={t('store.linkTitle')} icon={Copy} subtitle={t('store.linkText')}>
+      <Card title={t('store.linkTitle')} icon={Link2} subtitle={t('store.linkText')}>
         <form
           className="tc-stack"
           onSubmit={(e) => {
@@ -276,16 +304,18 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
           }}
           noValidate
         >
-          <TextField
-            label={t('stores.slug')}
-            hint={t('store.slugChangeHint')}
-            value={slug}
-            maxLength={32}
-            error={fieldError(t, action.error, 'slug')}
-            onChange={(e) => setSlug(e.target.value.toLowerCase())}
-            disabled={readOnly}
-          />
-          <div>
+          <div className="tc-toolbar">
+            <TextField
+              label={t('stores.slug')}
+              hint={t('store.slugChangeHint')}
+              value={slug}
+              maxLength={32}
+              error={fieldError(t, action.error, 'slug')}
+              onChange={(e) => setSlug(e.target.value.toLowerCase())}
+              disabled={readOnly}
+            />
+          </div>
+          <FormActions>
             <Button
               type="submit"
               variant="secondary"
@@ -294,24 +324,16 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             >
               {t('store.changeSlug')}
             </Button>
-          </div>
+          </FormActions>
         </form>
         {store.telegramLink ? (
-          <div className="tc-stack">
-            <code className="dash-list__meta">{store.telegramLink}</code>
-            <div className="dash-inline">
-              <Button
-                variant="secondary"
-                icon={Copy}
-                onClick={() =>
-                  void navigator.clipboard
-                    ?.writeText(store.telegramLink ?? '')
-                    .then(() => action.setNotice(t('store.copied')))
-                }
-              >
-                {t('store.copyLink')}
-              </Button>
-            </div>
+          <div className="tc-stack tc-stack--sm">
+            <CopyField
+              label={t('store.telegramLinkLabel')}
+              value={store.telegramLink}
+              copyLabel={t('store.copyLink')}
+              copiedLabel={t('store.copied')}
+            />
             {store.status !== 'PUBLISHED' && store.status !== 'PAUSED' ? (
               <p className="app-muted">{t('store.linkInactive')}</p>
             ) : null}
@@ -359,13 +381,6 @@ function PaymentsTab({ store }: { store: Store }) {
   );
 }
 
-const PAY_TONE = {
-  ACTIVE: 'success',
-  PENDING_REVIEW: 'info',
-  TEMPORARILY_DISABLED: 'warning',
-  DISABLED: 'neutral',
-} as const;
-
 function PaymentMethodCard({
   store,
   setting,
@@ -383,6 +398,7 @@ function PaymentMethodCard({
   const [bankName, setBankName] = useState(setting.bankName ?? '');
   const [accountNumber, setAccountNumber] = useState('');
   const [khqrImageId, setKhqrImageId] = useState<string | undefined>(setting.khqrImageId);
+  const [files, setFiles] = useState<Record<string, string>>({});
   const readOnly = store.status === 'CLOSED';
 
   async function save(event: FormEvent) {
@@ -406,21 +422,18 @@ function PaymentMethodCard({
     <Card
       title={t(`pay.method.${setting.method}`)}
       icon={CreditCard}
-      actions={<StatusBadge tone={PAY_TONE[setting.status]}>{t(`pay.status.${setting.status}`)}</StatusBadge>}
+      actions={<StatusBadge tone={toneFor(setting.status)}>{t(`pay.status.${setting.status}`)}</StatusBadge>}
     >
       <ActionFeedback action={action} />
       <form className="tc-stack" onSubmit={(e) => void save(e)} noValidate>
-        <label className="tc-checkbox">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => setEnabled(e.target.checked)}
-            disabled={readOnly}
-          />
-          <span>{t('pay.enabled')}</span>
-        </label>
+        <Checkbox
+          label={t('pay.enabled')}
+          checked={enabled}
+          onChange={(e) => setEnabled(e.target.checked)}
+          disabled={readOnly}
+        />
         {online ? (
-          <div className="dash-form-grid">
+          <FormGrid>
             <TextField
               label={t('pay.accountName')}
               value={accountName}
@@ -453,64 +466,70 @@ function PaymentMethodCard({
                 />
               </>
             ) : (
-              <label className="tc-field">
-                <span className="tc-field__label">{t('pay.khqrImage')}</span>
-                {khqrImageId ? (
-                  <img
-                    className="dash-preview"
-                    src={`/api/v1/seller/stores/${store.storeId}/media/${khqrImageId}`}
-                    alt={t('pay.khqrImage')}
-                  />
-                ) : null}
-                <input
-                  type="file"
+              <div>
+                <FileUpload
+                  preview={
+                    <ImagePreview
+                      src={
+                        khqrImageId
+                          ? `/api/v1/seller/stores/${store.storeId}/media/${khqrImageId}`
+                          : undefined
+                      }
+                      alt={t('pay.khqrImage')}
+                      shape="square"
+                      emptyLabel={t('store.noImage')}
+                    />
+                  }
+                  label={t('pay.khqrImage')}
+                  hint={t('store.logoHint')}
                   accept="image/jpeg,image/png"
+                  buttonLabel={khqrImageId ? t('upload.replace') : t('upload.choose')}
+                  dropLabel={t('upload.drop')}
+                  busy={action.busy === 'khqr'}
+                  busyLabel={t('pay.uploading')}
+                  fileName={files.khqr}
+                  error={fieldError(t, action.error, 'khqrImageId')}
                   disabled={readOnly}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file)
-                      void action.run('khqr', async () =>
-                        setKhqrImageId((await api.seller.uploadKhqr(store.storeId, file)).mediaId),
-                      );
-                  }}
+                  onFile={(file) =>
+                    void action.run('khqr', async () => {
+                      setKhqrImageId((await api.seller.uploadKhqr(store.storeId, file)).mediaId);
+                      setFiles((f) => ({ ...f, khqr: file.name }));
+                    })
+                  }
                 />
-                <span className="tc-field__error">{fieldError(t, action.error, 'khqrImageId')}</span>
-              </label>
+              </div>
             )}
-          </div>
+          </FormGrid>
         ) : null}
-        <div>
+        <FormActions>
           <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
             {t('pay.save')}
           </Button>
-        </div>
+        </FormActions>
       </form>
       {online && setting.status === 'PENDING_REVIEW' ? (
         <div className="dash-zone">
           <strong>{t('pay.evidenceTitle')}</strong>
-          <p className="app-muted">{t('pay.evidenceText')}</p>
-          <label className="tc-field">
-            <span className="tc-visually-hidden">{t('pay.evidenceTitle')}</span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,application/pdf"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file)
-                  void action.run(
-                    'evidence',
-                    async () =>
-                      void (await api.seller.uploadOwnershipEvidence(store.storeId, setting.method, file)),
-                    t('pay.evidenceUploaded'),
-                  );
-              }}
-            />
-          </label>
-          {action.busy === 'evidence' ? (
-            <LoadingIndicator label={t('pay.uploading')} />
-          ) : (
-            <Upload size={16} aria-hidden="true" />
-          )}
+          <FileUpload
+            label={t('pay.evidenceLabel')}
+            hint={t('pay.evidenceText')}
+            accept="image/jpeg,image/png,application/pdf"
+            buttonLabel={t('upload.choose')}
+            dropLabel={t('upload.drop')}
+            busy={action.busy === 'evidence'}
+            busyLabel={t('pay.uploading')}
+            fileName={files.evidence}
+            onFile={(file) =>
+              void action.run(
+                'evidence',
+                async () => {
+                  await api.seller.uploadOwnershipEvidence(store.storeId, setting.method, file);
+                  setFiles((f) => ({ ...f, evidence: file.name }));
+                },
+                t('pay.evidenceUploaded'),
+              )
+            }
+          />
         </div>
       ) : null}
     </Card>
@@ -586,6 +605,8 @@ function DeliveryTab({ store }: { store: Store }) {
   }
 
   const setPickup = (p: Partial<typeof pickup>) => setSettings({ ...settings, pickup: { ...pickup, ...p } });
+  const setZone = (i: number, z: Partial<ZoneDraft>) =>
+    setZones(zones.map((x, j) => (j === i ? { ...x, ...z } : x)));
   return (
     <form className="tc-stack tc-stack--lg" onSubmit={(e) => void save(e)} noValidate>
       <ActionFeedback action={action} />
@@ -594,62 +615,58 @@ function DeliveryTab({ store }: { store: Store }) {
         icon={Truck}
         subtitle={t('delivery.text', { currency: store.primaryCurrency })}
       >
-        <label className="tc-checkbox">
-          <input
-            type="checkbox"
-            checked={settings.deliveryEnabled}
-            onChange={(e) => setSettings({ ...settings, deliveryEnabled: e.target.checked })}
-            disabled={readOnly}
-          />
-          <span>{t('delivery.enabled')}</span>
-        </label>
+        <Checkbox
+          label={t('delivery.enabled')}
+          checked={settings.deliveryEnabled}
+          onChange={(e) => setSettings({ ...settings, deliveryEnabled: e.target.checked })}
+          disabled={readOnly}
+        />
         {zones.map((z, i) => (
-          <div key={z.zoneId ?? `new-${i}`} className="dash-zone">
+          <fieldset key={z.zoneId ?? `new-${i}`} className="dash-zone">
+            <legend className="tc-field__label">{t('delivery.zone', { number: i + 1 })}</legend>
             <LocalizedFields
               label={t('delivery.zoneName')}
               value={z.name}
-              onChange={(name) => setZones(zones.map((x, j) => (j === i ? { ...x, name } : x)))}
+              onChange={(name) => setZone(i, { name })}
+              disabled={readOnly}
             />
-            <div className="dash-form-grid">
+            <FormGrid>
               <TextField
                 label={t('delivery.fee', { currency: store.primaryCurrency })}
                 hint={store.primaryCurrency === 'KHR' ? t('delivery.khrHint') : t('delivery.usdHint')}
                 inputMode="decimal"
                 value={z.fee}
                 error={fieldError(t, action.error, `zones[${i}].fee`)}
-                onChange={(e) => setZones(zones.map((x, j) => (j === i ? { ...x, fee: e.target.value } : x)))}
+                onChange={(e) => setZone(i, { fee: e.target.value })}
+                disabled={readOnly}
               />
-            </div>
+            </FormGrid>
             <LocalizedFields
               label={t('delivery.estimate')}
               value={z.estimatedPeriod}
-              onChange={(estimatedPeriod) =>
-                setZones(zones.map((x, j) => (j === i ? { ...x, estimatedPeriod } : x)))
-              }
+              onChange={(estimatedPeriod) => setZone(i, { estimatedPeriod })}
+              disabled={readOnly}
             />
-            <div className="dash-inline">
-              <label className="tc-checkbox">
-                <input
-                  type="checkbox"
-                  checked={z.active}
-                  onChange={(e) =>
-                    setZones(zones.map((x, j) => (j === i ? { ...x, active: e.target.checked } : x)))
-                  }
-                />
-                <span>{t('delivery.zoneActive')}</span>
-              </label>
+            <FormActions>
+              <Checkbox
+                label={t('delivery.zoneActive')}
+                checked={z.active}
+                onChange={(e) => setZone(i, { active: e.target.checked })}
+                disabled={readOnly}
+              />
               <Button
                 variant="ghost"
                 size="sm"
                 icon={Trash2}
+                disabled={readOnly}
                 onClick={() => setZones(zones.filter((_, j) => j !== i))}
               >
                 {t('delivery.removeZone')}
               </Button>
-            </div>
-          </div>
+            </FormActions>
+          </fieldset>
         ))}
-        <div>
+        <FormActions>
           <Button
             variant="secondary"
             icon={Plus}
@@ -658,19 +675,16 @@ function DeliveryTab({ store }: { store: Store }) {
           >
             {t('delivery.addZone')}
           </Button>
-        </div>
+        </FormActions>
       </Card>
       <Card title={t('delivery.pickupTitle')} icon={Truck}>
-        <label className="tc-checkbox">
-          <input
-            type="checkbox"
-            checked={settings.pickupEnabled}
-            onChange={(e) => setSettings({ ...settings, pickupEnabled: e.target.checked })}
-            disabled={readOnly}
-          />
-          <span>{t('delivery.pickupEnabled')}</span>
-        </label>
-        <div className="dash-form-grid">
+        <Checkbox
+          label={t('delivery.pickupEnabled')}
+          checked={settings.pickupEnabled}
+          onChange={(e) => setSettings({ ...settings, pickupEnabled: e.target.checked })}
+          disabled={readOnly}
+        />
+        <FormGrid>
           <TextField
             label={t('delivery.pickupLocation')}
             value={pickup.location ?? ''}
@@ -687,19 +701,20 @@ function DeliveryTab({ store }: { store: Store }) {
             }
             disabled={readOnly}
           />
-        </div>
+        </FormGrid>
         <LocalizedFields
           label={t('delivery.instructions')}
           value={pickup.instructions ?? {}}
           onChange={(instructions) => setPickup({ instructions })}
           multiline
+          disabled={readOnly}
         />
       </Card>
-      <div>
+      <FormActions>
         <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
           {t('delivery.save')}
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }
@@ -770,7 +785,7 @@ function PoliciesTab({ store }: { store: Store }) {
       <ActionFeedback action={action} />
       <Card title={t('policy.title')} icon={FileText} subtitle={t('policy.text')}>
         <form className="tc-stack" onSubmit={(e) => void publish(e)} noValidate>
-          <div className="dash-form-grid">
+          <FormGrid>
             <TextField
               label={t('policy.window')}
               inputMode="numeric"
@@ -778,67 +793,68 @@ function PoliciesTab({ store }: { store: Store }) {
               error={fieldError(t, action.error, 'returnWindowDays')}
               onChange={(e) => setForm({ ...form, returnWindowDays: e.target.value })}
               disabled={readOnly}
+              required
             />
-            <label className="tc-field">
-              <span className="tc-field__label">{t('policy.refundable')}</span>
-              <select
-                className="dash-select"
-                value={form.deliveryFeeRefundable}
-                onChange={(e) =>
-                  setForm({ ...form, deliveryFeeRefundable: e.target.value as 'YES' | 'NO' | 'CONDITIONAL' })
-                }
-                disabled={readOnly}
-              >
-                {(['YES', 'NO', 'CONDITIONAL'] as const).map((v) => (
-                  <option key={v} value={v}>
-                    {t(`policy.refundable${v}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+            <Select
+              label={t('policy.refundable')}
+              value={form.deliveryFeeRefundable}
+              onChange={(e) =>
+                setForm({ ...form, deliveryFeeRefundable: e.target.value as 'YES' | 'NO' | 'CONDITIONAL' })
+              }
+              disabled={readOnly}
+              options={(['YES', 'NO', 'CONDITIONAL'] as const).map((v) => ({
+                value: v,
+                label: t(`policy.refundable${v}`),
+              }))}
+            />
+          </FormGrid>
           <LocalizedFields
             label={t('policy.conditions')}
             value={form.returnConditions}
             onChange={(returnConditions) => setForm({ ...form, returnConditions })}
             multiline
+            disabled={readOnly}
           />
           <LocalizedFields
             label={t('policy.treatment')}
             value={form.deliveryFeeRefundTreatment}
             onChange={(deliveryFeeRefundTreatment) => setForm({ ...form, deliveryFeeRefundTreatment })}
             multiline
+            disabled={readOnly}
           />
           <LocalizedFields
             label={t('policy.disclosures')}
             value={form.disclosures}
             onChange={(disclosures) => setForm({ ...form, disclosures })}
             multiline
+            disabled={readOnly}
           />
-          <div>
+          <FormActions>
             <Button type="submit" loading={action.busy === 'publish'} disabled={readOnly}>
               {t('policy.publish')}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Card>
       {list.items.length ? (
-        <ul className="dash-list" aria-label={t('policy.history')}>
-          {list.items.map((p) => (
-            <li key={p.policyVersionId}>
-              <div className="dash-list__main">
-                <span className="dash-list__title">{t('policy.version', { number: p.versionNumber })}</span>
-                <span className="dash-list__meta">
-                  {t('policy.summary', {
-                    days: p.returnWindowDays,
-                    date: new Date(p.effectiveFrom).toLocaleString(i18n.language),
-                  })}
-                </span>
-                <span className="dash-list__meta">{localized(p.returnConditions, i18n.language)}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Card title={t('policy.history')}>
+          <ul className="dash-list" aria-label={t('policy.history')}>
+            {list.items.map((p) => (
+              <li key={p.policyVersionId}>
+                <div className="dash-list__main">
+                  <span className="dash-list__title">{t('policy.version', { number: p.versionNumber })}</span>
+                  <span className="dash-list__meta">
+                    {t('policy.summary', {
+                      days: p.returnWindowDays,
+                      date: new Date(p.effectiveFrom).toLocaleString(i18n.language),
+                    })}
+                  </span>
+                  <span className="dash-list__meta">{localized(p.returnConditions, i18n.language)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
       ) : null}
     </div>
   );
@@ -871,11 +887,16 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
 
   if (error) return <ErrorMessage title={errorText(t, error)} />;
   if (!checklist) return <LoadingIndicator label={t('auth.common.loading')} />;
+  const done = checklist.items.filter((i) => i.satisfied).length;
 
   return (
     <div className="tc-stack tc-stack--lg">
       <ActionFeedback action={action} />
-      <Card title={t('publish.title')} icon={Rocket} subtitle={t('publish.text')}>
+      <Card
+        title={t('publish.title')}
+        icon={Rocket}
+        subtitle={t('publish.progress', { done, total: checklist.items.length })}
+      >
         <ul className="dash-list">
           {checklist.items.map((item) => (
             <li key={item.code}>
@@ -887,7 +908,7 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
                   <span className="dash-list__meta">{t('publish.blockedBy', { by: item.blockedBy })}</span>
                 ) : null}
               </div>
-              <StatusBadge tone={item.satisfied ? 'success' : item.blockedBy ? 'info' : 'warning'}>
+              <StatusBadge tone={item.satisfied ? 'success' : item.blockedBy ? 'neutral' : 'warning'}>
                 {item.satisfied
                   ? t('publish.done')
                   : item.blockedBy
@@ -897,7 +918,8 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
             </li>
           ))}
         </ul>
-        <div className="dash-inline">
+        {!checklist.ready ? <p className="app-muted">{t('publish.notReady')}</p> : null}
+        <FormActions>
           {store.status === 'DRAFT' ? (
             <Button
               icon={Rocket}
@@ -921,8 +943,7 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
               {t('publish.resume')}
             </Button>
           ) : null}
-        </div>
-        {!checklist.ready ? <p className="app-muted">{t('publish.notReady')}</p> : null}
+        </FormActions>
       </Card>
       {store.status === 'PUBLISHED' ? (
         <Card title={t('publish.pauseTitle')}>
@@ -930,8 +951,9 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
             label={t('publish.pauseReason')}
             value={pauseReason}
             onChange={(e) => setPauseReason(e.target.value)}
+            required
           />
-          <div>
+          <FormActions>
             <Button
               variant="secondary"
               disabled={!pauseReason.trim()}
@@ -944,7 +966,7 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
             >
               {t('publish.pause')}
             </Button>
-          </div>
+          </FormActions>
         </Card>
       ) : null}
       {store.status === 'CLOSING' ? <Alert tone="warning" title={t('publish.closingNotice')} /> : null}
@@ -974,11 +996,12 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
               autoComplete="off"
               onChange={(e) => setConfirmSlug(e.target.value)}
             />
-            <label className="tc-checkbox">
-              <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
-              <span>{t('publish.understand')}</span>
-            </label>
-            <div>
+            <Checkbox
+              label={t('publish.understand')}
+              checked={understood}
+              onChange={(e) => setUnderstood(e.target.checked)}
+            />
+            <FormActions>
               <Button
                 type="submit"
                 variant="danger"
@@ -987,7 +1010,7 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
               >
                 {store.status === 'CLOSING' ? t('publish.finalize') : t('publish.close')}
               </Button>
-            </div>
+            </FormActions>
           </form>
         </Card>
       ) : null}

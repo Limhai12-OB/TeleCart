@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Users } from 'lucide-react';
+import { Search, Users } from 'lucide-react';
 import type { AdminSeller } from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
 import {
@@ -10,6 +10,7 @@ import {
   LoadingIndicator,
   PageHeader,
   StatusBadge,
+  TextArea,
   TextField,
 } from '@telecart/ui';
 import { api } from '../api';
@@ -71,8 +72,14 @@ export function SellersAdminPage() {
   return (
     <div className="tc-stack tc-stack--lg">
       <PageHeader eyebrow={t('nav.sellers')} title={t('sellers.title')} description={t('sellers.text')} />
-      <form className="dash-inline" onSubmit={submitSearch} role="search">
-        <TextField label={t('sellers.search')} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <form className="tc-toolbar" onSubmit={submitSearch} role="search">
+        <TextField
+          leadingIcon={Search}
+          type="search"
+          label={t('sellers.search')}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <Button type="submit" variant="secondary">
           {t('sellers.searchButton')}
         </Button>
@@ -126,15 +133,14 @@ export function SellersAdminPage() {
           subtitle={t(`sellers.restriction.${selected.restriction}`)}
         >
           <AdminFeedback action={action} />
-          <label className="tc-field">
-            <span className="tc-field__label">{t('sellers.reason')}</span>
-            <textarea
-              className="dash-textarea"
-              maxLength={4000}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          </label>
+          <TextArea
+            label={t('sellers.reason')}
+            rows={3}
+            required
+            maxLength={4000}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
           <div className="dash-inline">
             {(ACTIONS[selected.restriction] ?? []).map((kind) => (
               <Button
@@ -153,7 +159,7 @@ export function SellersAdminPage() {
           ) : null}
           <div className="dash-zone">
             <strong>{t('sellers.limitTitle')}</strong>
-            <div className="dash-inline">
+            <div className="tc-toolbar">
               <TextField
                 label={t('sellers.limitValue')}
                 inputMode="numeric"

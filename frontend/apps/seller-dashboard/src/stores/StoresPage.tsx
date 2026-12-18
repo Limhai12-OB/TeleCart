@@ -10,6 +10,7 @@ import {
   ErrorMessage,
   LoadingIndicator,
   PageHeader,
+  Select,
   StatusBadge,
   TextField,
 } from '@telecart/ui';
@@ -133,19 +134,17 @@ export function StoresPage() {
               disabled={full}
               required
             />
-            <label className="tc-field">
-              <span className="tc-field__label">{t('stores.currency')}</span>
-              <select
-                className="dash-select"
-                value={form.primaryCurrency}
-                onChange={(e) => setForm((f) => ({ ...f, primaryCurrency: e.target.value as 'USD' | 'KHR' }))}
-                disabled={full}
-              >
-                <option value="USD">USD</option>
-                <option value="KHR">KHR (៛)</option>
-              </select>
-              <span className="tc-field__hint">{t('stores.currencyHint')}</span>
-            </label>
+            <Select
+              label={t('stores.currency')}
+              hint={t('stores.currencyHint')}
+              value={form.primaryCurrency}
+              onChange={(e) => setForm((f) => ({ ...f, primaryCurrency: e.target.value as 'USD' | 'KHR' }))}
+              disabled={full}
+              options={[
+                { value: 'USD', label: 'USD ($)' },
+                { value: 'KHR', label: 'KHR (៛)' },
+              ]}
+            />
           </div>
           <div>
             <Button

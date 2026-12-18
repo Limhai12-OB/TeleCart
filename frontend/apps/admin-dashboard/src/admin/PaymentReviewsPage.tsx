@@ -10,7 +10,9 @@ import {
   ErrorMessage,
   LoadingIndicator,
   PageHeader,
+  Select,
   StatusBadge,
+  TextArea,
 } from '@telecart/ui';
 import { api } from '../api';
 import { useAdminAuth } from '../auth/useAdminAuth';
@@ -58,20 +60,14 @@ export function PaymentReviewsPage() {
         title={t('payReview.title')}
         description={t('payReview.text')}
       />
-      <label className="tc-field">
-        <span className="tc-field__label">{t('review.filter')}</span>
-        <select
-          className="dash-select"
+      <div className="dash-filter">
+        <Select
+          label={t('review.filter')}
           value={status}
           onChange={(e) => setStatus(e.target.value as (typeof STATUSES)[number])}
-        >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`payReview.status.${s}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={STATUSES.map((s) => ({ value: s, label: t(`payReview.status.${s}`) }))}
+        />
+      </div>
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
       {!items ? (
         <LoadingIndicator label={t('auth.common.loading')} />
@@ -154,15 +150,14 @@ export function PaymentReviewsPage() {
           </div>
           {selected.status === 'FLAGGED' ? (
             <div className="tc-stack">
-              <label className="tc-field">
-                <span className="tc-field__label">{t('sellers.reason')}</span>
-                <textarea
-                  className="dash-textarea"
-                  maxLength={4000}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </label>
+              <TextArea
+                label={t('sellers.reason')}
+                rows={3}
+                required
+                maxLength={4000}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
               <div className="dash-inline">
                 {(['VERIFY', 'KEEP_DISABLED', 'REVERT'] as const).map((d) => (
                   <Button
