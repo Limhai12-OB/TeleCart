@@ -100,6 +100,10 @@
   font-weight: var(--tc-font-weight-medium);
   color: var(--tc-color-text-subtle);
 }
+/* On the active item's tinted background the subtle colour is below AA (QA-D06). */
+.dash-nav a.active .dash-nav__soon {
+  color: var(--tc-color-text-muted);
+}
 .dash-main {
   grid-area: main;
   width: 100%;
@@ -243,7 +247,8 @@
 }
 .dash-tabs a.active {
   background: var(--tc-color-primary-subtle);
-  color: var(--tc-color-primary);
+  /* The link colour keeps AA contrast on the subtle background in both themes (QA-D05). */
+  color: var(--tc-color-link);
 }
 .dash-list {
   list-style: none;
