@@ -3,17 +3,24 @@ import {
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
+  type HTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Circle,
+  Copy,
   Eye,
   EyeOff,
   Info,
+  Upload,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -84,43 +91,47 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   /** Rendered inside the input on the right (e.g. a show-password button). */
   action?: ReactNode;
   variant?: 'default' | 'code';
+  /** Decorative icon inside the input on the left (e.g. search). */
+  leadingIcon?: LucideIcon;
+  /** Shows "(optional)" after the label; required fields show a marker when `required` is set. */
+  optionalLabel?: string;
 };
 
-export function TextField({
+/** Label with the required marker or optional note (PROMPT-008.1 E2). */
+function FieldLabel({
+  htmlFor,
   label,
-  hint,
-  error,
-  action,
-  variant = 'default',
-  className,
-  ...rest
-}: FieldProps) {
-  const id = useId();
-  const hintId = hint ? `${id}-hint` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  const inputClass = [
-    'tc-input',
-    action ? 'tc-input--with-action' : '',
-    variant === 'code' ? 'tc-input--code' : '',
-    className ?? '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  required,
+  optionalLabel,
+}: {
+  htmlFor: string;
+  label: string;
+  required?: boolean;
+  optionalLabel?: string;
+}) {
+  // The required marker is drawn by CSS (excluded from the accessible name); `required` on the
+  // control is what assistive technology announces.
   return (
-    <div className="tc-field">
-      <label className="tc-field__label" htmlFor={id}>
-        {label}
-      </label>
-      <div className="tc-input-wrap">
-        <input
-          {...rest}
-          id={id}
-          className={inputClass}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
-        />
-        {action ? <span className="tc-input-action">{action}</span> : null}
-      </div>
+    <label className="tc-field__label" htmlFor={htmlFor} data-required={required || undefined}>
+      {label}
+      {!required && optionalLabel ? <span className="tc-field__optional">({optionalLabel})</span> : null}
+    </label>
+  );
+}
+
+function FieldMessages({
+  hint,
+  hintId,
+  error,
+  errorId,
+}: {
+  hint?: ReactNode;
+  hintId?: string;
+  error?: string;
+  errorId?: string;
+}) {
+  return (
+    <>
       {hint ? (
         <span id={hintId} className="tc-field__hint">
           {hint}
@@ -132,6 +143,319 @@ export function TextField({
           {error}
         </span>
       ) : null}
+    </>
+  );
+}
+
+export function TextField({
+  label,
+  hint,
+  error,
+  action,
+  variant = 'default',
+  leadingIcon: LeadingIcon,
+  optionalLabel,
+  className,
+  ...rest
+}: FieldProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const inputClass = [
+    'tc-input',
+    action ? 'tc-input--with-action' : '',
+    LeadingIcon ? 'tc-input--with-icon' : '',
+    variant === 'code' ? 'tc-input--code' : '',
+    className ?? '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <div className="tc-field">
+      <FieldLabel htmlFor={id} label={label} required={rest.required} optionalLabel={optionalLabel} />
+      <div className="tc-input-wrap">
+        {LeadingIcon ? (
+          <span className="tc-input-icon tc-input-icon--leading" aria-hidden="true">
+            <LeadingIcon size={18} />
+          </span>
+        ) : null}
+        <input
+          {...rest}
+          id={id}
+          className={inputClass}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
+        />
+        {action ? <span className="tc-input-action">{action}</span> : null}
+      </div>
+      <FieldMessages hint={hint} hintId={hintId} error={error} errorId={errorId} />
+    </div>
+  );
+}
+
+/** Native select (keyboard, screen readers and mobile pickers work as expected) with one chevron. */
+export function Select({
+  label,
+  hint,
+  error,
+  optionalLabel,
+  options,
+  className,
+  ...rest
+}: SelectHTMLAttributes<HTMLSelectElement> & {
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+  optionalLabel?: string;
+  options: ReadonlyArray<{ value: string; label: string }>;
+}) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  return (
+    <div className="tc-field">
+      <FieldLabel htmlFor={id} label={label} required={rest.required} optionalLabel={optionalLabel} />
+      <div className="tc-input-wrap">
+        <select
+          {...rest}
+          id={id}
+          className={['tc-input', 'tc-input--select', className ?? ''].filter(Boolean).join(' ')}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <span className="tc-input-icon tc-input-icon--trailing" aria-hidden="true">
+          <ChevronDown size={18} />
+        </span>
+      </div>
+      <FieldMessages hint={hint} hintId={hintId} error={error} errorId={errorId} />
+    </div>
+  );
+}
+
+/** Multi-line text with the same label, hint and error structure as TextField. */
+export function TextArea({
+  label,
+  hint,
+  error,
+  optionalLabel,
+  className,
+  ...rest
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+  optionalLabel?: string;
+}) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  return (
+    <div className="tc-field">
+      <FieldLabel htmlFor={id} label={label} required={rest.required} optionalLabel={optionalLabel} />
+      <textarea
+        {...rest}
+        id={id}
+        className={['tc-input', 'tc-input--textarea', className ?? ''].filter(Boolean).join(' ')}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
+      />
+      <FieldMessages hint={hint} hintId={hintId} error={error} errorId={errorId} />
+    </div>
+  );
+}
+
+/** Groups form fields under an optional heading. */
+export function FormSection({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <div className="tc-form-section">
+      {title ? <h3 className="tc-card__title">{title}</h3> : null}
+      {children}
+    </div>
+  );
+}
+
+/** Responsive field grid: one column on phones, more where space allows; fields never stretch. */
+export function FormGrid({ children }: { children: ReactNode }) {
+  return <div className="tc-form-grid">{children}</div>;
+}
+
+/** Save/cancel row at the end of a form. */
+export function FormActions({ children }: { children: ReactNode }) {
+  return <div className="tc-form-actions">{children}</div>;
+}
+
+/** A field and its buttons aligned on the controls (e.g. search). */
+export function Toolbar({ children, ...rest }: HTMLAttributes<HTMLElement> & { children: ReactNode }) {
+  return (
+    <div {...rest} className="tc-toolbar">
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Accessible file picker: the native input stays focusable (visually hidden), the drop zone accepts
+ * drag and drop, and the chosen file, progress and errors are shown in a consistent way. The server
+ * still validates type, size and content.
+ */
+export function FileUpload({
+  label,
+  hint,
+  accept,
+  buttonLabel,
+  dropLabel,
+  busy = false,
+  busyLabel,
+  fileName,
+  error,
+  disabled,
+  preview,
+  onFile,
+}: {
+  label: string;
+  hint?: ReactNode;
+  /** Optional preview shown between the label and the drop zone (e.g. the current image). */
+  preview?: ReactNode;
+  accept: string;
+  buttonLabel: string;
+  dropLabel: string;
+  busy?: boolean;
+  busyLabel?: string;
+  fileName?: string;
+  error?: string;
+  disabled?: boolean;
+  onFile: (file: File) => void;
+}) {
+  const id = useId();
+  const [dragging, setDragging] = useState(false);
+  const hintId = `${id}-hint`;
+  return (
+    <div className="tc-upload">
+      <span className="tc-field__label" id={`${id}-label`}>
+        {label}
+      </span>
+      {preview}
+      <div
+        className="tc-upload__drop"
+        data-dragging={dragging || undefined}
+        onDragOver={(e) => {
+          if (disabled) return;
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          const file = e.dataTransfer.files?.[0];
+          if (file && !disabled) onFile(file);
+        }}
+      >
+        <input
+          id={id}
+          type="file"
+          className="tc-visually-hidden"
+          accept={accept}
+          disabled={disabled || busy}
+          aria-labelledby={`${id}-label ${id}-button`}
+          aria-describedby={hintId}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) onFile(file);
+            e.target.value = '';
+          }}
+        />
+        <label
+          htmlFor={id}
+          id={`${id}-button`}
+          className={`tc-button tc-button--secondary${disabled || busy ? ' tc-button--disabled' : ''}`}
+          aria-disabled={disabled || busy || undefined}
+        >
+          {busy ? (
+            <span className="tc-spinner" aria-hidden="true" />
+          ) : (
+            <Upload size={18} aria-hidden="true" />
+          )}
+          {busy && busyLabel ? busyLabel : buttonLabel}
+        </label>
+        <span className="tc-upload__text" id={hintId}>
+          {fileName ? <span className="tc-upload__file">{fileName}</span> : <span>{dropLabel}</span>}
+          {hint ? <span>{hint}</span> : null}
+        </span>
+      </div>
+      {error ? (
+        <span className="tc-field__error" role="alert">
+          <AlertCircle size={16} aria-hidden="true" />
+          {error}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Image in a fixed, documented shape: square (logo, QR) or wide 3:1 (banner). Never distorted. */
+export function ImagePreview({
+  src,
+  alt,
+  shape,
+  emptyLabel,
+}: {
+  src?: string | null;
+  alt: string;
+  shape: 'square' | 'wide';
+  emptyLabel: string;
+}) {
+  return (
+    <span className={`tc-preview tc-preview--${shape}`}>
+      {src ? (
+        <img src={src} alt={alt} loading="lazy" />
+      ) : (
+        <span className="tc-preview__empty">{emptyLabel}</span>
+      )}
+    </span>
+  );
+}
+
+/** Read-only value with a copy button (links, identifiers). */
+export function CopyField({
+  label,
+  value,
+  copyLabel,
+  copiedLabel,
+}: {
+  label: string;
+  value: string;
+  copyLabel: string;
+  copiedLabel: string;
+}) {
+  const id = useId();
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="tc-field">
+      <label className="tc-field__label" htmlFor={id}>
+        {label}
+      </label>
+      <div className="tc-copy-field">
+        <input id={id} className="tc-input" value={value} readOnly onFocus={(e) => e.target.select()} />
+        <Button
+          variant="secondary"
+          icon={copied ? Check : Copy}
+          onClick={() =>
+            void navigator.clipboard?.writeText(value).then(() => {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            })
+          }
+        >
+          <span aria-live="polite">{copied ? copiedLabel : copyLabel}</span>
+        </Button>
+      </div>
     </div>
   );
 }
@@ -247,6 +571,7 @@ export function PageHeader({
 }
 
 export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+
 const TONE_ICON: Record<StatusTone, LucideIcon> = {
   success: CheckCircle2,
   warning: AlertTriangle,
