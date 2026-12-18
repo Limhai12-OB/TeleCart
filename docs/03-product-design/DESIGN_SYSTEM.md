@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-016 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Propose the TeleCart visual direction, design tokens, typography and theming. |
@@ -127,6 +127,8 @@ The provisional system is implemented in `frontend/packages/ui/src/tokens.css` (
 | Icons | Lucide (ISC) |
 | Brand mark | Local SVG shopping bag with forward arrow — not derived from Telegram's logo |
 
+**Owner decision (2026-12-18):** the TASK-007.1 UX/UI is retained as the implementation baseline; further visual refinement is deferred. The accent-colour review note above remains open for a later brand decision.
+
 Contrast values were computed with the WCAG formula; automated axe checks pass on the tested screens. No full accessibility audit has been performed.
 
 ## Revision history
@@ -135,3 +137,4 @@ Contrast values were computed with the WCAG formula; automated axe checks pass o
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-007.1 | §7 implemented tokens (owner-directed palette, dark theme, bundled fonts, icons, brand mark). |
+| 1.2.0 | 2026-12-18 | TASK-007.1 | Owner decision: current UX/UI retained as the implementation baseline. |

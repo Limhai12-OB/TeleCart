@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-020 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Record Telegram platform verification (OI-029) and design the central bot and Mini App integration. |
@@ -227,9 +227,24 @@ Automated tests keep using synthetic tokens; the real token is used only by the 
 
 Reopening a Mini App gives fresh `initData`. A **reload inside the same launch** may present the same `initData` again; the server then refuses it as a replay (decision I4: consumed payloads are rejected), and the app asks the customer to close and reopen TeleCart. If live testing shows reloads are common, an owner decision is needed (OI-060); the code does not weaken replay protection.
 
+### 10.4 Live verification record (owner-confirmed, 2026-12-18)
+
+| Check | Result |
+|---|---|
+| Development bot | `@TeleCartDevBot` (BotFather); real token only in the Git-ignored `.env`; `getMe` accepted the token; menu button "Open TeleCart" (`web_app`) pointed at the temporary tunnel URL (URL not recorded) |
+| Launch from the bot menu inside the Telegram app | PASS (owner) |
+| Automatic Telegram authentication (server-validated `initData`, customer session) | PASS (owner) |
+| Light and dark Telegram themes | PASS (owner) |
+| Close and reopen | PASS (owner) |
+| Reload | PASS (owner) — replay protection unchanged (OI-060 mitigated for this client) |
+| English and Khmer switching | PASS (owner) |
+
+Evidence is the product owner's confirmation on their own Telegram client; client platform and version were not recorded. No token or tunnel URL is stored in Git. Security behaviour was not changed for this test.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft; OI-029 verification record. |
 | 1.1.0 | 2026-12-18 | TASK-007.1 | §10 development bot, customer-only gateway, temporary tunnel and live-verification procedure. |
+| 1.2.0 | 2026-12-18 | TASK-007.1 | §10.4 owner-confirmed live verification record. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,14 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.8.0] — 2026-12-18 — Live Telegram verification closure (TASK-007.1)
+
+- Recorded owner-confirmed live verification with `@TeleCartDevBot` inside the Telegram app (TD-020 §10.4): automatic sign-in, light and dark themes, close and reopen, reload, English and Khmer — all PASS. Independently confirmed that the real token is accepted by the Bot API and the menu button targets the tunnel; neither the token nor the tunnel URL is stored in Git.
+- OI-052 resolved; OI-060 mitigated for the tested client (other clients remain open).
+- Acceptance criteria reconciled: the previous report stated "44 PASS / 6 BLOCKED" but listed 8 blocked criteria (019, 020, 023–028); the correct earlier totals were 42 PASS / 8 BLOCKED. With the owner evidence all 50 criteria PASS.
+- Owner decision: the TASK-007.1 UX/UI is the implementation baseline; further visual refinement deferred (Design System 1.2.0).
+- No application code changed; authentication and replay protection unchanged.
 
 ## [1.7.0] — 2026-12-18 — Telegram Mini App development gateway, UX/UI redesign and IM1 verification gaps
 
