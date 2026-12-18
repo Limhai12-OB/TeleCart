@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * {@code requireOwnedStore} (TD-017 §3): the authenticated seller must own the store, decided
  * from server-side data only; the work then runs in that store's tenant transaction (RLS context).
- * Fails closed: without a {@link StoreOwnership} implementation (IM1) every request is refused.
+ * Fails closed: without a {@link StoreOwnership} implementation every request is refused.
  * Refusals use the same 404 as a missing store so other stores' ids cannot be confirmed.
  */
 @Component
@@ -38,6 +38,15 @@ public class StoreAccess {
                 || !source.isOwner(principal.accountId(), storeId)) {
             throw new BusinessRuleViolation(HttpStatus.NOT_FOUND, "NOT_FOUND", "The requested resource was not found.");
         }
-        return tenants.inTenant(storeId, work);
+        return tenants.inStore(principal.accountId(), storeId, work);
+    }
+
+    /** The authenticated seller (for seller-scoped operations such as listing and creating stores). */
+    public UUID currentSeller() {
+        TeleCartPrincipal principal = principals.current();
+        if (principal.actorType() != ActorType.SELLER) {
+            throw new BusinessRuleViolation(HttpStatus.FORBIDDEN, "FORBIDDEN", "This action is for store owners.");
+        }
+        return principal.accountId();
     }
 }
