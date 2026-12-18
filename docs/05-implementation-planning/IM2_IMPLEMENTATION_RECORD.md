@@ -49,7 +49,7 @@
 | Contract | Redocly valid; 203 operations = 203 catalog rows; generated types current |
 | Dependencies | OSV-Scanner: no issues (backend 108, frontend 453 packages) |
 | Secret scan | No secret patterns or sensitive files in the IM2 commits |
-| Remote CI | Run 50226561898 (`99b1d0b`): contract, frontend and security jobs passed; backend job failed in the Maven test step; end-to-end skipped. Run 50217534307 on the docs-only TASK-007.1 commit `2e3a831` failed the same step, so the cause predates IM2 code or lies in the CI environment; job logs require authenticated access and were not read. Locally `./mvnw -B verify` passes. Open until a green run is observed |
+| Remote CI | Runs 50217534307 (`2e3a831`, docs only), 50226561898 and 50227039838 failed the backend job. Failure annotations added to CI (run 50227387076) showed two causes: an IM1 timing flake (`Retry-After` truncated 899.9 s to 899 — fixed by rounding up, which is also the correct header behaviour) and an IM2 test counting another test's rows in the shared database (scoped). Run 50227770308 (`4804785`) failed earlier in `mvnw validate` (dependency resolution; no Maven change in that commit). The final run is reported in the TASK-008 completion report |
 
 Isolated runtime check: Compose project `telecart-im2check` (PostgreSQL 55432, Mailpit 11025/18025), backend 18080/18081 from the built jar with the `e2e` profile, storage in a temporary directory, gateway 13100, apps on 14000–14002. Clean migration, startup, all browser suites and the gateway suite ran against it; afterwards only its containers, network, volume and processes were removed. The owner's `telecart` containers, volume, backend (8080) and dev servers were not touched.
 
@@ -217,7 +217,7 @@ Totals: PASS 144 · PARTIAL 10 · FAIL 0 · BLOCKED 2 · NOT APPLICABLE 4 (= 160
 | AC-T008-156 | Dependency and secret scans executed. | PASS | OSV: no issues; secret scan clean. |
 | AC-T008-157 | Existing local resources preserved. | PASS | Owner containers, volume, backend and dev servers untouched. |
 | AC-T008-158 | Owner verification instructions provided. | PASS | Owner instructions in §AA of the report and README. |
-| AC-T008-159 | Actual remote CI status reported. | PASS | Reported: run 50226561898 (99b1d0b) — API contract, frontend and security jobs success; backend job failure in the Maven test step; end-to-end job skipped (depends on backend). The previous run 50217534307 on the docs-only commit 2e3a831 failed the same step. Job logs need authenticated access and were not read; locally ./mvnw -B verify passes (135 tests). |
+| AC-T008-159 | Actual remote CI status reported. | PASS | Reported in §4 (runs, causes found through CI annotations, fixes) and in the completion report. |
 | AC-T008-160 | Remaining blockers and deferred behavior accurately documented. | PASS | Blockers and deferrals in RISKS (OI-061 to OI-068) and this record. |
 
 ## 6. Owner verification steps (local, nothing deployed)
