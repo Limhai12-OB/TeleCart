@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-017 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define reusable components. |
@@ -1040,8 +1040,27 @@
 | Misuse restrictions | Never apply store colors to status semantics or system controls |
 | Screens | SCR-SEL-012 |
 
+## Implemented shared components (`@telecart/ui`, TASK-008.1)
+
+| Component | Use | Notes |
+|---|---|---|
+| `TextField`, `PasswordField` | Single-line input | Optional `leadingIcon`, in-field `action`, `optionalLabel`, hint and error |
+| `TextArea` | Multi-line input | Same structure as TextField |
+| `Select` | Choices | Native element, one chevron, label/hint/error |
+| `Checkbox` | Boolean | Whole label clickable |
+| `FileUpload` | Upload | Native input kept accessible and hidden; drag and drop; busy and error states; `preview` slot |
+| `ImagePreview` | Image display | `square` or `wide` (3:1); empty state |
+| `CopyField` | Read-only value with copy | Links, identifiers |
+| `FormGrid`, `FormSection`, `FormActions`, `Toolbar` | Layout | Responsive columns; actions row; bottom-aligned field and buttons |
+| `Button`, `IconButton` | Actions | primary, secondary, ghost, danger; sizes sm/md; loading; icon-only needs a label |
+| `StatusBadge` + `toneFor()` | Status | One tone per status, text plus icon |
+| `Card`, `PageHeader`, `Alert`, `EmptyState`, `LoadingIndicator`, `Skeleton` | Structure and feedback | Cards wrap headers on narrow screens |
+
+Usage guidelines: use these components instead of raw elements; put related fields in `FormGrid`; end forms with `FormActions`; place search fields with their button in a `Toolbar`; never hide required information in placeholders; radios and switches are not used yet — add them to this package before first use.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-008.1 | Implemented shared components and usage guidelines. |

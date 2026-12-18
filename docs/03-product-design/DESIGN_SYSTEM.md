@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-016 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Propose the TeleCart visual direction, design tokens, typography and theming. |
@@ -131,6 +131,23 @@ The provisional system is implemented in `frontend/packages/ui/src/tokens.css` (
 
 Contrast values were computed with the WCAG formula; automated axe checks pass on the tested screens. No full accessibility audit has been performed.
 
+## IM2 remediation tokens and rules (TASK-008.1)
+
+Visual identity unchanged (brand mark, blue accent, Inter and Noto Sans Khmer, light and dark). Adopted values (`packages/ui/src/tokens.css`):
+
+| Token | Value | Use |
+|---|---|---|
+| `--tc-control-sm` / `md` / `lg` | 36 / 44 / 48 px | Compact (header selector, small buttons) / standard inputs, selects and buttons / large actions |
+| `--tc-touch-target` | 44 px | Minimum interactive size on touch screens |
+| `--tc-control-icon-space` | 40 px | Room reserved for a leading icon or a select chevron |
+| `--tc-control-action-space` | 52 px | Room reserved for an in-field action button (password toggle) |
+| `--tc-icon-sm` / `md` / `lg` | 16 / 20 / 24 px | Inline, standard, prominent icons |
+| Spacing | 4 px scale (`--tc-space-1` … `--tc-space-12`) | Field gap 8 px, form grid 16×20 px, card gap 20 px, card padding 24 px (16 px below 480 px) |
+| `--tc-content-form` / `page` | 720 / 1120 px | Maximum widths |
+| `--tc-z-header` / `nav` / `dialog` / `toast` | 10 / 20 / 50 / 60 | Stacking |
+
+Rules: form fields never stretch to a taller grid neighbour; labels sit above controls with required markers drawn outside the accessible name; hints precede errors; selects are native with one drawn chevron; images use fixed preview shapes (square for logo and KHQR, 3:1 for banners) and are never distorted; statuses use `toneFor()` with text and icon; reduced motion is respected.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -138,3 +155,4 @@ Contrast values were computed with the WCAG formula; automated axe checks pass o
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-007.1 | §7 implemented tokens (owner-directed palette, dark theme, bundled fonts, icons, brand mark). |
 | 1.2.0 | 2026-12-18 | TASK-007.1 | Owner decision: current UX/UI retained as the implementation baseline. |
+| 1.3.0 | 2026-12-18 | TASK-008.1 | IM2 remediation tokens (control sizes, icon space, widths, stacking) and form rules. |

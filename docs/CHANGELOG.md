@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,14 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.10.0] — 2026-12-18 — IM2 remediation and UI standardization (TASK-008.1)
+
+- Recorded owner-reported IM1 and IM2 manual verification; OI-062 resolved; OI-061 method resolved (RD-K01); OI-064 mitigated.
+- Checkpoint K: RD-K01 Telegram contact phone verification; RD-K02 business profile proposal only (decision register 1.4.0).
+- Store selector, administrator store owner context, `EVIDENCE_QUARANTINED` policy; contract additions `PhoneChallenge.telegramLink`, `AdminStore` owner fields.
+- Shared UI system (control sizes, Select, TextArea, FileUpload, ImagePreview, CopyField, form layout components, status tones) and all screens migrated; 14 UI defect classes fixed (IMP-008 §6).
+- Layout checks, nine-viewport sweep and visual regression baselines; Design System 1.3.0, Component Catalog 1.1.0, Responsive Design 1.1.0, Testing Strategy 1.1.0, Development Standards 1.1.0, roadmap 1.3.0, AGENTS.md 1.0.2.
 
 ## [1.9.0] — 2026-12-18 — IM2 seller onboarding, Telegram linking and stores (TASK-008)
 

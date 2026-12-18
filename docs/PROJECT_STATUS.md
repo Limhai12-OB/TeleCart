@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM2 seller onboarding, Telegram linking and stores implemented locally; pending owner review and live Telegram check. Cloud deployment postponed (product owner direction). |
-| Current task | TASK-008 (PROMPT-008) — IM2 implemented; awaiting owner review and owner-assisted Telegram verification (OI-062). IM3 not started |
+| Current task | TASK-008.1 (PROMPT-008.1) — IM2 remediation and UI standardization complete; IM2 awaiting owner acceptance (not declared accepted). IM3 not started |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
 
@@ -39,6 +39,7 @@
 | IM1 identity, authentication, authorization and security (TASK-007) | Implemented 2026-12-18 (Checkpoint I1–I7): seller, administrator (mandatory TOTP) and Telegram customer authentication; PostgreSQL sessions, remembered devices, recovery, throttling; 10 identity tables. Tests executed locally: backend 112, frontend 37, browser 40 (28 smoke/axe + 12 identity, mobile and desktop) — all passing. OSV-Scanner: no known vulnerabilities (backend 108, frontend 450 packages). Live Telegram client testing **not executed** (OI-052) |
 | TASK-007.1 — Telegram Mini App integration and UX | Implemented 2026-12-18: refined design system (light/dark tokens, bundled Inter and Noto Sans Khmer, Lucide icons, provisional brand mark), redesigned customer Mini App (Telegram theme, viewport, safe areas, BackButton, haptics), seller and administrator authentication and shells; customer-only Caddy gateway with route/method allowlist and a Cloudflare Quick Tunnel (verified end to end, then stopped). IM1 gaps closed: IM0→IM1 upgrade test (AC-T007-013) and fresh-clone setup (AC-T007-108, see Changelog). Tests executed locally: backend 113, frontend 46, browser 46 (8 desktop-only checks skipped in the mobile project) — all passing. Live verification with `@TeleCartDevBot` inside the Telegram app **passed (owner-confirmed 2026-12-18)**: automatic sign-in, light/dark, close/reopen, reload, English/Khmer (OI-052 resolved). Acceptance criteria: **50 of 50 PASS**. Owner decision: current UX/UI retained as the implementation baseline |
 | IM2 seller onboarding, Telegram linking, stores and store configuration (TASK-008) | Implemented 2026-12-18 (Checkpoint J, RD-J01 to RD-J10): seller verification with Telegram deep links and webhook, phone verification boundary (no provider: PROVIDER_UNAVAILABLE, OI-061), administrator review with MFA step-up, private storage and evidence links, stores with quota/slugs/branding/links, payment settings with manual ownership review, fulfillment, policies, lifecycle and publication checklist (blocked until IM3). Tests executed locally: backend 135, frontend 52, browser 54 passed (10 skipped by design). Live Telegram linking **not executed** (OI-062). Record: [IMP-007](05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md). Two active administrators are a pilot prerequisite (RD-J06) |
+| TASK-008.1 — IM2 remediation, UI standardization and verification closure | 2026-12-18: owner-reported IM1/IM2 manual verification recorded (OI-062 resolved); phone verification by Telegram contact sharing (RD-K01, owner-approved); business profile proposal (RD-K02); persistent store selector; administrator store owner context; fail-closed evidence policy; shared UI system and migration of all 27 screens; layout checks, nine-viewport sweep and 16 Linux screenshot baselines. Record: [IMP-008](05-implementation-planning/IM2_REMEDIATION_RECORD.md) |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
 
@@ -128,3 +129,4 @@ Recommended: **IM2 — seller onboarding and store management**, after owner rev
 | 1.7.1 | 2026-12-18 | TASK-007.1 | Commits and remote CI result recorded. |
 | 1.8.0 | 2026-12-18 | TASK-007.1 | Owner-confirmed live Telegram verification; 50/50 acceptance criteria; UX baseline decision. |
 | 1.9.0 | 2026-12-18 | TASK-008 | IM2 implemented locally; current task and phase updated; IMP-007 referenced. |
+| 1.10.0 | 2026-12-18 | TASK-008.1 | TASK-008.1 remediation recorded; current task updated. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-028 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define layered testing, mandatory test areas, performance scenarios and the mapping of product acceptance criteria to future tests. |
@@ -240,8 +240,18 @@ Summary of planned layers: integration + E2E 51; integration + E2E + gate review
 
 Test results are reported per PR (CI summary), per milestone (traceability from FR → tests, NFR-MAINT-003) and per release gate. Coverage targets (proposed): domain and application layers ≥ 80% line coverage; 100% of operations with authorization tests; 100% of state-machine transitions with tests.
 
+## Visual regression and layout testing (TASK-008.1)
+
+- **Fixtures:** synthetic API responses in the browser (`frontend/e2e/visual/fixtures.ts`), no backend, no personal data, fixed dates and time zone.
+- **Layout assertions** (always on): every screen in both browser projects (light/English and dark/Khmer) must have no overflow, overlapping input icons, duplicate select arrows, inconsistent control heights, unlabeled controls, native file inputs, or broken or distorted images.
+- **Screenshots** (`TELECART_VISUAL_SNAPSHOTS=1`, on in CI): a risk-based matrix of 16 screens; Linux baselines in `frontend/e2e/visual/__screenshots__`, generated in the official Playwright container of the pinned version; tolerance `maxDiffPixelRatio` 0.01; animations disabled; fonts loaded.
+- **Responsive sweep** (`TELECART_VISUAL_VIEWPORTS=1`): nine viewports, two languages.
+- **Audit capture** (`TELECART_UI_CAPTURE_DIR=<dir>`): screenshots and findings of every screen for UI audits.
+- Baselines are updated only after inspecting the differences, never to make a test pass.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-008.1 | Visual regression and layout testing strategy. |

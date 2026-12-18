@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-013 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define responsive behavior and proposed breakpoints. |
@@ -44,8 +44,13 @@
 | Images | Product images in a 1:1 container with object-fit contain; thumbnails ≤ the optimized size (RD-C09) |
 | Low bandwidth | Thumbnails first; lazy-load below the fold; skeletons; avoid autoplay media; retry on failure |
 
+## Verified viewports (TASK-008.1)
+
+Every implemented screen is checked automatically at 320×568, 360×800, 390×844, 430×932, 768×1024, 1024×768, 1280×800, 1440×900 and 1920×1080 in English and Khmer (`frontend/e2e/visual/visual.spec.ts`, `TELECART_VISUAL_VIEWPORTS=1`): no horizontal overflow, no control outside the viewport, consistent control heights, no overlapping icons, no distorted images.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-008.1 | Verified viewport list and automated sweep. |

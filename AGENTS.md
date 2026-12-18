@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-002 |
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Applies to | Every AI coding agent and automated assistant working in this repository |
 | Related documents | [README](README.md), [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Business Decisions](docs/00-discovery/BUSINESS_DECISIONS.md), [Product Scope](docs/00-discovery/PRODUCT_SCOPE.md), [Project Status](docs/PROJECT_STATUS.md) |
 
@@ -127,6 +127,10 @@ Record the issue as an open issue (`OI-xxx`) in [RISKS_AND_ASSUMPTIONS.md](docs/
 - **No destructive Git operations** without explicit approval: no force-push, `reset --hard` on shared history, history rewriting, branch deletion or deletion of user work.
 - **Never push** and never create or change remote repositories or their visibility without explicit authorization. The repository is currently public under amendment E5.2-A1 (see §8.1).
 
+## 14a. User interface quality (from IM3)
+
+Every new or changed screen follows the UI definition of done in [Development Standards](docs/05-implementation-planning/DEVELOPMENT_STANDARDS.md): shared `@telecart/ui` components and tokens, consistent form structure, light and dark themes, English and Khmer, loading/empty/error states, the nine reference viewports, accessibility, functional tests and coverage by `frontend/e2e/visual`. A feature is not complete because its backend works or its functional tests pass. Never update screenshot baselines without inspecting the differences.
+
 ## 15. Definition of done for any task
 
 1. Relevant documentation read before changes.
@@ -144,3 +148,4 @@ Record the issue as an open issue (`OI-xxx`) in [RISKS_AND_ASSUMPTIONS.md](docs/
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial agent instructions. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Public repository rules added (§8.1) under amendment E5.2-A1; repository visibility statement corrected. |
+| 1.0.2 | 2026-12-18 | TASK-008.1 | §14a user interface quality (owner direction PROMPT-008.1 §17). |

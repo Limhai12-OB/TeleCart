@@ -82,8 +82,13 @@ test('verification asks for Telegram first, then shares the phone number from Te
   await expect(page.getByText('Not submitted')).toBeVisible();
   await page.getByLabel(/^Phone number/).fill('012 345 678');
   await page.getByRole('button', { name: 'Send code' }).click();
-  // Without a verified Telegram account the number cannot be shared from Telegram.
-  await expect(page.getByText('Verify your Telegram account and phone number first.')).toBeVisible();
+  // Without a verified Telegram account the number cannot be shared from Telegram; where no bot is
+  // configured (CI) phone verification is reported unavailable. Neither marks the phone verified.
+  await expect(
+    page.getByText(
+      /Verify your Telegram account and phone number first\.|Phone verification is not available/,
+    ),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Submit for review' })).toBeDisabled();
   await axeClean(page);
 });

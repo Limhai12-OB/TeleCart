@@ -55,6 +55,8 @@ Isolated runtime check: Compose project `telecart-im2check` (PostgreSQL 55432, M
 
 ## 5. Acceptance criteria (AC-T008-001 to AC-T008-160)
 
+> Reconciled in [IMP-008 §7.1](IM2_REMEDIATION_RECORD.md) (TASK-008.1). The table below is the original TASK-008 assessment.
+
 Totals: PASS 144 · PARTIAL 10 · FAIL 0 · BLOCKED 2 · NOT APPLICABLE 4 (= 160).
 
 | ID | Criterion | Result | Evidence |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
@@ -236,6 +236,10 @@ Each milestone is split into tasks of one module slice each (migration + domain 
 | Tests | See Project Status for the executed counts |
 | CI | e2e job runs against PostgreSQL and Mailpit with provisioned administrators and a synthetic bot token; security job adds CycloneDX SBOM + OSV-Scanner |
 
+## IM2 status note (TASK-008.1)
+
+IM2 implemented (IMP-007) and remediated (IMP-008); owner acceptance pending. IM3 may start only after owner acceptance, and every IM3 screen follows the UI definition of done in the Development Standards.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -243,3 +247,4 @@ Each milestone is split into tasks of one module slice each (migration + domain 
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-006 | §5 IM0 implementation record. |
 | 1.2.0 | 2026-12-18 | TASK-007 | §6 IM1 implementation record. |
+| 1.3.0 | 2026-12-18 | TASK-008.1 | IM2 status note and UI definition of done reference. |

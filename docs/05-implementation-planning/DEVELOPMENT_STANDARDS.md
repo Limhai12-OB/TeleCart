@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-002 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Coding, testing, Git and documentation standards for implementation tasks. |
@@ -68,8 +68,13 @@ Behavior, scope, API, schema or status changes update the affected documents in 
 7. Acceptance criteria evidence recorded (Pass/Fail/Blocked).
 8. Execution report delivered; stop for review.
 
+## UI definition of done (from IM3)
+
+A screen is complete only when it: reuses `@telecart/ui` components and tokens; follows the form structure (label, control, hint, error; `FormGrid`; `FormActions`); reserves space for icons; supports light and dark themes and English and Khmer; handles loading, empty and error states; works at the nine reference viewports; has accessible labels, keyboard access and visible focus; has functional tests; is added to `e2e/visual/screens.ts` so layout checks cover it; and, when it is high-risk, has a screenshot baseline. Backend tests passing is not enough.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-008.1 | UI definition of done from IM3. |
