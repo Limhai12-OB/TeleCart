@@ -6,7 +6,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Development status | **Pre-implementation.** No application code exists yet. |
@@ -103,7 +103,7 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 | Product design and UI/UX | Draft 1.0.0 — 20 documents, pending product owner design review |
 | Business and system requirements (Phase 1) | Baseline 1.3.0 (508 requirements) with SRS, workflows, state machines, use cases and acceptance criteria — Draft, Pending Product Owner Review |
 | Technical architecture and implementation planning | Draft — 30 technical design documents, OpenAPI 3.1 contract (validated) and 6 implementation planning documents; ADR-001 to ADR-010 adopted for implementation |
-| Application implementation | **IM0 foundation and IM1 identity and security implemented locally** (seller, administrator and Telegram customer sign-in, sessions, MFA, recovery). No shop, order or payment features yet; cloud deployment postponed |
+| Application implementation | **IM0 foundation, IM1 identity and security, IM2 seller onboarding and stores implemented locally** (verification and Telegram linking, stores, payment settings with manual ownership review, delivery, policies). No catalog, order or payment processing yet; cloud deployment postponed |
 
 ## 9. High-level roadmap
 
@@ -114,7 +114,8 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 | Product design | UX, information architecture, design system *(drafted; pending approval)* |
 | Technical design | Architecture, database, API contracts, security, infrastructure and roadmap *(drafted in PROMPT-005; pending review)* |
 | IM0 | Local application foundation *(implemented 2026-12-18; pending review)* |
-| Next | IM1 — identity and platform foundation, after owner review of IM0 |
+| IM1, IM2 | Identity and security; seller onboarding and stores *(implemented 2026-12-18; pending review)* |
+| Next | IM3 — catalog, after owner review of IM2 |
 | Later phases | Architecture, implementation, testing, deployment |
 | P0 — Core pilot | Core commerce flow for a private pilot of 10 sellers, plus the commercial safety gate |
 | P1 — Complete MVP | Remaining confirmed MVP capabilities for the commercial release |
@@ -135,7 +136,7 @@ scripts/dev.sh test         # backend tests (Docker required) + frontend unit te
 scripts/dev.sh provision-admin ops.admin   # create a platform administrator (password typed in the terminal; MFA set up at first sign-in)
 scripts/dev.sh e2e          # browser tests against the running backend (see scripts/dev.sh for the e2e profile)
 scripts/dev.sh deps-scan    # backend SBOM + OSV-Scanner for backend and frontend dependencies
-scripts/dev.sh telegram-up  # customer-only gateway for Telegram (127.0.0.1:3100); then telegram-tunnel / telegram-menu / telegram-status / telegram-down
+scripts/dev.sh telegram-up  # customer-only gateway for Telegram (127.0.0.1:3100); then telegram-tunnel / telegram-menu / telegram-webhook / telegram-status / telegram-down
 scripts/dev.sh contract     # OpenAPI validation and catalog consistency
 scripts/dev.sh full-up      # alternative: everything in Docker (profile "full"); full-down to stop
 scripts/dev.sh down         # stop containers (data is kept)
@@ -195,3 +196,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 | 1.5.0 | 2026-12-18 | TASK-006 | IM0 local foundation: status, quick start and roadmap. |
 | 1.6.0 | 2026-12-18 | TASK-007 | IM1 identity and security: status and quick start (Mailpit, administrator provisioning, dependency scan). |
 | 1.7.0 | 2026-12-18 | TASK-007.1 | Telegram development commands and link to the live-test procedure. |
+| 1.8.0 | 2026-12-18 | TASK-008 | IM2 status, roadmap row and telegram-webhook command. Owner steps: IMP-007 §6. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -118,6 +118,7 @@
 | IMP-004 | Environment Configuration | [ENVIRONMENT_CONFIGURATION.md](05-implementation-planning/ENVIRONMENT_CONFIGURATION.md) | 1.3.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-001 | Implementation Roadmap | [IMPLEMENTATION_ROADMAP.md](05-implementation-planning/IMPLEMENTATION_ROADMAP.md) | 1.2.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-006 | Release and Migration Strategy | [RELEASE_AND_MIGRATION_STRATEGY.md](05-implementation-planning/RELEASE_AND_MIGRATION_STRATEGY.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-007 | IM2 Implementation Record | [IM2_IMPLEMENTATION_RECORD.md](05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 
 
@@ -318,3 +319,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.6.0 | 2026-12-18 | TASK-007 | Versions refreshed for IM1 (TASK-007). |
 | 1.7.0 | 2026-12-18 | TASK-007.1 | Versions refreshed (TASK-007.1). |
 | 1.8.0 | 2026-12-18 | TASK-007.1 | Versions refreshed for live verification closure. |
+| 1.9.0 | 2026-12-18 | TASK-008 | IMP-007 IM2 implementation record added; risks 1.7.0, ADR 1.3.0, security architecture 1.2.0, API catalog 1.2.0, decision register 1.3.0. |

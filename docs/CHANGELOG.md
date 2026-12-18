@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,16 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.9.0] — 2026-12-18 — IM2 seller onboarding, Telegram linking and stores (TASK-008)
+
+**Task:** TASK-008 · **Prompt:** PROMPT-008 · **Baseline:** `2e3a831`
+
+- Checkpoint J recorded (RD-J01 to RD-J10, decision register 1.3.0).
+- Implemented seller verification (Telegram via bot deep links and webhook; phone verification boundary reporting PROVIDER_UNAVAILABLE), administrator review, private storage with five-minute evidence links, stores (quota, slugs, branding, links), payment settings with manual ownership review, fulfillment, versioned policies, publication checklist and lifecycle, seller/administrator/customer screens in English and provisional Khmer — see [IMP-007](05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md).
+- Forward-only migration `V202612190001`; ADR-031 and ADR-032; security architecture §3.1; API catalog 1.2.0 (203 operations, 5 added); gateway allowlist adds public store reads and the bot webhook only.
+- Tests: backend 135, frontend 52, browser 54 passed (10 skipped by design); OSV no issues. Acceptance criteria: see IMP-007 §5.
+- New open items OI-061 to OI-068. IM3 not started.
 
 ## [1.8.0] — 2026-12-18 — Live Telegram verification closure (TASK-007.1)
 

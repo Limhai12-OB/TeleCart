@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-004 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Record architecture decisions, their alternatives and consequences, and the consolidated register of unresolved technical and owner decisions. |
@@ -565,6 +565,27 @@
 | Related requirements | FR-RET-021, RD-G04 |
 | Validation criteria | Test: with empty configuration no request is withdrawn |
 
+## ADR-031 — Anonymous store resolution through narrow definer functions
+
+| Field | Value |
+|---|---|
+| Status | Adopted for implementation in IM2 (2026-12-18) — pending owner review |
+| Context | Anonymous storefront requests know only a slug or a media id, but every store row is protected by forced row-level security. |
+| Decision | Two read-only SECURITY DEFINER functions (`resolve_public_store`, `resolve_public_media`) return only the store id of a readable (Published or Paused) store; owner-only SELECT policies let just these functions read across tenants. All further reads run in that store's tenant context. |
+| Alternatives | Platform scope in the public endpoint (too broad); a public slug table outside RLS (duplicated data) |
+| Consequences | The runtime role never bypasses RLS; drafts, suspended and closed stores are not found |
+| Dependencies | ADR-007, TD-017 |
+
+## ADR-032 — Manual ownership review of online payment details
+
+| Field | Value |
+|---|---|
+| Status | Adopted for implementation in IM2 (2026-12-18, RD-J08) — pending owner review |
+| Context | TOD-07: no automated way to prove that a KHQR or bank account belongs to the seller. |
+| Decision | Every new or changed online payment detail is stored encrypted, versioned, kept PENDING_REVIEW and flagged with its triggers; the seller uploads ownership evidence; an administrator with fresh MFA verifies, keeps it disabled or reverts it. A database CHECK prevents ACTIVE online methods without verified details. |
+| Consequences | Online methods need administrator work before use; cash methods do not |
+| Dependencies | TD-018 §3.1, TD-021, RD-J01 to RD-J03 |
+
 ## 2. Consolidated register of unresolved technical and owner decisions
 
 Identifiers `TOD-nn` are local to this register; each links to the governing open item. None is decided by this document. Unaffected implementation may proceed; blocking milestones refer to the [Implementation Roadmap](../05-implementation-planning/IMPLEMENTATION_ROADMAP.md).
@@ -599,3 +620,4 @@ Identifiers `TOD-nn` are local to this register; each links to the governing ope
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft: ADR-001 to ADR-030 and unresolved decision register TOD-01 to TOD-20. |
 | 1.1.0 | 2026-12-18 | TASK-006 | ADR-001 to ADR-010 adopted for implementation (product owner direction, PROMPT-006) and implemented in IM0; others unchanged. |
 | 1.2.0 | 2026-12-18 | TASK-007 | ADR-011 to ADR-014 adopted for implementation (Checkpoint I) with IM1 implementation notes; ADR-028 reviewed, remains Proposed; others unchanged. |
+| 1.3.0 | 2026-12-18 | TASK-008 | ADR-031 (anonymous store resolution) and ADR-032 (manual payment ownership review) added for IM2. |

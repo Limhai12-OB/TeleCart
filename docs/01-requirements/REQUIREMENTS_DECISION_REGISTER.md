@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
 | Scope | Review decisions RD-A01 to RD-G10. Original discovery decisions (A1–E5.5) remain in Business Decisions and are not renumbered. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
@@ -1646,6 +1646,136 @@ These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-
 
 **Linked artifacts.** SM-02; INV-047; screens SCR-SEL-014, SCR-SEL-044; TD-013 §10; API `requestStoreClosure`, `finalizeStoreClosure`.
 
+### RD-J01 — Suspicious payment account changes
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | OI-036 |
+| Affected requirements | FR-PAY-005, FR-PAY-031 |
+| Release applicability | P0 |
+
+**Approved wording.** The four suspicious-payment-change triggers in TD-018 §3.1 were retrieved and reviewed. They are implemented only as review flags where the data exists (recent password change or reset within 24 h; account holder name change; more than 2 changes in 7 days). The "new-device login" and "unverified online orders open" conditions are not evaluated until device recognition and orders exist (extension boundary). Every online payment change already requires manual review (RD-J08), so flags add reasons; they never auto-approve or auto-withdraw a store.
+
+### RD-J02 — Evidence access
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | OI-036 |
+| Affected requirements | NFR-SEC-007, FR-ONB-009 |
+| Release applicability | P0 |
+
+**Approved wording.** Temporary evidence access links last five minutes, are issued only after authorization, are bound to the requesting administrator and object, and are audited.
+
+### RD-J03 — Upload limits
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | OI-036 |
+| Affected requirements | NFR-SEC-007 |
+| Release applicability | P0 |
+
+**Approved wording.** Evidence files: 10 MB. Imports: 5 MB and 5,000 rows (recorded; imports are not implemented in IM2). Operation-specific limits may be stricter (store branding 5 MB per FR-STORE-005).
+
+### RD-J04 — Rate limiting
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | OI-015, OI-036 |
+| Affected requirements | NFR-SEC-010 |
+| Release applicability | P0 |
+
+**Approved wording.** Existing proposed rate limits stay configurable values. Behaviour behind shared mobile networks is validated during later load testing; the development tunnel's shared bucket is not a production model.
+
+### RD-J05 — Administrator MFA windows
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | OI-036 |
+| Affected requirements | FR-ADMIN-013, NFR-SEC-015 |
+| Release applicability | P0 |
+
+**Approved wording.** MFA challenge window five minutes; MFA step-up freshness five minutes (approved). The separate ten-minute enrolment-only session is unchanged.
+
+### RD-J06 — Administrator lifecycle
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | OI-054 |
+| Affected requirements | FR-ADMIN-013 |
+| Release applicability | P0 |
+
+**Approved wording.** Administrator management APIs, deactivation and controlled MFA recovery are deferred to IM8. At least two active administrators are required before the pilot; this is not a prerequisite for local development.
+
+### RD-J07 — Seller verification
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | OI-004 |
+| Affected requirements | FR-ONB-001 to FR-ONB-010 |
+| Release applicability | P0 |
+
+**Approved wording.** Manual administrator review, verified Telegram account linking and the approved phone verification requirements are retained. Successful verification is never simulated.
+
+### RD-J08 — Payment account ownership
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | OI-028 |
+| Affected requirements | FR-PAY-005, FR-PAY-031 |
+| Release applicability | P0 |
+
+**Approved wording.** Payment configuration and ownership verification workflows are implemented (manual administrator review of seller-provided evidence, TOD-07). Unverified online payment accounts are never enabled. No real payment processing.
+
+### RD-J09 — Store limits
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | — |
+| Affected requirements | FR-STORE-002, FR-ADMIN-017 |
+| Release applicability | P0 |
+
+**Approved wording.** Default three stores per seller, with configurable and audited per-seller exceptions.
+
+### RD-J10 — Development scope
+
+| Field | Value |
+|---|---|
+| Checkpoint | J |
+| Approval status | Approved |
+| Approval source | PROMPT-008 §4 (2026-12-18) |
+| Affected open issues | — |
+| Affected requirements | IMP-001 |
+| Release applicability | P0 |
+
+**Approved wording.** Seller onboarding, store management, Telegram linking, tenant isolation and associated testing are combined in IM2. The current UX/UI design and local infrastructure are retained.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -1653,3 +1783,4 @@ These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial register of 60 review decisions. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions RD-G01 to RD-G10 (78 review decisions). |
+| 1.3.0 | 2026-12-18 | TASK-008 | Checkpoint J decisions RD-J01 to RD-J10 (88 review decisions). |

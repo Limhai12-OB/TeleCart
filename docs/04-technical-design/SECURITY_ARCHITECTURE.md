@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-018 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Define security controls, proposed security parameters and logging/redaction rules. |
@@ -102,6 +102,13 @@ Remaining owner decisions for OI-036 (not resolved by IM1): suspicious payment-c
 | Generic failures | Login, MFA and reset responses do not reveal whether an account exists; unknown accounts are verified against a dummy Argon2id hash |
 | Secrets in storage | Only SHA-256 digests of session, device, customer, reset and verification secrets; HMAC-keyed digests for throttle keys; AES-GCM for TOTP secrets and queued email recipient/link (removed after delivery) |
 
+### 3.1 IM2 additions (Checkpoint J, 2026-12-18)
+
+- RD-J05: administrator MFA challenge 5 minutes and step-up freshness 5 minutes confirmed as configuration; the 10-minute enrolment session is unchanged.
+- RD-J06: administrator lifecycle (OI-054) remains deferred to IM8; two active administrators are a pilot prerequisite, not a local-development requirement.
+- RD-J01 to RD-J03: suspicious payment-change flags, five-minute administrator-bound evidence links and upload limits are implemented as described in [IMP-007](../05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md) §2 (coverage gaps: OI-063, OI-064).
+- New rate limits (configuration): phone code requests 3 per 15 minutes, phone confirmations 10 per 15 minutes, Telegram link creation 10 per hour, store uploads 60 per hour.
+
 ## 4. Logging and redaction
 
 **Never logged** (INV-037, NFR-OBS-001): passwords, password hashes, session secrets and cookies, CSRF tokens, bearer tokens, recovery/reset/verification tokens, TOTP secrets and codes, Telegram bot token and webhook secret, Telegram `initData` (only its hash prefix and user id may be logged), full bank account numbers, payment evidence content or object URLs, presigned URLs, request bodies of authentication and payment endpoints, full phone numbers and addresses (masked).
@@ -137,3 +144,4 @@ Thresholds from RD-D08 are configuration. Validation (OI-015/OI-036): replay rea
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-007 | §3 reconciled against NIST SP 800-63B rev. 4, OWASP cheat sheets and RFC 6238 (Checkpoint I5); implemented values recorded; §3.1 earlier proposals; §3.2 implemented browser and API controls. |
+| 1.2.0 | 2026-12-18 | TASK-008 | §3.1 IM2 additions: RD-J05 MFA values, RD-J06 deferral, payment-change flags, evidence links, new rate limits. |
