@@ -29,6 +29,7 @@ Audit findings: no reusable acceptance fixtures (every browser test registered t
 | Frontend unit, lint, types, format | `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | **82 passed**; lint 0 problems; types clean; formatted |
 | API contract | `scripts/dev.sh contract` | Valid; 208 operations = 208 catalog rows; types up to date |
 | Browser acceptance, all suites (isolated stack) | `scripts/dev.sh qa all` | **222 passed, 0 failed, 0 flaky, 270 skipped** (7.3 min) |
+| Remote CI (run 50336236858, commit `2d3e88f`) | GitHub Actions | **Backend, Frontend, API contract, Security and End-to-end (including axe, focus, layout and Linux screenshots) passed**; the nightly responsive sweep is not run on push (skipped by design) |
 | Screenshot comparison (Linux container, CI method) | Playwright v1.66.0 container | **25 of 25 match** the committed baselines (no baseline changed in this task) |
 
 Skipped browser tests, all by design: 50 screenshot comparisons (Linux only; they ran in the container above and run in CI), 70 nine-viewport sweep tests (nightly job; run locally with `qa visual`), 70 desktop-only focus/axe checks in the mobile project, 70 screenshot-capture utility tests, 10 per-project checks (gateway and HTTP-level).
