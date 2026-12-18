@@ -13,16 +13,18 @@ function WelcomeArt() {
     <svg className="mini-hero__art" viewBox="0 0 160 120" aria-hidden="true">
       <circle cx="120" cy="30" r="22" fill="rgb(255 255 255 / 14%)" />
       <circle cx="28" cy="100" r="16" fill="rgb(255 255 255 / 10%)" />
-      <rect x="44" y="34" width="72" height="66" rx="12" fill="rgb(255 255 255 / 95%)" />
+      <path d="M38 46h84l-7 50a8 8 0 0 1-8 7H53a8 8 0 0 1-8-7l-7-50Z" fill="rgb(255 255 255 / 95%)" />
       <path
-        d="M62 34v-6a18 18 0 0 1 36 0v6"
+        d="M62 52V40a18 18 0 0 1 36 0v12"
         fill="none"
         stroke="#fff"
-        strokeWidth="6"
+        strokeWidth="5"
         strokeLinecap="round"
       />
+      <circle cx="62" cy="54" r="3.5" fill="#1E5AA8" />
+      <circle cx="98" cy="54" r="3.5" fill="#1E5AA8" />
       <path
-        d="m72 60 14 9-14 9"
+        d="m72 68 14 8-14 8"
         fill="none"
         stroke="#1E5AA8"
         strokeWidth="6"

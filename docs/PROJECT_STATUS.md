@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.7.0 |
+| Version | 1.7.1 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -84,6 +84,8 @@
 | TASK-005 commit | `e5a7d5d`, pushed to `origin/main` (rebased onto `24ff2f0`) |
 | TASK-006 commits | `305f8c5` (IM0 foundation), `e0be9aa` (build fix: Maven Wrapper checksum needs `unzip`), `b329fe9` (status), pushed to `origin/main` |
 | TASK-007 commit | `57e2af9` (IM1), pushed to `origin/main` |
+| TASK-007.1 commits | `cafde8f` (gateway and UX), `dd603c3` (fresh-clone record), brand-mark fix and this status update; pushed to `origin/main` |
+| Remote CI (TASK-007.1) | GitHub Actions run 50211562819 on `dd603c3`: **all 5 jobs passed** (e2e now includes the gateway security tests) |
 | Remote CI (IM1) | GitHub Actions run 50201029062 on `57e2af9`: **all 5 jobs passed** (backend, frontend, contract, e2e with PostgreSQL and Mailpit, security incl. OSV-Scanner) |
 | Remote CI | GitHub Actions run 50186525408 on `e0be9aa`: **all 5 jobs passed** (backend, frontend, contract, e2e, security). The first run on `305f8c5` failed in the backend job (Maven Wrapper checksum without `unzip`); fixed in `e0be9aa` |
 | License | None. No open-source license may be added without product owner approval. |
@@ -122,3 +124,4 @@ First: owner-assisted live Telegram verification (TD-020 §10.2). Then recommend
 | 1.6.0 | 2026-12-18 | TASK-007 | IM1 identity, authentication, authorization and security implemented (TASK-007). |
 | 1.6.1 | 2026-12-18 | TASK-007 | IM1 commit and remote CI result recorded. |
 | 1.7.0 | 2026-12-18 | TASK-007.1 | UX/UI redesign, Telegram development gateway and tunnel, IM1 verification gaps. |
+| 1.7.1 | 2026-12-18 | TASK-007.1 | Commits and remote CI result recorded. |

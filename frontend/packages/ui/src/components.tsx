@@ -412,19 +412,19 @@ export function BrandMark({ size = 32, title }: { size?: number; title?: string 
       </defs>
       <rect width="32" height="32" rx="9" fill={`url(#${gradientId})`} />
       <path
-        d="M10.5 12.5h11l-1 10a1.5 1.5 0 0 1-1.5 1.35h-6a1.5 1.5 0 0 1-1.5-1.35l-1-10Z"
+        d="M7.5 12.5h17l-1.3 10.2a2 2 0 0 1-2 1.8h-10.4a2 2 0 0 1-2-1.8L7.5 12.5Z"
         fill="#fff"
         opacity="0.95"
       />
       <path
-        d="M13 12.5v-1.25a3 3 0 0 1 6 0v1.25"
+        d="M12.5 13.5V11a3.5 3.5 0 0 1 7 0v2.5"
         fill="none"
         stroke="#fff"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
       <path
-        d="m14.6 16.6 2.6 1.6-2.6 1.6"
+        d="m14.6 16.4 2.8 1.8-2.8 1.8"
         fill="none"
         stroke="#1E5AA8"
         strokeWidth="1.8"
@@ -478,8 +478,8 @@ export function AuthLayout({
         {brand}
         <div>{panel}</div>
         <svg className="tc-auth__panel-art" width="360" height="360" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M10.5 12.5h11l-1 10a1.5 1.5 0 0 1-1.5 1.35h-6a1.5 1.5 0 0 1-1.5-1.35l-1-10Z" fill="#fff" />
-          <path d="M13 12.5v-1.25a3 3 0 0 1 6 0v1.25" fill="none" stroke="#fff" strokeWidth="1.2" />
+          <path d="M7.5 12.5h17l-1.3 10.2a2 2 0 0 1-2 1.8h-10.4a2 2 0 0 1-2-1.8L7.5 12.5Z" fill="#fff" />
+          <path d="M12.5 13.5V11a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#fff" strokeWidth="1.2" />
         </svg>
       </aside>
       <div className="tc-auth__main">
