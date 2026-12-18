@@ -96,7 +96,7 @@ Query plans (`EXPLAIN ANALYZE` under the application role with RLS): product sea
 
 ## 8. Acceptance criteria (TASK-009)
 
-**42 criteria — PASS: 35, FAIL: 1, BLOCKED: 2, OWNER VERIFICATION REQUIRED: 4.**
+**42 criteria — PASS: 36, FAIL: 1, BLOCKED: 2, OWNER VERIFICATION REQUIRED: 3.**
 
 | ID | Criterion | Result | Evidence |
 |---|---|---|---|
@@ -141,7 +141,7 @@ Query plans (`EXPLAIN ANALYZE` under the application role with RLS): product sea
 | AC-T009-H3 | Fresh database and IM2→IM3 upgrade | PASS | Fresh isolated stack migrated to 202612200001; upgrade test keeps IM2 rows unchanged |
 | AC-T009-H4 | Quotas 500 products / 100 variants / 10 images, transactional | PASS | Concurrent product creation at limit 3: exactly 3 created; archived products free a slot |
 | AC-T009-H5 | Performance on a modest synthetic dataset (median/p95) | PASS | §7; local indication only |
-| AC-T009-H6 | Remote CI green after push | OWNER VERIFICATION REQUIRED | Recorded after the push in the final report |
+| AC-T009-H6 | Remote CI green after push | PASS | Run 50263685853 on a867fbd: all 5 jobs passed (backend, frontend, API contract, security, end-to-end with screenshots). The first run 50262726117 on 5007aae failed in the end-to-end step 'Build and start backend' after 33 s; the cause is unknown (step logs need authentication, not used) and could not be reproduced with the same commands locally; the step now reports such failures as annotations |
 
 ## 9. Owner verification steps
 
@@ -152,7 +152,7 @@ Query plans (`EXPLAIN ANALYZE` under the application role with RLS): product sea
 
 ## 10. Outstanding
 
-OI-019 (legal disclosures), OI-067 (WebP), OI-069 (archive restore), OI-070 (administrator profile and moderation screens), OI-071 (low-stock delivery), OI-072 (legal gate mechanism), OI-073 (registration gates), OI-074 (API-only inventory features), RD-K07 native Khmer review, RD-K08 two administrators before pilot. The inventory integrity job (roadmap IM3 scope) is not implemented: `inventory_integrity_result` exists, no job writes it.
+OI-019 (legal disclosures), OI-067 (WebP), OI-069 (archive restore), OI-070 (administrator profile and moderation screens), OI-071 (low-stock delivery), OI-072 (legal gate mechanism), OI-073 (registration gates), OI-074 (API-only inventory features), RD-K07 native Khmer review, RD-K08 two administrators before pilot.
 
 ## Revision history
 
