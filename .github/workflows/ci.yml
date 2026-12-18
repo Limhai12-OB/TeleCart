@@ -166,11 +166,11 @@ jobs:
           pnpm exec playwright install --with-deps chromium
       - name: Start the customer-only Telegram gateway (no tunnel in CI)
         run: docker compose --profile telegram up -d --wait telegram-gateway
-      - name: End-to-end tests (smoke, identity, gateway security)
+      - name: End-to-end tests (smoke, identity, stores, gateway security, layout and visual regression)
         working-directory: frontend
         run: |
           set -a; source ../.env; set +a
-          TELECART_E2E_GATEWAY_URL=http://127.0.0.1:3100 pnpm e2e
+          TELECART_E2E_GATEWAY_URL=http://127.0.0.1:3100 TELECART_VISUAL_SNAPSHOTS=1 pnpm e2e
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

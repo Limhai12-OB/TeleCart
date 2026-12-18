@@ -21,10 +21,12 @@ const app = (name: string, port: number, portVariable: string) => ({
 
 export default defineConfig({
   testDir: 'e2e',
+  // Visual baselines (e2e/visual/visual.spec.ts) are platform-neutral names, generated on Linux.
+  snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [['list']],
+  reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   use: { trace: 'retain-on-failure' },
   webServer: [
     app('customer-miniapp', PORTS.customer, 'TELECART_CUSTOMER_PORT'),

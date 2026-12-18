@@ -1,0 +1,73 @@
+import { expect, test, type Page } from '@playwright/test';
+import { stubApi } from './fixtures';
+import { baseUrl, layoutFindings, SCREENS, type Screen } from './screens';
+
+/**
+ * Visual regression and layout checks (PROMPT-008.1 Batch I) with synthetic fixtures: no backend and
+ * no personal data. Layout assertions run for every screen; screenshots cover a risk-based matrix.
+ * Baselines are Linux images generated in the official Playwright container (see the visual
+ * regression strategy); `TELECART_VISUAL_SNAPSHOTS=1` enables the screenshot comparisons.
+ */
+test.use({ timezoneId: 'Asia/Phnom_Penh', locale: 'en-US' });
+
+async function load(page: Page, screen: Screen, theme: 'light' | 'dark', lang: 'en' | 'km') {
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+  await page.addInitScript((l) => localStorage.setItem('telecart.language', l), lang);
+  await stubApi(page, screen.variant);
+  await page.goto(`${baseUrl(screen.app)}${screen.path}`);
+  await page.getByText(screen.ready).first().waitFor({ state: 'attached', timeout: 10_000 });
+  await page.waitForLoadState('networkidle');
+  if (screen.act) await screen.act(page);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+for (const screen of SCREENS) {
+  test(`layout: ${screen.id}`, async ({ page }) => {
+    for (const [theme, lang] of [
+      ['light', 'en'],
+      ['dark', 'km'],
+    ] as const) {
+      await load(page, screen, theme, lang);
+      expect(await layoutFindings(page), `${screen.id} ${theme} ${lang}`).toEqual([]);
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
+  });
+}
+
+/** Risk-based screenshot matrix: the screens with the most form controls, both themes, both languages. */
+const MATRIX: ReadonlyArray<[string, 'light' | 'dark', 'en' | 'km', 'mobile' | 'desktop']> = [
+  ['seller-store-profile', 'light', 'en', 'desktop'],
+  ['seller-store-profile', 'light', 'km', 'mobile'],
+  ['seller-store-payments', 'dark', 'en', 'desktop'],
+  ['seller-store-delivery', 'light', 'en', 'mobile'],
+  ['seller-store-policies', 'light', 'km', 'desktop'],
+  ['seller-stores', 'light', 'en', 'mobile'],
+  ['seller-verification', 'dark', 'en', 'desktop'],
+  ['seller-login', 'light', 'en', 'mobile'],
+  ['seller-register', 'dark', 'km', 'mobile'],
+  ['admin-login', 'light', 'en', 'desktop'],
+  ['admin-sellers', 'light', 'en', 'desktop'],
+  ['admin-payment-reviews', 'dark', 'en', 'desktop'],
+  ['admin-stores', 'light', 'km', 'mobile'],
+  ['customer-home', 'light', 'km', 'mobile'],
+  ['customer-store', 'light', 'en', 'mobile'],
+  ['customer-store', 'dark', 'en', 'mobile'],
+];
+
+test.describe('screenshots', () => {
+  test.skip(!process.env.TELECART_VISUAL_SNAPSHOTS, 'TELECART_VISUAL_SNAPSHOTS not set (Linux baselines)');
+  for (const [id, theme, lang, project] of MATRIX) {
+    test(`screenshot: ${id} ${theme} ${lang} ${project}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== project, `runs in the ${project} project`);
+      const screen = SCREENS.find((s) => s.id === id);
+      if (!screen) throw new Error(`unknown screen ${id}`);
+      await load(page, screen, theme, lang);
+      await expect(page).toHaveScreenshot(`${id}-${theme}-${lang}-${project}.png`, {
+        fullPage: true,
+        animations: 'disabled',
+        caret: 'hide',
+        maxDiffPixelRatio: 0.01,
+      });
+    });
+  }
+});

@@ -1,0 +1,265 @@
+import type { Page } from '@playwright/test';
+import { URLS } from '../support';
+import { IDS, type Variant } from './fixtures';
+
+/** Every implemented screen (from the three routers), with the fixture state it needs. */
+export type Screen = {
+  id: string;
+  app: 'customer' | 'seller' | 'admin';
+  path: string;
+  variant: Variant;
+  /** Visible text that proves the screen finished loading. */
+  ready: string | RegExp;
+  /** Optional interaction after loading (opens a detail panel). */
+  act?: (page: Page) => Promise<void>;
+};
+
+const open = async (page: Page) => {
+  await page
+    .getByRole('button', { name: /^(Open|បើក)$/ })
+    .first()
+    .click();
+};
+
+export const SCREENS: Screen[] = [
+  { id: 'customer-home', app: 'customer', path: '/', variant: {}, ready: /Telegram/ },
+  { id: 'customer-store', app: 'customer', path: '/s/sokha-crafts', variant: {}, ready: 'Sokha Crafts' },
+  {
+    id: 'customer-store-missing',
+    app: 'customer',
+    path: '/s/unknown-shop',
+    variant: {},
+    ready: /not open|មិនទាន់បើក/,
+  },
+  { id: 'seller-login', app: 'seller', path: '/', variant: { seller: 'anonymous' }, ready: /Sign in|ចូល/ },
+  {
+    id: 'seller-register',
+    app: 'seller',
+    path: '/register',
+    variant: { seller: 'anonymous' },
+    ready: /Create|បង្កើត/,
+  },
+  {
+    id: 'seller-forgot',
+    app: 'seller',
+    path: '/forgot-password',
+    variant: { seller: 'anonymous' },
+    ready: /password|ពាក្យសម្ងាត់/i,
+  },
+  {
+    id: 'seller-reset',
+    app: 'seller',
+    path: '/reset-password#token=fixture',
+    variant: { seller: 'anonymous' },
+    ready: /password|ពាក្យសម្ងាត់/i,
+  },
+  {
+    id: 'seller-locked',
+    app: 'seller',
+    path: '/',
+    variant: { seller: 'locked' },
+    ready: /locked|ចាក់សោ|Unlock|password/i,
+  },
+  { id: 'seller-overview', app: 'seller', path: '/', variant: { seller: 'active' }, ready: /sokha\.crafts/ },
+  {
+    id: 'seller-verification',
+    app: 'seller',
+    path: '/verification',
+    variant: { seller: 'active' },
+    ready: /Phone number|លេខទូរស័ព្ទ/,
+  },
+  {
+    id: 'seller-stores',
+    app: 'seller',
+    path: '/stores',
+    variant: { seller: 'active' },
+    ready: 'Sokha Crafts',
+  },
+  {
+    id: 'seller-store-profile',
+    app: 'seller',
+    path: `/stores/${IDS.store}`,
+    variant: { seller: 'active' },
+    ready: /Logo|ឡូហ្គោ/,
+  },
+  {
+    id: 'seller-store-payments',
+    app: 'seller',
+    path: `/stores/${IDS.store}/payments`,
+    variant: { seller: 'active' },
+    ready: /KHQR/,
+  },
+  {
+    id: 'seller-store-delivery',
+    app: 'seller',
+    path: `/stores/${IDS.store}/delivery`,
+    variant: { seller: 'active' },
+    ready: /Zone name|ឈ្មោះតំបន់/,
+  },
+  {
+    id: 'seller-store-policies',
+    app: 'seller',
+    path: `/stores/${IDS.store}/policies`,
+    variant: { seller: 'active' },
+    ready: /Version 1|កំណែ 1/,
+  },
+  {
+    id: 'seller-store-publication',
+    app: 'seller',
+    path: `/stores/${IDS.store}/publication`,
+    variant: { seller: 'active' },
+    ready: /IM3/,
+  },
+  {
+    id: 'seller-security',
+    app: 'seller',
+    path: '/settings/security',
+    variant: { seller: 'active' },
+    ready: /Chrome on macOS/,
+  },
+  {
+    id: 'seller-planned',
+    app: 'seller',
+    path: '/orders',
+    variant: { seller: 'active' },
+    ready: /later|ក្រោយ/,
+  },
+  { id: 'admin-login', app: 'admin', path: '/', variant: { admin: 'anonymous' }, ready: /sign-in|ចូល/i },
+  { id: 'admin-mfa', app: 'admin', path: '/', variant: { admin: 'mfa' }, ready: /verification|ផ្ទៀងផ្ទាត់/i },
+  { id: 'admin-enrolment', app: 'admin', path: '/', variant: { admin: 'enrolment' }, ready: /Set up|រៀបចំ/ },
+  { id: 'admin-overview', app: 'admin', path: '/', variant: { admin: 'active' }, ready: /ops\.fixture/ },
+  {
+    id: 'admin-verification',
+    app: 'admin',
+    path: '/verification',
+    variant: { admin: 'active' },
+    ready: 'sokha.crafts',
+    act: open,
+  },
+  {
+    id: 'admin-sellers',
+    app: 'admin',
+    path: '/sellers',
+    variant: { admin: 'active' },
+    ready: 'riel.market',
+    act: open,
+  },
+  {
+    id: 'admin-stores',
+    app: 'admin',
+    path: '/stores',
+    variant: { admin: 'active' },
+    ready: 'Riel Market',
+    act: open,
+  },
+  {
+    id: 'admin-payment-reviews',
+    app: 'admin',
+    path: '/payment-reviews',
+    variant: { admin: 'active' },
+    ready: /Bank transfer|ធនាគារ/,
+    act: open,
+  },
+  {
+    id: 'admin-security',
+    app: 'admin',
+    path: '/security',
+    variant: { admin: 'active' },
+    ready: /recovery|សង្គ្រោះ/i,
+  },
+];
+
+export const baseUrl = (app: Screen['app']) => URLS[app];
+
+/**
+ * Layout findings in the rendered page: overflow, overlapping input icons, duplicate select arrows,
+ * inconsistent control heights, unlabeled controls, broken or distorted images, unstyled file inputs.
+ */
+export function layoutFindings(page: Page) {
+  return page.evaluate(() => {
+    const findings: { type: string; detail: string }[] = [];
+    const visible = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+    };
+    const name = (el: Element) =>
+      `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ').join('.') : ''}`;
+    const vw = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth > vw + 1) {
+      findings.push({
+        type: 'horizontal-overflow',
+        detail: `${document.documentElement.scrollWidth} > ${vw}`,
+      });
+    }
+    document.querySelectorAll('input, select, textarea, button, a').forEach((el) => {
+      if (!visible(el) || el.closest('[data-offcanvas], .dash-nav:not(.dash-nav--open)')) return;
+      const r = el.getBoundingClientRect();
+      if (r.right > vw + 1 || r.left < -1)
+        findings.push({ type: 'control-outside-viewport', detail: name(el) });
+    });
+    document.querySelectorAll('.tc-input-wrap').forEach((wrap) => {
+      const input = wrap.querySelector('input, select');
+      const action = wrap.querySelector('.tc-input-action, .tc-input-icon');
+      if (!input || !action || !visible(action)) return;
+      const ir = input.getBoundingClientRect();
+      const ar = action.getBoundingClientRect();
+      const cs = getComputedStyle(input);
+      const leading = action.classList.contains('tc-input-icon--leading');
+      const overlap = leading
+        ? ir.left + parseFloat(cs.paddingLeft) < ar.right - 1
+        : ir.right - parseFloat(cs.paddingRight) > ar.left + 1;
+      if (overlap) findings.push({ type: 'icon-overlaps-text', detail: name(input) });
+    });
+    document.querySelectorAll('select').forEach((s) => {
+      if (!visible(s)) return;
+      const cs = getComputedStyle(s);
+      if (cs.appearance !== 'none' && cs.backgroundImage !== 'none')
+        findings.push({ type: 'duplicate-select-arrow', detail: name(s) });
+      if (cs.appearance !== 'none') findings.push({ type: 'native-select-unstyled', detail: name(s) });
+    });
+    const heights = new Map<number, string[]>();
+    document
+      .querySelectorAll(
+        'input:not([type=checkbox]):not([type=radio]):not([type=file]):not(.tc-visually-hidden), select, .tc-button:not(.tc-button--sm)',
+      )
+      .forEach((el) => {
+        if (!visible(el) || el.closest('.dash-store-switcher')) return;
+        const h = Math.round(el.getBoundingClientRect().height);
+        heights.set(h, [...(heights.get(h) ?? []), name(el)]);
+      });
+    if (heights.size > 1) {
+      findings.push({
+        type: 'inconsistent-control-heights',
+        detail: [...heights.entries()].map(([h, n]) => `${h}px×${n.length}`).join(', '),
+      });
+    }
+    document.querySelectorAll('input, select, textarea').forEach((el) => {
+      const input = el as HTMLInputElement;
+      if (input.type === 'hidden' || !(visible(el) || input.type === 'file')) return;
+      const labelled =
+        (input.labels && input.labels.length > 0) ||
+        el.getAttribute('aria-label') ||
+        el.getAttribute('aria-labelledby');
+      if (!labelled) findings.push({ type: 'unlabeled-control', detail: name(el) });
+    });
+    document.querySelectorAll('input[type=file]').forEach((el) => {
+      if (visible(el) && !el.classList.contains('tc-visually-hidden'))
+        findings.push({ type: 'native-file-input', detail: name(el) });
+    });
+    document.querySelectorAll('img').forEach((img) => {
+      if (!visible(img)) return;
+      if (img.complete && img.naturalWidth === 0)
+        findings.push({ type: 'broken-image', detail: img.src.slice(-40) });
+      const cs = getComputedStyle(img);
+      const r = img.getBoundingClientRect();
+      if (img.naturalWidth && cs.objectFit === 'fill') {
+        const natural = img.naturalWidth / img.naturalHeight;
+        const shown = r.width / r.height;
+        if (Math.abs(natural - shown) / natural > 0.02)
+          findings.push({ type: 'distorted-image', detail: name(img) });
+      }
+    });
+    return findings;
+  });
+}

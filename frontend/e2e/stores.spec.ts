@@ -49,13 +49,13 @@ test('seller creates and sets up a store; publication waits for products', async
   await page.getByLabel('Currency').selectOption('KHR');
   await page.getByRole('button', { name: 'Create store' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'E2E Synthetic Shop' })).toBeVisible();
-  await expect(page.getByText('Draft')).toBeVisible();
+  await expect(page.getByText('Draft', { exact: true })).toBeVisible();
 
   await page.getByLabel('Telegram contact username').fill('e2e_synthetic_shop');
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
   await page
-    .getByLabel('Logo', { exact: true })
+    .getByLabel(/^Logo/)
     .setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByRole('img', { name: 'Logo' })).toBeVisible();
   await axeClean(page);
@@ -74,7 +74,7 @@ test('seller creates and sets up a store; publication waits for products', async
   await expect(page.getByText('This store link is not open, or the store has closed.')).toBeVisible();
 });
 
-test('verification shows Telegram linking and reports phone verification as unavailable', async ({
+test('verification asks for Telegram first, then shares the phone number from Telegram (RD-K01)', async ({
   page,
 }) => {
   const username = uniqueName('e2ev');
@@ -84,7 +84,8 @@ test('verification shows Telegram linking and reports phone verification as unav
   await expect(page.getByText('Not submitted')).toBeVisible();
   await page.getByLabel(/^Phone number/).fill('012 345 678');
   await page.getByRole('button', { name: 'Send code' }).click();
-  await expect(page.getByText(/Phone verification is not available yet/)).toBeVisible();
+  // Without a verified Telegram account the number cannot be shared from Telegram.
+  await expect(page.getByText('Verify your Telegram account and phone number first.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Submit for review' })).toBeDisabled();
   await axeClean(page);
 });
