@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-010 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Task | TASK-009.1 (PROMPT-009.1) — automated acceptance testing and QA |
@@ -46,7 +46,7 @@ Earlier runs in this task, reported for completeness: the first full run had 3 f
 
 ## 4. Defects
 
-Six product defects found and fixed with regression tests (QA-D01 to QA-D06, [register](QA_DEFECT_REGISTER.md)): obsolete "future release" seller texts; variant price override could not be removed; product category and cost price could not be cleared; category PATCH moved subcategories to the top level; two AA contrast failures (dark active tab on 12 store screens; "Soon" label on the active navigation item). No open defect remains in IM0–IM3 scope.
+Six product defects found and fixed with regression tests (QA-D01 to QA-D06, [register](QA_DEFECT_REGISTER.md)): obsolete "future release" seller texts; variant price override could not be removed; product category and cost price could not be cleared; category PATCH moved subcategories to the top level; two AA contrast failures (dark active tab on 12 store screens; "Soon" label on the active navigation item). No open **defect** (wrong behaviour of implemented code) remains in IM0–IM3 scope. This does not mean every requirement is met: one acceptance criterion is FAIL because the administrator moderation and business-profile screens were never built (OI-070, a scope gap), and two are BLOCKED (§5).
 
 ## 5. Acceptance coverage (IM3, see the matrix)
 
@@ -84,10 +84,11 @@ All browser runs used the `telecart-qa` Compose project (ports 55440, 11030/1803
 
 ## 9. Recommendation
 
-IM3 is technically ready for owner review: all automated suites pass and no in-scope defect is open. Before acceptance, the owner should complete the manual checks MV-01 to MV-05 and decide OI-069 (archive restoration) and OI-070 (administrator screens). Legal (OI-019) and native Khmer review (RD-K07) remain pilot prerequisites. Recommended next milestone after owner review: IM4 (customer storefront and cart), meeting the milestone quality standard in the Development Standards.
+IM3 is technically ready for owner review: all automated suites pass and no in-scope defect is open; the OI-070 screens remain a FAIL criterion until built. Before acceptance, the owner should complete the manual checks MV-01 to MV-05 and decide OI-069 (archive restoration) and OI-070 (administrator screens). Legal (OI-019) and native Khmer review (RD-K07) remain pilot prerequisites. Recommended next milestone after owner review: IM4 (customer storefront and cart), meeting the milestone quality standard in the Development Standards.
 
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-18 | TASK-009.1 | Initial report. |
+| 1.0.1 | 2026-12-18 | TASK-010 | Clarified that "no open defect" and the OI-070 FAIL criterion are both true (scope gap, not a defect). |

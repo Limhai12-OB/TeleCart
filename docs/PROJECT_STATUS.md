@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.12.0 |
+| Version | 1.13.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | TASK-009.1 (PROMPT-009.1) — automated acceptance testing and QA complete; IM2 and IM3 awaiting owner acceptance (not declared accepted). IM4 not started |
+| Current task | TASK-010 (PROMPT-010) — product vision, scope and roadmap revision delivered as a **proposal**; awaiting owner decisions PR-01 to PR-08. IM2 and IM3 not declared accepted. IM4 not started; next proposed task: comprehensive UI/UX audit |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
 
@@ -42,6 +42,7 @@
 | TASK-008.1 — IM2 remediation, UI standardization and verification closure | 2026-12-18: owner-reported IM1/IM2 manual verification recorded (OI-062 resolved); phone verification by Telegram contact sharing (RD-K01, owner-approved); business profile proposal (RD-K02); persistent store selector; administrator store owner context; fail-closed evidence policy; shared UI system and migration of all 27 screens; layout checks, nine-viewport sweep and 16 Linux screenshot baselines. Record: [IMP-008](05-implementation-planning/IM2_REMEDIATION_RECORD.md) |
 | TASK-009 — IM2 closure and IM3 catalog, SKU and inventory | 2026-12-18: owner-reported IM2 verification recorded (OI-061 resolved for the pilot method); Checkpoint K (RD-K03 to RD-K10); IM2 closure A1–A8; business profile, disclosures with a separate legal gate (OI-019 legally open), catalog, SKUs, images, inventory ledger and seller screens; publication checks a real active product. Acceptance criteria: 42 — 36 PASS, 1 FAIL, 2 BLOCKED, 3 OWNER VERIFICATION REQUIRED. Remote CI green (run 50263685853). Record: [IMP-009](05-implementation-planning/IM3_IMPLEMENTATION_RECORD.md) |
 | TASK-009.1 — Automated acceptance testing and QA | 2026-12-18: isolated one-command runner (`scripts/dev.sh qa <suite>`), acceptance fixtures and suites for seller, administrator, customer and catalog/inventory, axe checks on every screen, CI reports and nightly sweep; 6 defects fixed (QA-D01 to QA-D06). Executed: backend 177 passed; frontend 82 passed; browser 222 passed, 0 failed, 270 skipped by design; screenshots 25/25 match. Report: [IMP-010](05-implementation-planning/IM3_AUTOMATED_VERIFICATION_REPORT.md) |
+| TASK-010 — Product vision, scope and roadmap revision | 2026-12-18: proposed Telegram-first revision in `docs/06-product-revision/` (vision, scope, disposition of all 336 FRs, journeys, seller Mini App architecture, UX issues, impact assessment, 15-stage roadmap); owner checkpoint PR-01 to PR-08; OI-075, OI-076. No requirement changed; no code changed |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
 
@@ -134,3 +135,4 @@ Recommended: **IM2 — seller onboarding and store management**, after owner rev
 | 1.10.0 | 2026-12-18 | TASK-008.1 | TASK-008.1 remediation recorded; current task updated. |
 | 1.11.0 | 2026-12-18 | TASK-009 | IM2 closure and IM3 status. |
 | 1.12.0 | 2026-12-18 | TASK-009.1 | Automated acceptance testing and QA status. |
+| 1.13.0 | 2026-12-18 | TASK-010 | Product revision proposal status. |

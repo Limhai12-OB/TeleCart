@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.12.0 |
+| Version | 1.13.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,12 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.13.0] — 2026-12-18 — Product vision, scope and roadmap revision (TASK-010, proposed)
+
+- Added the proposed product revision package in `docs/06-product-revision/`: Product Vision V2 with Telegram-first strategy and success metrics, scope revision, feature disposition matrix (336 FRs + 9 additions), simplified journeys, seller Mini App architecture proposal (checked against the official Telegram Mini App documentation), preliminary UX issue register, impact assessment, 15-stage roadmap and owner checkpoint PR-01 to PR-08.
+- Risks 1.10.0: OI-075 (seller Telegram sign-in conflicts with RD-B01), OI-076 (photo upload in Mini Apps unverified). IMP-010 1.0.1 clarifies the OI-070 FAIL criterion versus "no open defect".
+- No approved requirement, code, migration or test changed.
 
 ## [1.12.0] — 2026-12-18 — Automated acceptance testing and QA (TASK-009.1)
 

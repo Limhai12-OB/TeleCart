@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.12.0 |
+| Version | 1.13.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -126,6 +126,15 @@
 | IMP-012 | Automated Test Execution Guide | [AUTOMATED_TEST_EXECUTION_GUIDE.md](05-implementation-planning/AUTOMATED_TEST_EXECUTION_GUIDE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-013 | QA Defect Register | [QA_DEFECT_REGISTER.md](05-implementation-planning/QA_DEFECT_REGISTER.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-014 | Manual Verification Requirements | [MANUAL_VERIFICATION_REQUIREMENTS.md](05-implementation-planning/MANUAL_VERIFICATION_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| PRV-001 | Product Vision V2 and Telegram-First Strategy (proposed) | [PRODUCT_VISION_V2.md](06-product-revision/PRODUCT_VISION_V2.md) | 0.1.0 | Proposed — awaiting owner decisions |
+| PRV-003 | Product Scope Revision (proposed) | [PRODUCT_SCOPE_REVISION.md](06-product-revision/PRODUCT_SCOPE_REVISION.md) | 0.1.0 | Proposed — awaiting owner decisions |
+| PRV-004 | Feature Disposition Matrix (proposed) | [FEATURE_DISPOSITION_MATRIX.md](06-product-revision/FEATURE_DISPOSITION_MATRIX.md) | 0.1.0 | Proposed — awaiting owner decisions |
+| PRV-005 | Simplified Seller and Customer Journeys (proposed) | [SIMPLIFIED_JOURNEYS.md](06-product-revision/SIMPLIFIED_JOURNEYS.md) | 0.1.0 | Proposed — awaiting owner decisions |
+| PRV-006 | Telegram Seller Architecture Proposal | [TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md](06-product-revision/TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md) | 0.1.0 | Proposed — awaiting owner decisions |
+| PRV-007 | Preliminary UX Issue Register | [UX_ISSUE_REGISTER.md](06-product-revision/UX_ISSUE_REGISTER.md) | 0.1.0 | Proposed — awaiting owner decisions |
+| PRV-008 | Requirements Change Impact Assessment (proposed) | [REQUIREMENTS_CHANGE_IMPACT_ASSESSMENT.md](06-product-revision/REQUIREMENTS_CHANGE_IMPACT_ASSESSMENT.md) | 0.1.0 | Proposed — awaiting owner decisions |
+| PRV-009 | Revised Implementation Roadmap (proposed) | [REVISED_IMPLEMENTATION_ROADMAP.md](06-product-revision/REVISED_IMPLEMENTATION_ROADMAP.md) | 0.1.0 | Proposed — awaiting owner decisions |
+| PRV-010 | Product Revision Decision Register (owner checkpoint PR) | [PRODUCT_REVISION_DECISION_REGISTER.md](06-product-revision/PRODUCT_REVISION_DECISION_REGISTER.md) | 0.1.0 | Proposed — awaiting owner decisions |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 
 
@@ -330,3 +339,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.10.0 | 2026-12-18 | TASK-008.1 | IMP-008 added; design system 1.3.0, component catalog 1.1.0, responsive 1.1.0, testing strategy 1.1.0, development standards 1.1.0, roadmap 1.3.0, risks 1.8.0, decision register 1.4.0. |
 | 1.11.0 | 2026-12-18 | TASK-009 | IMP-009 added; schema specification, data dictionary, seller UX, component catalog, design system, testing strategy, development standards, roadmap, risks 1.9.0, endpoint catalog 1.3.0, Telegram integration 1.3.0, decision register 1.5.0. |
 | 1.12.0 | 2026-12-18 | TASK-009.1 | IMP-010 to IMP-014 added (automated verification, coverage, execution guide, defect register, manual verification); testing strategy 1.3.0, development standards 1.3.0, CI/CD design 1.1.0. |
+| 1.13.0 | 2026-12-18 | TASK-010 | Product revision package PRV-001, PRV-003 to PRV-010 (proposed) added in docs/06-product-revision; risks 1.10.0; IMP-010 1.0.1. |
