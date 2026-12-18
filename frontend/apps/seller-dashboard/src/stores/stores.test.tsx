@@ -1,0 +1,136 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { createI18n, I18nextProvider } from '@telecart/i18n';
+import { App } from '../App';
+import { resources } from '../locales';
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const problem = (status: number, code: string) =>
+  new Response(JSON.stringify({ type: 'urn:x', title: 'x', status, code, correlationId: 'corr-1' }), {
+    status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
+
+const ACTIVE = {
+  state: 'ACTIVE',
+  sellerId: '0190a0b0-0000-7000-8000-000000000001',
+  username: 'dara.shop',
+  emailVerified: true,
+  idleExpiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+  csrfToken: 'csrf-active',
+  remembered: false,
+};
+const ACCOUNT = {
+  sellerId: ACTIVE.sellerId,
+  username: 'dara.shop',
+  recoveryEmailVerified: true,
+  verification: 'NOT_SUBMITTED',
+  restriction: 'ACTIVE',
+  telegramVerified: true,
+  phoneVerified: false,
+};
+const STORE = {
+  storeId: '0190a0b0-0000-7000-8000-0000000000aa',
+  name: 'Dara Shop',
+  slug: 'dara-shop',
+  status: 'DRAFT',
+  primaryCurrency: 'KHR',
+  version: 0,
+};
+
+type Handler = (body: unknown, init: RequestInit) => Response;
+function backend(routes: Record<string, Handler>) {
+  const calls: { key: string; init: RequestInit; body: unknown }[] = [];
+  const fetchImpl = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+    const url = new URL(String(input), 'http://localhost');
+    const key = `${init.method ?? 'GET'} ${url.pathname.replace('/api/v1', '')}`;
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
+    calls.push({ key, init, body });
+    if (key === 'GET /seller/auth/session') return json(ACTIVE);
+    const handler = routes[key];
+    return handler ? handler(body, init) : json({ maintenanceScheduled: false });
+  });
+  return { fetchImpl, calls };
+}
+
+async function renderAt(path: string, fetchImpl: typeof fetch) {
+  vi.stubGlobal('fetch', fetchImpl);
+  const i18n = await createI18n('en', resources);
+  render(
+    <I18nextProvider i18n={i18n}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </I18nextProvider>,
+  );
+}
+
+const header = (init: RequestInit, name: string) => (init.headers as Record<string, string>)[name];
+
+describe('seller stores and verification (IM2)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('creates a store with an Idempotency-Key and the proposed link name', async () => {
+    const { fetchImpl, calls } = backend({
+      'GET /seller/stores': () => json({ items: [] }),
+      'GET /seller/quotas': () => json({ stores: { counted: 0, limit: 3, overrideApplied: false } }),
+      'POST /seller/stores': () => json(STORE, 201),
+      [`GET /seller/stores/${STORE.storeId}`]: () => json(STORE),
+    });
+    await renderAt('/stores', fetchImpl);
+    expect(await screen.findByText('0 of 3 stores used')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Store name'), 'Dara Shop');
+    expect(screen.getByLabelText('Link name')).toHaveValue('dara-shop');
+    await userEvent.click(screen.getByRole('button', { name: 'Create store' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dara Shop' })).toBeInTheDocument();
+    const create = calls.find((c) => c.key === 'POST /seller/stores');
+    expect(header(create?.init ?? {}, 'Idempotency-Key')).toMatch(/.{8,}/);
+    expect(create?.body).toEqual({ name: 'Dara Shop', slug: 'dara-shop', primaryCurrency: 'USD' });
+  });
+
+  it('shows the quota error and disables creation when the limit is reached', async () => {
+    const { fetchImpl } = backend({
+      'GET /seller/stores': () =>
+        json({ items: [{ storeId: 's1', name: 'A', slug: 'aaa', status: 'DRAFT', counted: true }] }),
+      'GET /seller/quotas': () => json({ stores: { counted: 3, limit: 3, overrideApplied: false } }),
+    });
+    await renderAt('/stores', fetchImpl);
+    expect(await screen.findByText('You have reached your store limit.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create store' })).toBeDisabled();
+  });
+
+  it('explains that phone verification is unavailable instead of pretending to verify', async () => {
+    const { fetchImpl } = backend({
+      'GET /seller/account': () => json(ACCOUNT),
+      'GET /seller/telegram-link': () => json({ linked: false }),
+      'POST /seller/verification/phone-challenges': () => problem(503, 'PROVIDER_UNAVAILABLE'),
+    });
+    await renderAt('/verification', fetchImpl);
+    expect(await screen.findByText('Telegram account verified')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^Phone number/), '012 345 678');
+    await userEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    expect(await screen.findByText(/Phone verification is not available yet/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Submit for review' })).toBeDisabled();
+  });
+
+  it('shows that publication is blocked until products exist', async () => {
+    const { fetchImpl } = backend({
+      [`GET /seller/stores/${STORE.storeId}`]: () => json(STORE),
+      [`GET /seller/stores/${STORE.storeId}/publication-checklist`]: () =>
+        json({
+          ready: false,
+          items: [
+            { code: 'SELLER_VERIFIED', satisfied: false },
+            { code: 'ACTIVE_PRODUCT', satisfied: false, blockedBy: 'IM3' },
+          ],
+        }),
+    });
+    await renderAt(`/stores/${STORE.storeId}/publication`, fetchImpl);
+    expect(await screen.findByText('At least one product')).toBeInTheDocument();
+    expect(screen.getByText('Available in a later release (IM3)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publish store' })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Close store' })).toBeDisabled());
+  });
+});

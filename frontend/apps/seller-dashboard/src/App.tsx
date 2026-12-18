@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router';
 import {
+  BadgeCheck,
   CheckCircle2,
   ClipboardList,
   LayoutDashboard,
@@ -22,7 +23,6 @@ import {
   EmptyState,
   ErrorMessage,
   LoadingIndicator,
-  StatusBadge,
 } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import { ServiceStatus } from './ServiceStatus';
@@ -37,9 +37,14 @@ import {
   VerifyEmailPage,
 } from './auth/pages';
 import { SecurityPage } from './auth/SecurityPage';
+import { VerificationPage } from './stores/VerificationPage';
+import { StoresPage } from './stores/StoresPage';
+import { StorePage } from './stores/StorePage';
 
 const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon; planned?: boolean }> = [
   { to: '/', key: 'overview', icon: LayoutDashboard },
+  { to: '/stores', key: 'stores', icon: Store },
+  { to: '/verification', key: 'verification', icon: BadgeCheck },
   { to: '/orders', key: 'orders', icon: ClipboardList, planned: true },
   { to: '/products', key: 'products', icon: Package, planned: true },
   { to: '/settings', key: 'settings', icon: Settings, planned: true },
@@ -76,8 +81,15 @@ function Overview() {
             {t('page.manageSecurity')}
           </Link>
         </Card>
-        <Card title={t('page.onboardingTitle')} icon={Store} subtitle={t('page.onboardingText')}>
-          <StatusBadge tone="info">{t('page.comingNext')}</StatusBadge>
+        <Card title={t('page.onboardingTitle')} icon={BadgeCheck} subtitle={t('page.onboardingText')}>
+          <Link className="dash-card-link" to="/verification">
+            {t('page.openVerification')}
+          </Link>
+        </Card>
+        <Card title={t('page.storesTitle')} icon={Store} subtitle={t('page.storesText')}>
+          <Link className="dash-card-link" to="/stores">
+            {t('page.openStores')}
+          </Link>
         </Card>
       </div>
       <section className="dash-system" aria-label={t('page.systemTitle')}>
@@ -254,6 +266,9 @@ function Dashboard() {
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/settings/security" element={<SecurityPage />} />
+          <Route path="/verification" element={<VerificationPage />} />
+          <Route path="/stores" element={<StoresPage />} />
+          <Route path="/stores/:storeId/*" element={<StorePage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
           {NAV.filter((item) => item.planned).map((item) => (
             <Route key={item.to} path={item.to} element={<Planned titleKey={`nav.${item.key}`} />} />

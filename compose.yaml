@@ -106,6 +106,10 @@ services:
       TELECART_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002
       TELECART_ENCRYPTION_KEYS: ${TELECART_ENCRYPTION_KEYS:?Set TELECART_ENCRYPTION_KEYS in .env}
       TELECART_TELEGRAM_BOT_TOKEN: ${TELECART_TELEGRAM_BOT_TOKEN:-}
+      TELECART_TELEGRAM_BOT_USERNAME: ${TELECART_TELEGRAM_BOT_USERNAME:-}
+      TELECART_TELEGRAM_WEBHOOK_SECRET: ${TELECART_TELEGRAM_WEBHOOK_SECRET:-}
+      TELECART_TELEGRAM_DELIVERY_ENABLED: ${TELECART_TELEGRAM_DELIVERY_ENABLED:-false}
+      TELECART_STORAGE_DIR: /var/lib/telecart/storage
       TELECART_MAIL_ENABLED: ${TELECART_MAIL_ENABLED:-true}
       TELECART_SMTP_HOST: mailpit
       TELECART_SMTP_PORT: "1025"
@@ -116,6 +120,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      # Private uploads (IM2): a named volume, never inside the repository or a web root.
+      - telecart-storage:/var/lib/telecart/storage
     stop_grace_period: 30s
     deploy:
       resources:
@@ -142,3 +149,4 @@ services:
 
 volumes:
   telecart-pgdata:
+  telecart-storage:

@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { Clock3, MessageCircle, ShieldCheck, Store } from 'lucide-react';
 import { Avatar, Brand, EmptyState } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import { bindBackButton, type TelegramEnvironment } from '@telecart/telegram';
 import { ServiceStatus } from './ServiceStatus';
 import { CustomerStatus } from './customer/CustomerStatus';
+import { StorePage } from './StorePage';
 import { useCustomer } from './customer/useCustomer';
 
 function WelcomeArt() {
@@ -104,20 +105,6 @@ function Home({ telegram }: { telegram: TelegramEnvironment }) {
   );
 }
 
-function StorePlaceholder() {
-  const { t } = useTranslation();
-  const { slug } = useParams();
-  return (
-    <div className="mini-card">
-      <EmptyState title={t('store.title')} icon={Store}>
-        <p>{t('store.notAvailable')}</p>
-        {slug ? <p className="mini-muted">{t('store.slug', { slug })}</p> : null}
-        <Link to="/">{t('store.home')}</Link>
-      </EmptyState>
-    </div>
-  );
-}
-
 function NotFound() {
   const { t } = useTranslation();
   return (
@@ -135,6 +122,13 @@ export function App({ telegram }: { telegram: TelegramEnvironment }) {
   const location = useLocation();
   const navigate = useNavigate();
   const atHome = location.pathname === '/';
+
+  // A store link (t.me/<bot>?startapp=<slug>) opens that store's page once (FR-STORE-020).
+  const startParam = telegram.startParam;
+  useEffect(() => {
+    if (startParam && /^[a-z0-9-]{3,32}$/.test(startParam))
+      void navigate(`/s/${startParam}`, { replace: true });
+  }, [startParam, navigate]);
 
   // Telegram's native back button replaces an in-page back link on inner screens.
   useEffect(
@@ -156,7 +150,7 @@ export function App({ telegram }: { telegram: TelegramEnvironment }) {
       <main className="mini-main" id="main">
         <Routes>
           <Route path="/" element={<Home telegram={telegram} />} />
-          <Route path="/s/:slug" element={<StorePlaceholder />} />
+          <Route path="/s/:slug" element={<StorePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

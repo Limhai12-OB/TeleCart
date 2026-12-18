@@ -32,6 +32,11 @@ generate_local_secrets() {
     printf 'TELECART_TELEGRAM_BOT_TOKEN=%s\n' "$token" >> .env
     echo "Generated a synthetic local Telegram bot token in .env (not a real bot)"
   fi
+  if ! grep -q '^TELECART_TELEGRAM_WEBHOOK_SECRET=' .env || grep -q '^TELECART_TELEGRAM_WEBHOOK_SECRET=change-me' .env; then
+    grep -v '^TELECART_TELEGRAM_WEBHOOK_SECRET=' .env > .env.tmp && mv .env.tmp .env
+    printf 'TELECART_TELEGRAM_WEBHOOK_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env
+    echo "Generated a local Telegram webhook secret in .env"
+  fi
   chmod 600 .env
 }
 
@@ -77,6 +82,10 @@ Usage: scripts/dev.sh <command>
   telegram-tunnel  Start a temporary Cloudflare Quick Tunnel to the gateway and print its HTTPS URL
   telegram-status  Show gateway/tunnel state, the tunnel URL and the dev bot's configuration (token never printed)
   telegram-menu    Point the dev bot's menu button "Open TeleCart" at the current tunnel URL (Bot API)
+  telegram-webhook Register the bot webhook at <tunnel URL>/api/v1/integrations/telegram/webhook with
+                   the local webhook secret (Bot API setWebhook; token and secret never printed)
+  telegram-webhook-off
+                   Remove the bot webhook (Bot API deleteWebhook)
   telegram-down    Stop the tunnel and the gateway
   reset-db         DESTRUCTIVE: delete the local database volume (asks for confirmation)
 USAGE
@@ -186,6 +195,7 @@ case "$cmd" in
     echo "Tunnel URL: $(tunnel_url)"
     if bot_api getMe > /dev/null 2>&1; then
       bot_api getMe | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Bot:", "@"+r["result"]["username"] if r.get("ok") else "token rejected: "+r.get("description",""))'
+      bot_api getWebhookInfo | python3 -c 'import sys,json;r=json.load(sys.stdin).get("result",{});print("Webhook:", r.get("url") or "(none)", "| pending:", r.get("pending_update_count"), "| last error:", r.get("last_error_message") or "none")'
       bot_api getChatMenuButton | python3 -c 'import sys,json;r=json.load(sys.stdin).get("result",{});print("Menu button:", r.get("type"), r.get("text",""), (r.get("web_app") or {}).get("url",""))'
     fi
     ;;
@@ -196,6 +206,22 @@ case "$cmd" in
     payload=$(python3 -c 'import json,sys;print(json.dumps({"menu_button":{"type":"web_app","text":"Open TeleCart","web_app":{"url":sys.argv[1]}}}))' "$url")
     bot_api setChatMenuButton -H 'Content-Type: application/json' -d "$payload" \
       | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Menu button updated" if r.get("ok") else "Bot API refused: "+r.get("description",""))'
+    ;;
+  telegram-webhook)
+    load_env
+    url="${2:-$(tunnel_url)}"
+    [[ "$url" == https://* ]] || { echo "Start the tunnel first (scripts/dev.sh telegram-tunnel) or pass an https URL." >&2; exit 1; }
+    if [[ -z "${TELECART_TELEGRAM_WEBHOOK_SECRET:-}" || "$TELECART_TELEGRAM_WEBHOOK_SECRET" == change-me* ]]; then
+      echo "No webhook secret in .env; run scripts/dev.sh setup first." >&2
+      exit 1
+    fi
+    payload=$(python3 -c 'import json,sys;print(json.dumps({"url":sys.argv[1]+"/api/v1/integrations/telegram/webhook","secret_token":sys.argv[2],"allowed_updates":["message","my_chat_member","callback_query"],"drop_pending_updates":True}))' "${url%/}" "$TELECART_TELEGRAM_WEBHOOK_SECRET")
+    bot_api setWebhook -H 'Content-Type: application/json' -d "$payload" \
+      | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Webhook registered (restart the backend with the same .env so it knows the secret)" if r.get("ok") else "Bot API refused: "+r.get("description",""))'
+    ;;
+  telegram-webhook-off)
+    load_env
+    bot_api deleteWebhook | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Webhook removed" if r.get("ok") else "Bot API refused: "+r.get("description",""))'
     ;;
   telegram-down)
     docker compose --profile telegram --profile telegram-tunnel stop telegram-tunnel telegram-gateway

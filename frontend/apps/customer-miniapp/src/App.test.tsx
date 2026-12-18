@@ -62,11 +62,71 @@ describe('customer mini app shell', () => {
     expect(await screen.findByText(/cannot be reached/)).toBeInTheDocument();
   });
 
-  it('routes store links and unknown paths', async () => {
-    await renderAt('/s/demo-store', ok());
-    expect(screen.getByText('Store link: demo-store')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'This store is not open yet' })).toBeInTheDocument();
+  it('shows a not-open message for an unknown or unpublished store link', async () => {
+    await renderAt(
+      '/s/demo-store',
+      vi.fn(async (input: RequestInfo | URL) =>
+        String(input).includes('/public/stores/')
+          ? new Response(JSON.stringify({ status: 404, code: 'NOT_FOUND', title: 'Not found' }), {
+              status: 404,
+              headers: { 'Content-Type': 'application/problem+json' },
+            })
+          : new Response(JSON.stringify({ maintenanceScheduled: false }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            }),
+      ),
+    );
+    expect(await screen.findByRole('heading', { name: 'This store is not open yet' })).toBeInTheDocument();
+    expect(screen.getByText('This store link is not open, or the store has closed.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+  });
+
+  it('shows a published store with its policies and that ordering is not available yet', async () => {
+    const store = {
+      storeId: '00000000-0000-4000-8000-000000000001',
+      slug: 'demo-store',
+      canonicalSlug: 'demo-store',
+      name: 'Demo Store',
+      description: 'Synthetic test store',
+      status: 'PUBLISHED',
+      acceptingOrders: false,
+      primaryCurrency: 'KHR',
+      attribution: 'Powered by TeleCart',
+      noticeCode: 'ORDERING_NOT_AVAILABLE',
+    };
+    const policies = {
+      policyVersionId: '00000000-0000-4000-8000-000000000002',
+      returnWindowDays: 7,
+      returnConditions: { en: 'Unused items only' },
+      contact: { telegramUsername: 'demostore' },
+      deliveryZones: [
+        { zoneId: 'z1', name: { en: 'Phnom Penh' }, fee: { amount: '4000', currency: 'KHR' }, active: true },
+      ],
+    };
+    await renderAt(
+      '/s/demo-store',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        const body = url.endsWith('/policies')
+          ? policies
+          : url.includes('/public/stores/')
+            ? store
+            : { maintenanceScheduled: false };
+        return new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
+    expect(await screen.findByRole('heading', { level: 1, name: 'Demo Store' })).toBeInTheDocument();
+    expect(screen.getByText('Ordering is coming soon')).toBeInTheDocument();
+    expect(await screen.findByText(/Returns within 7 days/)).toBeInTheDocument();
+    expect(screen.getByText(/Phnom Penh/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '@demostore' })).toHaveAttribute(
+      'href',
+      'https://t.me/demostore',
+    );
   });
 
   it('switches language to Khmer', async () => {

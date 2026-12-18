@@ -105,6 +105,20 @@ test('seller, administrator, management and unknown API routes are not reachable
     ['GET', '/api/v1/messages'], // Mailpit API path
     ['POST', '/api/v1/telegram/webhook'],
     ['GET', '/API/V1/SELLER/AUTH/SESSION'],
+    // IM2: seller, administrator and evidence routes stay closed
+    ['GET', '/api/v1/seller/stores'],
+    ['POST', '/api/v1/seller/stores'],
+    [
+      'GET',
+      '/api/v1/seller/stores/0190a0b0-0000-7000-8000-000000000001/media/0190a0b0-0000-7000-8000-000000000002',
+    ],
+    ['GET', '/api/v1/admin/payment-configuration-reviews'],
+    ['GET', '/api/v1/admin/evidence-files/some-token'],
+    ['GET', '/api/v1/seller/verification/telegram-links'],
+    ['GET', '/api/v1/public/stores/UPPER-CASE'],
+    ['GET', '/api/v1/public/stores/ab'],
+    ['GET', '/api/v1/public/stores/demo-store/products'],
+    ['GET', '/api/v1/public/media/not-a-uuid'],
   ] as const) {
     const r = await raw(method, path);
     expect(r.status, `${method} ${path}`).toBe(404);
@@ -122,6 +136,29 @@ test('seller, administrator, management and unknown API routes are not reachable
     expect(r.status, path).toBe(404);
     expect(r.body, path).not.toContain('"status":"UP"');
   }
+});
+
+test('IM2: public store reads and the bot webhook reach the backend; the webhook needs its secret', async () => {
+  const store = await raw('GET', '/api/v1/public/stores/no-such-store-e2e');
+  expect(store.status).toBe(404);
+  // answered by the backend (correlation id), not by the gateway fallback
+  expect(JSON.parse(store.body).correlationId).toBeTruthy();
+  const policies = await raw('GET', '/api/v1/public/stores/no-such-store-e2e/policies');
+  expect(policies.status).toBe(404);
+  expect(JSON.parse(policies.body).correlationId).toBeTruthy();
+  const media = await raw('GET', '/api/v1/public/media/0190a0b0-0000-7000-8000-000000000009');
+  expect(media.status).toBe(404);
+  expect(JSON.parse(media.body).correlationId).toBeTruthy();
+  const webhook = await raw(
+    'POST',
+    '/api/v1/integrations/telegram/webhook',
+    { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': 'wrong-secret-value-000000' },
+    JSON.stringify({ update_id: 1 }),
+  );
+  expect([401, 404]).toContain(webhook.status);
+  expect(JSON.parse(webhook.body).correlationId).toBeTruthy();
+  // only POST is forwarded to the webhook
+  expect((await raw('GET', '/api/v1/integrations/telegram/webhook')).status).toBe(404);
 });
 
 test('unexpected methods are refused', async () => {

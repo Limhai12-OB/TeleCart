@@ -1,7 +1,9 @@
-# TeleCart customer-only Telegram development gateway (TASK-007.1).
+# TeleCart customer-only Telegram development gateway (TASK-007.1, extended in TASK-008 / IM2).
 #
 # The ONLY service a temporary HTTPS tunnel may point at. It serves the built customer Mini App
-# and forwards an explicit allowlist of customer API operations (path + method) to the backend.
+# and forwards an explicit allowlist of customer API operations (path + method) to the backend,
+# plus (IM2) the anonymous public store reads and the Telegram bot webhook, whose own secret
+# header authenticates Telegram's servers.
 # Everything else is refused: seller and administrator APIs and apps, actuator, Mailpit,
 # PostgreSQL, source files and dotfiles are not reachable through it. Treat its public URL as
 # internet-accessible; hidden URLs are not access control.
@@ -21,6 +23,23 @@
 	request_header -Cookie
 	request_header -Origin
 	request_header -Referer
+	request_header -X-Forwarded-Host
+	reverse_proxy {$TELECART_GATEWAY_UPSTREAM} {
+		header_up Host {upstream_hostport}
+		header_up X-Forwarded-For {remote_host}
+		header_down -Server
+		header_down -Set-Cookie
+	}
+}
+
+(webhook_api) {
+	request_body {
+		max_size 64KB
+	}
+	request_header -Cookie
+	request_header -Origin
+	request_header -Referer
+	request_header -Authorization
 	request_header -X-Forwarded-Host
 	reverse_proxy {$TELECART_GATEWAY_UPSTREAM} {
 		header_up Host {upstream_hostport}
@@ -70,6 +89,20 @@
 			method PATCH
 			path /api/v1/customer/me/preferences
 		}
+		# IM2: anonymous storefront reads, validated slug or UUID only (FR-SHOP-001, FR-STORE-020).
+		@publicStore {
+			method GET
+			path_regexp ^/api/v1/public/stores/[a-z0-9-]{3,32}(/policies)?$
+		}
+		@publicMedia {
+			method GET
+			path_regexp ^/api/v1/public/media/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+		}
+		# IM2: Telegram bot webhook (IR-TG-006); the backend checks X-Telegram-Bot-Api-Secret-Token.
+		@telegramWebhook {
+			method POST
+			path /api/v1/integrations/telegram/webhook
+		}
 		handle @telegramSession {
 			rewrite * /api/v1/customer/auth/telegram-sessions
 			import customer_api
@@ -85,6 +118,18 @@
 		handle @preferences {
 			rewrite * /api/v1/customer/me/preferences
 			import customer_api
+		}
+		handle @publicStore {
+			request_header -Authorization
+			import customer_api
+		}
+		handle @publicMedia {
+			request_header -Authorization
+			import customer_api
+		}
+		handle @telegramWebhook {
+			rewrite * /api/v1/integrations/telegram/webhook
+			import webhook_api
 		}
 		handle {
 			header Content-Type application/problem+json

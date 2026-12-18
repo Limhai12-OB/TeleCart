@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router';
 import {
   BadgeCheck,
+  FileCheck2,
   FileSearch,
   LayoutDashboard,
   LockKeyhole,
@@ -10,6 +11,7 @@ import {
   ShieldCheck,
   Store,
   UserCheck,
+  Users,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,11 +37,17 @@ import {
   MfaChallengePage,
   RecoveryCodesNotice,
 } from './auth/pages';
+import { VerificationReviewPage } from './admin/VerificationReviewPage';
+import { SellersAdminPage } from './admin/SellersAdminPage';
+import { StoresAdminPage } from './admin/StoresAdminPage';
+import { PaymentReviewsPage } from './admin/PaymentReviewsPage';
 
 const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon; planned?: boolean }> = [
   { to: '/', key: 'overview', icon: LayoutDashboard },
-  { to: '/verification', key: 'verification', icon: UserCheck, planned: true },
-  { to: '/stores', key: 'stores', icon: Store, planned: true },
+  { to: '/verification', key: 'verification', icon: UserCheck },
+  { to: '/sellers', key: 'sellers', icon: Users },
+  { to: '/stores', key: 'stores', icon: Store },
+  { to: '/payment-reviews', key: 'payments', icon: FileCheck2 },
   { to: '/audit', key: 'audit', icon: FileSearch, planned: true },
   { to: '/security', key: 'security', icon: ShieldCheck },
 ];
@@ -59,7 +67,14 @@ function Overview() {
           <StatusBadge tone="success">{t('page.mfaVerified')}</StatusBadge>
         </Card>
         <Card title={t('page.toolsTitle')} icon={LockKeyhole} subtitle={t('page.toolsText')}>
-          <StatusBadge tone="info">{t('page.comingNext')}</StatusBadge>
+          <div className="tc-stack tc-stack--sm">
+            <Link className="dash-card-link" to="/verification">
+              {t('nav.verification')}
+            </Link>
+            <Link className="dash-card-link" to="/payment-reviews">
+              {t('nav.payments')}
+            </Link>
+          </div>
         </Card>
       </div>
       <section className="dash-system" aria-label={t('page.systemTitle')}>
@@ -234,6 +249,10 @@ function Dashboard() {
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/security" element={<AdminSecurityPage />} />
+          <Route path="/verification" element={<VerificationReviewPage />} />
+          <Route path="/sellers" element={<SellersAdminPage />} />
+          <Route path="/stores" element={<StoresAdminPage />} />
+          <Route path="/payment-reviews" element={<PaymentReviewsPage />} />
           {NAV.filter((item) => item.planned).map((item) => (
             <Route key={item.to} path={item.to} element={<Planned titleKey={`nav.${item.key}`} />} />
           ))}

@@ -201,3 +201,28 @@
     display: none;
   }
 }
+
+/* IM2 — public store page */
+.mini-shop {
+  display: grid;
+  gap: var(--tc-space-3);
+  overflow: hidden;
+}
+.mini-shop__banner {
+  width: 100%;
+  max-height: 10rem;
+  object-fit: cover;
+  border-radius: var(--tc-radius-md);
+}
+.mini-shop__head {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-3);
+}
+.mini-shop__logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--tc-radius-full);
+  object-fit: cover;
+  border: 1px solid var(--tc-color-border);
+}

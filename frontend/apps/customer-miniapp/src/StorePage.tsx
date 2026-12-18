@@ -1,0 +1,167 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { Clock3, MapPin, MessageCircle, RotateCcw, Store, Truck } from 'lucide-react';
+import { ApiError, type PublicStore, type PublicStorePolicies } from '@telecart/api-client';
+import { useTranslation } from '@telecart/i18n';
+import { EmptyState, LoadingIndicator } from '@telecart/ui';
+import { api } from './api';
+import { CustomerStatus } from './customer/CustomerStatus';
+
+function pick(value: { km?: string; en?: string } | undefined, language: string) {
+  if (!value) return '';
+  const first = language === 'en' ? value.en : value.km;
+  return first?.trim() ? first : ((language === 'en' ? value.km : value.en) ?? '');
+}
+
+/** SCR-CUS-001/002/020: public store page opened from a store link (FR-SHOP-001, FR-SHOP-016, FR-STORE-020). */
+export function StorePage() {
+  const { t, i18n } = useTranslation();
+  const { slug = '' } = useParams();
+  const navigate = useNavigate();
+  const [store, setStore] = useState<PublicStore | null>(null);
+  const [policies, setPolicies] = useState<PublicStorePolicies | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+
+  useEffect(() => {
+    let active = true;
+    api.public
+      .store(slug)
+      .then(async (s) => {
+        if (!active) return;
+        if (s.canonicalSlug && s.canonicalSlug !== slug) {
+          void navigate(`/s/${s.canonicalSlug}`, { replace: true });
+          return;
+        }
+        setStore(s);
+        setState('ready');
+        try {
+          const p = await api.public.policies(s.slug);
+          if (active) setPolicies(p);
+        } catch {
+          // A store without a published policy simply shows no policy section.
+        }
+      })
+      .catch((e: unknown) => {
+        if (active) setState(e instanceof ApiError && e.status === 404 ? 'missing' : 'error');
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, navigate, i18n.language]);
+
+  if (state === 'loading') {
+    return (
+      <div className="mini-stack">
+        <CustomerStatus />
+        <LoadingIndicator label={t('shop.loading')} />
+      </div>
+    );
+  }
+  if (state !== 'ready' || !store) {
+    return (
+      <div className="mini-stack">
+        <CustomerStatus />
+        <div className="mini-card">
+          <EmptyState title={state === 'missing' ? t('store.title') : t('shop.error')} icon={Store}>
+            <p>{state === 'missing' ? t('shop.missing') : t('shop.errorText')}</p>
+            <Link to="/">{t('store.home')}</Link>
+          </EmptyState>
+        </div>
+      </div>
+    );
+  }
+
+  const contact = policies?.contact;
+  const money = (amount: string, currency: string) =>
+    currency === 'KHR' ? `៛${Number(amount).toLocaleString(i18n.language)}` : `$${amount}`;
+  return (
+    <div className="mini-stack">
+      <CustomerStatus />
+      <section
+        className="mini-card mini-shop"
+        style={store.themeColor ? { borderTop: `4px solid ${store.themeColor}` } : undefined}
+        aria-labelledby="shop-title"
+      >
+        {store.bannerUrl ? <img className="mini-shop__banner" src={store.bannerUrl} alt="" /> : null}
+        <div className="mini-shop__head">
+          {store.logoUrl ? (
+            <img className="mini-shop__logo" src={store.logoUrl} alt={t('shop.logo', { name: store.name })} />
+          ) : null}
+          <div>
+            <h1 id="shop-title" className="mini-section-title">
+              {store.name}
+            </h1>
+            <p className="mini-muted">{store.attribution}</p>
+          </div>
+        </div>
+        {store.description ? <p>{store.description}</p> : null}
+      </section>
+      <section className="mini-note" aria-live="polite">
+        <Clock3 size={20} aria-hidden="true" />
+        <div>
+          <h2 className="mini-note__title">
+            {store.status === 'PAUSED' ? t('shop.pausedTitle') : t('shop.notOrderingTitle')}
+          </h2>
+          <p>{store.status === 'PAUSED' ? t('shop.pausedText') : t('shop.notOrderingText')}</p>
+        </div>
+      </section>
+      {policies ? (
+        <section className="mini-card" aria-labelledby="policy-title">
+          <h2 id="policy-title" className="mini-section-title">
+            {t('shop.policiesTitle')}
+          </h2>
+          <ul className="mini-steps">
+            {policies.returnWindowDays !== undefined ? (
+              <li>
+                <span className="mini-steps__icon" aria-hidden="true">
+                  <RotateCcw size={20} />
+                </span>
+                <span>
+                  {t('shop.returns', { days: policies.returnWindowDays })}{' '}
+                  {pick(policies.returnConditions, i18n.language)}
+                </span>
+              </li>
+            ) : null}
+            {policies.deliveryZones?.length ? (
+              <li>
+                <span className="mini-steps__icon" aria-hidden="true">
+                  <Truck size={20} />
+                </span>
+                <span>
+                  {policies.deliveryZones
+                    .map((z) => `${pick(z.name, i18n.language)} — ${money(z.fee.amount, z.fee.currency)}`)
+                    .join(' · ')}
+                </span>
+              </li>
+            ) : null}
+            {policies.pickup?.enabled ? (
+              <li>
+                <span className="mini-steps__icon" aria-hidden="true">
+                  <MapPin size={20} />
+                </span>
+                <span>{t('shop.pickup', { location: policies.pickup.location ?? '' })}</span>
+              </li>
+            ) : null}
+            {contact?.telegramUsername ? (
+              <li>
+                <span className="mini-steps__icon" aria-hidden="true">
+                  <MessageCircle size={20} />
+                </span>
+                <a
+                  href={`https://t.me/${contact.telegramUsername}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @{contact.telegramUsername}
+                </a>
+              </li>
+            ) : null}
+          </ul>
+          {policies.disclosures ? (
+            <p className="mini-muted">{pick(policies.disclosures, i18n.language)}</p>
+          ) : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}

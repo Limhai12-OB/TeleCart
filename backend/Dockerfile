@@ -11,7 +11,9 @@ COPY src/ src/
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -DskipTests package
 
 FROM eclipse-temurin:21-jre-noble
-RUN groupadd --system telecart && useradd --system --gid telecart --no-create-home telecart
+RUN groupadd --system telecart && useradd --system --gid telecart --no-create-home telecart \
+    && mkdir -p /var/lib/telecart/storage && chown telecart:telecart /var/lib/telecart/storage \
+    && chmod 700 /var/lib/telecart/storage
 WORKDIR /app
 COPY --from=build /src/target/telecart-backend.jar app.jar
 USER telecart

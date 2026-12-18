@@ -33,7 +33,13 @@ function useReauthentication() {
   return { pending, clear: () => setPending(null), run };
 }
 
-function ReauthenticationPrompt({ onDone, onCancel }: { onDone: () => Promise<void>; onCancel: () => void }) {
+export function ReauthenticationPrompt({
+  onDone,
+  onCancel,
+}: {
+  onDone: () => Promise<void>;
+  onCancel: () => void;
+}) {
   const { t } = useTranslation();
   const { apply } = useAuth();
   const [password, setPassword] = useState('');

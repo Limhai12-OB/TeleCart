@@ -141,7 +141,11 @@ test('administrator enrols TOTP, receives recovery codes once and signs in with 
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
   await toggleNav(page);
-  await expect(page.getByRole('link', { name: 'Seller verification' })).toBeVisible();
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'Seller verification' }),
+  ).toBeVisible();
   await toggleNav(page); // close the narrow-screen menu again
 
   // administrator cookies do not work on seller endpoints
