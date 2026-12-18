@@ -118,10 +118,10 @@ class SellerVerificationIntegrationTest extends Im2TestSupport {
     @Test
     void phoneVerificationLimitsAttemptsAndNeverReturnsTheCode() {
         Seller seller = sellerWithTelegram();
-        assertThat(seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", "12345")).status())
+        assertThat(seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", "12345", "method", "SMS")).status())
                 .isEqualTo(422);
         String phone = uniquePhone();
-        Response started = seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", phone));
+        Response started = seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", phone, "method", "SMS"));
         assertThat(started.status()).isEqualTo(200);
         assertThat(started.body().toString()).doesNotContain(phones.lastCode.get(phone));
         String challenge = started.body().get("challengeId").asString();
@@ -142,9 +142,9 @@ class SellerVerificationIntegrationTest extends Im2TestSupport {
         // Code requests are limited to 3 per 15 minutes (FR-ONB-001).
         jdbc.sql("DELETE FROM auth_throttle").update();
         for (int i = 0; i < 3; i++) {
-            assertThat(seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", phone)).status()).isEqualTo(200);
+            assertThat(seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", phone, "method", "SMS")).status()).isEqualTo(200);
         }
-        assertThat(seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", phone)).status()).isEqualTo(429);
+        assertThat(seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", phone, "method", "SMS")).status()).isEqualTo(429);
     }
 
     @Test

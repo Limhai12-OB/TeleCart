@@ -80,6 +80,14 @@ public class TelegramMessageDispatcher {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("chat_id", chatId);
         body.put("text", text);
+        String keyboard = payload.has("keyboard") ? payload.get("keyboard").asString() : "NONE";
+        if ("REQUEST_CONTACT".equals(keyboard)) {
+            boolean km = "km".equals(payload.get("language").asString());
+            body.put("reply_markup", Map.of("keyboard", List.of(List.of(Map.of("text", km ? "ចែករំលែកលេខទូរស័ព្ទរបស់ខ្ញុំ" : "Share my phone number",
+                    "request_contact", true))), "one_time_keyboard", true, "resize_keyboard", true));
+        } else if ("REMOVE".equals(keyboard)) {
+            body.put("reply_markup", Map.of("remove_keyboard", true));
+        }
         HttpRequest request = HttpRequest.newBuilder(URI.create(properties.apiBaseUrl() + "/bot" + properties.botToken() + "/sendMessage"))
                 .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build();

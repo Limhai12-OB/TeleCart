@@ -169,8 +169,12 @@ class PaymentReviewAndAdminIntegrationTest extends Im2TestSupport {
         Response suspended = admin.client().send(HttpMethod.POST, base, Map.of("action", "SUSPEND", "reason", "Counterfeit goods report"),
                 Map.of("Idempotency-Key", UUID.randomUUID().toString()));
         assertThat(suspended.body().get("status").asString()).isEqualTo("SUSPENDED");
-        assertThat(admin.client().get("/api/v1/admin/stores/" + store).body().get("suspensionReason").asString())
-                .isEqualTo("Counterfeit goods report");
+        Response detail = admin.client().get("/api/v1/admin/stores/" + store);
+        assertThat(detail.body().get("suspensionReason").asString()).isEqualTo("Counterfeit goods report");
+        assertThat(detail.body().get("ownerUsername").asString()).isEqualTo(seller.username());
+        assertThat(detail.body().get("ownerVerification").asString()).isEqualTo("NOT_SUBMITTED");
+        assertThat(detail.body().get("ownerRestriction").asString()).isEqualTo("ACTIVE");
+        assertThat(detail.body().toString()).doesNotContain("phone").doesNotContain("@example.test");
         Response reinstate = admin.client().send(HttpMethod.POST, base, Map.of("action", "REINSTATE", "reason", "Cleared"),
                 Map.of("Idempotency-Key", UUID.randomUUID().toString()));
         assertThat(reinstate.code()).isIn("SELLER_RESTRICTED", "PUBLICATION_REQUIREMENTS_UNMET");

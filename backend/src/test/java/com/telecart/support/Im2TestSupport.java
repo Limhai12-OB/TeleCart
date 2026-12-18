@@ -130,17 +130,34 @@ public abstract class Im2TestSupport extends IdentityIntegrationTestSupport {
         return new Seller(username, id, client, tg);
     }
 
+    /** Phone verification through the approved Telegram contact flow (RD-K01), as a real seller would do it. */
     protected void verifyPhone(Seller seller, String phone) {
         HttpClientSession.Response started = seller.client().post("/api/v1/seller/verification/phone-challenges", Map.of("phoneE164", phone));
         if (started.status() != 200) {
             throw new IllegalStateException("phone start: " + started.status() + " " + started.body());
         }
-        String normalized = com.telecart.seller.PhoneNumbers.normalize(phone);
-        HttpClientSession.Response confirmed = seller.client().post("/api/v1/seller/verification/phone-challenges/"
-                + started.body().get("challengeId").asString() + "/confirmation", Map.of("code", phones.lastCode.get(normalized)));
-        if (confirmed.status() != 200) {
-            throw new IllegalStateException("phone confirm: " + confirmed.status() + " " + confirmed.body());
+        String link = started.body().get("telegramLink").asString();
+        telegramUpdate(startMessage(nextUpdateId(), seller.telegramUserId(), seller.telegramUserId(), "private",
+                "/start " + link.substring(link.indexOf("start=") + 6)), TEST_WEBHOOK_SECRET);
+        HttpClientSession.Response shared = shareContact(seller.telegramUserId(), seller.telegramUserId(), phone.replace("+", ""), false);
+        if (shared.status() != 204) {
+            throw new IllegalStateException("contact: " + shared.status());
         }
+    }
+
+    /** A contact message sent to the bot by {@code fromUser}. */
+    protected HttpClientSession.Response shareContact(long fromUser, Long contactUser, String phone, boolean forwarded) {
+        java.util.Map<String, Object> contact = new java.util.HashMap<>(Map.of("phone_number", phone, "first_name", "Test"));
+        if (contactUser != null) {
+            contact.put("user_id", contactUser);
+        }
+        java.util.Map<String, Object> message = new java.util.HashMap<>(Map.of("message_id", 2, "date", 1,
+                "from", Map.of("id", fromUser, "is_bot", false, "first_name", "Test", "language_code", "en"),
+                "chat", Map.of("id", fromUser, "type", "private"), "contact", contact));
+        if (forwarded) {
+            message.put("forward_origin", Map.of("type", "hidden_user", "date", 1, "sender_user_name", "Someone"));
+        }
+        return telegramUpdate(Map.of("update_id", nextUpdateId(), "message", message), TEST_WEBHOOK_SECRET);
     }
 
     protected static String uniquePhone() {

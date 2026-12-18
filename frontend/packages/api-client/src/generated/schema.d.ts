@@ -3745,7 +3745,13 @@ export interface components {
             challengeId: string;
             /** Format: date-time */
             expiresAt: string;
+            /** @description TELEGRAM_CONTACT (approved, RD-K01) or a code-delivery method such as SMS when a provider exists */
             method: string;
+            /**
+             * Format: uri
+             * @description TELEGRAM_CONTACT method (RD-K01): one-time bot deep link where the seller shares the number of the verified Telegram account
+             */
+            telegramLink?: string;
         };
         PhoneChallengeConfirm: {
             /** Format: password */
@@ -4604,6 +4610,9 @@ export interface components {
             slug: string;
             status: components["schemas"]["StoreStatus"];
             suspensionReason?: string;
+            ownerUsername?: string;
+            ownerVerification?: components["schemas"]["VerificationStatus"];
+            ownerRestriction?: components["schemas"]["RestrictionStatus"];
         };
         AdminStorePage: {
             items: components["schemas"]["AdminStore"][];
@@ -11534,6 +11543,7 @@ export interface operations {
             401: components["responses"]["Problem401"];
             403: components["responses"]["Problem403"];
             404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
             429: components["responses"]["Problem429"];
         };
     };

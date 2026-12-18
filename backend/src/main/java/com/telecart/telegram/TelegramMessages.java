@@ -22,8 +22,12 @@ public class TelegramMessages {
 
     public enum Key {
         VERIFICATION_DONE, VERIFICATION_IN_USE, VERIFICATION_LOCKED, LINK_DONE, LINK_IDENTITY_MISMATCH, LINK_CHAT_IN_USE,
-        LINK_INVALID, PRIVATE_CHAT_ONLY, HELP
+        LINK_INVALID, PRIVATE_CHAT_ONLY, HELP,
+        PHONE_SHARE_PROMPT, PHONE_VERIFIED, PHONE_NOT_OWN, PHONE_FORWARDED, PHONE_MISMATCH, PHONE_NO_CHALLENGE, PHONE_LOCKED
     }
+
+    /** Reply keyboard attached to a message. */
+    public enum Keyboard { NONE, REQUEST_CONTACT, REMOVE }
 
     private final OutboxWriter outbox;
     private final JsonMapper json;
@@ -35,7 +39,13 @@ public class TelegramMessages {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void queue(long chatId, Key key, String language, UUID aggregateId) {
+        queue(chatId, key, language, aggregateId, Keyboard.NONE);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void queue(long chatId, Key key, String language, UUID aggregateId, Keyboard keyboard) {
         Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("keyboard", keyboard.name());
         payload.put("chatId", chatId);
         payload.put("key", key.name());
         payload.put("language", "km".equals(language) ? "km" : "en");
@@ -62,6 +72,20 @@ public class TelegramMessages {
                     : "This link has expired or was already used. Create a new one from your TeleCart dashboard.";
             case PRIVATE_CHAT_ONLY -> km ? "សូមបើកតំណនេះក្នុង chat ផ្ទាល់ខ្លួនជាមួយ bot។"
                     : "Open this link in a private chat with the bot.";
+            case PHONE_SHARE_PROMPT -> km ? "ចុចប៊ូតុងខាងក្រោម ដើម្បីចែករំលែកលេខទូរស័ព្ទរបស់អ្នកជាមួយ TeleCart។"
+                    : "Tap the button below to share your phone number with TeleCart.";
+            case PHONE_VERIFIED -> km ? "លេខទូរស័ព្ទរបស់អ្នកត្រូវបានផ្ទៀងផ្ទាត់។ សូមត្រឡប់ទៅផ្ទាំងគ្រប់គ្រងវិញ។"
+                    : "Your phone number is verified. Return to your dashboard to continue.";
+            case PHONE_NOT_OWN -> km ? "សូមចែករំលែកលេខទូរស័ព្ទរបស់អ្នកផ្ទាល់ ដោយប្រើប៊ូតុងខាងក្រោម។"
+                    : "Share your own number with the button below, not another contact.";
+            case PHONE_FORWARDED -> km ? "មិនទទួលយកទំនាក់ទំនងដែលបានបញ្ជូនបន្តទេ។ សូមប្រើប៊ូតុងខាងក្រោម។"
+                    : "Forwarded contacts are not accepted. Use the button below.";
+            case PHONE_MISMATCH -> km ? "លេខនេះមិនត្រូវនឹងលេខដែលអ្នកបានបញ្ចូលក្នុងផ្ទាំងគ្រប់គ្រងទេ។"
+                    : "This number does not match the number you entered in your dashboard.";
+            case PHONE_NO_CHALLENGE -> km ? "មិនមានការផ្ទៀងផ្ទាត់លេខទូរស័ព្ទកំពុងរង់ចាំទេ។ សូមចាប់ផ្តើមពីផ្ទាំងគ្រប់គ្រង TeleCart។"
+                    : "No phone verification is waiting. Start it again from your TeleCart dashboard.";
+            case PHONE_LOCKED -> km ? "ការផ្ទៀងផ្ទាត់របស់អ្នកកំពុងពិនិត្យ ឬបានអនុម័តរួច។ មិនអាចប្តូរលេខទូរស័ព្ទបានទេ។"
+                    : "Your verification is under review or approved, so the phone number cannot be changed now.";
             case HELP -> km ? "សូមប្រើតំណពីផ្ទាំងគ្រប់គ្រង TeleCart ដើម្បីផ្ទៀងផ្ទាត់ ឬភ្ជាប់ការជូនដំណឹង។"
                     : "Use a link from your TeleCart dashboard to verify your account or link notifications.";
         };

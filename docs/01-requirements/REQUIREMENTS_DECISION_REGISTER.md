@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
@@ -1776,6 +1776,13 @@ These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-
 
 **Approved wording.** Seller onboarding, store management, Telegram linking, tenant isolation and associated testing are combined in IM2. The current UX/UI design and local infrastructure are retained.
 
+### Checkpoint K — IM2 remediation decisions (PROMPT-008.1, 2026-12-18)
+
+| ID | Decision | Approval source | Affected requirements | Notes |
+|---|---|---|---|---|
+| RD-K01 | Seller phone verification uses **Telegram contact sharing** for the pilot: the seller enters a number in the dashboard, opens a one-time bot link (10 minutes) and shares the contact with the bot's request-contact button. The server accepts it only from the seller's verified Telegram account in a private chat, when the contact's `user_id` equals the sender, the message is not forwarded, the number equals the entered number and the challenge is open (five attempts). Recorded limitation: Telegram does not formally guarantee that the shared number is the user's own current number; it is the number registered to the Telegram account. SMS OTP may be added later. Not proof of legal identity (B3). | Product owner answer in the PROMPT-008.1 session, 2026-12-18 | FR-ONB-001, IR-VER-001, OI-004, OI-061, TOD-09 | Resolves the method part of OI-004/OI-061; no SMS provider selected |
+| RD-K02 | Seller business profile: **proposal only** for owner review (no new personal or business data collected in IM2). | Product owner answer in the PROMPT-008.1 session, 2026-12-18 | AC-T008-025 to AC-T008-028 | See IMP-008 §5 |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -1784,3 +1791,4 @@ These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions RD-G01 to RD-G10 (78 review decisions). |
 | 1.3.0 | 2026-12-18 | TASK-008 | Checkpoint J decisions RD-J01 to RD-J10 (88 review decisions). |
+| 1.4.0 | 2026-12-18 | TASK-008.1 | Checkpoint K: RD-K01 (Telegram contact phone verification) and RD-K02 (business profile proposal only). |

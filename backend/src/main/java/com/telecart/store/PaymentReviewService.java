@@ -48,9 +48,14 @@ public class PaymentReviewService {
     private final AccessLinks links;
     private final AuditRecorder audit;
     private final Clock clock;
+    private final boolean unscannedEvidenceAllowed;
 
-    public PaymentReviewService(JdbcClient jdbc, PaymentSettingsService payments, StoreRepository stores, StoredObjects objects,
+    public PaymentReviewService(@org.springframework.beans.factory.annotation.Value("${telecart.environment}") String environment,
+                                JdbcClient jdbc, PaymentSettingsService payments, StoreRepository stores, StoredObjects objects,
                                 AccessLinks links, AuditRecorder audit, Clock clock) {
+        // Fail closed (C5): without a malware scanner, unscanned evidence is served only in local, test and CI
+        // environments, which hold synthetic data. Real environments need scan_status CLEAN.
+        this.unscannedEvidenceAllowed = unscannedEvidenceAllowed(environment);
         this.jdbc = jdbc;
         this.payments = payments;
         this.stores = stores;
@@ -98,6 +103,12 @@ public class PaymentReviewService {
         AccessLinks.Grant grant = links.verify(token, adminId).orElseThrow(StoreService::notFound);
         StoredObjects.StoredObject object = objects.find(grant.objectId())
                 .filter(o -> o.bucket() == com.telecart.platform.storage.BucketClass.EVIDENCE).orElseThrow(StoreService::notFound);
+        if (!"CLEAN".equals(object.scanStatus()) && !unscannedEvidenceAllowed) {
+            audit.record(new AuditEntry(AuditEntry.ActorType.ADMIN, adminId, object.storeId(), "payment.evidence_downloaded", "stored_object",
+                    object.id().toString(), AuditEntry.Outcome.REFUSED, "EVIDENCE_NOT_SCANNED", Map.of()));
+            throw new BusinessRuleViolation(HttpStatus.CONFLICT, "EVIDENCE_QUARANTINED",
+                    "This file has not been checked for malware and cannot be opened in this environment.");
+        }
         audit.record(new AuditEntry(AuditEntry.ActorType.ADMIN, adminId, object.storeId(), "payment.evidence_downloaded", "stored_object",
                 object.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("contentType", object.contentType())));
         return object;
@@ -190,5 +201,10 @@ public class PaymentReviewService {
                 rs.getString(5), rs.getString(6), Arrays.asList((String[]) reasons.getArray()),
                 Arrays.asList((UUID[]) evidence.getArray()), rs.getString(9), decided == null ? null : decided.toInstant(),
                 rs.getObject(11, OffsetDateTime.class).toInstant());
+    }
+
+    /** Only environments that hold synthetic data may serve unscanned evidence. */
+    static boolean unscannedEvidenceAllowed(String environment) {
+        return java.util.Set.of("local", "test", "ci").contains(environment);
     }
 }

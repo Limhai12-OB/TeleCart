@@ -53,10 +53,15 @@ public class AdminStoreController {
     private final PaymentReviewService reviews;
     private final StoredObjects objects;
     private final AuditRecorder audit;
+    private final com.telecart.seller.SellerStanding standing;
+    private final com.telecart.identity.SellerAccountOperations accounts;
 
-    public AdminStoreController(TenantTransactions tenants, RecentAuthentication principals, IdempotentCommands idempotent,
+    public AdminStoreController(com.telecart.seller.SellerStanding standing, com.telecart.identity.SellerAccountOperations accounts,
+                                TenantTransactions tenants, RecentAuthentication principals, IdempotentCommands idempotent,
                                 StoreRepository stores, StoreLifecycleService lifecycle, AdminSellerService sellers,
                                 PaymentReviewService reviews, StoredObjects objects, AuditRecorder audit) {
+        this.standing = standing;
+        this.accounts = accounts;
         this.tenants = tenants;
         this.principals = principals;
         this.idempotent = idempotent;
@@ -87,8 +92,17 @@ public class AdminStoreController {
             StoreRecord s = stores.find(storeId).orElseThrow(StoreService::notFound);
             audit.record(new AuditEntry(AuditEntry.ActorType.ADMIN, admin, storeId, "admin.store_viewed", "store", storeId.toString(),
                     AuditEntry.Outcome.SUCCESS, null, Map.of()));
-            return admin(s, lifecycle.suspensionReason(storeId).orElse(null));
+            return detailed(s, lifecycle.suspensionReason(storeId).orElse(null));
         });
+    }
+
+    /** Store detail with the owner's username and standing (no contact or verification evidence). */
+    private StoreViews.AdminStore detailed(StoreRecord s, String suspensionReason) {
+        String username = accounts.find(s.ownerSellerId()).map(com.telecart.identity.SellerAccountOperations.SellerSummary::username)
+                .orElse(null);
+        return new StoreViews.AdminStore(s.id(), s.ownerSellerId(), s.name(), s.slug(), s.status(),
+                "SUSPENDED".equals(s.status()) ? suspensionReason : null, username, standing.verificationStatus(s.ownerSellerId()),
+                standing.restriction(s.ownerSellerId()));
     }
 
     @PostMapping("/stores/{storeId}/lifecycle-transitions")
@@ -99,7 +113,7 @@ public class AdminStoreController {
         return idempotent.execute(IdempotencyScope.ADMIN, admin.accountId(), key, "changeStoreLifecycleAdmin:" + storeId, body,
                 StoreViews.AdminStore.class, () -> ResponseEntity.ok(tenants.inPlatformScope(() -> {
                     StoreRecord s = lifecycle.adminTransition(admin.accountId(), storeId, body.action(), body.reason());
-                    return admin(s, lifecycle.suspensionReason(storeId).orElse(null));
+                    return detailed(s, lifecycle.suspensionReason(storeId).orElse(null));
                 })));
     }
 
@@ -202,7 +216,7 @@ public class AdminStoreController {
 
     private static StoreViews.AdminStore admin(StoreRecord s, String suspensionReason) {
         return new StoreViews.AdminStore(s.id(), s.ownerSellerId(), s.name(), s.slug(), s.status(),
-                "SUSPENDED".equals(s.status()) ? suspensionReason : null);
+                "SUSPENDED".equals(s.status()) ? suspensionReason : null, null, null, null);
     }
 
     private static Instant decodeInstant(String cursor) {

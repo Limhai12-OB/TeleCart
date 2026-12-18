@@ -29,7 +29,8 @@ public class SellerVerificationController {
     public record PhoneChallengeCreate(@NotBlank @Size(max = 32) String phoneE164, @Size(max = 24) String method) {
     }
 
-    public record PhoneChallengeView(UUID challengeId, Instant expiresAt, String method) {
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    public record PhoneChallengeView(UUID challengeId, Instant expiresAt, String method, String telegramLink) {
     }
 
     public record PhoneChallengeConfirm(@NotNull @Size(min = 1, max = 16) String code) {
@@ -72,7 +73,7 @@ public class SellerVerificationController {
     PhoneChallengeView start(@Valid @RequestBody PhoneChallengeCreate body) {
         SellerVerificationService.PhoneChallenge c = service.startPhoneVerification(principals.current().accountId(),
                 body.phoneE164(), body.method());
-        return new PhoneChallengeView(c.challengeId(), c.expiresAt(), c.method());
+        return new PhoneChallengeView(c.challengeId(), c.expiresAt(), c.method(), c.telegramLink());
     }
 
     @PostMapping("/phone-challenges/{challengeId}/confirmation")

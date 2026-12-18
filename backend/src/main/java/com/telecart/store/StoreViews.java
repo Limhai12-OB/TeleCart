@@ -132,8 +132,10 @@ public final class StoreViews {
     public record ClosureConfirmation(String confirmStoreSlug, Boolean acknowledged) {
     }
 
+    /** ownerUsername, ownerVerification and ownerRestriction are PROMPT-008.1 optional additions (C3). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record AdminStore(UUID storeId, UUID ownerSellerId, String name, String slug, String status, String suspensionReason) {
+    public record AdminStore(UUID storeId, UUID ownerSellerId, String name, String slug, String status, String suspensionReason,
+                             String ownerUsername, String ownerVerification, String ownerRestriction) {
     }
 
     public record AdminStorePage(List<AdminStore> items, String nextCursor) {

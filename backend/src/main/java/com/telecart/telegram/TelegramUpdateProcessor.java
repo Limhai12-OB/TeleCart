@@ -71,10 +71,13 @@ public class TelegramUpdateProcessor {
         String text = message.path("text").asString("");
         long userId = from.path("id").asLong(0);
         long chatId = chat.path("id").asLong(0);
+        String language = from.path("language_code").asString("en").startsWith("km") ? "km" : "en";
+        if (userId > 0 && chatId != 0 && !from.path("is_bot").asBoolean(false) && message.has("contact")) {
+            return contact(message, userId, chatId, language);
+        }
         if (userId <= 0 || chatId == 0 || from.path("is_bot").asBoolean(false) || !text.startsWith("/start")) {
             return Outcome.IGNORED;
         }
-        String language = from.path("language_code").asString("en").startsWith("km") ? "km" : "en";
         String[] parts = text.trim().split("\\s+", 2);
         if (parts.length < 2 || !parts[0].equals("/start") && !parts[0].startsWith("/start@")) {
             messages.queue(chatId, TelegramMessages.Key.HELP, language, uuidOf(chatId));
@@ -91,7 +94,44 @@ public class TelegramUpdateProcessor {
         if (payload.startsWith(TelegramLinkService.BOT_LINK_PREFIX)) {
             return link(payload.substring(2), userId, chatId, language);
         }
+        if (payload.startsWith(PHONE_PREFIX)) {
+            TelegramMessages.Key reply = switch (verification.telegramContactPrompt(payload.substring(2), userId)) {
+                case PROMPT -> TelegramMessages.Key.PHONE_SHARE_PROMPT;
+                case IDENTITY_MISMATCH -> TelegramMessages.Key.LINK_IDENTITY_MISMATCH;
+                case INVALID -> TelegramMessages.Key.LINK_INVALID;
+            };
+            messages.queue(chatId, reply, language, uuidOf(chatId),
+                    reply == TelegramMessages.Key.PHONE_SHARE_PROMPT ? TelegramMessages.Keyboard.REQUEST_CONTACT : TelegramMessages.Keyboard.NONE);
+            return Outcome.PROCESSED;
+        }
         messages.queue(chatId, TelegramMessages.Key.LINK_INVALID, language, uuidOf(chatId));
+        return Outcome.PROCESSED;
+    }
+
+    static final String PHONE_PREFIX = "p_";
+
+    /** A shared contact (RD-K01): only from a private chat; checks are made by the seller module. */
+    private Outcome contact(JsonNode message, long userId, long chatId, String language) {
+        if (!"private".equals(message.path("chat").path("type").asString("")) || chatId != userId) {
+            return Outcome.IGNORED;
+        }
+        JsonNode contact = message.path("contact");
+        Long contactUserId = contact.has("user_id") ? contact.path("user_id").asLong() : null;
+        boolean forwarded = message.has("forward_origin") || message.has("forward_from") || message.has("forward_date")
+                || message.has("via_bot");
+        SellerVerificationService.ContactResult result = verification.acceptTelegramContact(userId, contactUserId,
+                contact.path("phone_number").asString(""), forwarded);
+        TelegramMessages.Key reply = switch (result.outcome()) {
+            case VERIFIED -> TelegramMessages.Key.PHONE_VERIFIED;
+            case NOT_OWN_CONTACT -> TelegramMessages.Key.PHONE_NOT_OWN;
+            case FORWARDED -> TelegramMessages.Key.PHONE_FORWARDED;
+            case NUMBER_MISMATCH -> TelegramMessages.Key.PHONE_MISMATCH;
+            case LOCKED -> TelegramMessages.Key.PHONE_LOCKED;
+            case NO_CHALLENGE -> TelegramMessages.Key.PHONE_NO_CHALLENGE;
+        };
+        messages.queue(chatId, reply, language, result.sellerId() == null ? uuidOf(chatId) : result.sellerId(),
+                result.outcome() == SellerVerificationService.ContactOutcome.VERIFIED ? TelegramMessages.Keyboard.REMOVE
+                        : TelegramMessages.Keyboard.NONE);
         return Outcome.PROCESSED;
     }
 

@@ -184,6 +184,10 @@ class StoreManagementIntegrationTest extends Im2TestSupport {
         ownerExecute("UPDATE store_slug_history SET redirect_until = now() - interval '1 second' WHERE slug = '" + oldSlug + "'");
         assertThat(anonymous.get("/api/v1/public/stores/" + oldSlug).status()).isEqualTo(404);
         assertThat(createStore(sellerWithTelegram().client(), "Copy", oldSlug, "USD").code()).isEqualTo("SLUG_UNAVAILABLE");
+        // Malformed or unknown links reveal nothing (C7).
+        for (String bad : new String[] {"UPPER", "ab", "no-such-store-123", "x".repeat(40), "shop%2F..", "shop..x"}) {
+            assertThat(anonymous.get("/api/v1/public/stores/" + bad).status()).as(bad).isIn(400, 404);
+        }
         // Suspended stores are not public.
         ownerExecute("UPDATE store SET status = 'SUSPENDED' WHERE id = '" + store + "'");
         assertThat(anonymous.get("/api/v1/public/stores/" + newSlug).status()).isEqualTo(404);
