@@ -41,13 +41,14 @@ import { VerificationPage } from './stores/VerificationPage';
 import { StoresPage } from './stores/StoresPage';
 import { StorePage } from './stores/StorePage';
 import { StoreSwitcher } from './stores/StoreSwitcher';
+import { ProductsEntry } from './stores/ProductsEntry';
 
 const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon; planned?: boolean }> = [
   { to: '/', key: 'overview', icon: LayoutDashboard },
   { to: '/stores', key: 'stores', icon: Store },
   { to: '/verification', key: 'verification', icon: BadgeCheck },
   { to: '/orders', key: 'orders', icon: ClipboardList, planned: true },
-  { to: '/products', key: 'products', icon: Package, planned: true },
+  { to: '/products', key: 'products', icon: Package },
   { to: '/settings', key: 'settings', icon: Settings, planned: true },
   { to: '/settings/security', key: 'security', icon: ShieldCheck },
 ];
@@ -271,6 +272,7 @@ function Dashboard() {
           <Route path="/verification" element={<VerificationPage />} />
           <Route path="/stores" element={<StoresPage />} />
           <Route path="/stores/:storeId/*" element={<StorePage />} />
+          <Route path="/products" element={<ProductsEntry />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
           {NAV.filter((item) => item.planned).map((item) => (
             <Route key={item.to} path={item.to} element={<Planned titleKey={`nav.${item.key}`} />} />

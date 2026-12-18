@@ -1,5 +1,6 @@
 // App strings. Khmer is PROVISIONAL and not linguistically reviewed (TOD-16).
 import { im2En, im2ErrorsEn, im2ErrorsKm, im2Km } from './locales-im2';
+import { im3En, im3ErrorsEn, im3ErrorsKm, im3Km } from './locales-im3';
 const errorsEn = {
   AUTHENTICATION_FAILED: 'The username or password is incorrect.',
   ACCOUNT_LOCKED_DOWN: 'This account is locked for a security review. Contact TeleCart support.',
@@ -44,6 +45,7 @@ export const resources = {
       note: 'Early version. Store setup becomes available after seller onboarding.',
     },
     ...im2En,
+    ...im3En,
     nav: {
       overview: 'Overview',
       stores: 'Stores',
@@ -105,7 +107,7 @@ export const resources = {
         PASSWORD_REPETITIVE: 'Avoid repeating the same characters.',
         PASSWORD_REUSED: 'Choose a password different from the current one.',
       },
-      errors: { ...errorsEn, ...im2ErrorsEn },
+      errors: { ...errorsEn, ...im2ErrorsEn, ...im3ErrorsEn },
       login: {
         title: 'Sign in to your seller account',
         subtitle: 'Welcome back. Enter your username and password.',
@@ -195,6 +197,7 @@ export const resources = {
       note: 'កំណែដំបូង។ ការរៀបចំហាងនឹងមាន បន្ទាប់ពីការចុះឈ្មោះអ្នកលក់។',
     },
     ...im2Km,
+    ...im3Km,
     nav: {
       overview: 'ទិដ្ឋភាពទូទៅ',
       stores: 'ហាង',
@@ -255,7 +258,7 @@ export const resources = {
         PASSWORD_REPETITIVE: 'ជៀសវាងការប្រើតួអក្សរដដែលៗ។',
         PASSWORD_REUSED: 'សូមជ្រើសរើសពាក្យសម្ងាត់ខុសពីពាក្យបច្ចុប្បន្ន។',
       },
-      errors: { ...errorsKm, ...im2ErrorsKm },
+      errors: { ...errorsKm, ...im2ErrorsKm, ...im3ErrorsKm },
       login: {
         title: 'ចូលគណនីអ្នកលក់',
         subtitle: 'សូមស្វាគមន៍ការត្រឡប់មកវិញ។ សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់។',

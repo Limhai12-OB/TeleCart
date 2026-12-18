@@ -18,6 +18,7 @@ import { api } from '../api';
 import { useAuth } from '../auth/useAuth';
 import { errorText, fieldError } from '../auth/errors';
 import { ActionFeedback } from './hooks';
+import { BusinessProfileCard } from './BusinessProfileCard';
 import { useAction } from './actions';
 
 const STATUS_TONE: Record<string, StatusTone> = {
@@ -308,6 +309,7 @@ export function VerificationPage() {
           )}
         </Card>
       </div>
+      <BusinessProfileCard />
     </div>
   );
 }

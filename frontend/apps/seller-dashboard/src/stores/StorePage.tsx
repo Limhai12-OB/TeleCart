@@ -35,6 +35,11 @@ import { errorText, fieldError } from '../auth/errors';
 import { ActionFeedback } from './hooks';
 import { localized, useAction } from './actions';
 import { rememberActiveStore } from './activeStore';
+import { ProductsTab } from './catalog/ProductsTab';
+import { ProductEditor } from './catalog/ProductEditor';
+import { CategoriesTab } from './catalog/CategoriesTab';
+import { HistoryTab, InventoryTab } from './inventory/InventoryTab';
+import { DisclosuresTab } from './DisclosuresTab';
 
 type Text = { km?: string; en?: string };
 
@@ -110,11 +115,15 @@ export function StorePage() {
   if (!store) return <LoadingIndicator label={t('auth.common.loading')} />;
   const base = `/stores/${store.storeId}`;
   const tabs = [
-    ['', 'profile'],
-    ['/payments', 'payments'],
-    ['/delivery', 'delivery'],
-    ['/policies', 'policies'],
-    ['/publication', 'publication'],
+    ['', 'profile', true],
+    ['/products', 'products', false],
+    ['/categories', 'categories', true],
+    ['/inventory', 'inventory', false],
+    ['/payments', 'payments', true],
+    ['/delivery', 'delivery', true],
+    ['/policies', 'policies', true],
+    ['/disclosures', 'disclosures', true],
+    ['/publication', 'publication', true],
   ] as const;
 
   return (
@@ -132,8 +141,8 @@ export function StorePage() {
         }
       />
       <nav className="dash-tabs" aria-label={t('store.tabs')}>
-        {tabs.map(([path, key]) => (
-          <NavLink key={key} to={`${base}${path}`} end>
+        {tabs.map(([path, key, end]) => (
+          <NavLink key={key} to={`${base}${path}`} end={end}>
             {t(`store.tab.${key}`)}
           </NavLink>
         ))}
@@ -143,6 +152,12 @@ export function StorePage() {
         <Route path="payments" element={<PaymentsTab store={store} />} />
         <Route path="delivery" element={<DeliveryTab store={store} />} />
         <Route path="policies" element={<PoliciesTab store={store} />} />
+        <Route path="products" element={<ProductsTab store={store} />} />
+        <Route path="products/:productId" element={<ProductEditor store={store} />} />
+        <Route path="categories" element={<CategoriesTab store={store} />} />
+        <Route path="inventory" element={<InventoryTab store={store} />} />
+        <Route path="inventory/history" element={<HistoryTab store={store} />} />
+        <Route path="disclosures" element={<DisclosuresTab store={store} />} />
         <Route path="publication" element={<PublicationTab store={store} onChange={setStore} />} />
       </Routes>
     </div>
