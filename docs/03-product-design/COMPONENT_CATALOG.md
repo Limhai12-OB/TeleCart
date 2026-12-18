@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-017 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define reusable components. |
@@ -1058,9 +1058,20 @@
 
 Usage guidelines: use these components instead of raw elements; put related fields in `FormGrid`; end forms with `FormActions`; place search fields with their button in a `Toolbar`; never hide required information in placeholders; radios and switches are not used yet — add them to this package before first use.
 
+## IM3 shared components (TASK-009)
+
+| Component | Implementation | Notes |
+|---|---|---|
+| CMP-TABLE | `DataTable` (`@telecart/ui`) | Caption and column headers; on screens up to 720 px each row becomes a card with labelled cells; numbers align to the end and do not wrap |
+| CMP-DIALOG | `Dialog` | Modal, labelled; focus moves inside, Tab is trapped, Escape closes, background does not scroll, focus returns to the opener |
+| CMP-PAGE | `Pagination` | Previous/next over server cursors with a page label |
+| CMP-GALLERY | `.tc-gallery` | Thumbnails with primary badge and actions that wrap on narrow screens |
+| CMP-STOCK | `StatusBadge` + tones | IN_STOCK success, LOW_STOCK warning, OUT_OF_STOCK danger |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-008.1 | Implemented shared components and usage guidelines. |
+| 1.2.0 | 2026-12-18 | TASK-009 | DataTable, Dialog, Pagination, gallery and stock tones. |

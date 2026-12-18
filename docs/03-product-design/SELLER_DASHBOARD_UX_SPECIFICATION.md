@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-009 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Specify the screens of the Seller dashboard using the PROMPT-004 §20 screen standard. |
@@ -1534,9 +1534,14 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 24 | Acceptance criteria | PAC-OPS-001 |
 | 25 | Unresolved dependencies | — |
 
+## IM3 implementation notes (TASK-009)
+
+Implemented as store tabs: Products (SCR-SEL-018), product editor and media (SCR-SEL-019/020), Categories (SCR-SEL-021), Inventory with the adjustment dialog and low-stock settings (SCR-SEL-022/023/025), Stock history (SCR-SEL-024), Disclosures; the business profile is a card on the Verification page (SCR-SEL-006). "Products" in the main navigation opens the active store's products. Not yet implemented: catalog import (SCR-SEL-026), bulk adjustment, per-SKU thresholds and image-to-variant linking screens (OI-074). Archived products cannot be restored (SM-03, OI-069).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-SEL-010, 011, 014, 016, 017, 028 to 036, 042, 047. |
+| 1.2.0 | 2026-12-18 | TASK-009 | IM3 screens implemented (notes). |

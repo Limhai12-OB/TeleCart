@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-002 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Coding, testing, Git and documentation standards for implementation tasks. |
@@ -72,9 +72,17 @@ Behavior, scope, API, schema or status changes update the affected documents in 
 
 A screen is complete only when it: reuses `@telecart/ui` components and tokens; follows the form structure (label, control, hint, error; `FormGrid`; `FormActions`); reserves space for icons; supports light and dark themes and English and Khmer; handles loading, empty and error states; works at the nine reference viewports; has accessible labels, keyboard access and visible focus; has functional tests; is added to `e2e/visual/screens.ts` so layout checks cover it; and, when it is high-risk, has a screenshot baseline. Backend tests passing is not enough.
 
+## IM3 conventions (TASK-009)
+
+- Money: exact decimal strings in the API; USD up to 2 decimals, KHR whole riel; refuse, never round. The client applies the same rule before sending.
+- Stock: change balances only together with an insert into `inventory_movement`, in one transaction; lock balance rows in ascending variant id order.
+- Lists: server-side filters and cursor pages; results in the UI are keyed by their request so stale data is never shown as current.
+- Accessible names: when a visually hidden suffix completes a button name, tests match with a pattern (name computation may drop the separating space).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-008.1 | UI definition of done from IM3. |
+| 1.2.0 | 2026-12-18 | TASK-009 | IM3 conventions. |

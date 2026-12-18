@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
@@ -2416,9 +2416,23 @@ Reporting code is denied direct SELECT on `customer_order` by an ArchUnit rule; 
 | `locked_by` | varchar(255) | NOT NULL | — | — |
 
 
+## IM3 implementation notes (TASK-009)
+
+Migration `V202612200001` implements the catalog and inventory tables of this specification with these differences, recorded in [IMP-009](../05-implementation-planning/IM3_IMPLEMENTATION_RECORD.md) §4–5:
+
+- Added: `seller_business_profile` (+ `_history`), `store_disclosure` (+ `_version`), `inventory_settings` (default threshold, `quantity_display`, `sold_out_display`).
+- `product`: `product_type` (SIMPLE/VARIABLE), `search_text`, `moderation_reason`; KHR whole-riel check.
+- `product_variant`: `combination_key` unique per product; SKU code check `^[A-Z0-9][A-Z0-9._-]{0,63}$`.
+- `inventory_balance`: `low_stock_alerted` (one alert per crossing).
+- `attribute_template`: `position`; six templates seeded.
+- `inventory_movement`: insert-only for `telecart_app`; `inventory_integrity_result` created, no job yet.
+- Platform settings: `limits.products_per_store` 500, `limits.variants_per_product` 100, `limits.images_per_product` 10, `legal.disclosures_approved` false, `business.registration_required` / `business.address_required` false.
+- `resolve_public_media` hides images of products that are not Active or are moderation-hidden.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft (72 tables). |
 | 1.1.0 | 2026-12-18 | TASK-007 | IM1 implementation note for the identity module (refinements and three added tables). |
+| 1.2.0 | 2026-12-18 | TASK-009 | IM3 implementation notes (catalog, inventory, business profile, disclosures). |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-012 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define material data fields and canonical terminology consistently across requirements, state machines, database, API and UI. |
@@ -100,8 +100,25 @@ Note: Order *Expired* and Payment *Expired* are different dimensions with the sa
 - Codes are language-neutral; labels come from i18n catalogs (frontend) or server message bundles (bot, emails, problem titles).
 - Monetary display: USD `1,234.50 USD` / KHR `12,000 ៛` formats are presentation choices pending design review; storage is unaffected.
 
+## IM3 additions (TASK-009)
+
+| Field | Meaning |
+|---|---|
+| `seller_business_profile.seller_type` | INDIVIDUAL or BUSINESS; private, never public (RD-K03) |
+| `seller_business_profile.legal_name` | Legal name of the person or registered business; private |
+| `seller_business_profile.registration_number`, `business_address` | Private; required only behind policy gates (OI-073) |
+| `store_disclosure.public_seller_name` | Name shown to customers as the seller |
+| `store_disclosure.privacy_notice`, `terms` | Localized long text (<= 4000 characters per language) |
+| `product.product_type` | SIMPLE (one SKU) or VARIABLE (one SKU per attribute combination) |
+| `product_variant.combination_key` | Lower-cased attribute values joined by `|`; unique per product |
+| `inventory_balance.low_stock_alerted` | True after an alert for the current crossing; reset when availability rises above the threshold |
+| `inventory_settings.quantity_display` | STATE (in stock / low / sold out) or EXACT (FR-INV-017) |
+| `inventory_settings.sold_out_display` | SHOW or HIDE sold-out products (FR-INV-016) |
+| `platform_setting legal.disclosures_approved` | Legal gate for publication and real paid orders; no API sets it (OI-072) |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-009 | IM3 additions. |

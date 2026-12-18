@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.10.0 |
+| Version | 1.11.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,14 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.11.0] — 2026-12-18 — IM2 closure and IM3 catalog, SKU and inventory (TASK-009)
+
+- Recorded owner-reported IM2 verification (live Telegram and phone verification, approval with fresh TOTP); OI-061 resolved for the pilot method. Checkpoint K items K1–K8 recorded as RD-K03 to RD-K10 (decision register 1.5.0).
+- IM2 closure A1–A8: phone wording, review details and layout, optional approval note, approved state, selector persistence and sign-out, dialog focus and focus-style checks, webhook readiness and bounded retries (TD-020 1.3.0 §10.5–10.6).
+- IM3: business profile (RD-K03), disclosures with a separate legal gate (RD-K04, OI-019 still legally open), categories, simple and variable products (SM-03), SKUs, exact prices, images, moderation API, inventory balances, ledger, adjustments, low-stock and display settings, seller screens; real ACTIVE_PRODUCT — see [IMP-009](05-implementation-planning/IM3_IMPLEMENTATION_RECORD.md).
+- Migration `V202612200001`; API catalog 1.3.0 (208 operations, 5 added); risks 1.9.0 (OI-069 to OI-074).
+- Tests and acceptance criteria: IMP-009 §6 and §8. IM4 not started.
 
 ## [1.10.0] — 2026-12-18 — IM2 remediation and UI standardization (TASK-008.1)
 

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-028 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define layered testing, mandatory test areas, performance scenarios and the mapping of product acceptance criteria to future tests. |
@@ -249,9 +249,17 @@ Test results are reported per PR (CI summary), per milestone (traceability from 
 - **Audit capture** (`TELECART_UI_CAPTURE_DIR=<dir>`): screenshots and findings of every screen for UI audits.
 - Baselines are updated only after inspecting the differences, never to make a test pass.
 
+## IM3 test additions (TASK-009)
+
+- Backend: catalog (categories, lifecycle, variants, SKU uniqueness under concurrency, prices, quotas under concurrency, images and public visibility, moderation, cross-store and RLS), inventory (ledger, constraints, below-reserved refusal with a synthetic reservation fixture, concurrent removals, deadlock-free bulk, idempotency, low-stock crossing), disclosures and the publication gate, IM2→IM3 upgrade, image processing unit tests.
+- Opt-in performance probe `CatalogPerformanceProbe` (`-Dtelecart.perf=true`): median/p95 on one full synthetic store; local indication only.
+- Frontend: variant generation and price rules, DataTable and Dialog, seller catalog/inventory/disclosure flows; keyboard focus checks on every screen; IM3 screens in layout, viewport and screenshot suites.
+- Browser: `e2e/catalog.spec.ts` — a 17-step catalog and inventory workflow on the real backend, including tenant isolation.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-008.1 | Visual regression and layout testing strategy. |
+| 1.2.0 | 2026-12-18 | TASK-009 | IM3 test additions. |

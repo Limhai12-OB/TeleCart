@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
@@ -240,6 +240,10 @@ Each milestone is split into tasks of one module slice each (migration + domain 
 
 IM2 implemented (IMP-007) and remediated (IMP-008); owner acceptance pending. IM3 may start only after owner acceptance, and every IM3 screen follows the UI definition of done in the Development Standards.
 
+## IM3 status (TASK-009)
+
+IM3 implemented locally together with IM2 closure (RD-K10): see [IMP-009](IM3_IMPLEMENTATION_RECORD.md). Not done from the IM3 scope: inventory integrity job, catalog import (kept for IM9), administrator moderation screen (OI-070). IM3 not declared accepted; IM4 not started.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -248,3 +252,4 @@ IM2 implemented (IMP-007) and remediated (IMP-008); owner acceptance pending. IM
 | 1.1.0 | 2026-12-18 | TASK-006 | §5 IM0 implementation record. |
 | 1.2.0 | 2026-12-18 | TASK-007 | §6 IM1 implementation record. |
 | 1.3.0 | 2026-12-18 | TASK-008.1 | IM2 status note and UI definition of done reference. |
+| 1.4.0 | 2026-12-18 | TASK-009 | IM3 status note. |

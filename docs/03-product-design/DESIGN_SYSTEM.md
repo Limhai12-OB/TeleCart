@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-016 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Propose the TeleCart visual direction, design tokens, typography and theming. |
@@ -148,6 +148,10 @@ Visual identity unchanged (brand mark, blue accent, Inter and Noto Sans Khmer, l
 
 Rules: form fields never stretch to a taller grid neighbour; labels sit above controls with required markers drawn outside the accessible name; hints precede errors; selects are native with one drawn chevron; images use fixed preview shapes (square for logo and KHQR, 3:1 for banners) and are never distorted; statuses use `toneFor()` with text and icon; reduced motion is respected.
 
+## IM3 additions (TASK-009)
+
+Status tones: HIDDEN, LOW_STOCK, INCOMPLETE (warning); IN_STOCK, COMPLETE (success); OUT_OF_STOCK (danger); ARCHIVED, NOT_APPLICABLE (neutral); PENDING_LEGAL_APPROVAL (info). Prices are shown from the exact amount string ($12.50, 4,000 ៛) and never recomputed in the client.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -156,3 +160,4 @@ Rules: form fields never stretch to a taller grid neighbour; labels sit above co
 | 1.1.0 | 2026-12-18 | TASK-007.1 | §7 implemented tokens (owner-directed palette, dark theme, bundled fonts, icons, brand mark). |
 | 1.2.0 | 2026-12-18 | TASK-007.1 | Owner decision: current UX/UI retained as the implementation baseline. |
 | 1.3.0 | 2026-12-18 | TASK-008.1 | IM2 remediation tokens (control sizes, icon space, widths, stacking) and form rules. |
+| 1.4.0 | 2026-12-18 | TASK-009 | IM3 status tones and price display. |
