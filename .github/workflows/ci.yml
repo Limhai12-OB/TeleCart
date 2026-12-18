@@ -146,18 +146,20 @@ jobs:
       - name: Build and start backend
         run: |
           set -a; source .env; set +a
-          (cd backend && ./mvnw -B -q -DskipTests package)
+          # On failure, the tail of the log becomes an annotation (readable without log access).
+          annotate() { echo "::error title=$1::$(tail -n 40 "$2" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; }
+          (cd backend && ./mvnw -B -q -DskipTests package) > package.log 2>&1 || { cat package.log; annotate "Backend package failed" package.log; exit 1; }
           # Controlled administrator provisioning (operator command; password on stdin only)
           for who in mobile desktop; do
             printf '%s\n%s\n' "$TELECART_E2E_ADMIN_PASSWORD" "$TELECART_E2E_ADMIN_PASSWORD" | java -jar backend/target/telecart-backend.jar \
               --spring.main.web-application-type=none --telecart.admin-provisioning.username=e2e.admin.$who \
-              --telecart.mail.enabled=false > "provision-$who.log" 2>&1 || { cat "provision-$who.log"; exit 1; }
+              --telecart.mail.enabled=false > "provision-$who.log" 2>&1 || { cat "provision-$who.log"; annotate "Administrator provisioning failed ($who)" "provision-$who.log"; exit 1; }
           done
           # 0.0.0.0 on this ephemeral runner only, so the customer gateway container can reach the backend.
           SPRING_PROFILES_ACTIVE=ci,e2e TELECART_MAIL_ENABLED=true TELECART_HTTP_ADDRESS=0.0.0.0 \
             nohup java -jar backend/target/telecart-backend.jar > backend.log 2>&1 &
           for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:8081/actuator/health/readiness && exit 0; sleep 2; done
-          cat backend.log; exit 1
+          cat backend.log; annotate "Backend did not become ready" backend.log; exit 1
       - name: Install frontend and browser
         working-directory: frontend
         run: |
