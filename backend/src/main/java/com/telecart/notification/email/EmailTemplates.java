@@ -18,6 +18,7 @@ final class EmailTemplates {
             case PASSWORD_RESET -> "TeleCart: reset your password";
             case PASSWORD_CHANGED -> "TeleCart: your password was changed";
             case RECOVERY_EMAIL_CHANGED -> "TeleCart: your recovery email was changed";
+            case PAYMENT_SETTINGS_CHANGED -> "TeleCart: payment details of your store were changed";
         };
     }
 
@@ -33,6 +34,9 @@ final class EmailTemplates {
             case PASSWORD_CHANGED -> "The password of your TeleCart seller account was changed and your other sessions were "
                     + "signed out. If this was not you, reset your password immediately and contact TeleCart support.";
             case RECOVERY_EMAIL_CHANGED -> "The recovery email of your TeleCart seller account was changed to a new address. "
+                    + "If this was not you, contact TeleCart support immediately.";
+            case PAYMENT_SETTINGS_CHANGED -> "Payment details of one of your TeleCart stores were changed and your other sessions were "
+                    + "signed out. Online payment methods stay unavailable to customers until TeleCart has reviewed the change. "
                     + "If this was not you, contact TeleCart support immediately.";
         } + footer;
     }

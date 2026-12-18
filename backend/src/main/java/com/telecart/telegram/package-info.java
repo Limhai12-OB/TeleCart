@@ -1,9 +1,13 @@
 /**
- * Telegram integration module (TD-006). Boundary only. No business logic before its implementation milestone (IMP-001).
+ * Telegram integration module (TD-006, TD-020). Implemented in IM2: seller Telegram identity
+ * verification and bot linking through bot deep links, the secret-protected webhook with update
+ * de-duplication, and the bot message dispatcher. Order notifications and bot actions are later
+ * milestones.
  *
  * <p>Allowed dependencies are the modules below it in the dependency order of TD-006 §1.
  */
-@ApplicationModule(displayName = "Telegram integration", allowedDependencies = {"audit :: *", "cart :: *", "catalog :: *", "fulfillment :: *", "identity :: *", "inventory :: *", "ordering :: *", "payment :: *", "platform :: *", "seller :: *", "store :: *"})
+@ApplicationModule(displayName = "Telegram integration",
+        allowedDependencies = {"audit", "identity", "identity :: *", "platform :: *", "seller"})
 package com.telecart.telegram;
 
 import org.springframework.modulith.ApplicationModule;

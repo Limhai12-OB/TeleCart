@@ -46,6 +46,11 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+      file-size-threshold: 1MB
   mvc:
     problemdetails:
       enabled: false
@@ -100,6 +105,15 @@ telecart:
     # comma-separated keyId:base64(32 bytes); generate with: openssl rand -base64 32
     keys: ${TELECART_ENCRYPTION_KEYS}
     active-key-id: ${TELECART_ENCRYPTION_ACTIVE_KEY_ID:k1}
+  telegram:
+    # Bot integration (TD-020). Secrets come from the environment only.
+    bot-username: ${TELECART_TELEGRAM_BOT_USERNAME:}
+    bot-token: ${TELECART_TELEGRAM_BOT_TOKEN:}
+    webhook-secret: ${TELECART_TELEGRAM_WEBHOOK_SECRET:}
+    delivery-enabled: ${TELECART_TELEGRAM_DELIVERY_ENABLED:false}
+  storage:
+    # Private local object storage (development). Outside the repository and never web-served.
+    local-root: ${TELECART_STORAGE_DIR:${user.home}/.telecart/storage}
   mail:
     enabled: ${TELECART_MAIL_ENABLED:false}
     from: ${TELECART_MAIL_FROM:TeleCart <no-reply@telecart.invalid>}
@@ -161,6 +175,11 @@ telecart:
       mfa-account: { max-attempts: 5, window: 15m, block: 15m, max-block: 4h }
       telegram-ip: { max-attempts: 60, window: 1m, block: 5m, max-block: 1h }
       token-ip: { max-attempts: 20, window: 15m, block: 15m, max-block: 4h }
+      # FR-ONB-001: verification code requests 3 per 15 minutes (provisional)
+      phone-verification: { max-attempts: 3, window: 15m, block: 15m, max-block: 4h }
+      phone-confirmation: { max-attempts: 10, window: 15m, block: 15m, max-block: 4h }
+      telegram-link: { max-attempts: 10, window: 1h, block: 1h, max-block: 24h }
+      store-upload: { max-attempts: 60, window: 1h, block: 1h, max-block: 24h }
 
 logging:
   level:

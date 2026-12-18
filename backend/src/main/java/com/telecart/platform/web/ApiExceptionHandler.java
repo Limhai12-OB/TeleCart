@@ -92,6 +92,19 @@ public class ApiExceptionHandler {
                 "Unsupported media type", "The content type is not supported.");
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<ProblemDetail> tooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException ex) {
+        return ApiProblems.response(HttpStatus.PAYLOAD_TOO_LARGE, "PAYLOAD_TOO_LARGE", "File too large",
+                "The file is larger than allowed.");
+    }
+
+    @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    ResponseEntity<ProblemDetail> badMultipart(Exception ex) {
+        return ApiProblems.response(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "Malformed request",
+                "The upload is incomplete. Choose the file again.");
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> unexpected(Exception ex) {
         log.error("Unexpected error", ex);

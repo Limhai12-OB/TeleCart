@@ -1,6 +1,7 @@
 package com.telecart.identity.seller;
 
 import com.telecart.identity.RecentAuthentication;
+import com.telecart.identity.SellerVerificationView;
 import com.telecart.identity.password.Emails;
 import com.telecart.identity.seller.SellerAuthDtos.PasswordChange;
 import com.telecart.identity.seller.SellerAuthDtos.RecoveryEmailChange;
@@ -30,9 +31,12 @@ public class SellerAccountController {
     private final SellerAccounts accounts;
     private final RecentAuthentication recent;
     private final ClientAddressResolver addresses;
+    private final org.springframework.beans.factory.ObjectProvider<SellerVerificationView.SellerVerificationLookup> verification;
 
     public SellerAccountController(SellerAuthService service, SellerAccounts accounts, RecentAuthentication recent,
-                                   ClientAddressResolver addresses) {
+                                   ClientAddressResolver addresses,
+                                   org.springframework.beans.factory.ObjectProvider<SellerVerificationView.SellerVerificationLookup> verification) {
+        this.verification = verification;
         this.service = service;
         this.accounts = accounts;
         this.recent = recent;
@@ -68,8 +72,9 @@ public class SellerAccountController {
         return view(service.confirmRecoveryEmail(recent.current().accountId(), body.token(), addresses.clientAddress(request)));
     }
 
-    private static SellerAccountView view(SellerAccounts.SellerAccount a) {
+    private SellerAccountView view(SellerAccounts.SellerAccount a) {
+        SellerVerificationView v = verification.getIfAvailable(() -> id -> SellerVerificationView.NONE).find(a.id());
         return new SellerAccountView(a.id(), a.usernameDisplay(), Emails.masked(a.recoveryEmail()), a.emailVerified(),
-                "NOT_SUBMITTED", a.restrictionStatus(), false, false, null);
+                v.status(), a.restrictionStatus(), v.telegramVerified(), v.phoneVerified(), v.rejectionReason());
     }
 }

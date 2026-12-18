@@ -27,7 +27,7 @@ public class IdentityMail {
     public static final String SEALED_FIELD = "sealed";
     public static final String AAD = "identity-mail";
 
-    public enum Template { EMAIL_VERIFICATION, PASSWORD_RESET, PASSWORD_CHANGED, RECOVERY_EMAIL_CHANGED }
+    public enum Template { EMAIL_VERIFICATION, PASSWORD_RESET, PASSWORD_CHANGED, RECOVERY_EMAIL_CHANGED, PAYMENT_SETTINGS_CHANGED }
 
     private final OutboxWriter outbox;
     private final SecretBox secrets;

@@ -23,7 +23,7 @@ import java.util.UUID;
 @Component
 public class OneTimeTokens {
 
-    public enum Purpose { PASSWORD_RESET, EMAIL_VERIFICATION }
+    public enum Purpose { PASSWORD_RESET, EMAIL_VERIFICATION, TELEGRAM_VERIFICATION, BOT_LINK }
 
     public record Consumed(UUID subjectId, byte[] boundValueHash) {
     }

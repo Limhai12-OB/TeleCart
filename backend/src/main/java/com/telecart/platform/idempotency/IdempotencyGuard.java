@@ -76,6 +76,12 @@ public class IdempotencyGuard {
     }
 
     /** SHA-256 of a canonical request representation. */
+    /** Releases a reserved key whose command failed, so the client can retry with the same key. */
+    public void release(IdempotencyScope scope, UUID actorId, UUID key) {
+        jdbc.sql("DELETE FROM idempotency_record WHERE scope = :scope AND actor_id = :actor AND idempotency_key = :key AND response_status IS NULL")
+                .param("scope", scope.name()).param("actor", actorId).param("key", key).update();
+    }
+
     public static byte[] hash(String canonicalRequest) {
         try {
             return MessageDigest.getInstance("SHA-256").digest(canonicalRequest.getBytes(java.nio.charset.StandardCharsets.UTF_8));
