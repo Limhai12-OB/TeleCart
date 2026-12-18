@@ -12,6 +12,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/node_modules/**',
       'playwright-report/**',
+      'qa-reports/**',
       'test-results/**',
       '**/generated/**',
     ],
