@@ -420,7 +420,9 @@ GRANT EXECUTE ON FUNCTION resolve_public_media(uuid) TO telecart_app;
 -- ---------------------------------------------------------------- runtime privileges
 
 GRANT SELECT, INSERT, UPDATE ON seller_verification, bot_link, store, payment_method_config, payment_config_review,
-    fulfillment_config, delivery_zone, limit_override, stored_object, store_slug_history TO telecart_app;
+    fulfillment_config, limit_override, stored_object, store_slug_history TO telecart_app;
+-- Delivery zones are removable until orders reference them (IM5 changes removal to deactivation).
+GRANT SELECT, INSERT, UPDATE, DELETE ON delivery_zone TO telecart_app;
 GRANT SELECT, INSERT ON verification_decision, store_lifecycle_event, store_policy_version, payment_method_config_history
     TO telecart_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON phone_verification_challenge TO telecart_app;

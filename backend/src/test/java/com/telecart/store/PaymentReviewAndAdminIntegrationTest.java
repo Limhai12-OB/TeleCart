@@ -129,6 +129,13 @@ class PaymentReviewAndAdminIntegrationTest extends Im2TestSupport {
         assertThat(reverted.body().get("status").asString()).isEqualTo("REVERTED");
         Response after = seller.client().get("/api/v1/seller/stores/" + store + "/payment-settings");
         assertThat(after.body().toString()).contains("SOK DARA").contains("\"status\":\"ACTIVE\"");
+        // Every change and decision is audited; audit details never contain the account number.
+        assertThat(platform(() -> jdbc.sql("SELECT count(*) FROM audit_event WHERE store_id = :s AND action = 'payment.method_updated'")
+                .param("s", store).query(Integer.class).single())).isEqualTo(2);
+        assertThat(platform(() -> jdbc.sql("SELECT count(*) FROM audit_event WHERE store_id = :s AND action = 'payment.review_decided'")
+                .param("s", store).query(Integer.class).single())).isEqualTo(2);
+        assertThat(platform(() -> jdbc.sql("SELECT count(*) FROM audit_event WHERE CAST(details AS text) LIKE '%111222333%'")
+                .query(Integer.class).single())).isZero();
     }
 
     @Test

@@ -152,6 +152,11 @@ class StoreManagementIntegrationTest extends Im2TestSupport {
             assertThat(count(s, "SELECT count(*) FROM store WHERE id IN ('" + storeA + "','" + storeB + "')")).isEqualTo(1);
             c.rollback();
         }
+        // Pooled connections reused by many requests carry no tenant context afterwards (transaction-local settings).
+        for (int i = 0; i < 25; i++) {
+            assertThat(jdbc.sql("SELECT count(*) FROM store").query(Integer.class).single()).isZero();
+            assertThat(jdbc.sql("SELECT coalesce(current_setting('app.store_id', true), '')").query(String.class).single()).isEmpty();
+        }
     }
 
     @Test
@@ -260,6 +265,16 @@ class StoreManagementIntegrationTest extends Im2TestSupport {
         Response conflict = seller.client().send(HttpMethod.PUT, base + "/fulfillment-settings",
                 Map.of("deliveryEnabled", false, "pickupEnabled", false), Map.of("If-Match", "\"0\""));
         assertThat(conflict.code()).isEqualTo("VERSION_CONFLICT");
+        // Pickup needs a location (FR-FUL-003); delivery and pickup can be offered together.
+        Response noLocation = seller.client().send(HttpMethod.PUT, base + "/fulfillment-settings",
+                Map.of("deliveryEnabled", true, "pickupEnabled", true, "zones", List.of(wholeZone)), Map.of("If-Match", "\"1\""));
+        assertThat(noLocation.status()).isEqualTo(422);
+        Response both = seller.client().send(HttpMethod.PUT, base + "/fulfillment-settings",
+                Map.of("deliveryEnabled", true, "pickupEnabled", true, "zones", List.of(wholeZone),
+                        "pickup", Map.of("enabled", true, "location", "Synthetic market stall 12", "collectionPeriodHours", 48)),
+                Map.of("If-Match", "\"1\""));
+        assertThat(both.status()).isEqualTo(200);
+        assertThat(both.body().get("pickup").get("location").asString()).isEqualTo("Synthetic market stall 12");
 
         Map<String, Object> policy = Map.of("returnWindowDays", 7, "returnConditions", Map.of("en", "Unused items in original packaging"),
                 "deliveryFeeRefundTreatment", Map.of("en", "Delivery fee is not refunded"), "deliveryFeeRefundable", "NO");
