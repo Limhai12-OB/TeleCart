@@ -48,8 +48,9 @@ public class SellerStoreController {
     private final PaymentSettingsService payments;
     private final SellerStanding standing;
     private final StoredObjects objects;
+    private final StoreDisclosures disclosures;
 
-    public SellerStoreController(StoreAccess access, RecentAuthentication principals, IdempotentCommands idempotent, StoreService stores,
+    public SellerStoreController(StoreDisclosures disclosures, StoreAccess access, RecentAuthentication principals, IdempotentCommands idempotent, StoreService stores,
                                  StoreLifecycleService lifecycle, StoreSettingsService settings, PaymentSettingsService payments,
                                  SellerStanding standing, StoredObjects objects) {
         this.access = access;
@@ -61,6 +62,7 @@ public class SellerStoreController {
         this.payments = payments;
         this.standing = standing;
         this.objects = objects;
+        this.disclosures = disclosures;
     }
 
     // ---------------------------------------------------------------- seller scope
@@ -193,6 +195,25 @@ public class SellerStoreController {
     StoreViews.Store cancelClosure(@PathVariable UUID storeId) {
         UUID seller = access.currentSeller();
         return access.inOwnedStore(storeId, () -> stores.view(lifecycle.cancelClosure(seller, storeId)));
+    }
+
+    // ---------------------------------------------------------------- disclosures (RD-K04)
+
+    @GetMapping("/stores/{storeId}/disclosures")
+    ResponseEntity<StoreDisclosures.View> disclosures(@PathVariable UUID storeId) {
+        StoreDisclosures.View view = access.inOwnedStore(storeId, () -> disclosures.view(stores.get(storeId)));
+        return ResponseEntity.ok().eTag(Versions.etag(view.version())).body(view);
+    }
+
+    @PutMapping("/stores/{storeId}/disclosures")
+    ResponseEntity<StoreDisclosures.View> saveDisclosures(@PathVariable UUID storeId,
+                                                          @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                                          @RequestBody StoreDisclosures.Update body) {
+        long version = Versions.ifMatch(ifMatch, true);
+        UUID seller = access.currentSeller();
+        StoreDisclosures.View view = access.inOwnedStore(storeId,
+                () -> disclosures.save(seller, stores.lockMutable(storeId), version, body));
+        return ResponseEntity.ok().eTag(Versions.etag(view.version())).body(view);
     }
 
     // ---------------------------------------------------------------- policies

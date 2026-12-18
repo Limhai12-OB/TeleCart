@@ -78,7 +78,7 @@ class Im1ToIm2UpgradeIntegrationTest {
                     """);
             List<String> before = rows(s, "SELECT CAST(t AS text) FROM seller_account t ORDER BY 1");
 
-            Flyway.configure().configuration(flyway.getConfiguration()).target(MigrationVersion.LATEST).load().migrate();
+            Flyway.configure().configuration(flyway.getConfiguration()).target(MigrationVersion.fromVersion("202612190001")).load().migrate();
             assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("202612190001");
 
             assertThat(rows(s, "SELECT CAST(t AS text) FROM seller_account t ORDER BY 1")).isEqualTo(before);

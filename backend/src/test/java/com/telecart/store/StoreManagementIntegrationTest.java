@@ -218,7 +218,7 @@ class StoreManagementIntegrationTest extends Im2TestSupport {
     }
 
     @Test
-    void publicationIsBlockedUntilTheCatalogExistsAndClosureNeedsConfirmationAndReauthentication() {
+    void publicationIsBlockedWithoutAnActiveProductAndClosureNeedsConfirmationAndReauthentication() {
         Admin admin = enrolledAdmin();
         Seller seller = approvedSeller(admin);
         String slug = uniqueSlug();
@@ -226,7 +226,8 @@ class StoreManagementIntegrationTest extends Im2TestSupport {
         String base = "/api/v1/seller/stores/" + store;
         Response checklist = seller.client().get(base + "/publication-checklist");
         assertThat(checklist.body().get("ready").asBoolean()).isFalse();
-        assertThat(checklist.body().get("items").toString()).contains("\"code\":\"ACTIVE_PRODUCT\",\"satisfied\":false,\"blockedBy\":\"IM3\"");
+        assertThat(checklist.body().get("items").toString()).contains("\"code\":\"ACTIVE_PRODUCT\",\"satisfied\":false}");
+        assertThat(checklist.body().get("items").toString()).contains("\"code\":\"LEGAL_APPROVAL\",\"satisfied\":false,\"blockedBy\":\"OI-019\"");
         assertThat(checklist.body().get("items").toString()).contains("\"code\":\"SELLER_VERIFIED\",\"satisfied\":true");
         Response publish = seller.client().post(base + "/publication", null);
         assertThat(publish.code()).isEqualTo("PUBLICATION_REQUIREMENTS_UNMET");

@@ -54,7 +54,7 @@ public final class StoreViews {
     }
 
     public record Money(String amount, String currency) {
-        static Money of(BigDecimal amount, String currency) {
+        public static Money of(BigDecimal amount, String currency) {
             return new Money("KHR".equals(currency) ? amount.setScale(0, java.math.RoundingMode.UNNECESSARY).toPlainString()
                     : amount.setScale(2, java.math.RoundingMode.UNNECESSARY).toPlainString(), currency);
         }

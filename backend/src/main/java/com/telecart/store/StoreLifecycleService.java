@@ -39,9 +39,15 @@ public class StoreLifecycleService {
     private final Clock clock;
     private final JsonMapper json;
 
+    private final StoreDisclosures disclosures;
+    private final org.springframework.beans.factory.ObjectProvider<ProductReadiness> products;
+
     public StoreLifecycleService(StoreRepository stores, StoreService storeService, StoreSettingsService settings,
                                  PaymentSettingsService payments, SellerStanding standing, AuditRecorder audit, IdGenerator ids,
-                                 Clock clock, JsonMapper json) {
+                                 Clock clock, JsonMapper json, StoreDisclosures disclosures,
+                                 org.springframework.beans.factory.ObjectProvider<ProductReadiness> products) {
+        this.disclosures = disclosures;
+        this.products = products;
         this.stores = stores;
         this.storeService = storeService;
         this.settings = settings;
@@ -60,7 +66,8 @@ public class StoreLifecycleService {
         items.add(new StoreViews.ChecklistItem("SLUG", store.slug() != null, null));
         StoreViews.StoreContact contact = store.contactJson() == null ? null : json.readValue(store.contactJson(), StoreViews.StoreContact.class);
         items.add(new StoreViews.ChecklistItem("CONTACT_TELEGRAM", contact != null && contact.telegramUsername() != null, null));
-        items.add(new StoreViews.ChecklistItem("ACTIVE_PRODUCT", false, "IM3"));
+        ProductReadiness catalog = products.getIfAvailable();
+        items.add(new StoreViews.ChecklistItem("ACTIVE_PRODUCT", catalog != null && catalog.hasEligibleActiveProduct(store.id()), null));
         Optional<StoreSettingsService.Fulfillment> f = settings.fulfillment(store.id());
         boolean delivery = f.map(StoreSettingsService.Fulfillment::delivery).orElse(false)
                 && !settings.zones(store.id(), true).isEmpty();
@@ -68,7 +75,10 @@ public class StoreLifecycleService {
         items.add(new StoreViews.ChecklistItem("FULFILLMENT", delivery || pickup, null));
         items.add(new StoreViews.ChecklistItem("PAYMENT_METHOD", payments.hasUsableMethod(store.id(), delivery, pickup), null));
         items.add(new StoreViews.ChecklistItem("POLICY", settings.currentPolicy(store.id()).isPresent(), null));
-        items.add(new StoreViews.ChecklistItem("DISCLOSURES", false, "OI-019"));
+        items.add(new StoreViews.ChecklistItem("DISCLOSURES", disclosures.complete(store), null));
+        // Legal approval is separate from completeness and cannot be set by sellers (RD-K04, OI-019).
+        boolean legal = disclosures.legallyApproved();
+        items.add(new StoreViews.ChecklistItem("LEGAL_APPROVAL", legal, legal ? null : "OI-019"));
         return new StoreViews.PublicationChecklist(items.stream().allMatch(StoreViews.ChecklistItem::satisfied), items);
     }
 

@@ -210,7 +210,7 @@ public class StoreService {
         return botUsername == null || botUsername.isBlank() ? null : "https://t.me/" + botUsername + "?startapp=" + slug;
     }
 
-    static String sellerMediaUrl(UUID storeId, UUID mediaId) {
+    public static String sellerMediaUrl(UUID storeId, UUID mediaId) {
         return "/api/v1/seller/stores/" + storeId + "/media/" + mediaId;
     }
 
@@ -219,6 +219,14 @@ public class StoreService {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /** Refuses changes to the catalog and inventory of a closed store (call inside the store's tenant context). */
+    public void requireMutable(UUID storeId) {
+        StoreRecord store = stores.find(storeId).orElseThrow(StoreService::notFound);
+        if (!MUTABLE.contains(store.status())) {
+            throw new BusinessRuleViolation(HttpStatus.CONFLICT, "INVALID_STATE_TRANSITION", "This store is closed and can no longer be changed.");
+        }
+    }
 
     StoreRecord lockMutable(UUID storeId) {
         StoreRecord store = stores.lock(storeId).orElseThrow(StoreService::notFound);
