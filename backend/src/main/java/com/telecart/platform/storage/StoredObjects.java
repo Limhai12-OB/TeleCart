@@ -55,6 +55,25 @@ public class StoredObjects {
                 inspected.width(), inspected.height(), ownerType, ownerId, "PENDING", "NOT_SCANNED");
     }
 
+    /** Stores bytes that were already validated and re-encoded (e.g. image renditions) as PENDING. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public StoredObject storeSanitized(UUID storeId, BucketClass bucket, byte[] bytes, String contentType, Integer width, Integer height,
+                                       String ownerType, UUID ownerId) {
+        UUID id = ids.newId();
+        String random = HexFormat.of().formatHex(SecureTokens.randomBytes(32));
+        String key = bucket.name().toLowerCase(Locale.ROOT) + "/" + random.substring(0, 2) + "/" + random;
+        storage.put(key, bytes);
+        jdbc.sql("""
+                INSERT INTO stored_object (id, store_id, bucket_class, object_key, content_type, bytes, sha256, width, height,
+                    owner_type, owner_id, status, scan_status)
+                VALUES (:id, :store, :bucket, :key, :type, :bytes, :sha, :w, :h, :ot, :oid, 'PENDING', 'NOT_SCANNED')
+                """).param("id", id).param("store", storeId).param("bucket", bucket.name()).param("key", key)
+                .param("type", contentType).param("bytes", (long) bytes.length).param("sha", Digests.sha256(bytes))
+                .param("w", width).param("h", height).param("ot", ownerType).param("oid", ownerId).update();
+        return new StoredObject(id, storeId, bucket, key, contentType, bytes.length, width, height, ownerType, ownerId, "PENDING",
+                "NOT_SCANNED");
+    }
+
     public Optional<StoredObject> find(UUID id) {
         return jdbc.sql("""
                 SELECT id, store_id, bucket_class, object_key, content_type, bytes, width, height, owner_type, owner_id, status, scan_status

@@ -1,0 +1,243 @@
+package com.telecart.catalog;
+
+import com.telecart.identity.authorization.StoreAccess;
+import com.telecart.platform.idempotency.IdempotencyScope;
+import com.telecart.platform.idempotency.IdempotentCommands;
+import com.telecart.platform.web.BusinessRuleViolation;
+import com.telecart.platform.web.Versions;
+import com.telecart.store.StoreService;
+import com.telecart.store.StoreViews;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.UUID;
+
+/** Seller catalog operations (TD-019 IM3). Every store-scoped call runs as the owner in the store's tenant context. */
+@RestController
+@RequestMapping("/api/v1/seller")
+public class SellerCatalogController {
+
+    private final StoreAccess access;
+    private final StoreService stores;
+    private final CategoryService categories;
+    private final ProductService products;
+    private final ProductMediaService media;
+    private final IdempotentCommands idempotent;
+    private final JdbcClient jdbc;
+    private final JsonMapper json;
+
+    public SellerCatalogController(StoreAccess access, StoreService stores, CategoryService categories, ProductService products,
+                                   ProductMediaService media, IdempotentCommands idempotent, JdbcClient jdbc, JsonMapper json) {
+        this.access = access;
+        this.stores = stores;
+        this.categories = categories;
+        this.products = products;
+        this.media = media;
+        this.idempotent = idempotent;
+        this.jdbc = jdbc;
+        this.json = json;
+    }
+
+    @GetMapping("/attribute-templates")
+    CatalogViews.AttributeTemplateList templates() {
+        access.currentSeller();
+        return new CatalogViews.AttributeTemplateList(jdbc.sql("SELECT id, code, CAST(name AS text), CAST(\"values\" AS text) FROM attribute_template ORDER BY position, code")
+                .query((rs, n) -> new CatalogViews.AttributeTemplate(rs.getObject(1, UUID.class), rs.getString(2),
+                        json.readValue(rs.getString(3), StoreViews.LocalizedText.class), json.readValue(rs.getString(4), ProductService.VALUES)))
+                .list());
+    }
+
+    // ---------------------------------------------------------------- categories
+
+    @GetMapping("/stores/{storeId}/categories")
+    CatalogViews.CategoryList listCategories(@PathVariable UUID storeId) {
+        return access.inOwnedStore(storeId, () -> categories.list(storeId));
+    }
+
+    @PostMapping("/stores/{storeId}/categories")
+    ResponseEntity<CatalogViews.Category> createCategory(@PathVariable UUID storeId, @RequestBody CatalogViews.CategoryWrite body) {
+        UUID seller = access.currentSeller();
+        CatalogViews.Category c = access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            return categories.create(seller, storeId, body);
+        });
+        return ResponseEntity.status(HttpStatus.CREATED).eTag(Versions.etag(c.version())).body(c);
+    }
+
+    @PatchMapping("/stores/{storeId}/categories/{categoryId}")
+    ResponseEntity<CatalogViews.Category> updateCategory(@PathVariable UUID storeId, @PathVariable UUID categoryId,
+                                                         @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                                         @RequestBody CatalogViews.CategoryWrite body) {
+        long version = Versions.ifMatch(ifMatch, true);
+        UUID seller = access.currentSeller();
+        CatalogViews.Category c = access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            return categories.update(seller, storeId, categoryId, version, body);
+        });
+        return ResponseEntity.ok().eTag(Versions.etag(c.version())).body(c);
+    }
+
+    @DeleteMapping("/stores/{storeId}/categories/{categoryId}")
+    ResponseEntity<Void> deleteCategory(@PathVariable UUID storeId, @PathVariable UUID categoryId) {
+        UUID seller = access.currentSeller();
+        access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            categories.delete(seller, storeId, categoryId);
+            return null;
+        });
+        return ResponseEntity.noContent().build();
+    }
+
+    // ---------------------------------------------------------------- products
+
+    @GetMapping("/stores/{storeId}/products")
+    CatalogViews.SellerProductPage listProducts(@PathVariable UUID storeId, @RequestParam(required = false) String q,
+                                                @RequestParam(required = false) UUID categoryId, @RequestParam(required = false) String status,
+                                                @RequestParam(required = false) String availability,
+                                                @RequestParam(required = false) String sort, @RequestParam(required = false) String cursor,
+                                                @RequestParam(defaultValue = "25") int limit) {
+        return access.inOwnedStore(storeId, () -> products.list(storeId,
+                new ProductService.ListQuery(q, categoryId, status, availability, sort, cursor, limit)));
+    }
+
+    @PostMapping("/stores/{storeId}/products")
+    ResponseEntity<CatalogViews.SellerProduct> createProduct(@PathVariable UUID storeId,
+                                                             @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                             @RequestBody CatalogViews.ProductWrite body) {
+        UUID seller = access.currentSeller();
+        return idempotent.execute(IdempotencyScope.SELLER, seller, key, "createProduct:" + storeId, body, CatalogViews.SellerProduct.class,
+                () -> {
+                    CatalogViews.SellerProduct p = access.inOwnedStore(storeId, () -> {
+                        stores.requireMutable(storeId);
+                        return products.create(seller, storeId, body);
+                    });
+                    return ResponseEntity.status(HttpStatus.CREATED).eTag(Versions.etag(p.version())).body(p);
+                });
+    }
+
+    @GetMapping("/stores/{storeId}/products/{productId}")
+    ResponseEntity<CatalogViews.SellerProduct> getProduct(@PathVariable UUID storeId, @PathVariable UUID productId) {
+        CatalogViews.SellerProduct p = access.inOwnedStore(storeId, () -> products.get(storeId, productId));
+        return ResponseEntity.ok().eTag(Versions.etag(p.version())).body(p);
+    }
+
+    @PatchMapping("/stores/{storeId}/products/{productId}")
+    ResponseEntity<CatalogViews.SellerProduct> updateProduct(@PathVariable UUID storeId, @PathVariable UUID productId,
+                                                             @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                                             @RequestBody CatalogViews.ProductWrite body) {
+        long version = Versions.ifMatch(ifMatch, true);
+        UUID seller = access.currentSeller();
+        CatalogViews.SellerProduct p = access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            return products.update(seller, storeId, productId, version, body);
+        });
+        return ResponseEntity.ok().eTag(Versions.etag(p.version())).body(p);
+    }
+
+    @DeleteMapping("/stores/{storeId}/products/{productId}")
+    ResponseEntity<Void> deleteProduct(@PathVariable UUID storeId, @PathVariable UUID productId) {
+        UUID seller = access.currentSeller();
+        access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            products.deleteDraft(seller, storeId, productId);
+            return null;
+        });
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/stores/{storeId}/products/{productId}/status-transitions")
+    ResponseEntity<CatalogViews.SellerProduct> transition(@PathVariable UUID storeId, @PathVariable UUID productId,
+                                                          @RequestBody CatalogViews.ProductStatusTransition body) {
+        UUID seller = access.currentSeller();
+        CatalogViews.SellerProduct p = access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            return products.transition(seller, storeId, productId, body.action());
+        });
+        return ResponseEntity.ok().eTag(Versions.etag(p.version())).body(p);
+    }
+
+    // ---------------------------------------------------------------- variants
+
+    @PostMapping("/stores/{storeId}/products/{productId}/variants")
+    ResponseEntity<CatalogViews.Variant> createVariant(@PathVariable UUID storeId, @PathVariable UUID productId,
+                                                       @RequestBody CatalogViews.VariantWrite body) {
+        UUID seller = access.currentSeller();
+        CatalogViews.Variant v = access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            return products.createVariant(seller, storeId, productId, body);
+        });
+        return ResponseEntity.status(HttpStatus.CREATED).eTag(Versions.etag(v.version())).body(v);
+    }
+
+    @PatchMapping("/stores/{storeId}/products/{productId}/variants/{variantId}")
+    ResponseEntity<CatalogViews.Variant> updateVariant(@PathVariable UUID storeId, @PathVariable UUID productId, @PathVariable UUID variantId,
+                                                       @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                                       @RequestBody CatalogViews.VariantWrite body) {
+        long version = Versions.ifMatch(ifMatch, true);
+        UUID seller = access.currentSeller();
+        CatalogViews.Variant v = access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            return products.updateVariant(seller, storeId, productId, variantId, version, body);
+        });
+        return ResponseEntity.ok().eTag(Versions.etag(v.version())).body(v);
+    }
+
+    // ---------------------------------------------------------------- images
+
+    @PostMapping("/stores/{storeId}/products/{productId}/images")
+    ResponseEntity<CatalogViews.ProductImage> uploadImage(@PathVariable UUID storeId, @PathVariable UUID productId,
+                                                          @RequestParam("file") MultipartFile file,
+                                                          @RequestParam(value = "variantSkuIds", required = false) List<UUID> variantSkuIds,
+                                                          @RequestParam(value = "altTextEn", required = false) String altEn,
+                                                          @RequestParam(value = "altTextKm", required = false) String altKm) {
+        UUID seller = access.currentSeller();
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new BusinessRuleViolation(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "The upload could not be read.");
+        }
+        CatalogViews.ProductImage image = access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            return media.upload(seller, storeId, productId, bytes, variantSkuIds,
+                    altEn == null && altKm == null ? null : new StoreViews.LocalizedText(altKm, altEn));
+        });
+        return ResponseEntity.status(HttpStatus.CREATED).body(image);
+    }
+
+    @PatchMapping("/stores/{storeId}/products/{productId}/images/{mediaId}")
+    CatalogViews.ProductImage updateImage(@PathVariable UUID storeId, @PathVariable UUID productId, @PathVariable UUID mediaId,
+                                          @RequestBody CatalogViews.ProductImageUpdate body) {
+        UUID seller = access.currentSeller();
+        return access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            return media.update(seller, storeId, productId, mediaId, body);
+        });
+    }
+
+    @DeleteMapping("/stores/{storeId}/products/{productId}/images/{mediaId}")
+    ResponseEntity<Void> deleteImage(@PathVariable UUID storeId, @PathVariable UUID productId, @PathVariable UUID mediaId) {
+        UUID seller = access.currentSeller();
+        access.inOwnedStore(storeId, () -> {
+            stores.requireMutable(storeId);
+            media.delete(seller, storeId, productId, mediaId);
+            return null;
+        });
+        return ResponseEntity.noContent().build();
+    }
+}
