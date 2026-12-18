@@ -155,6 +155,20 @@ public class SellerStoreController {
         return access.inOwnedStore(storeId, () -> stores.view(lifecycle.resume(seller, storeId)));
     }
 
+    /**
+     * listClosureObligations: no order, payment, return, refund or dispute records exist before
+     * IM5, so the counts are zero; the item shows that the obligations check itself is not
+     * available yet, which is why finalization fails closed.
+     */
+    @GetMapping("/stores/{storeId}/closure-obligations")
+    StoreViews.ClosureObligations closureObligations(@PathVariable UUID storeId) {
+        return access.inOwnedStore(storeId, () -> {
+            stores.get(storeId);
+            return new StoreViews.ClosureObligations(0, 0, 0, 0, 0,
+                    java.util.List.of(new StoreViews.ChecklistItem("OBLIGATIONS_VERIFIABLE", false, "IM5")));
+        });
+    }
+
     @PostMapping("/stores/{storeId}/closure")
     ResponseEntity<StoreViews.Store> requestClosure(@PathVariable UUID storeId,
                                                     @RequestHeader(value = "Idempotency-Key", required = false) String key,
@@ -239,7 +253,7 @@ public class SellerStoreController {
         });
     }
 
-    /** IM2 contract addition uploadPaymentQrImage: KHQR image stored privately for later review and display. */
+    /** uploadKhqrImage: KHQR image stored privately for review and later display. */
     @PostMapping(path = "/stores/{storeId}/payment-settings/khqr-images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<StoreViews.MediaAsset> khqr(@PathVariable UUID storeId, @RequestParam("file") MultipartFile file) {
         TeleCartPrincipal p = principals.require();

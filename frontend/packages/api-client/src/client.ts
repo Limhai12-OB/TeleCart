@@ -35,6 +35,38 @@ export type RecoveryCodeSet = Schemas['RecoveryCodeSet'];
 export type CustomerSession = Schemas['CustomerSession'];
 export type CustomerProfile = Schemas['CustomerProfile'];
 export type Language = Schemas['Language'];
+export type Store = Schemas['Store'];
+export type StoreSummaryList = Schemas['StoreSummaryList'];
+export type QuotaUsage = Schemas['QuotaUsage'];
+export type MediaAsset = Schemas['MediaAsset'];
+export type PublicationChecklist = Schemas['PublicationChecklist'];
+export type PolicyVersion = Schemas['PolicyVersion'];
+export type PolicyVersionList = Schemas['PolicyVersionList'];
+export type PolicyVersionCreate = Schemas['PolicyVersionCreate'];
+export type PaymentSettings = Schemas['PaymentSettings'];
+export type PaymentMethodSetting = Schemas['PaymentMethodSetting'];
+export type PaymentMethodUpdate = Schemas['PaymentMethodUpdate'];
+export type FulfillmentSettings = Schemas['FulfillmentSettings'];
+export type DeliveryZone = Schemas['DeliveryZone'];
+export type LocalizedText = Schemas['LocalizedText'];
+export type StoreContact = Schemas['StoreContact'];
+export type StoreProfileUpdate = Schemas['StoreProfileUpdate'];
+export type ClosureObligations = Schemas['ClosureObligations'];
+export type BotDeepLink = Schemas['BotDeepLink'];
+export type BotLinkStatus = Schemas['BotLinkStatus'];
+export type PhoneChallenge = Schemas['PhoneChallenge'];
+export type EvidenceFile = Schemas['EvidenceFile'];
+export type PublicStore = Schemas['PublicStore'];
+export type PublicStorePolicies = Schemas['PublicStorePolicies'];
+export type VerificationSubmission = Schemas['VerificationSubmission'];
+export type VerificationSubmissionPage = Schemas['VerificationSubmissionPage'];
+export type AdminSeller = Schemas['AdminSeller'];
+export type AdminSellerPage = Schemas['AdminSellerPage'];
+export type AdminStore = Schemas['AdminStore'];
+export type AdminStorePage = Schemas['AdminStorePage'];
+export type PaymentConfigReview = Schemas['PaymentConfigReview'];
+export type PaymentConfigReviewPage = Schemas['PaymentConfigReviewPage'];
+export type LimitOverride = Schemas['LimitOverride'];
 
 export interface ApiClientOptions {
   /** Base URL of the API, e.g. '/api/v1' (same-origin via proxy) or 'http://localhost:8080/api/v1'. */
@@ -54,6 +86,8 @@ export interface ApiClientOptions {
 
 export interface RequestOptions {
   signal?: AbortSignal;
+  /** Extra headers such as Idempotency-Key or If-Match. */
+  headers?: Record<string, string>;
 }
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -81,7 +115,9 @@ export function createApiClient(options: ApiClientOptions) {
       'X-Correlation-Id': correlationId,
     };
     if (options.language) headers['Accept-Language'] = options.language();
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const form = body instanceof FormData ? body : null;
+    if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
+    Object.assign(headers, request.headers ?? {});
     const csrf = method === 'GET' ? null : (options.csrfToken?.() ?? null);
     if (csrf) headers['X-CSRF-Token'] = csrf;
     const token = options.accessToken?.() ?? null;
@@ -91,7 +127,7 @@ export function createApiClient(options: ApiClientOptions) {
       response = await fetchImpl(`${base}${path}`, {
         method,
         headers,
-        body: body === undefined ? null : JSON.stringify(body),
+        body: form ?? (body === undefined ? null : JSON.stringify(body)),
         credentials: 'same-origin',
         cache: 'no-store',
         signal: request.signal ?? null,
@@ -148,6 +184,22 @@ export function createApiClient(options: ApiClientOptions) {
   }
 
   const data = async <T>(promise: Promise<{ data: T }>) => (await promise).data;
+  const id = (value: string) => encodeURIComponent(value);
+  const idem = (): RequestOptions => ({ headers: { 'Idempotency-Key': newCorrelationId() } });
+  const ifMatch = (version: number): RequestOptions => ({ headers: { 'If-Match': `"${version}"` } });
+  const file = (blob: Blob, fields: Record<string, string> = {}) => {
+    const form = new FormData();
+    for (const [k, v] of Object.entries(fields)) form.append(k, v);
+    form.append('file', blob);
+    return form;
+  };
+  const query = (params: Record<string, string | number | undefined>) => {
+    const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== '');
+    return entries.length
+      ? `?${new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()}`
+      : '';
+  };
+  const store = (storeId: string) => `/seller/stores/${id(storeId)}`;
 
   return {
     /** Operation getPlatformStatus — GET /public/platform-status (implemented in IM0). */
@@ -183,6 +235,88 @@ export function createApiClient(options: ApiClientOptions) {
         data(call<undefined>('POST', '/seller/account/recovery-email/verification-requests')),
       confirmRecoveryEmail: (token: string) =>
         data(call<SellerAccount>('POST', '/seller/account/recovery-email/confirmations', { token })),
+      // IM2 — verification and Telegram linking
+      telegramVerificationLink: () => data(call<BotDeepLink>('POST', '/seller/verification/telegram-links')),
+      startPhoneVerification: (phoneE164: string) =>
+        data(call<PhoneChallenge>('POST', '/seller/verification/phone-challenges', { phoneE164 })),
+      confirmPhoneVerification: (challengeId: string, code: string) =>
+        data(
+          call<SellerAccount>(
+            'POST',
+            `/seller/verification/phone-challenges/${id(challengeId)}/confirmation`,
+            {
+              code,
+            },
+          ),
+        ),
+      submitVerification: () =>
+        data(call<SellerAccount>('POST', '/seller/verification/submissions', {}, idem())),
+      botLinkToken: () => data(call<BotDeepLink>('POST', '/seller/telegram-link/tokens')),
+      botLink: () => data(call<BotLinkStatus>('GET', '/seller/telegram-link')),
+      unlinkBot: () => data(call<undefined>('DELETE', '/seller/telegram-link')),
+      // IM2 — stores
+      quotas: () => data(call<QuotaUsage>('GET', '/seller/quotas')),
+      stores: () => data(call<StoreSummaryList>('GET', '/seller/stores')),
+      createStore: (body: Schemas['StoreCreate']) =>
+        data(call<Store>('POST', '/seller/stores', body, idem())),
+      store: (storeId: string) => data(call<Store>('GET', store(storeId))),
+      updateStore: (storeId: string, version: number, body: StoreProfileUpdate) =>
+        data(call<Store>('PATCH', store(storeId), body, ifMatch(version))),
+      uploadBranding: (storeId: string, kind: 'LOGO' | 'BANNER', blob: Blob) =>
+        data(call<MediaAsset>('POST', `${store(storeId)}/branding-images`, file(blob, { kind }))),
+      changeSlug: (storeId: string, slug: string) =>
+        data(call<Store>('PUT', `${store(storeId)}/slug`, { slug })),
+      checklist: (storeId: string) =>
+        data(call<PublicationChecklist>('GET', `${store(storeId)}/publication-checklist`)),
+      publish: (storeId: string) => data(call<Store>('POST', `${store(storeId)}/publication`)),
+      pause: (storeId: string, reasonCode: string, note?: string) =>
+        data(call<Store>('POST', `${store(storeId)}/pause`, { reasonCode, note })),
+      resume: (storeId: string) => data(call<Store>('POST', `${store(storeId)}/resumption`)),
+      closureObligations: (storeId: string) =>
+        data(call<ClosureObligations>('GET', `${store(storeId)}/closure-obligations`)),
+      requestClosure: (storeId: string, confirmStoreSlug: string) =>
+        data(
+          call<Store>('POST', `${store(storeId)}/closure`, { confirmStoreSlug, acknowledged: true }, idem()),
+        ),
+      finalizeClosure: (storeId: string, confirmStoreSlug: string) =>
+        data(
+          call<Store>(
+            'POST',
+            `${store(storeId)}/closure/finalization`,
+            { confirmStoreSlug, acknowledged: true },
+            idem(),
+          ),
+        ),
+      cancelClosure: (storeId: string) => data(call<Store>('POST', `${store(storeId)}/closure/cancellation`)),
+      policies: (storeId: string) => data(call<PolicyVersionList>('GET', `${store(storeId)}/policies`)),
+      publishPolicy: (storeId: string, body: PolicyVersionCreate) =>
+        data(call<PolicyVersion>('POST', `${store(storeId)}/policies`, body, idem())),
+      payments: (storeId: string) => data(call<PaymentSettings>('GET', `${store(storeId)}/payment-settings`)),
+      updatePayment: (storeId: string, method: string, version: number, body: PaymentMethodUpdate) =>
+        data(
+          call<PaymentSettings>(
+            'PUT',
+            `${store(storeId)}/payment-settings/methods/${id(method)}`,
+            body,
+            ifMatch(version),
+          ),
+        ),
+      uploadKhqr: (storeId: string, blob: Blob) =>
+        data(call<MediaAsset>('POST', `${store(storeId)}/payment-settings/khqr-images`, file(blob))),
+      uploadOwnershipEvidence: (storeId: string, method: string, blob: Blob) =>
+        data(
+          call<EvidenceFile>(
+            'POST',
+            `${store(storeId)}/payment-settings/methods/${id(method)}/ownership-evidence`,
+            file(blob),
+          ),
+        ),
+      fulfillment: (storeId: string) =>
+        data(call<FulfillmentSettings>('GET', `${store(storeId)}/fulfillment-settings`)),
+      updateFulfillment: (storeId: string, version: number, body: FulfillmentSettings) =>
+        data(
+          call<FulfillmentSettings>('PUT', `${store(storeId)}/fulfillment-settings`, body, ifMatch(version)),
+        ),
     },
 
     admin: {
@@ -197,8 +331,87 @@ export function createApiClient(options: ApiClientOptions) {
         data(call<AdminAuthState>('POST', '/admin/auth/mfa-enrolment/confirmation', { code })),
       regenerateRecoveryCodes: () => data(call<RecoveryCodeSet>('POST', '/admin/auth/recovery-codes')),
       logout: () => data(call<undefined>('POST', '/admin/auth/logout')),
+      // IM2 — verification review, sellers, stores, payment configuration reviews
+      verificationQueue: (status = 'PENDING_REVIEW', cursor?: string) =>
+        data(
+          call<VerificationSubmissionPage>(
+            'GET',
+            `/admin/verification-submissions${query({ status, cursor })}`,
+          ),
+        ),
+      verificationSubmission: (submissionId: string) =>
+        data(call<VerificationSubmission>('GET', `/admin/verification-submissions/${id(submissionId)}`)),
+      decideVerification: (submissionId: string, decision: 'APPROVE' | 'REJECT', note?: string) =>
+        data(
+          call<VerificationSubmission>(
+            'POST',
+            `/admin/verification-submissions/${id(submissionId)}/decision`,
+            { decision, note },
+            idem(),
+          ),
+        ),
+      sellers: (q?: string, cursor?: string) =>
+        data(call<AdminSellerPage>('GET', `/admin/sellers${query({ q, cursor })}`)),
+      seller: (sellerId: string) => data(call<AdminSeller>('GET', `/admin/sellers/${id(sellerId)}`)),
+      changeSellerRestriction: (sellerId: string, action: string, reason: string) =>
+        data(
+          call<AdminSeller>(
+            'POST',
+            `/admin/sellers/${id(sellerId)}/restriction-transitions`,
+            { action, reason },
+            idem(),
+          ),
+        ),
+      grantStoreLimit: (sellerId: string, value: number, reason: string) =>
+        data(
+          call<LimitOverride>(
+            'POST',
+            `/admin/sellers/${id(sellerId)}/limit-overrides`,
+            { limit: 'STORES_PER_SELLER', value, reason },
+            idem(),
+          ),
+        ),
+      stores: (q?: string, status?: string, cursor?: string) =>
+        data(call<AdminStorePage>('GET', `/admin/stores${query({ q, status, cursor })}`)),
+      store: (storeId: string) => data(call<AdminStore>('GET', `/admin/stores/${id(storeId)}`)),
+      changeStoreLifecycle: (storeId: string, action: string, reason: string) =>
+        data(
+          call<AdminStore>(
+            'POST',
+            `/admin/stores/${id(storeId)}/lifecycle-transitions`,
+            { action, reason },
+            idem(),
+          ),
+        ),
+      paymentReviews: (status = 'FLAGGED', cursor?: string) =>
+        data(
+          call<PaymentConfigReviewPage>(
+            'GET',
+            `/admin/payment-configuration-reviews${query({ status, cursor })}`,
+          ),
+        ),
+      paymentReview: (reviewId: string) =>
+        data(call<PaymentConfigReview>('GET', `/admin/payment-configuration-reviews/${id(reviewId)}`)),
+      decidePaymentReview: (
+        reviewId: string,
+        decision: 'VERIFY' | 'KEEP_DISABLED' | 'REVERT',
+        reason: string,
+      ) =>
+        data(
+          call<PaymentConfigReview>(
+            'POST',
+            `/admin/payment-configuration-reviews/${id(reviewId)}/decision`,
+            { decision, reason },
+            idem(),
+          ),
+        ),
     },
 
+    public: {
+      store: (slug: string) => data(call<PublicStore>('GET', `/public/stores/${id(slug)}`)),
+      policies: (slug: string) =>
+        data(call<PublicStorePolicies>('GET', `/public/stores/${id(slug)}/policies`)),
+    },
     customer: {
       createSession: (initData: string, storeSlug?: string) =>
         data(

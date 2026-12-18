@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-015 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Catalog every P0 and P1 API operation with its controls and traceability. |
@@ -29,14 +29,14 @@ The tables below and the OpenAPI contract are generated from one operation list,
 
 | Measure | Value |
 |---|---|
-| Operations | 198 |
-| Paths | 181 |
-| Component schemas | 214 |
-| P0 / P1 | 178 / 20 |
-| Public (anonymous) | 6 |
+| Operations | 203 |
+| Paths | 186 |
+| Component schemas | 217 |
+| P0 / P1 | 183 / 20 |
+| Public (anonymous) | 7 |
 | Customer (incl. 2 authentication) | 23 |
-| Seller (incl. 11 authentication) | 123 |
-| Administration (incl. 7 authentication) | 45 |
+| Seller (incl. 11 authentication) | 125 |
+| Administration (incl. 7 authentication) | 47 |
 | Integrations (Telegram webhook) | 1 |
 | Operations requiring `Idempotency-Key` | see `x-telecart.idempotency` (all money, stock, order-state and creation commands) |
 
@@ -46,11 +46,12 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 
 ## 3. Operations
 
-### Public storefront (6)
+### Public storefront (7)
 
 | Operation ID | Method | Path (under `/api/v1`) | Purpose | Authentication | Tenant scope | Idempotency | State transition | Controls | Rate-limit category | Specific error codes | Requirements | Screens | Release |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `getPublicStore` | GET | `/public/stores/{storeSlug}` | Resolve a store by slug (follows retired-slug redirects) | None (anonymous, read-only) | Readable store only (Published or Paused) | Naturally idempotent | — | — | public-catalog | — | FR-SHOP-001, FR-SHOP-002, FR-SHOP-013, FR-SHOP-014, FR-STORE-020 | SCR-CUS-001, SCR-CUS-002, SCR-CUS-020 | P0 |
+| `getPublicMedia` | GET | `/public/media/{mediaId}` | Branding image of a readable store (public media only) | None (anonymous, read-only) | Readable store only (Published or Paused) | Naturally idempotent | — | — | public-catalog | — | FR-STORE-005, FR-SHOP-001 | SCR-CUS-001 | P0 |
 | `listStoreCategories` | GET | `/public/stores/{storeSlug}/categories` | List categories of a readable store | None (anonymous, read-only) | Readable store only (Published or Paused) | Naturally idempotent | — | — | public-catalog | — | FR-SHOP-003, FR-CAT-001 | SCR-CUS-002, SCR-CUS-003 | P0 |
 | `listStoreProducts` | GET | `/public/stores/{storeSlug}/products` | Browse, search and filter purchasable products | None (anonymous, read-only) | Readable store only (Published or Paused) | Naturally idempotent | — | — | public-catalog | — | FR-SHOP-004, FR-SHOP-005, FR-SHOP-006, FR-SHOP-009, FR-SHOP-015, FR-SHOP-018 | SCR-CUS-002, SCR-CUS-003, SCR-CUS-004, SCR-CUS-022 | P0 |
 | `getStoreProduct` | GET | `/public/stores/{storeSlug}/products/{productId}` | Product details with variants and availability | None (anonymous, read-only) | Readable store only (Published or Paused) | Naturally idempotent | — | — | public-catalog | — | FR-SHOP-007, FR-SHOP-008, FR-SHOP-009, FR-SHOP-010, FR-SHOP-011 | SCR-CUS-005 | P0 |
@@ -106,7 +107,7 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 | `requestPasswordReset` | POST | `/seller/auth/password-reset-requests` | Request a reset link to the verified recovery email (generic response) | None or seller session (operation-specific) | Session seller's own records | State-conditional; repeat returns current state | — | — | password-reset | — | FR-AUTH-009, FR-AUTH-018 | SCR-SEL-003 | P0 |
 | `completePasswordReset` | POST | `/seller/auth/password-resets` | Set a new password with a single-use token; revokes all sessions | None or seller session (operation-specific) | Session seller's own records | State-conditional; repeat returns current state | — | Audit | password-reset | TOKEN_INVALID | FR-AUTH-009, NFR-SEC-018, FR-AUTH-019 | SCR-SEL-004 | P0 |
 
-### Seller (112)
+### Seller (114)
 
 | Operation ID | Method | Path (under `/api/v1`) | Purpose | Authentication | Tenant scope | Idempotency | State transition | Controls | Rate-limit category | Specific error codes | Requirements | Screens | Release |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -126,6 +127,7 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 | `getStore` | GET | `/seller/stores/{storeId}` | Store profile, lifecycle state and product quota | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | Naturally idempotent | — | — | authenticated | — | FR-STORE-018, FR-STORE-019, FR-CAT-007 | SCR-SEL-009, SCR-SEL-012, SCR-SEL-014 | P0 |
 | `updateStoreProfile` | PATCH | `/seller/stores/{storeId}` | Update name, description, colors and contact | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | State-conditional; repeat returns current state | — | Audit | authenticated | PRECONDITION_REQUIRED, VERSION_CONFLICT | FR-STORE-005, FR-STORE-006, FR-STORE-007, FR-STORE-008, FR-STORE-018 | SCR-SEL-012 | P0 |
 | `uploadStoreBrandingImage` | POST | `/seller/stores/{storeId}/branding-images` | Upload logo or banner (re-encoded, public) | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | State-conditional; repeat returns current state | — | Audit | upload | PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE | FR-STORE-005, NFR-SEC-007 | SCR-SEL-012 | P0 |
+| `getStoreMedia` | GET | `/seller/stores/{storeId}/media/{mediaId}` | File of the seller's own store (branding, KHQR image, own evidence) | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | Naturally idempotent | — | — | authenticated | — | FR-STORE-005, FR-PAY-002, NFR-SEC-007 | SCR-SEL-012 | P0 |
 | `changeStoreSlug` | PUT | `/seller/stores/{storeId}/slug` | Change slug; previous slug redirects 90 days and is never reassigned | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | Naturally idempotent | — | Audit | authenticated | SLUG_UNAVAILABLE | FR-STORE-004, FR-STORE-020 | SCR-SEL-012 | P0 |
 | `getPublicationChecklist` | GET | `/seller/stores/{storeId}/publication-checklist` | Publication requirements status | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | Naturally idempotent | — | — | authenticated | — | FR-STORE-009 | SCR-SEL-013 | P0 |
 | `publishStore` | POST | `/seller/stores/{storeId}/publication` | Publish the store | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | State-conditional; repeat returns current state | SM-02 Draft → Published | Audit | authenticated | PUBLICATION_REQUIREMENTS_UNMET, SELLER_RESTRICTED | FR-STORE-010, FR-ONB-007 | SCR-SEL-013, SCR-SEL-014 | P0 |
@@ -140,6 +142,7 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 | `getPaymentSettings` | GET | `/seller/stores/{storeId}/payment-settings` | Enabled payment methods and account details | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | Naturally idempotent | — | — | authenticated | — | FR-PAY-001, FR-PAY-002, FR-PAY-003, FR-PAY-004 | SCR-SEL-015 | P0 |
 | `updatePaymentMethod` | PUT | `/seller/stores/{storeId}/payment-settings/methods/{method}` | Configure or disable a payment method (recent re-authentication; other sessions revoked) | Seller session cookie + CSRF header; recent re-authentication | Store owned by the session seller (verified server-side) | Naturally idempotent | — | Audit, Re-auth | authenticated | PRECONDITION_REQUIRED, REAUTHENTICATION_REQUIRED, SELLER_RESTRICTED, VERSION_CONFLICT | FR-PAY-001, FR-PAY-002, FR-PAY-003, FR-PAY-004, FR-PAY-005, FR-PAY-031 | SCR-SEL-015, SCR-SEL-044 | P0 |
 | `uploadKhqrImage` | POST | `/seller/stores/{storeId}/payment-settings/khqr-images` | Upload a KHQR image for a pending payment method change (private) | Seller session cookie + CSRF header; recent re-authentication | Store owned by the session seller (verified server-side) | State-conditional; repeat returns current state | — | Audit, Re-auth | upload | PAYLOAD_TOO_LARGE, REAUTHENTICATION_REQUIRED, UNSUPPORTED_MEDIA_TYPE | FR-PAY-002, FR-PAY-005 | SCR-SEL-015 | P0 |
+| `uploadPaymentOwnershipEvidence` | POST | `/seller/stores/{storeId}/payment-settings/methods/{method}/ownership-evidence` | Upload evidence of account ownership for the open review (TOD-07) | Seller session cookie + CSRF header; recent re-authentication | Store owned by the session seller (verified server-side) | State-conditional; repeat returns current state | — | Audit, re-authentication | upload | INVALID_STATE_TRANSITION, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE | FR-PAY-003, FR-PAY-004, TOD-07 | SCR-SEL-014 | P0 |
 | `getFulfillmentSettings` | GET | `/seller/stores/{storeId}/fulfillment-settings` | Delivery zones, pickup location and collection period | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | Naturally idempotent | — | — | authenticated | — | FR-FUL-001, FR-FUL-002, FR-FUL-003, FR-FUL-004, FR-FUL-005, FR-FUL-019 | SCR-SEL-016 | P0 |
 | `updateFulfillmentSettings` | PUT | `/seller/stores/{storeId}/fulfillment-settings` | Update fulfillment settings (collection period applies to orders that become ready later) | Seller session cookie + CSRF header | Store owned by the session seller (verified server-side) | Naturally idempotent | — | Audit | authenticated | PRECONDITION_REQUIRED, VERSION_CONFLICT | FR-FUL-001, FR-FUL-002, FR-FUL-003, FR-FUL-004, FR-FUL-005, FR-FUL-019 | SCR-SEL-016 | P0 |
 | `createBotLinkToken` | POST | `/seller/telegram-link/tokens` | Create a one-time deep link to link the central bot | Seller session cookie + CSRF header | Session seller's own records | State-conditional; repeat returns current state | — | Audit | authenticated | — | FR-NOTIF-002 | SCR-SEL-043 | P0 |
@@ -235,7 +238,7 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 | `regenerateRecoveryCodes` | POST | `/admin/auth/recovery-codes` | Replace recovery codes; previous set invalidated (IM1) | Administrator session cookie + CSRF header; MFA step-up | Platform (audited; case-bound for customer data) | Not idempotent: each call issues a new set | — | Audit, MFA step-up | auth | MFA_STEP_UP_REQUIRED | FR-ADMIN-013, NFR-SEC-015 | SCR-ADM-002 | P0 |
 | `logoutAdministrator` | POST | `/admin/auth/logout` | Sign out | Administrator password and TOTP steps | Platform (audited; case-bound for customer data) | State-conditional; repeat returns current state | — | Audit | auth | — | FR-ADMIN-013 | SCR-ADM-003 | P0 |
 
-### Administration (38)
+### Administration (40)
 
 | Operation ID | Method | Path (under `/api/v1`) | Purpose | Authentication | Tenant scope | Idempotency | State transition | Controls | Rate-limit category | Specific error codes | Requirements | Screens | Release |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -258,6 +261,8 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 | `moderateProduct` | POST | `/admin/stores/{storeId}/products/{productId}/moderation` | Hide or unhide a product for moderation | Administrator session (MFA) + CSRF header; recent MFA step-up | Platform (audited; case-bound for customer data) | Idempotency-Key required | SM-03 Active ↔ Hidden | Audit, MFA step-up | admin | IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_KEY_REUSED, MFA_STEP_UP_REQUIRED | FR-ADMIN-006, FR-ADMIN-018, FR-CAT-017 | SCR-ADM-010 | P0 |
 | `listPaymentConfigurationReviews` | GET | `/admin/payment-configuration-reviews` | Flagged payment configuration changes | Administrator session (MFA) + CSRF header | Platform (audited; case-bound for customer data) | Naturally idempotent | — | — | admin | — | FR-PAY-031 | SCR-ADM-009 | P0 |
 | `decidePaymentConfigurationReview` | POST | `/admin/payment-configuration-reviews/{reviewId}/decision` | Verify, keep disabled or revert a flagged change | Administrator session (MFA) + CSRF header; recent MFA step-up | Platform (audited; case-bound for customer data) | Idempotency-Key required | — | Audit, MFA step-up | admin | IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_KEY_REUSED, MFA_STEP_UP_REQUIRED | FR-PAY-031, IR-PAY-005 | SCR-ADM-009 | P0 |
+| `getPaymentConfigurationReview` | GET | `/admin/payment-configuration-reviews/{reviewId}` | Review details with five-minute evidence links | Administrator session (MFA) + CSRF header | Platform (audited; case-bound for customer data) | Naturally idempotent | — | Audit | admin | — | FR-PAY-031, IR-PAY-005, TOD-07 | SCR-ADM-009 | P0 |
+| `downloadEvidenceFile` | GET | `/admin/evidence-files/{token}` | Download private evidence through a link issued to this administrator (5 minutes) | Administrator session (MFA) + CSRF header | Platform (audited; case-bound for customer data) | Naturally idempotent | — | Audit | admin | — | NFR-PRIV-003, NFR-SEC-007, TOD-07 | SCR-ADM-009 | P0 |
 | `listReconciliationEscalations` | GET | `/admin/payment-reconciliation-escalations` | Escalated reconciliation and mismatch cases across stores | Administrator session (MFA) + CSRF header | Platform (audited; case-bound for customer data) | Naturally idempotent | — | — | admin | — | FR-PAY-027, RD-G09 | SCR-ADM-003 | P0 |
 | `listCases` | GET | `/admin/cases` | Complaints, disputes and support cases | Administrator session (MFA) + CSRF header | Platform (audited; case-bound for customer data) | Naturally idempotent | — | — | admin | — | FR-ADMIN-007, FR-RET-018 | SCR-ADM-011 | P0 |
 | `getCase` | GET | `/admin/cases/{caseId}` | Case details | Administrator session (MFA) + CSRF header | Platform (audited; case-bound for customer data) | Naturally idempotent | — | Audit | admin | — | FR-ADMIN-007 | SCR-ADM-012 | P0 |
@@ -324,3 +329,4 @@ Phone numbers, references and identifiers in examples are synthetic.
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft (195 operations). |
 | 1.1.0 | 2026-12-18 | TASK-007 | IM1: added `getAdministratorSession`, `regenerateRecoveryCodes`, `resendRecoveryEmailVerification` (198 operations); session-state, unlock and logout operations accept anonymous callers. |
+| 1.2.0 | 2026-12-18 | TASK-008 | IM2: added `getPublicMedia`, `getStoreMedia`, `uploadPaymentOwnershipEvidence`, `getPaymentConfigurationReview`, `downloadEvidenceFile` (203 operations); optional fields on `Store`, `ChecklistItem`, `PolicyVersion`, `VerificationSubmission`, `PaymentConfigReview`; list filters on four administrator queues. |

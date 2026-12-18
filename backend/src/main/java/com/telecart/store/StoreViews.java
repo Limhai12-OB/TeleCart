@@ -122,6 +122,10 @@ public final class StoreViews {
                                       List<DeliveryZone> deliveryZones, PickupSettings pickup) {
     }
 
+    public record ClosureObligations(int openOrders, int unresolvedPayments, int openReturns, int openRefunds, int openDisputes,
+                                     List<ChecklistItem> items) {
+    }
+
     public record ReasonRequest(String reasonCode, String note) {
     }
 

@@ -3098,6 +3098,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/media/{mediaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Branding image of a readable store (public media only) */
+        get: operations["getPublicMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/media/{mediaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** File of the seller's own store (branding, KHQR image, own evidence) */
+        get: operations["getStoreMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/payment-settings/methods/{method}/ownership-evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload evidence of account ownership for the open review (TOD-07) */
+        post: operations["uploadPaymentOwnershipEvidence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/payment-configuration-reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Review details with five-minute evidence links */
+        get: operations["getPaymentConfigurationReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/evidence-files/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download private evidence through a link issued to this administrator (5 minutes) */
+        get: operations["downloadEvidenceFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3722,6 +3807,12 @@ export interface components {
              * @description Optimistic-lock version; echo in If-Match
              */
             version: number;
+            defaultLanguage?: components["schemas"]["Language"];
+            /**
+             * Format: uri
+             * @description Telegram Mini App link of the store (t.me/<bot>?startapp=<slug>); absent when the bot is not configured
+             */
+            telegramLink?: string;
         };
         StoreProfileUpdate: {
             name?: string;
@@ -3759,6 +3850,8 @@ export interface components {
         ChecklistItem: {
             code: string;
             satisfied: boolean;
+            /** @description Milestone or open issue that blocks the item (for example IM3, OI-019) */
+            blockedBy?: string;
         };
         ClosureObligations: {
             /** Format: int32 */
@@ -3798,6 +3891,9 @@ export interface components {
             returnWindowDays: number;
             /** @enum {string} */
             deliveryFeeRefundable: "YES" | "NO" | "CONDITIONAL";
+            returnConditions?: components["schemas"]["LocalizedText"];
+            deliveryFeeRefundTreatment?: components["schemas"]["LocalizedText"];
+            disclosures?: components["schemas"]["LocalizedText"];
         };
         PolicyVersionList: {
             items: components["schemas"]["PolicyVersion"][];
@@ -4454,6 +4550,8 @@ export interface components {
             phoneMasked?: string;
             /** Format: date-time */
             submittedAt: string;
+            username?: string;
+            rejectionReason?: string;
         };
         VerificationSubmissionPage: {
             items: components["schemas"]["VerificationSubmission"][];
@@ -4532,6 +4630,7 @@ export interface components {
             /** Format: date-time */
             flaggedAt: string;
             flagReasons?: string[];
+            detail?: components["schemas"]["PaymentConfigReviewDetail"];
         };
         PaymentConfigReviewPage: {
             items: components["schemas"]["PaymentConfigReview"][];
@@ -4647,6 +4746,37 @@ export interface components {
         /** @description New single-use recovery codes; the previous set is invalidated. Shown once. */
         RecoveryCodeSet: {
             recoveryCodes: string[];
+        };
+        /** @description Private evidence file; url is a five-minute link bound to the viewing administrator (RD-J02) */
+        EvidenceFile: {
+            /** Format: uuid */
+            evidenceId: string;
+            contentType: string;
+            /** Format: int64 */
+            bytes: number;
+            /** @enum {string} */
+            scanStatus: "NOT_SCANNED" | "CLEAN" | "INFECTED" | "QUARANTINED";
+            url?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        /** @description What the administrator compares with the evidence (TOD-07). Account numbers are masked. */
+        PaymentConfigReviewDetail: {
+            storeName?: string;
+            storeSlug?: string;
+            accountName?: string;
+            bankName?: string;
+            accountNumberMasked?: string;
+            /** Format: uuid */
+            khqrImageId?: string;
+            previousVerifiedAccountName?: string;
+            decisionReason?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            evidence?: components["schemas"]["EvidenceFile"][];
+        };
+        FileUpload: {
+            file: string;
         };
     };
     responses: {
@@ -10181,6 +10311,8 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description Queue filter */
+                status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REVOKED";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -10277,6 +10409,8 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description Username search */
+                q?: string;
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -10410,6 +10544,10 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description Store name or slug search */
+                q?: string;
+                /** @description Status filter */
+                status?: components["schemas"]["StoreStatus"];
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -10544,6 +10682,8 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description Queue filter */
+                status?: "FLAGGED" | "VERIFIED" | "KEPT_DISABLED" | "REVERTED";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -11236,6 +11376,164 @@ export interface operations {
                 content?: never;
             };
             422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getPublicMedia: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                };
+            };
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getStoreMedia: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    uploadPaymentOwnershipEvidence: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                method: components["schemas"]["PaymentMethod"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["FileUpload"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceFile"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            413: components["responses"]["Problem413"];
+            415: components["responses"]["Problem415"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getPaymentConfigurationReview: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentConfigReview"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    downloadEvidenceFile: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description File content */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
             429: components["responses"]["Problem429"];
         };
     };

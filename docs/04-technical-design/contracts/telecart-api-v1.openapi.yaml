@@ -9450,6 +9450,18 @@ paths:
       parameters:
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: "status"
+          in: "query"
+          required: false
+          description: "Queue filter"
+          schema:
+            type: "string"
+            enum:
+              - "PENDING_REVIEW"
+              - "APPROVED"
+              - "REJECTED"
+              - "REVOKED"
+            default: "PENDING_REVIEW"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -9608,6 +9620,13 @@ paths:
       parameters:
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: "q"
+          in: "query"
+          required: false
+          description: "Username search"
+          schema:
+            type: "string"
+            maxLength: 100
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -9830,6 +9849,19 @@ paths:
       parameters:
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: "q"
+          in: "query"
+          required: false
+          description: "Store name or slug search"
+          schema:
+            type: "string"
+            maxLength: 100
+        - name: "status"
+          in: "query"
+          required: false
+          description: "Status filter"
+          schema:
+            $ref: "#/components/schemas/StoreStatus"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -10058,6 +10090,18 @@ paths:
       parameters:
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: "status"
+          in: "query"
+          required: false
+          description: "Queue filter"
+          schema:
+            type: "string"
+            enum:
+              - "FLAGGED"
+              - "VERIFIED"
+              - "KEPT_DISABLED"
+              - "REVERTED"
+            default: "FLAGGED"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -11184,6 +11228,298 @@ paths:
           description: "Success, no content"
         "422":
           $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  /public/media/{mediaId}:
+    get:
+      operationId: "getPublicMedia"
+      summary: "Branding image of a readable store (public media only)"
+      tags:
+        - "Public storefront"
+      parameters:
+        - name: "mediaId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      security: []
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-STORE-005, FR-SHOP-001"
+        screens: "SCR-CUS-001"
+        rateLimitCategory: "public-catalog"
+        audit: false
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Readable store only (Published or Paused)"
+        errorCodes:
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+      responses:
+        "200":
+          description: "File content"
+          content:
+            image/jpeg:
+              schema:
+                type: "string"
+                contentMediaType: "image/jpeg"
+            image/png:
+              schema:
+                type: "string"
+                contentMediaType: "image/png"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  /seller/stores/{storeId}/media/{mediaId}:
+    get:
+      operationId: "getStoreMedia"
+      summary: "File of the seller's own store (branding, KHQR image, own evidence)"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "mediaId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-STORE-005, FR-PAY-002, NFR-SEC-007"
+        screens: "SCR-SEL-012"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+          - "SESSION_LOCKED"
+      responses:
+        "200":
+          description: "File content"
+          content:
+            image/jpeg:
+              schema:
+                type: "string"
+                contentMediaType: "image/jpeg"
+            image/png:
+              schema:
+                type: "string"
+                contentMediaType: "image/png"
+            application/pdf:
+              schema:
+                type: "string"
+                contentMediaType: "application/pdf"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  /seller/stores/{storeId}/payment-settings/methods/{method}/ownership-evidence:
+    post:
+      operationId: "uploadPaymentOwnershipEvidence"
+      summary: "Upload evidence of account ownership for the open review (TOD-07)"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "method"
+          in: "path"
+          required: true
+          schema:
+            $ref: "#/components/schemas/PaymentMethod"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-PAY-003, FR-PAY-004, TOD-07"
+        screens: "SCR-SEL-014"
+        rateLimitCategory: "upload"
+        audit: true
+        idempotency: "State-conditional; repeat returns current state"
+        recentReauthentication: true
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "PAYLOAD_TOO_LARGE"
+          - "RATE_LIMITED"
+          - "REAUTHENTICATION_REQUIRED"
+          - "SESSION_LOCKED"
+          - "UNSUPPORTED_MEDIA_TYPE"
+          - "VALIDATION_FAILED"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/FileUpload"
+      responses:
+        "201":
+          description: "Success"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidenceFile"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "413":
+          $ref: "#/components/responses/Problem413"
+        "415":
+          $ref: "#/components/responses/Problem415"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  /admin/payment-configuration-reviews/{reviewId}:
+    get:
+      operationId: "getPaymentConfigurationReview"
+      summary: "Review details with five-minute evidence links"
+      tags:
+        - "Administration"
+      parameters:
+        - name: "reviewId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-PAY-031, IR-PAY-005, TOD-07"
+        screens: "SCR-ADM-009"
+        rateLimitCategory: "admin"
+        audit: true
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Platform (audited; case-bound for customer data)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentConfigReview"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  /admin/evidence-files/{token}:
+    get:
+      operationId: "downloadEvidenceFile"
+      summary: "Download private evidence through a link issued to this administrator (5 minutes)"
+      tags:
+        - "Administration"
+      parameters:
+        - name: "token"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            maxLength: 300
+        - $ref: "#/components/parameters/AcceptLanguage"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      x-telecart:
+        priority: "P0"
+        requirements: "NFR-PRIV-003, NFR-SEC-007, TOD-07"
+        screens: "SCR-ADM-009"
+        rateLimitCategory: "admin"
+        audit: true
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Platform (audited; case-bound for customer data)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+      responses:
+        "200":
+          description: "File content"
+          content:
+            image/jpeg:
+              schema:
+                type: "string"
+                contentMediaType: "image/jpeg"
+            image/png:
+              schema:
+                type: "string"
+                contentMediaType: "image/png"
+            application/pdf:
+              schema:
+                type: "string"
+                contentMediaType: "application/pdf"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
         "429":
           $ref: "#/components/responses/Problem429"
 components:
@@ -12853,6 +13189,12 @@ components:
           format: "int64"
           minimum: 0
           description: "Optimistic-lock version; echo in If-Match"
+        defaultLanguage:
+          $ref: "#/components/schemas/Language"
+        telegramLink:
+          type: "string"
+          format: "uri"
+          description: "Telegram Mini App link of the store (t.me/<bot>?startapp=<slug>); absent when the bot is not configured"
       required:
         - "storeId"
         - "name"
@@ -12954,6 +13296,10 @@ components:
           maxLength: 500
         satisfied:
           type: "boolean"
+        blockedBy:
+          type: "string"
+          maxLength: 500
+          description: "Milestone or open issue that blocks the item (for example IM3, OI-019)"
       required:
         - "code"
         - "satisfied"
@@ -13054,6 +13400,12 @@ components:
             - "YES"
             - "NO"
             - "CONDITIONAL"
+        returnConditions:
+          $ref: "#/components/schemas/LocalizedText"
+        deliveryFeeRefundTreatment:
+          $ref: "#/components/schemas/LocalizedText"
+        disclosures:
+          $ref: "#/components/schemas/LocalizedText"
       required:
         - "policyVersionId"
         - "versionNumber"
@@ -14802,6 +15154,12 @@ components:
         submittedAt:
           type: "string"
           format: "date-time"
+        username:
+          type: "string"
+          maxLength: 500
+        rejectionReason:
+          type: "string"
+          maxLength: 4000
       required:
         - "submissionId"
         - "sellerId"
@@ -15029,6 +15387,8 @@ components:
             type: "string"
             maxLength: 500
           maxItems: 100
+        detail:
+          $ref: "#/components/schemas/PaymentConfigReviewDetail"
       required:
         - "reviewId"
         - "storeId"
@@ -15361,6 +15721,85 @@ components:
       required:
         - "recoveryCodes"
       description: "New single-use recovery codes; the previous set is invalidated. Shown once."
+    EvidenceFile:
+      type: "object"
+      additionalProperties: false
+      description: "Private evidence file; url is a five-minute link bound to the viewing administrator (RD-J02)"
+      properties:
+        evidenceId:
+          type: "string"
+          format: "uuid"
+        contentType:
+          type: "string"
+          maxLength: 100
+        bytes:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        scanStatus:
+          type: "string"
+          enum:
+            - "NOT_SCANNED"
+            - "CLEAN"
+            - "INFECTED"
+            - "QUARANTINED"
+        url:
+          type: "string"
+          maxLength: 500
+        expiresAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "evidenceId"
+        - "contentType"
+        - "bytes"
+        - "scanStatus"
+    PaymentConfigReviewDetail:
+      type: "object"
+      additionalProperties: false
+      description: "What the administrator compares with the evidence (TOD-07). Account numbers are masked."
+      properties:
+        storeName:
+          type: "string"
+          maxLength: 500
+        storeSlug:
+          type: "string"
+          maxLength: 500
+        accountName:
+          type: "string"
+          maxLength: 500
+        bankName:
+          type: "string"
+          maxLength: 500
+        accountNumberMasked:
+          type: "string"
+          maxLength: 500
+        khqrImageId:
+          type: "string"
+          format: "uuid"
+        previousVerifiedAccountName:
+          type: "string"
+          maxLength: 500
+        decisionReason:
+          type: "string"
+          maxLength: 4000
+        decidedAt:
+          type: "string"
+          format: "date-time"
+        evidence:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/EvidenceFile"
+          maxItems: 5
+    FileUpload:
+      type: "object"
+      additionalProperties: false
+      properties:
+        file:
+          type: "string"
+          contentMediaType: "application/octet-stream"
+      required:
+        - "file"
   responses:
     Problem400:
       description: "RFC 9457 problem (400); machine-readable code in `code` (see x-telecart.errorCodes)"
