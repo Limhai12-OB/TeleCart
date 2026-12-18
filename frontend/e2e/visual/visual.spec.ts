@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { stubApi } from './fixtures';
 import { baseUrl, layoutFindings, SCREENS, type Screen } from './screens';
@@ -145,6 +146,35 @@ test.describe('keyboard focus', () => {
         }
         expect(reached, `${screen.id} ${theme}: no keyboard-focusable control`).toBeGreaterThan(0);
         expect(findings, `${screen.id} ${theme}`).toEqual([]);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+      }
+    });
+  }
+});
+
+/**
+ * Automated accessibility checks (axe-core, WCAG 2.1 A/AA rules) on every screen in light and
+ * dark themes. Serious and critical findings fail. This is not a full WCAG conformance evaluation.
+ */
+test.describe('accessibility', () => {
+  for (const screen of SCREENS) {
+    test(`a11y: ${screen.id}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'axe runs once per screen on desktop');
+      for (const theme of ['light', 'dark'] as const) {
+        await load(page, screen, theme, theme === 'light' ? 'en' : 'km');
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+        const blocking = results.violations
+          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+          .map(
+            (v) =>
+              `${v.id}: ${v.nodes
+                .map((n) => n.target.join(' '))
+                .slice(0, 3)
+                .join(', ')}`,
+          );
+        expect(blocking, `${screen.id} ${theme}`).toEqual([]);
         await page.unrouteAll({ behavior: 'ignoreErrors' });
       }
     });

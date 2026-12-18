@@ -116,6 +116,9 @@ Usage: scripts/dev.sh <command>
   full-down        Stop the "full" profile containers (data volume is kept)
   test             Run backend tests (needs Docker) and frontend unit tests
   e2e              Run Playwright smoke tests (backend must be running)
+  qa <suite>       Automated acceptance tests on an ISOLATED stack (own project, ports, volume, storage):
+                   all | seller | admin | customer | catalog | visual | a11y | backend
+  qa report        Open the latest Playwright HTML report (frontend/qa-reports/)
   contract         Validate the OpenAPI contract and catalog consistency
   build            Build the backend jar and the three frontend apps
   status           Show container status and probe the backend
@@ -187,6 +190,10 @@ case "$cmd" in
     # TELECART_E2E_ADMIN_PASSWORD in the environment (never stored in files).
     load_env
     (cd frontend && pnpm e2e)
+    ;;
+  qa)
+    # Automated acceptance suites on an isolated stack (see scripts/qa.sh); never uses .env or the dev database.
+    exec "$(dirname "$0")/qa.sh" "${@:2}"
     ;;
   contract)
     (cd frontend && pnpm contract:validate && pnpm contract:check-types)

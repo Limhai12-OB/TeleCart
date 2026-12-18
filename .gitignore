@@ -63,6 +63,9 @@ config.bat
 .pnpm-store/
 playwright-report/
 test-results/
+# Automated acceptance runs (scripts/qa.sh): isolated environment and generated reports
+.qa/
+qa-reports/
 blob-report/
 *.tsbuildinfo
 .vite/

@@ -24,10 +24,21 @@ export default defineConfig({
   // Visual baselines (e2e/visual/visual.spec.ts) are platform-neutral names, generated on Linux.
   snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
   fullyParallel: false,
-  workers: 1,
+  // One shared backend: one worker by default (deterministic, light on a 16 GB machine).
+  workers: Number(process.env.TELECART_E2E_WORKERS ?? 1),
+  // No retries: a flaky test must fail visibly instead of passing on a second attempt.
   retries: 0,
-  reporter: process.env.CI ? [['list'], ['github']] : [['list']],
-  use: { trace: 'retain-on-failure' },
+  reporter: [
+    ...(process.env.CI ? ([['list'], ['github']] as const) : ([['list']] as const)),
+    ...(process.env.CI || process.env.TELECART_QA_REPORTS
+      ? ([
+          ['html', { outputFolder: 'qa-reports/playwright-html', open: 'never' }],
+          ['json', { outputFile: 'qa-reports/playwright-results.json' }],
+          ['junit', { outputFile: 'qa-reports/playwright-junit.xml' }],
+        ] as const)
+      : []),
+  ],
+  use: { trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'retain-on-failure' },
   webServer: [
     app('customer-miniapp', PORTS.customer, 'TELECART_CUSTOMER_PORT'),
     app('seller-dashboard', PORTS.seller, 'TELECART_SELLER_PORT'),

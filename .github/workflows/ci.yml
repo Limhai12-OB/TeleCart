@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Nightly: the heavier nine-viewport responsive sweep (pull requests run the risk-based checks).
+  schedule:
+    - cron: '0 20 * * *'
 
 permissions:
   contents: read
@@ -180,6 +183,56 @@ jobs:
           name: playwright-traces
           path: frontend/test-results
           retention-days: 7
+      - name: QA summary (job summary page)
+        if: always()
+        working-directory: frontend
+        run: |
+          node scripts/qa-summary.mjs qa-reports || true
+          [ -f qa-reports/QA_SUMMARY.md ] && cat qa-reports/QA_SUMMARY.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload acceptance reports (HTML, JSON, JUnit)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: acceptance-reports
+          path: frontend/qa-reports
+          retention-days: 7
+          if-no-files-found: ignore
+
+  responsive-sweep:
+    name: Responsive sweep (nine viewports, nightly or manual)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install, build and browser
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm exec playwright install --with-deps chromium
+      - name: Nine-viewport layout sweep (synthetic fixtures, no backend)
+        working-directory: frontend
+        env:
+          TELECART_API_PROXY_TARGET: http://127.0.0.1:1
+          TELECART_VISUAL_VIEWPORTS: '1'
+        run: pnpm exec playwright test e2e/visual/visual.spec.ts --grep "viewports:" --project=desktop
+      - name: Upload sweep report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: responsive-sweep-report
+          path: frontend/qa-reports
+          retention-days: 7
+          if-no-files-found: ignore
 
   security:
     name: Security (secrets, dependencies)
