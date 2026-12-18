@@ -19,6 +19,7 @@ class PhoneVerificationUnavailableIntegrationTest extends IdentityIntegrationTes
         assertThat(r.status()).isEqualTo(503);
         assertThat(r.code()).isEqualTo("PROVIDER_UNAVAILABLE");
         assertThat(client.get("/api/v1/seller/account").body().get("phoneVerified").asBoolean()).isFalse();
-        assertThat(jdbc.sql("SELECT count(*) FROM phone_verification_challenge").query(Integer.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT count(*) FROM phone_verification_challenge WHERE seller_id = :s").param("s", sellerId(username))
+                .query(Integer.class).single()).isZero();
     }
 }

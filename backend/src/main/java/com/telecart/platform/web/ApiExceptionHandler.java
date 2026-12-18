@@ -40,7 +40,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(RateLimitedException.class)
     ResponseEntity<ProblemDetail> rateLimited(RateLimitedException ex) {
-        long seconds = Math.max(1, ex.retryAfter().toSeconds());
+        // Round up: Retry-After must never tell the client to retry before the block ends.
+        long seconds = Math.max(1, (ex.retryAfter().toMillis() + 999) / 1000);
         ResponseEntity<ProblemDetail> response = ApiProblems.response(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED",
                 "Too many requests", "Too many attempts. Try again later.");
         response.getBody().setProperty("retryAfterSeconds", seconds);
