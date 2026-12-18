@@ -1520,7 +1520,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Low-stock thresholds and storefront stock visibility */
+        get: operations["getLowStockSettings"];
         /** Low-stock thresholds */
         put: operations["updateLowStockSettings"];
         post?: never;
@@ -3183,6 +3184,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seller/business-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in seller's private business profile (RD-K03) */
+        get: operations["getBusinessProfile"];
+        /** Create or update the private business profile; history is kept */
+        put: operations["updateBusinessProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/disclosures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Store disclosures with computed completeness and legal status (RD-K04) */
+        get: operations["getStoreDisclosures"];
+        /** Save disclosure content as a new version; never sets legal approval */
+        put: operations["updateStoreDisclosures"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3274,6 +3311,8 @@ export interface components {
              * @description Optimistic-lock version; echo in If-Match
              */
             version?: number;
+            /** Format: int32 */
+            productCount?: number;
         };
         /** @description Khmer and English content; fallback per FR-LOC-004 */
         LocalizedText: {
@@ -3845,6 +3884,7 @@ export interface components {
             /** Format: int32 */
             position?: number;
             variantSkuIds?: string[];
+            altText?: components["schemas"]["LocalizedText"];
         };
         SlugChange: {
             slug: string;
@@ -3854,6 +3894,7 @@ export interface components {
             items: components["schemas"]["ChecklistItem"][];
         };
         ChecklistItem: {
+            /** @description SELLER_VERIFIED, STORE_NAME, SLUG, CONTACT_TELEGRAM, ACTIVE_PRODUCT, FULFILLMENT, PAYMENT_METHOD, POLICY, DISCLOSURES, LEGAL_APPROVAL (IM3: legal approval is separate from completeness, OI-019) */
             code: string;
             satisfied: boolean;
             /** @description Milestone or open issue that blocks the item (for example IM3, OI-019) */
@@ -3979,6 +4020,7 @@ export interface components {
             templateId: string;
             name: components["schemas"]["LocalizedText"];
             values: components["schemas"]["LocalizedText"][];
+            code?: string;
         };
         AttributeTemplateList: {
             items: components["schemas"]["AttributeTemplate"][];
@@ -3992,7 +4034,7 @@ export interface components {
             status: components["schemas"]["ProductStatus"];
             moderationHidden: boolean;
             name: components["schemas"]["LocalizedText"];
-            description?: components["schemas"]["LocalizedText"];
+            description?: components["schemas"]["LocalizedLongText"];
             /** Format: uuid */
             categoryId?: string;
             basePrice: components["schemas"]["Money"];
@@ -4005,6 +4047,15 @@ export interface components {
              * @description Optimistic-lock version; echo in If-Match
              */
             version: number;
+            /** @enum {string} */
+            type?: "SIMPLE" | "VARIABLE";
+            moderationReason?: string;
+            attributes?: components["schemas"]["ProductAttribute"][];
+            /** Format: int32 */
+            availableQuantity?: number;
+            availability?: components["schemas"]["AvailabilityState"];
+            /** Format: date-time */
+            createdAt?: string;
         };
         Discount: {
             /** @enum {string} */
@@ -4014,13 +4065,18 @@ export interface components {
         };
         ProductWrite: {
             name?: components["schemas"]["LocalizedText"];
-            description?: components["schemas"]["LocalizedText"];
+            description?: components["schemas"]["LocalizedLongText"];
             /** Format: uuid */
             categoryId?: string;
             basePrice?: components["schemas"]["Money"];
             costPrice?: components["schemas"]["Money"];
             discount?: components["schemas"]["Discount"];
             attributes?: components["schemas"]["ProductAttribute"][];
+            /**
+             * @description Fixed at creation; default SIMPLE (FR-CAT-002, FR-CAT-003)
+             * @enum {string}
+             */
+            type?: "SIMPLE" | "VARIABLE";
         };
         ProductStatusTransition: {
             /** @enum {string} */
@@ -4041,6 +4097,12 @@ export interface components {
              * @description Optimistic-lock version; echo in If-Match
              */
             version: number;
+            /** Format: int32 */
+            onHand?: number;
+            /** Format: int32 */
+            reserved?: number;
+            /** Format: int32 */
+            available?: number;
         };
         VariantWrite: {
             skuCode?: string;
@@ -4052,15 +4114,20 @@ export interface components {
         ProductImageUpload: {
             file: string;
             variantSkuIds?: string[];
+            altTextEn?: string;
+            altTextKm?: string;
         };
         ProductImageUpdate: {
             /** Format: int32 */
             position?: number;
             variantSkuIds?: string[];
+            altText?: components["schemas"]["LocalizedText"];
         };
         SellerProductPage: {
             items: components["schemas"]["SellerProduct"][];
             nextCursor?: string | null;
+            /** Format: int32 */
+            total?: number;
         };
         ProductSummaryPage: {
             items: components["schemas"]["ProductSummary"][];
@@ -4117,6 +4184,14 @@ export interface components {
              * @description Optimistic-lock version; echo in If-Match
              */
             version: number;
+            /** Format: uuid */
+            productId?: string;
+            productName?: components["schemas"]["LocalizedText"];
+            attributeValues?: components["schemas"]["LocalizedText"][];
+            productStatus?: components["schemas"]["ProductStatus"];
+            /** Format: int32 */
+            effectiveThreshold?: number;
+            availability?: components["schemas"]["AvailabilityState"];
         };
         InventoryPage: {
             items: components["schemas"]["InventoryBalance"][];
@@ -4156,6 +4231,12 @@ export interface components {
             actorType: string;
             /** Format: date-time */
             occurredAt: string;
+            skuCode?: string;
+            /** Format: int32 */
+            onHandAfter?: number;
+            /** Format: int32 */
+            reservedAfter?: number;
+            reason?: string;
         };
         InventoryMovementPage: {
             items: components["schemas"]["InventoryMovement"][];
@@ -4170,6 +4251,16 @@ export interface components {
              * @description Optimistic-lock version; echo in If-Match
              */
             version?: number;
+            /**
+             * @description FR-INV-017; default STATE
+             * @enum {string}
+             */
+            quantityDisplay?: "STATE" | "EXACT";
+            /**
+             * @description FR-INV-016; default SHOW
+             * @enum {string}
+             */
+            soldOutDisplay?: "SHOW" | "HIDE";
         };
         LowStockOverride: {
             /** Format: uuid */
@@ -4558,6 +4649,11 @@ export interface components {
             submittedAt: string;
             username?: string;
             rejectionReason?: string;
+            /**
+             * @description How the phone number was verified (IM2 closure A2). TELEGRAM_CONTACT records the number Telegram holds; it is not SIM proof.
+             * @enum {string}
+             */
+            phoneMethod?: "TELEGRAM_CONTACT" | "SMS";
         };
         VerificationSubmissionPage: {
             items: components["schemas"]["VerificationSubmission"][];
@@ -4786,6 +4882,79 @@ export interface components {
         };
         FileUpload: {
             file: string;
+        };
+        /** @description Long Khmer and English content (descriptions, privacy notice, terms); fallback per FR-LOC-004 */
+        LocalizedLongText: {
+            km?: string;
+            en?: string;
+        };
+        /** @enum {string} */
+        AvailabilityState: "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
+        BusinessProfileWrite: {
+            /** @enum {string} */
+            sellerType: "INDIVIDUAL" | "BUSINESS";
+            legalName: string;
+            tradingName?: string;
+            /** @description Required only when the business.registration_required policy gate is on */
+            registrationNumber?: string;
+            /** @description Private; required only when the business.address_required policy gate is on */
+            businessAddress?: string;
+            province?: string;
+        };
+        /** @description Private seller identity (RD-K03). Verified phone and Telegram are reused from seller verification, never re-entered. */
+        BusinessProfile: {
+            /** @enum {string} */
+            sellerType?: "INDIVIDUAL" | "BUSINESS";
+            legalName?: string;
+            tradingName?: string;
+            registrationNumber?: string;
+            businessAddress?: string;
+            province?: string;
+            complete: boolean;
+            registrationRequired: boolean;
+            addressRequired: boolean;
+            telegramVerified: boolean;
+            phoneVerified: boolean;
+            phoneMasked?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+            /**
+             * Format: int64
+             * @description Optimistic-lock version; echo in If-Match
+             */
+            version: number;
+        };
+        DisclosureSection: {
+            /** @enum {string} */
+            code: "SELLER_IDENTITY" | "SUPPORT_CONTACT" | "DELIVERY_PICKUP" | "PAYMENT_METHODS" | "RETURN_POLICY" | "PRIVACY_NOTICE" | "TERMS" | "BUSINESS_REGISTRATION";
+            /** @enum {string} */
+            state: "COMPLETE" | "INCOMPLETE" | "NOT_APPLICABLE";
+            blockedBy?: string;
+        };
+        StoreDisclosuresWrite: {
+            publicSellerName?: string;
+            privacyNotice?: components["schemas"]["LocalizedLongText"];
+            terms?: components["schemas"]["LocalizedLongText"];
+            /** @description Seller opt-in to show the registration number publicly */
+            showRegistration?: boolean;
+        };
+        /** @description Completeness is computed from existing store data plus these fields. legalStatus APPROVED only through the platform legal gate (OI-019); no API sets it. */
+        StoreDisclosures: {
+            publicSellerName?: string;
+            privacyNotice?: components["schemas"]["LocalizedLongText"];
+            terms?: components["schemas"]["LocalizedLongText"];
+            showRegistration: boolean;
+            sections: components["schemas"]["DisclosureSection"][];
+            complete: boolean;
+            /** @enum {string} */
+            legalStatus: "INCOMPLETE" | "PENDING_LEGAL_APPROVAL" | "APPROVED";
+            /** Format: date-time */
+            updatedAt?: string;
+            /**
+             * Format: int64
+             * @description Optimistic-lock version; echo in If-Match
+             */
+            version: number;
         };
     };
     responses: {
@@ -7482,6 +7651,15 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description Case-insensitive match on product name or SKU code */
+                q?: string;
+                /** @description Category; a top-level category includes its subcategories */
+                categoryId?: string;
+                /** @description Default: every status except ARCHIVED */
+                status?: components["schemas"]["ProductStatus"];
+                availability?: components["schemas"]["AvailabilityState"];
+                /** @description Stable: ties break on product id */
+                sort?: "NEWEST" | "OLDEST" | "NAME" | "PRICE_ASC" | "PRICE_DESC";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -8000,6 +8178,10 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description Product name or SKU code */
+                q?: string;
+                availability?: components["schemas"]["AvailabilityState"];
+                productId?: string;
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -8109,6 +8291,7 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                skuId?: string;
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -8128,6 +8311,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InventoryMovementPage"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getLowStockSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LowStockSettings"];
                 };
             };
             401: components["responses"]["Problem401"];
@@ -11544,6 +11756,136 @@ export interface operations {
             403: components["responses"]["Problem403"];
             404: components["responses"]["Problem404"];
             409: components["responses"]["Problem409"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getBusinessProfile: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessProfile"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    updateBusinessProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Quoted resource version (ETag) for optimistic concurrency */
+                "If-Match": components["parameters"]["IfMatch"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusinessProfileWrite"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessProfile"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            412: components["responses"]["Problem412"];
+            422: components["responses"]["Problem422"];
+            428: components["responses"]["Problem428"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getStoreDisclosures: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreDisclosures"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    updateStoreDisclosures: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Quoted resource version (ETag) for optimistic concurrency */
+                "If-Match": components["parameters"]["IfMatch"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreDisclosuresWrite"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreDisclosures"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            412: components["responses"]["Problem412"];
+            422: components["responses"]["Problem422"];
+            428: components["responses"]["Problem428"];
             429: components["responses"]["Problem429"];
         };
     };

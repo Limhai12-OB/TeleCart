@@ -4368,6 +4368,43 @@ paths:
             format: "uuid"
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive match on product name or SKU code
+          schema:
+            type: string
+            maxLength: 100
+        - name: categoryId
+          in: query
+          required: false
+          description: Category; a top-level category includes its subcategories
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          required: false
+          description: "Default: every status except ARCHIVED"
+          schema:
+            $ref: "#/components/schemas/ProductStatus"
+        - name: availability
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/AvailabilityState"
+        - name: sort
+          in: query
+          required: false
+          description: "Stable: ties break on product id"
+          schema:
+            type: string
+            enum:
+              - NEWEST
+              - OLDEST
+              - NAME
+              - PRICE_ASC
+              - PRICE_DESC
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -5338,6 +5375,24 @@ paths:
             format: "uuid"
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: q
+          in: query
+          required: false
+          description: Product name or SKU code
+          schema:
+            type: string
+            maxLength: 100
+        - name: availability
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/AvailabilityState"
+        - name: productId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -5527,6 +5582,12 @@ paths:
             format: "uuid"
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: skuId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -5628,6 +5689,55 @@ paths:
           $ref: "#/components/responses/Problem422"
         "428":
           $ref: "#/components/responses/Problem428"
+        "429":
+          $ref: "#/components/responses/Problem429"
+    get:
+      operationId: getLowStockSettings
+      summary: Low-stock thresholds and storefront stock visibility
+      tags:
+        - Seller
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: P0
+        requirements: FR-INV-014, FR-INV-016, FR-INV-017
+        screens: SCR-SEL-025
+        rateLimitCategory: authenticated
+        audit: false
+        idempotency: Naturally idempotent
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: —
+        tenantScope: Store owned by the session seller (verified server-side)
+        errorCodes:
+          - AUTHENTICATION_REQUIRED
+          - FORBIDDEN
+          - NOT_FOUND
+          - RATE_LIMITED
+          - SESSION_LOCKED
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LowStockSettings"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
         "429":
           $ref: "#/components/responses/Problem429"
   "/seller/stores/{storeId}/orders":
@@ -11525,6 +11635,223 @@ paths:
           $ref: "#/components/responses/Problem429"
         "409":
           $ref: "#/components/responses/Problem409"
+  /seller/business-profile:
+    get:
+      operationId: getBusinessProfile
+      summary: The signed-in seller's private business profile (RD-K03)
+      tags:
+        - Seller
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: P0
+        requirements: RD-K03
+        screens: SCR-SEL-006
+        rateLimitCategory: authenticated
+        audit: false
+        idempotency: Naturally idempotent
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: —
+        tenantScope: Session seller only
+        errorCodes:
+          - AUTHENTICATION_REQUIRED
+          - FORBIDDEN
+          - RATE_LIMITED
+          - SESSION_LOCKED
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessProfile"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "429":
+          $ref: "#/components/responses/Problem429"
+    put:
+      operationId: updateBusinessProfile
+      summary: Create or update the private business profile; history is kept
+      tags:
+        - Seller
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: P0
+        requirements: RD-K03
+        screens: SCR-SEL-006
+        rateLimitCategory: authenticated
+        audit: true
+        idempotency: Naturally idempotent
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: —
+        tenantScope: Session seller only
+        errorCodes:
+          - AUTHENTICATION_REQUIRED
+          - FORBIDDEN
+          - NOT_FOUND
+          - PRECONDITION_REQUIRED
+          - RATE_LIMITED
+          - SESSION_LOCKED
+          - VALIDATION_FAILED
+          - VERSION_CONFLICT
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessProfileWrite"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessProfile"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "412":
+          $ref: "#/components/responses/Problem412"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "428":
+          $ref: "#/components/responses/Problem428"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  /seller/stores/{storeId}/disclosures:
+    get:
+      operationId: getStoreDisclosures
+      summary: Store disclosures with computed completeness and legal status (RD-K04)
+      tags:
+        - Seller
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: P0
+        requirements: RD-K04, FR-STORE-009, OI-019
+        screens: SCR-SEL-017
+        rateLimitCategory: authenticated
+        audit: false
+        idempotency: Naturally idempotent
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: —
+        tenantScope: Store owned by the session seller (verified server-side)
+        errorCodes:
+          - AUTHENTICATION_REQUIRED
+          - FORBIDDEN
+          - NOT_FOUND
+          - RATE_LIMITED
+          - SESSION_LOCKED
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreDisclosures"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "429":
+          $ref: "#/components/responses/Problem429"
+    put:
+      operationId: updateStoreDisclosures
+      summary: Save disclosure content as a new version; never sets legal approval
+      tags:
+        - Seller
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: P0
+        requirements: RD-K04, FR-STORE-009, OI-019
+        screens: SCR-SEL-017
+        rateLimitCategory: authenticated
+        audit: true
+        idempotency: Naturally idempotent
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: —
+        tenantScope: Store owned by the session seller (verified server-side)
+        errorCodes:
+          - AUTHENTICATION_REQUIRED
+          - FORBIDDEN
+          - NOT_FOUND
+          - PRECONDITION_REQUIRED
+          - RATE_LIMITED
+          - SESSION_LOCKED
+          - VALIDATION_FAILED
+          - VERSION_CONFLICT
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreDisclosuresWrite"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreDisclosures"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "412":
+          $ref: "#/components/responses/Problem412"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "428":
+          $ref: "#/components/responses/Problem428"
+        "429":
+          $ref: "#/components/responses/Problem429"
 components:
   schemas:
     OrderStatus:
@@ -11784,6 +12111,10 @@ components:
           format: "int64"
           minimum: 0
           description: "Optimistic-lock version; echo in If-Match"
+        productCount:
+          type: integer
+          format: int32
+          minimum: 0
       required:
         - "categoryId"
         - "name"
@@ -13270,6 +13601,8 @@ components:
             type: "string"
             format: "uuid"
           maxItems: 100
+        altText:
+          $ref: "#/components/schemas/LocalizedText"
       required:
         - "mediaId"
     SlugChange:
@@ -13302,6 +13635,7 @@ components:
         code:
           type: "string"
           maxLength: 500
+          description: "SELLER_VERIFIED, STORE_NAME, SLUG, CONTACT_TELEGRAM, ACTIVE_PRODUCT, FULFILLMENT, PAYMENT_METHOD, POLICY, DISCLOSURES, LEGAL_APPROVAL (IM3: legal approval is separate from completeness, OI-019)"
         satisfied:
           type: "boolean"
         blockedBy:
@@ -13628,6 +13962,9 @@ components:
           items:
             $ref: "#/components/schemas/LocalizedText"
           maxItems: 100
+        code:
+          type: string
+          maxLength: 32
       required:
         - "templateId"
         - "name"
@@ -13664,7 +14001,7 @@ components:
         name:
           $ref: "#/components/schemas/LocalizedText"
         description:
-          $ref: "#/components/schemas/LocalizedText"
+          $ref: "#/components/schemas/LocalizedLongText"
         categoryId:
           type: "string"
           format: "uuid"
@@ -13689,6 +14026,28 @@ components:
           format: "int64"
           minimum: 0
           description: "Optimistic-lock version; echo in If-Match"
+        type:
+          type: string
+          enum:
+            - SIMPLE
+            - VARIABLE
+        moderationReason:
+          type: string
+          maxLength: 4000
+        attributes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductAttribute"
+          maxItems: 5
+        availableQuantity:
+          type: integer
+          format: int32
+          minimum: 0
+        availability:
+          $ref: "#/components/schemas/AvailabilityState"
+        createdAt:
+          type: string
+          format: date-time
       required:
         - "productId"
         - "status"
@@ -13722,7 +14081,7 @@ components:
         name:
           $ref: "#/components/schemas/LocalizedText"
         description:
-          $ref: "#/components/schemas/LocalizedText"
+          $ref: "#/components/schemas/LocalizedLongText"
         categoryId:
           type: "string"
           format: "uuid"
@@ -13733,10 +14092,16 @@ components:
         discount:
           $ref: "#/components/schemas/Discount"
         attributes:
-          type: "array"
+          type: array
           items:
             $ref: "#/components/schemas/ProductAttribute"
-          maxItems: 100
+          maxItems: 5
+        type:
+          type: string
+          enum:
+            - SIMPLE
+            - VARIABLE
+          description: Fixed at creation; default SIMPLE (FR-CAT-002, FR-CAT-003)
     ProductStatusTransition:
       type: "object"
       additionalProperties: false
@@ -13779,6 +14144,18 @@ components:
           format: "int64"
           minimum: 0
           description: "Optimistic-lock version; echo in If-Match"
+        onHand:
+          type: integer
+          format: int32
+          minimum: 0
+        reserved:
+          type: integer
+          format: int32
+          minimum: 0
+        available:
+          type: integer
+          format: int32
+          minimum: 0
       required:
         - "variantId"
         - "skuId"
@@ -13816,6 +14193,12 @@ components:
             type: "string"
             format: "uuid"
           maxItems: 100
+        altTextEn:
+          type: string
+          maxLength: 160
+        altTextKm:
+          type: string
+          maxLength: 160
       required:
         - "file"
     ProductImageUpdate:
@@ -13832,6 +14215,8 @@ components:
             type: "string"
             format: "uuid"
           maxItems: 100
+        altText:
+          $ref: "#/components/schemas/LocalizedText"
     SellerProductPage:
       type: "object"
       required:
@@ -13846,6 +14231,10 @@ components:
           type:
             - "string"
             - "null"
+        total:
+          type: integer
+          format: int32
+          minimum: 0
     ProductSummaryPage:
       type: "object"
       required:
@@ -13978,6 +14367,24 @@ components:
           format: "int64"
           minimum: 0
           description: "Optimistic-lock version; echo in If-Match"
+        productId:
+          type: string
+          format: uuid
+        productName:
+          $ref: "#/components/schemas/LocalizedText"
+        attributeValues:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocalizedText"
+          maxItems: 5
+        productStatus:
+          $ref: "#/components/schemas/ProductStatus"
+        effectiveThreshold:
+          type: integer
+          format: int32
+          minimum: 0
+        availability:
+          $ref: "#/components/schemas/AvailabilityState"
       required:
         - "skuId"
         - "skuCode"
@@ -14087,6 +14494,20 @@ components:
         occurredAt:
           type: "string"
           format: "date-time"
+        skuCode:
+          type: string
+          maxLength: 64
+        onHandAfter:
+          type: integer
+          format: int32
+          minimum: 0
+        reservedAfter:
+          type: integer
+          format: int32
+          minimum: 0
+        reason:
+          type: string
+          maxLength: 500
       required:
         - "movementId"
         - "skuId"
@@ -14127,6 +14548,18 @@ components:
           format: "int64"
           minimum: 0
           description: "Optimistic-lock version; echo in If-Match"
+        quantityDisplay:
+          type: string
+          enum:
+            - STATE
+            - EXACT
+          description: FR-INV-017; default STATE
+        soldOutDisplay:
+          type: string
+          enum:
+            - SHOW
+            - HIDE
+          description: FR-INV-016; default SHOW
       required:
         - "defaultThreshold"
     LowStockOverride:
@@ -15168,6 +15601,12 @@ components:
         rejectionReason:
           type: "string"
           maxLength: 4000
+        phoneMethod:
+          type: string
+          enum:
+            - TELEGRAM_CONTACT
+            - SMS
+          description: How the phone number was verified (IM2 closure A2). TELEGRAM_CONTACT records the number Telegram holds; it is not SIM proof.
       required:
         - "submissionId"
         - "sellerId"
@@ -15815,6 +16254,187 @@ components:
           contentMediaType: "application/octet-stream"
       required:
         - "file"
+    LocalizedLongText:
+      type: object
+      additionalProperties: false
+      description: Long Khmer and English content (descriptions, privacy notice, terms); fallback per FR-LOC-004
+      properties:
+        km:
+          type: string
+          maxLength: 4000
+        en:
+          type: string
+          maxLength: 4000
+    AvailabilityState:
+      type: string
+      enum:
+        - IN_STOCK
+        - LOW_STOCK
+        - OUT_OF_STOCK
+    BusinessProfileWrite:
+      type: object
+      additionalProperties: false
+      required:
+        - sellerType
+        - legalName
+      properties:
+        sellerType:
+          type: string
+          enum:
+            - INDIVIDUAL
+            - BUSINESS
+        legalName:
+          type: string
+          maxLength: 160
+        tradingName:
+          type: string
+          maxLength: 160
+        registrationNumber:
+          type: string
+          maxLength: 64
+          description: Required only when the business.registration_required policy gate is on
+        businessAddress:
+          type: string
+          maxLength: 500
+          description: Private; required only when the business.address_required policy gate is on
+        province:
+          type: string
+          maxLength: 64
+    BusinessProfile:
+      type: object
+      additionalProperties: false
+      required:
+        - complete
+        - registrationRequired
+        - addressRequired
+        - telegramVerified
+        - phoneVerified
+        - version
+      description: Private seller identity (RD-K03). Verified phone and Telegram are reused from seller verification, never re-entered.
+      properties:
+        sellerType:
+          type: string
+          enum:
+            - INDIVIDUAL
+            - BUSINESS
+        legalName:
+          type: string
+          maxLength: 160
+        tradingName:
+          type: string
+          maxLength: 160
+        registrationNumber:
+          type: string
+          maxLength: 64
+        businessAddress:
+          type: string
+          maxLength: 500
+        province:
+          type: string
+          maxLength: 64
+        complete:
+          type: boolean
+        registrationRequired:
+          type: boolean
+        addressRequired:
+          type: boolean
+        telegramVerified:
+          type: boolean
+        phoneVerified:
+          type: boolean
+        phoneMasked:
+          type: string
+          maxLength: 32
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Optimistic-lock version; echo in If-Match
+    DisclosureSection:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - state
+      properties:
+        code:
+          type: string
+          enum:
+            - SELLER_IDENTITY
+            - SUPPORT_CONTACT
+            - DELIVERY_PICKUP
+            - PAYMENT_METHODS
+            - RETURN_POLICY
+            - PRIVACY_NOTICE
+            - TERMS
+            - BUSINESS_REGISTRATION
+        state:
+          type: string
+          enum:
+            - COMPLETE
+            - INCOMPLETE
+            - NOT_APPLICABLE
+        blockedBy:
+          type: string
+          maxLength: 32
+    StoreDisclosuresWrite:
+      type: object
+      additionalProperties: false
+      properties:
+        publicSellerName:
+          type: string
+          maxLength: 160
+        privacyNotice:
+          $ref: "#/components/schemas/LocalizedLongText"
+        terms:
+          $ref: "#/components/schemas/LocalizedLongText"
+        showRegistration:
+          type: boolean
+          description: Seller opt-in to show the registration number publicly
+    StoreDisclosures:
+      type: object
+      additionalProperties: false
+      required:
+        - showRegistration
+        - sections
+        - complete
+        - legalStatus
+        - version
+      description: Completeness is computed from existing store data plus these fields. legalStatus APPROVED only through the platform legal gate (OI-019); no API sets it.
+      properties:
+        publicSellerName:
+          type: string
+          maxLength: 160
+        privacyNotice:
+          $ref: "#/components/schemas/LocalizedLongText"
+        terms:
+          $ref: "#/components/schemas/LocalizedLongText"
+        showRegistration:
+          type: boolean
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/DisclosureSection"
+          maxItems: 20
+        complete:
+          type: boolean
+        legalStatus:
+          type: string
+          enum:
+            - INCOMPLETE
+            - PENDING_LEGAL_APPROVAL
+            - APPROVED
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Optimistic-lock version; echo in If-Match
   responses:
     Problem400:
       description: "RFC 9457 problem (400); machine-readable code in `code` (see x-telecart.errorCodes)"
