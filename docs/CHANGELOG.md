@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.11.0 |
+| Version | 1.12.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,12 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.12.0] — 2026-12-18 — Automated acceptance testing and QA (TASK-009.1)
+
+- Added IMP-010 (IM3 automated verification report), IMP-011 (acceptance test coverage matrix), IMP-012 (automated test execution guide, including environment isolation), IMP-013 (QA defect register), IMP-014 (manual verification requirements); testing strategy 1.3.0, development standards 1.3.0 (permanent milestone quality standard), CI/CD design 1.1.0 (quality gates), roadmap note.
+- Defects QA-D01 to QA-D06 fixed with regression tests; contract allows explicit null to clear optional PATCH fields.
+- Results: backend 177 passed; frontend 82 passed; browser 222 passed, 0 failed, 270 skipped by design; screenshots 25/25 match. IM3 not declared accepted; IM4 not started.
 
 ## [1.11.0] — 2026-12-18 — IM2 closure and IM3 catalog, SKU and inventory (TASK-009)
 

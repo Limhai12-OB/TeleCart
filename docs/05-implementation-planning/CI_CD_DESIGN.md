@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-005 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Design GitHub Actions workflows, branch protection, artifacts and deployment controls. |
@@ -52,8 +52,22 @@ Application version: SemVer tags on `main`; the API contract has its own `info.v
 
 Deployments keep the previous image digest; rollback = redeploy previous digest (migrations are backward compatible per IMP-006). Data rollbacks are never automatic (restore procedure TD-027).
 
+## Quality gates (TASK-009.1)
+
+| Gate | When | Contents |
+|---|---|---|
+| Backend | Every push and pull request | Build, unit, integration (Testcontainers), architecture and contract route conformance tests; reports uploaded on failure |
+| Frontend | Every push and pull request | Lint, format, types, unit tests, builds |
+| API contract | Every push and pull request | OpenAPI validation, catalog consistency, generated types |
+| Security | Every push and pull request | Secret scan, dependency scan (OSV) |
+| End-to-end | After the backend gate | Browser acceptance on the real backend, gateway security, layout, keyboard focus, axe accessibility and Linux screenshot comparison; the `acceptance-reports` artifact (HTML, JSON, JUnit; 7 days) is uploaded always and the QA summary is written to the job summary |
+| Responsive sweep | Nightly (20:00 UTC) and on manual dispatch | Nine-viewport layout sweep of every screen |
+
+No retries are configured and skipped tests are reported as skipped; a gate passes only if its tests pass. Workflow permissions stay `contents: read`.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-009.1 | Quality gates. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-002 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Coding, testing, Git and documentation standards for implementation tasks. |
@@ -79,6 +79,21 @@ A screen is complete only when it: reuses `@telecart/ui` components and tokens; 
 - Lists: server-side filters and cursor pages; results in the UI are keyed by their request so stale data is never shown as current.
 - Accessible names: when a visually hidden suffix completes a button name, tests match with a pattern (name computation may drop the separating space).
 
+## Milestone quality standard (TASK-009.1, permanent)
+
+Every implementation milestone delivers, before it is offered for acceptance:
+
+1. Acceptance criteria with traceability to requirements and to the tests that verify them (coverage matrix updated).
+2. Unit and integration tests for the new rules, including database behaviour on real PostgreSQL.
+3. Browser acceptance tests for every new user-facing workflow, runnable with `scripts/dev.sh qa <suite>`.
+4. Security and authorization tests: cross-store and cross-role denial, validation, CSRF where applicable.
+5. Relevant accessibility checks (axe on new screens, keyboard focus) and layout checks at the reference viewports.
+6. A regression test for every defect found, recorded in the QA defect register.
+7. An automated verification report with actual executed counts by suite and CI results.
+8. An explicit list of the remaining manual checks (real Telegram clients and devices, live providers, human visual and usability review, legal and commercial approvals).
+
+Manual verification is never removed only to claim full automation.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -86,3 +101,4 @@ A screen is complete only when it: reuses `@telecart/ui` components and tokens; 
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-008.1 | UI definition of done from IM3. |
 | 1.2.0 | 2026-12-18 | TASK-009 | IM3 conventions. |
+| 1.3.0 | 2026-12-18 | TASK-009.1 | Permanent milestone quality standard. |

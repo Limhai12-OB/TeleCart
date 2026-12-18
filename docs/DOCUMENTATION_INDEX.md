@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.11.0 |
+| Version | 1.12.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -121,6 +121,11 @@
 | IMP-007 | IM2 Implementation Record | [IM2_IMPLEMENTATION_RECORD.md](05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-008 | IM2 Remediation Record | [IM2_REMEDIATION_RECORD.md](05-implementation-planning/IM2_REMEDIATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-009 | IM3 Implementation Record (with IM2 closure) | [IM3_IMPLEMENTATION_RECORD.md](05-implementation-planning/IM3_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-010 | IM3 Automated Verification Report | [IM3_AUTOMATED_VERIFICATION_REPORT.md](05-implementation-planning/IM3_AUTOMATED_VERIFICATION_REPORT.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-011 | Acceptance Test Coverage Matrix (IM0–IM3) | [ACCEPTANCE_TEST_COVERAGE_MATRIX.md](05-implementation-planning/ACCEPTANCE_TEST_COVERAGE_MATRIX.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-012 | Automated Test Execution Guide | [AUTOMATED_TEST_EXECUTION_GUIDE.md](05-implementation-planning/AUTOMATED_TEST_EXECUTION_GUIDE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-013 | QA Defect Register | [QA_DEFECT_REGISTER.md](05-implementation-planning/QA_DEFECT_REGISTER.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-014 | Manual Verification Requirements | [MANUAL_VERIFICATION_REQUIREMENTS.md](05-implementation-planning/MANUAL_VERIFICATION_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 
 
@@ -324,3 +329,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.9.0 | 2026-12-18 | TASK-008 | IMP-007 IM2 implementation record added; risks 1.7.0, ADR 1.3.0, security architecture 1.2.0, API catalog 1.2.0, decision register 1.3.0. |
 | 1.10.0 | 2026-12-18 | TASK-008.1 | IMP-008 added; design system 1.3.0, component catalog 1.1.0, responsive 1.1.0, testing strategy 1.1.0, development standards 1.1.0, roadmap 1.3.0, risks 1.8.0, decision register 1.4.0. |
 | 1.11.0 | 2026-12-18 | TASK-009 | IMP-009 added; schema specification, data dictionary, seller UX, component catalog, design system, testing strategy, development standards, roadmap, risks 1.9.0, endpoint catalog 1.3.0, Telegram integration 1.3.0, decision register 1.5.0. |
+| 1.12.0 | 2026-12-18 | TASK-009.1 | IMP-010 to IMP-014 added (automated verification, coverage, execution guide, defect register, manual verification); testing strategy 1.3.0, development standards 1.3.0, CI/CD design 1.1.0. |

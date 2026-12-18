@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-028 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Define layered testing, mandatory test areas, performance scenarios and the mapping of product acceptance criteria to future tests. |
@@ -256,6 +256,19 @@ Test results are reported per PR (CI summary), per milestone (traceability from 
 - Frontend: variant generation and price rules, DataTable and Dialog, seller catalog/inventory/disclosure flows; keyboard focus checks on every screen; IM3 screens in layout, viewport and screenshot suites.
 - Browser: `e2e/catalog.spec.ts` — a 17-step catalog and inventory workflow on the real backend, including tenant isolation.
 
+## IM3.1 Automated acceptance testing (TASK-009.1)
+
+Layers and responsibilities:
+
+| Layer | Tooling | Proves |
+|---|---|---|
+| Backend unit, integration and database | JUnit 5, Spring MockMvc, Testcontainers PostgreSQL 18 | Business rules, authorization, tenant isolation (API and RLS), constraints, concurrency, idempotency, ledger immutability, migrations, contract route conformance |
+| Frontend unit | Vitest, Testing Library | Component behaviour, client rules (prices, variant generation), state handling |
+| Browser acceptance | Playwright on the real backend and PostgreSQL (isolated stack, `scripts/dev.sh qa`) | User workflows per role: seller, administrator boundaries, customer privacy, catalog and inventory |
+| Visual and accessibility | Playwright with synthetic fixtures; axe-core | Layout findings, focus visibility, WCAG 2.1 A/AA rule checks (serious/critical fail), nine-viewport sweep (nightly), Linux screenshot baselines |
+
+Rules: synthetic data only; each test creates its own data; setup through the API, assertions through the UI; no fixed sleeps; no retries; skipped tests are reported as skipped; changed screenshot baselines are adopted only after inspection; automated accessibility checks are not a WCAG conformance claim. Execution: [Automated Test Execution Guide](../05-implementation-planning/AUTOMATED_TEST_EXECUTION_GUIDE.md); coverage: [Acceptance Test Coverage Matrix](../05-implementation-planning/ACCEPTANCE_TEST_COVERAGE_MATRIX.md).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -263,3 +276,4 @@ Test results are reported per PR (CI summary), per milestone (traceability from 
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-008.1 | Visual regression and layout testing strategy. |
 | 1.2.0 | 2026-12-18 | TASK-009 | IM3 test additions. |
+| 1.3.0 | 2026-12-18 | TASK-009.1 | Automated acceptance testing strategy (IM3.1). |

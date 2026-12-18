@@ -80,7 +80,7 @@ cleanup() {
   [[ -n "$backend_pid" ]] && kill "$backend_pid" 2>/dev/null || true
   if [[ "${QA_KEEP:-0}" != "1" ]]; then
     compose down --volumes >/dev/null 2>&1 || true
-    rm -rf "$QA/storage"
+    rm -rf "$QA/storage" "$ENV_FILE"
   fi
 }
 trap cleanup EXIT

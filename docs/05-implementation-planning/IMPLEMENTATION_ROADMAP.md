@@ -244,6 +244,8 @@ IM2 implemented (IMP-007) and remediated (IMP-008); owner acceptance pending. IM
 
 IM3 implemented locally together with IM2 closure (RD-K10): see [IMP-009](IM3_IMPLEMENTATION_RECORD.md). Not done from the IM3 scope: inventory integrity job, catalog import (kept for IM9), administrator moderation screen (OI-070). IM3 not declared accepted; IM4 not started.
 
+TASK-009.1 added automated acceptance testing for IM0–IM3 (`scripts/dev.sh qa`) and the permanent milestone quality standard (Development Standards); IM4 must meet that standard. See [IMP-010](IM3_AUTOMATED_VERIFICATION_REPORT.md).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
