@@ -71,3 +71,36 @@ test.describe('screenshots', () => {
     });
   }
 });
+
+/** F3 responsive sweep: every screen at the nine reference viewports, light theme, Khmer and English. */
+const VIEWPORTS = [
+  [320, 568],
+  [360, 800],
+  [390, 844],
+  [430, 932],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+  [1440, 900],
+  [1920, 1080],
+] as const;
+
+test.describe('responsive sweep', () => {
+  test.skip(
+    !process.env.TELECART_VISUAL_VIEWPORTS,
+    'TELECART_VISUAL_VIEWPORTS not set (full viewport sweep)',
+  );
+  for (const screen of SCREENS) {
+    test(`viewports: ${screen.id}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'one browser project is enough');
+      for (const [width, height] of VIEWPORTS) {
+        await page.setViewportSize({ width, height });
+        for (const lang of ['en', 'km'] as const) {
+          await load(page, screen, 'light', lang);
+          expect(await layoutFindings(page), `${screen.id} ${width}x${height} ${lang}`).toEqual([]);
+          await page.unrouteAll({ behavior: 'ignoreErrors' });
+        }
+      }
+    });
+  }
+});

@@ -1079,3 +1079,10 @@ a:hover {
 label.tc-button {
   cursor: pointer;
 }
+/* Narrow phones (320 px): card header actions such as status badges wrap below the title. */
+.tc-card__header {
+  flex-wrap: wrap;
+}
+.tc-card__header > :last-child:not(.tc-card__heading):not(.tc-card__icon) {
+  margin-left: auto;
+}

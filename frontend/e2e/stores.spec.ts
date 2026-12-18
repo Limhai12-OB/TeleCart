@@ -54,9 +54,7 @@ test('seller creates and sets up a store; publication waits for products', async
   await page.getByLabel('Telegram contact username').fill('e2e_synthetic_shop');
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
-  await page
-    .getByLabel(/^Logo/)
-    .setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
+  await page.getByLabel(/^Logo/).setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByRole('img', { name: 'Logo' })).toBeVisible();
   await axeClean(page);
 
