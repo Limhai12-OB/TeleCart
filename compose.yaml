@@ -48,6 +48,49 @@ services:
           memory: 128m
     restart: unless-stopped
 
+  # Customer-only gateway for Telegram development (profile "telegram"): serves the built
+  # customer Mini App and an allowlist of customer API routes; bound to loopback.
+  telegram-gateway:
+    profiles: ["telegram"]
+    image: caddy:2.10-alpine
+    environment:
+      TELECART_GATEWAY_UPSTREAM: host.docker.internal:${TELECART_HTTP_PORT:-8080}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./infrastructure/telegram/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/apps/customer-miniapp/dist:/srv/customer:ro
+    ports:
+      - "127.0.0.1:${TELECART_TELEGRAM_GATEWAY_PORT:-3100}:3100"
+    read_only: true
+    tmpfs:
+      - /data
+      - /config
+    cap_drop: ["ALL"]
+    # The Caddy binary carries the net_bind_service file capability; it must stay in the bounding set.
+    cap_add: ["NET_BIND_SERVICE"]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+  # Temporary Cloudflare Quick Tunnel (no account, random trycloudflare.com URL) that points ONLY
+  # at the customer gateway. Started explicitly with "scripts/dev.sh telegram-tunnel".
+  telegram-tunnel:
+    profiles: ["telegram-tunnel"]
+    image: cloudflare/cloudflared:2026.12.2
+    command: ["tunnel", "--no-autoupdate", "--url", "http://telegram-gateway:3100"]
+    depends_on:
+      - telegram-gateway
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
   backend:
     profiles: ["full"]
     build:

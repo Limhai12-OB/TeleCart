@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-016 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-17 |
 | Purpose | Propose the TeleCart visual direction, design tokens, typography and theming. |
@@ -112,8 +112,26 @@ Font loading: subset and self-host candidates; `font-display: swap`; system fall
 - **Telegram theme integration** (using Telegram theme parameters in the Mini App) is a proposed enhancement that requires technical validation (OI-029); semantic tokens map to theme values so status colors keep their contrast.
 - Store custom colors (optional branding) apply only to store header accents, never to status semantics or system controls.
 
+## 7. Implemented tokens (TASK-007.1)
+
+The provisional system is implemented in `frontend/packages/ui/src/tokens.css` (semantic tokens, light and dark) and `dashboard.css` (shared shell). Changes from §2–§5, by product owner direction in PROMPT-007.1:
+
+| Area | Implemented |
+|---|---|
+| Brand | Primary `#1E5AA8` (unchanged); accent `#229ED9` replaces saffron `#C77700`, decorative only (brand mark and gradients, never text). **Review note:** `#229ED9` is very close to Telegram's own brand blue; together with the "not affiliated with Telegram" footer in the Mini App this is acceptable for a provisional identity, but the owner should confirm it before any public launch |
+| Neutrals | Text `#0F172A`, muted `#475569` (7.6:1), subtle `#64748B` (4.8:1), background `#F8FAFC`, borders `#E2E8F0`, input borders `#7B8798` (3.6:1) |
+| Status | Success `#15803D`, warning `#B45309`, danger `#B91C1C` on tinted backgrounds (all ≥ 4.8:1) |
+| Dark | Background `#0B1220`, surface `#111A2E`, text `#E2E8F0` (15.2:1), links `#7FB2F5` (7.9:1), primary buttons `#2F6FD0` with white (4.9:1); follows `prefers-color-scheme` in the dashboards and Telegram's `colorScheme` in the Mini App |
+| Typography | Inter (variable) and Noto Sans Khmer bundled locally (SIL OFL 1.1, fontsource), system fallbacks; Khmer line height 1.75; sizes 12–34 px |
+| Other | Spacing 4-px scale, radii 8/12/16/24, three shadows, motion 120/200 ms with reduced-motion override, 44-px touch targets, breakpoints 480/768/1024/1280 |
+| Icons | Lucide (ISC) |
+| Brand mark | Local SVG shopping bag with forward arrow — not derived from Telegram's logo |
+
+Contrast values were computed with the WCAG formula; automated axe checks pass on the tested screens. No full accessibility audit has been performed.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-007.1 | §7 implemented tokens (owner-directed palette, dark theme, bundled fonts, icons, brand mark). |

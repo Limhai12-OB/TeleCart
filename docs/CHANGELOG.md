@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,32 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.7.0] — 2026-12-18 — Telegram Mini App development gateway, UX/UI redesign and IM1 verification gaps
+
+**Task:** TASK-007.1 · **Prompt:** PROMPT-007.1 · **Baseline:** `157b8b6`
+**Status:** Implemented and verified locally; live verification with a real Telegram bot awaits the owner (OI-052).
+
+### Added / changed (software)
+
+- Design system: semantic light/dark tokens, bundled Inter and Noto Sans Khmer (SIL OFL 1.1), Lucide icons, provisional brand mark; new shared components (password field with show/hide, requirements checklist, checkbox, alert, skeleton, avatar, page header, authentication layout, dashboard shell).
+- Customer Mini App: redesigned welcome, account, guest, loading, failure and retry states; Telegram theme, viewport and safe-area variables, `ready()`/`expand()`, BackButton and haptics with version detection; developer diagnostics only in development builds; one sign-in request per payload (no self-inflicted replay under React StrictMode).
+- Seller and administrator apps: branded split-panel authentication, password visibility, live password requirements, two-step progress for administrators, numbered authenticator setup, explicit copy actions for setup key and recovery codes, redesigned shells with icon navigation and honest "coming next" states. No business features added.
+- Telegram development: `infrastructure/telegram/Caddyfile` customer-only gateway (route and method allowlist, ambiguous-path rejection, credential stripping, CSP), compose profiles `telegram` and `telegram-tunnel` (cloudflared 2026.12.2 quick tunnel), `scripts/dev.sh telegram-up|telegram-tunnel|telegram-menu|telegram-status|telegram-down`.
+- Tests: gateway security spec (7), viewport sweep 360–1440 px in English and Khmer, Telegram dark-theme and network-failure browser test, Telegram helper tests, new UI unit tests, IM0→IM1 upgrade integration test (own container).
+
+### Verified (executed locally)
+
+- Quick tunnel reached the gateway over public HTTPS: customer app 200, seller/admin APIs 404, encoded traversal 400, customer API forwarded; after `telegram-down` the URL returned Cloudflare 530.
+- Fresh-clone setup (AC-T007-108) — see TASK-007.1 report.
+
+### Changed (documentation)
+
+- TD-020 §10 (gateway, tunnel, BotFather procedure), Design System §7, Environment Configuration §7, Risks and Assumptions (OI-052 ready for live verification; OI-060), README, Project Status.
+
+### Not changed
+
+- No IM2, store, catalog, cart, order or payment functionality; no permanent deployment, DNS or cloud resources. Backend security behaviour unchanged.
 
 ## [1.6.0] — 2026-12-18 — IM1 identity, authentication, authorization and security
 

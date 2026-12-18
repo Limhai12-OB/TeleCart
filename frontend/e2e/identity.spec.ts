@@ -17,7 +17,7 @@ async function axeClean(page: Page) {
 async function register(page: Page, username: string) {
   await page.goto(`${URLS.seller}/register`);
   await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill(STRONG_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(STRONG_PASSWORD);
   await page.getByLabel('Recovery email').fill(`${username}@example.test`);
   await page.getByLabel(/I accept the TeleCart seller terms/).check();
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -54,12 +54,12 @@ test('seller registers, verifies the recovery email, signs out and signs in agai
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to your seller account' })).toBeVisible();
   await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill('not the right password');
+  await page.getByLabel('Password', { exact: true }).fill('not the right password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('The username or password is incorrect.')).toBeVisible();
-  await page.getByLabel('Password').fill(STRONG_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(STRONG_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
   await expect(page.getByText('Connected to TeleCart')).toBeVisible();
 });
 
@@ -91,9 +91,9 @@ test('password reset by email link, without automatic sign-in', async ({ page, r
   await expect(page.getByText('This link is invalid or has expired. Request a new one.')).toBeVisible();
   await page.goto(`${URLS.seller}/`);
   await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill('amber valley kite 19');
+  await page.getByLabel('Password', { exact: true }).fill('amber valley kite 19');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
 });
 
 test('idle seller session locks on the server and unlocks only with the password', async ({ page }) => {
@@ -109,10 +109,10 @@ test('idle seller session locks on the server and unlocks only with the password
   expect(api.status()).toBe(401);
   expect((await api.json()).code).toBe('SESSION_LOCKED');
   await axeClean(page);
-  await page.getByLabel('Password').fill('wrong password for unlock');
+  await page.getByLabel('Password', { exact: true }).fill('wrong password for unlock');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByText('The username or password is incorrect.')).toBeVisible();
-  await page.getByLabel('Password').fill(STRONG_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(STRONG_PASSWORD);
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByRole('heading', { name: 'Account security' })).toBeVisible();
 });
@@ -126,7 +126,7 @@ test('administrator enrols TOTP, receives recovery codes once and signs in with 
   const username = `${process.env.TELECART_E2E_ADMIN_PREFIX ?? 'e2e.admin.'}${testInfo.project.name}`;
   await page.goto(URLS.admin);
   await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill(password ?? '');
+  await page.getByLabel('Password', { exact: true }).fill(password ?? '');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Set up two-step verification' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible();
@@ -139,7 +139,7 @@ test('administrator enrols TOTP, receives recovery codes once and signs in with 
   expect(codes).toHaveLength(10);
   await page.getByLabel('I have stored these recovery codes safely').check();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
   await toggleNav(page);
   await expect(page.getByRole('link', { name: 'Seller verification' })).toBeVisible();
   await toggleNav(page); // close the narrow-screen menu again
@@ -150,16 +150,16 @@ test('administrator enrols TOTP, receives recovery codes once and signs in with 
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill(password ?? '');
+  await page.getByLabel('Password', { exact: true }).fill(password ?? '');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Two-step verification' })).toBeVisible();
   // a recovery code works once
   await page.getByLabel('Authenticator code or recovery code').fill(codes[0] ?? '');
   await page.getByRole('button', { name: 'Verify' }).click();
-  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByLabel('Username').fill(username);
-  await page.getByLabel('Password').fill(password ?? '');
+  await page.getByLabel('Password', { exact: true }).fill(password ?? '');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('Authenticator code or recovery code').fill(codes[0] ?? '');
   await page.getByRole('button', { name: 'Verify' }).click();
@@ -187,16 +187,15 @@ test('customer signs in from validated Telegram data; replayed and forged data a
   const created = page.waitForResponse((r) => r.url().endsWith('/api/v1/customer/auth/telegram-sessions'));
   await page.goto(URLS.customer);
   expect((await created).status()).toBe(201);
-  await expect(page.getByText('Signed in with Telegram as Sokha')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hi, Sokha' })).toBeVisible();
+  await expect(page.getByText('Verified with Telegram')).toBeVisible();
   const stored = await page.evaluate(
     () => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie,
   );
   expect(stored).not.toMatch(/accessToken|Bearer/);
   // reopening with the same payload is a replay
   await page.reload();
-  await expect(
-    page.getByText('This sign-in was already used. Close the shop and open it again from Telegram.'),
-  ).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Please reopen TeleCart');
 });
 
 test('forged Telegram data is refused', async ({ page, context }) => {
@@ -208,7 +207,40 @@ test('forged Telegram data is refused', async ({ page, context }) => {
     };
   }, forged);
   await page.goto(URLS.customer);
-  await expect(
-    page.getByText('The sign-in data could not be verified. Close the shop and open it again from Telegram.'),
-  ).toBeVisible();
+  await expect(page.getByText(/could not be verified/)).toBeVisible();
+});
+
+test('customer Mini App follows the Telegram dark theme and recovers from a network failure', async ({
+  page,
+  context,
+}) => {
+  test.skip(!process.env.TELECART_TELEGRAM_BOT_TOKEN, 'synthetic TELECART_TELEGRAM_BOT_TOKEN not set');
+  const initData = signInitData(600_000_000 + Math.floor(Math.random() * 100_000_000), 'Dara');
+  await context.addInitScript((data) => {
+    (window as unknown as { Telegram: unknown }).Telegram = {
+      WebApp: {
+        initData: data,
+        platform: 'ios',
+        version: '8.0',
+        colorScheme: 'dark',
+        initDataUnsafe: {},
+        themeParams: {},
+      },
+    };
+  }, initData);
+  let failOnce = true;
+  await page.route('**/api/v1/customer/auth/telegram-sessions', async (route) => {
+    if (failOnce) {
+      failOnce = false;
+      await route.abort('internetdisconnected');
+    } else {
+      await route.continue();
+    }
+  });
+  await page.goto(URLS.customer);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('alert')).toContainText('No connection to TeleCart');
+  await axeClean(page);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('heading', { name: 'Hi, Dara' })).toBeVisible();
 });

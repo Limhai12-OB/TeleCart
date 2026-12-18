@@ -3,13 +3,7 @@ import { expect, test } from '@playwright/test';
 import { URLS } from './support';
 
 /** Each app's landing view and the API call that proves it reached the real backend. */
-const APPS = [
-  {
-    name: 'customer',
-    url: `${URLS.customer}/`,
-    heading: 'Welcome to TeleCart',
-    probe: '/api/v1/public/platform-status',
-  },
+const DASHBOARDS = [
   {
     name: 'seller',
     url: `${URLS.seller}/`,
@@ -23,12 +17,16 @@ const APPS = [
     probe: '/api/v1/admin/auth/session',
   },
 ];
+const LANDINGS = [
+  { name: 'customer', url: `${URLS.customer}/`, heading: 'Shop your favourite stores on Telegram' },
+  ...DASHBOARDS,
+];
 
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => localStorage.setItem('telecart.language', 'en'));
 });
 
-for (const app of APPS) {
+for (const app of DASHBOARDS) {
   test(`${app.name} renders and reaches the real backend`, async ({ page }) => {
     const probe = page.waitForResponse((r) => r.url().endsWith(app.probe));
     await page.goto(app.url);
@@ -45,7 +43,9 @@ for (const app of APPS) {
     await expect(page.getByRole('alert')).toContainText('cannot be reached');
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   });
+}
 
+for (const app of LANDINGS) {
   test(`${app.name} switches to Khmer`, async ({ page }) => {
     await page.goto(app.url);
     await page.getByRole('button', { name: 'ខ្មែរ' }).click();
@@ -63,10 +63,29 @@ for (const app of APPS) {
   });
 }
 
-test('customer status is shown on the landing page', async ({ page }) => {
+test('customer guest state is shown outside Telegram without developer diagnostics', async ({ page }) => {
   await page.goto(URLS.customer);
-  await expect(page.getByText('Connected to TeleCart')).toBeVisible();
-  await expect(page.getByText('Browsing as a guest. Open the shop from Telegram to sign in.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Browsing as a guest' })).toBeVisible();
+  await expect(page.getByText('Developer diagnostics')).toHaveCount(0); // production build
+  await expect(page.getByText('Connected to TeleCart')).toHaveCount(0);
+});
+
+test('layouts have no horizontal scrolling from 360 to 1440 px, in English and Khmer', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'viewport sweep runs once');
+  for (const language of ['en', 'km']) {
+    await page.addInitScript((l) => localStorage.setItem('telecart.language', l), language);
+    for (const width of [360, 390, 430, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const url of [URLS.customer, `${URLS.seller}/`, `${URLS.seller}/register`, URLS.admin]) {
+        await page.goto(url);
+        await page.waitForLoadState('networkidle');
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `${url} at ${width}px (${language})`).toBeLessThanOrEqual(0);
+      }
+    }
+  }
 });
 
 test('protected API stays protected through the frontend proxy', async ({ request }) => {

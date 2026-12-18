@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-004 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Configuration conventions, environment variable catalog, platform setting keys and fail-fast validation. |
@@ -133,6 +133,14 @@ All other security parameters are under `telecart.identity.*` in `application.ym
 
 Fail-fast additions in IM1: missing or malformed encryption keys; missing throttle policies; outside local/test/ci also non-`__Host-` or non-`Secure` cookies, plain-HTTP application URLs, a missing Telegram bot token and the `e2e` profile.
 
+## 7. Variables added in TASK-007.1
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TELECART_TELEGRAM_BOT_TOKEN` | synthetic (generated) | Existing variable. For live Mini App tests the owner replaces it with the **development** bot's token in `.env` only; tests keep synthetic tokens |
+| `TELECART_TELEGRAM_GATEWAY_PORT` | `3100` | Loopback port of the customer-only gateway |
+| `TELECART_E2E_GATEWAY_URL` | unset | Enables `e2e/gateway.spec.ts` (CI: `http://127.0.0.1:3100`) |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -140,3 +148,4 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-006 | §5 variables implemented in IM0. |
 | 1.2.0 | 2026-12-18 | TASK-007 | §6 variables added in IM1. |
+| 1.3.0 | 2026-12-18 | TASK-007.1 | §7 Telegram development variables. |

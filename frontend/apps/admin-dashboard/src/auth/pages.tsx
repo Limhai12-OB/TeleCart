@@ -1,11 +1,73 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import QRCode from 'qrcode';
-import { Button, Card, ErrorMessage, LoadingIndicator, TextField } from '@telecart/ui';
+import { Check, Copy, KeyRound, ShieldCheck, Smartphone } from 'lucide-react';
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  ErrorMessage,
+  LoadingIndicator,
+  PageHeader,
+  PasswordField,
+  StatusBadge,
+  TextField,
+} from '@telecart/ui';
 import { useTranslation } from '@telecart/i18n';
 import { ApiError, type MfaEnrolment } from '@telecart/api-client';
 import { api } from '../api';
 import { useAdminAuth } from './useAdminAuth';
 import { errorText } from './errors';
+
+/** Sign-in progress: password first, then the authenticator. Never shows "signed in" early. */
+function Steps({ current }: { current: 1 | 2 }) {
+  const { t } = useTranslation();
+  return (
+    <ol className="admin-steps" aria-label={t('auth.steps.label')}>
+      <li data-state={current > 1 ? 'done' : 'current'} aria-current={current === 1 ? 'step' : undefined}>
+        <span className="admin-steps__dot" aria-hidden="true">
+          {current > 1 ? <Check size={14} /> : '1'}
+        </span>
+        {t('auth.steps.password')}
+      </li>
+      <li data-state={current === 2 ? 'current' : 'todo'} aria-current={current === 2 ? 'step' : undefined}>
+        <span className="admin-steps__dot" aria-hidden="true">
+          2
+        </span>
+        {t('auth.steps.authenticator')}
+      </li>
+    </ol>
+  );
+}
+
+function AuthForm({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  return (
+    <div className="tc-auth__form">
+      <div className="tc-auth__heading">
+        <h1>{title}</h1>
+        {subtitle ? <p>{subtitle}</p> : null}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Copies only on an explicit click; nothing is stored. */
+function CopyButton({ value, label, copiedLabel }: { value: string; label: string; copiedLabel: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      icon={copied ? Check : Copy}
+      onClick={() => {
+        void navigator.clipboard?.writeText(value).then(() => setCopied(true));
+      }}
+    >
+      <span aria-live="polite">{copied ? copiedLabel : label}</span>
+    </Button>
+  );
+}
 
 export function AdminLoginPage() {
   const { t } = useTranslation();
@@ -30,32 +92,33 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="auth-page">
-      <Card title={t('auth.login.title')}>
-        <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-          {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-          <TextField
-            label={t('auth.fields.username')}
-            autoComplete="username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-          <TextField
-            label={t('auth.fields.password')}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <Button type="submit" loading={busy}>
-            {t('auth.login.submit')}
-          </Button>
-        </form>
-        <p className="app-muted">{t('auth.login.noRegistration')}</p>
-      </Card>
-    </div>
+    <AuthForm title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
+      <Steps current={1} />
+      <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
+        {error ? <ErrorMessage title={errorText(t, error)} /> : null}
+        <TextField
+          label={t('auth.fields.username')}
+          autoComplete="username"
+          autoCapitalize="none"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+        />
+        <PasswordField
+          label={t('auth.fields.password')}
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          showLabel={t('auth.common.showPassword')}
+          hideLabel={t('auth.common.hidePassword')}
+          required
+        />
+        <Button type="submit" loading={busy} block>
+          {t('auth.login.submit')}
+        </Button>
+      </form>
+      <p className="app-muted">{t('auth.login.noRegistration')}</p>
+    </AuthForm>
   );
 }
 
@@ -86,18 +149,20 @@ export function MfaForm({ onVerified, compact = false }: { onVerified?: () => vo
 
   return (
     <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-      {!compact ? <p>{t('auth.mfa.intro')}</p> : null}
+      {!compact ? <p className="app-muted">{t('auth.mfa.intro')}</p> : null}
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
       <TextField
         label={t('auth.fields.code')}
         hint={t('auth.mfa.hint')}
         autoComplete="one-time-code"
-        inputMode="text"
+        autoCapitalize="characters"
+        spellCheck={false}
+        variant="code"
         value={code}
         onChange={(e) => setCode(e.target.value)}
         required
       />
-      <Button type="submit" loading={busy}>
+      <Button type="submit" loading={busy} block={!compact}>
         {t('auth.mfa.submit')}
       </Button>
     </form>
@@ -108,14 +173,13 @@ export function MfaChallengePage() {
   const { t } = useTranslation();
   const { signOut } = useAdminAuth();
   return (
-    <div className="auth-page">
-      <Card title={t('auth.mfa.title')}>
-        <MfaForm />
-        <Button variant="secondary" onClick={() => void signOut()}>
-          {t('auth.common.cancel')}
-        </Button>
-      </Card>
-    </div>
+    <AuthForm title={t('auth.mfa.title')}>
+      <Steps current={2} />
+      <MfaForm />
+      <Button variant="ghost" onClick={() => void signOut()}>
+        {t('auth.common.cancel')}
+      </Button>
+    </AuthForm>
   );
 }
 
@@ -169,46 +233,64 @@ export function EnrolmentPage() {
     }
   }
 
+  const secret = enrolment ? secretOf(enrolment.otpauthUri) : '';
   return (
-    <div className="auth-page">
-      <Card title={t('auth.enrol.title')}>
-        <div className="tc-stack">
-          <p>{t('auth.enrol.intro')}</p>
-          {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-          {!enrolment || !qr ? (
-            error ? null : (
-              <LoadingIndicator label={t('auth.common.loading')} />
-            )
-          ) : (
-            <>
-              <img src={qr} alt={t('auth.enrol.qrAlt')} width={220} height={220} className="auth-qr" />
-              <p className="app-muted">{t('auth.enrol.manual')}</p>
-              <code className="auth-secret" aria-label={t('auth.enrol.secretLabel')}>
-                {secretOf(enrolment.otpauthUri)
-                  .replace(/(.{4})/g, '$1 ')
-                  .trim()}
+    <AuthForm title={t('auth.enrol.title')} subtitle={t('auth.enrol.intro')}>
+      <Steps current={2} />
+      {error ? <ErrorMessage title={errorText(t, error)} /> : null}
+      {!enrolment || !qr ? (
+        error ? null : (
+          <LoadingIndicator label={t('auth.common.loading')} />
+        )
+      ) : (
+        <ol className="admin-setup">
+          <li>
+            <span className="admin-setup__title">
+              <Smartphone size={18} aria-hidden="true" />
+              {t('auth.enrol.step1')}
+            </span>
+          </li>
+          <li>
+            <span className="admin-setup__title">{t('auth.enrol.step2')}</span>
+            <div className="admin-qr">
+              <img src={qr} alt={t('auth.enrol.qrAlt')} width={200} height={200} />
+            </div>
+            <details className="admin-manual">
+              <summary>{t('auth.enrol.manual')}</summary>
+              <code className="admin-secret" aria-label={t('auth.enrol.secretLabel')}>
+                {secret.replace(/(.{4})/g, '$1 ').trim()}
               </code>
-              <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-                <TextField
-                  label={t('auth.fields.totp')}
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  required
-                />
-                <Button type="submit" loading={busy}>
-                  {t('auth.enrol.submit')}
-                </Button>
-              </form>
-            </>
-          )}
-          <Button variant="secondary" onClick={() => void signOut()}>
-            {t('auth.common.cancel')}
-          </Button>
-        </div>
-      </Card>
-    </div>
+              <CopyButton
+                value={secret}
+                label={t('auth.enrol.copyKey')}
+                copiedLabel={t('auth.common.copied')}
+              />
+            </details>
+          </li>
+          <li>
+            <span className="admin-setup__title">{t('auth.enrol.step3')}</span>
+            <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
+              <TextField
+                label={t('auth.fields.totp')}
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                maxLength={6}
+                variant="code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                required
+              />
+              <Button type="submit" loading={busy} block>
+                {t('auth.enrol.submit')}
+              </Button>
+            </form>
+          </li>
+        </ol>
+      )}
+      <Button variant="ghost" onClick={() => void signOut()}>
+        {t('auth.common.cancel')}
+      </Button>
+    </AuthForm>
   );
 }
 
@@ -216,27 +298,29 @@ export function RecoveryCodesNotice({ codes, onDone }: { codes: string[]; onDone
   const { t } = useTranslation();
   const [saved, setSaved] = useState(false);
   return (
-    <div className="auth-page">
-      <Card title={t('auth.codes.title')}>
-        <div className="tc-stack">
-          <p>{t('auth.codes.intro')}</p>
-          <ol className="auth-codes">
-            {codes.map((c) => (
-              <li key={c}>
-                <code>{c}</code>
-              </li>
-            ))}
-          </ol>
-          <label className="auth-check">
-            <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
-            {t('auth.codes.saved')}
-          </label>
-          <Button disabled={!saved} onClick={onDone}>
-            {t('auth.codes.continue')}
-          </Button>
-        </div>
-      </Card>
-    </div>
+    <AuthForm title={t('auth.codes.title')} subtitle={t('auth.codes.intro')}>
+      <Alert tone="warning" title={t('auth.codes.onceTitle')}>
+        <p>{t('auth.codes.onceText')}</p>
+      </Alert>
+      <ol className="auth-codes">
+        {codes.map((c) => (
+          <li key={c}>
+            <code>{c}</code>
+          </li>
+        ))}
+      </ol>
+      <div className="tc-row">
+        <CopyButton
+          value={codes.join('\n')}
+          label={t('auth.codes.copy')}
+          copiedLabel={t('auth.common.copied')}
+        />
+      </div>
+      <Checkbox checked={saved} onChange={(e) => setSaved(e.target.checked)} label={t('auth.codes.saved')} />
+      <Button disabled={!saved} onClick={onDone} block>
+        {t('auth.codes.continue')}
+      </Button>
+    </AuthForm>
   );
 }
 
@@ -262,24 +346,42 @@ export function AdminSecurityPage() {
     }
   }
 
-  if (codes) return <RecoveryCodesNotice codes={codes} onDone={() => setCodes(null)} />;
+  if (codes) {
+    return (
+      <div className="admin-codes-page">
+        <RecoveryCodesNotice codes={codes} onDone={() => setCodes(null)} />
+      </div>
+    );
+  }
+  const remaining = state?.recoveryCodesRemaining ?? 0;
   return (
-    <div className="tc-stack">
-      <h1>{t('auth.security.title')}</h1>
+    <div className="tc-stack tc-stack--lg">
+      <PageHeader title={t('auth.security.title')} description={t('auth.security.description')} />
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-      <Card title={t('auth.security.recoveryCodes')}>
-        <p>{t('auth.security.remaining', { count: state?.recoveryCodesRemaining ?? 0 })}</p>
-        {stepUp ? (
-          <section className="tc-stack" aria-labelledby="stepup-title">
-            <h3 id="stepup-title">{t('auth.security.stepUp')}</h3>
-            <MfaForm compact onVerified={() => void regenerate()} />
-          </section>
-        ) : (
-          <Button variant="secondary" loading={busy} onClick={() => void regenerate()}>
-            {t('auth.security.regenerate')}
-          </Button>
-        )}
-      </Card>
+      <div className="admin-grid">
+        <Card title={t('auth.security.mfaTitle')} icon={ShieldCheck} subtitle={t('auth.security.mfaText')}>
+          <StatusBadge tone="success">{t('auth.security.mfaOn')}</StatusBadge>
+        </Card>
+        <Card title={t('auth.security.recoveryCodes')} icon={KeyRound}>
+          <div className="tc-stack">
+            <p>
+              <StatusBadge tone={remaining <= 3 ? 'warning' : 'neutral'}>
+                {t('auth.security.remaining', { count: remaining })}
+              </StatusBadge>
+            </p>
+            {stepUp ? (
+              <section className="tc-dialog tc-stack" aria-labelledby="stepup-title">
+                <h3 id="stepup-title">{t('auth.security.stepUp')}</h3>
+                <MfaForm compact onVerified={() => void regenerate()} />
+              </section>
+            ) : (
+              <Button variant="secondary" loading={busy} onClick={() => void regenerate()}>
+                {t('auth.security.regenerate')}
+              </Button>
+            )}
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

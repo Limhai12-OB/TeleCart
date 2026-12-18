@@ -34,6 +34,14 @@ const errorsKm = {
 export const resources = {
   en: {
     appName: 'TeleCart Seller',
+    brandSuffix: 'Seller',
+    panel: {
+      title: 'Sell to your customers right inside Telegram',
+      point1: 'Your own store, opened from a Telegram bot.',
+      point2: 'Secure sign-in with automatic lock when you step away.',
+      point3: 'Orders and payments in one place (coming in a later release).',
+      note: 'Early version. Store setup becomes available after seller onboarding.',
+    },
     nav: {
       overview: 'Overview',
       orders: 'Orders',
@@ -46,6 +54,21 @@ export const resources = {
       notBuilt: 'This area is planned for a later milestone and is not available yet.',
       menu: 'Menu',
       navigation: 'Main navigation',
+      soon: 'Soon',
+      welcome: 'Welcome, {{username}}',
+      welcomeText:
+        'Your seller account is ready. Store setup and selling tools will arrive with seller onboarding.',
+      accountTitle: 'Your account',
+      accountText: 'Keep your account secure before you start selling.',
+      checkAccount: 'Seller account created',
+      checkEmail: 'Confirm your recovery email',
+      checkEmailDone: 'Recovery email confirmed',
+      manageSecurity: 'Manage account security',
+      onboardingTitle: 'Seller onboarding',
+      onboardingText:
+        'Verification and store setup are the next step for TeleCart sellers. They are not available yet.',
+      comingNext: 'Coming next',
+      systemTitle: 'System status',
     },
     auth: {
       common: {
@@ -53,6 +76,8 @@ export const resources = {
         retry: 'Try again',
         cancel: 'Cancel',
         signOut: 'Sign out',
+        showPassword: 'Show password',
+        hidePassword: 'Hide password',
       },
       fields: {
         username: 'Username',
@@ -76,6 +101,7 @@ export const resources = {
       errors: errorsEn,
       login: {
         title: 'Sign in to your seller account',
+        subtitle: 'Welcome back. Enter your username and password.',
         remember: 'Remember this device for 30 days',
         rememberHint:
           'Only on a device you trust. You will still need your password after 30 minutes without activity.',
@@ -85,6 +111,9 @@ export const resources = {
       },
       register: {
         title: 'Create a seller account',
+        subtitle: 'It takes a minute. You can set up your store later.',
+        reqLength: 'At least 15 characters (a few unrelated words work well)',
+        reqUsername: 'Does not contain your username',
         usernameHint: '3–32 letters, digits, dots or underscores. Not your phone number.',
         passwordHint: 'At least 15 characters. Use a password manager or a few unrelated words.',
         emailHint: 'Used only to recover your account and for security notices.',
@@ -94,6 +123,7 @@ export const resources = {
       },
       forgot: {
         title: 'Reset your password',
+        subtitle: 'We will email you a secure link.',
         intro:
           'Enter your username or verified recovery email. If an account matches, we will email a link that works for 15 minutes.',
         submit: 'Send reset link',
@@ -101,6 +131,7 @@ export const resources = {
       },
       reset: {
         title: 'Choose a new password',
+        subtitle: 'After this, sign in again on every device.',
         submit: 'Set new password',
         done: 'Your password was changed and all your sessions were signed out. Sign in with the new password.',
       },
@@ -124,6 +155,8 @@ export const resources = {
       },
       security: {
         title: 'Account security',
+        description: 'Manage your password, recovery email and signed-in devices.',
+        reauthNote: 'For your protection you may be asked for your password again.',
         account: 'Account',
         verified: 'Verified',
         notVerified: 'Not verified',
@@ -146,6 +179,14 @@ export const resources = {
   },
   km: {
     appName: 'TeleCart អ្នកលក់',
+    brandSuffix: 'អ្នកលក់',
+    panel: {
+      title: 'លក់ទៅអតិថិជនរបស់អ្នក នៅក្នុង Telegram ផ្ទាល់',
+      point1: 'ហាងផ្ទាល់ខ្លួនរបស់អ្នក ដែលបើកពី bot Telegram។',
+      point2: 'ការចូលដែលមានសុវត្ថិភាព ជាមួយការចាក់សោស្វ័យប្រវត្តិពេលអ្នកចាកចេញ។',
+      point3: 'ការបញ្ជាទិញ និងការបង់ប្រាក់នៅកន្លែងតែមួយ (នឹងមាននៅកំណែក្រោយ)។',
+      note: 'កំណែដំបូង។ ការរៀបចំហាងនឹងមាន បន្ទាប់ពីការចុះឈ្មោះអ្នកលក់។',
+    },
     nav: {
       overview: 'ទិដ្ឋភាពទូទៅ',
       orders: 'ការបញ្ជាទិញ',
@@ -158,9 +199,29 @@ export const resources = {
       notBuilt: 'ផ្នែកនេះនឹងបង្កើតនៅដំណាក់កាលក្រោយ ហើយមិនទាន់អាចប្រើបានទេ។',
       menu: 'ម៉ឺនុយ',
       navigation: 'ការរុករកចម្បង',
+      soon: 'ឆាប់ៗ',
+      welcome: 'សូមស្វាគមន៍ {{username}}',
+      welcomeText: 'គណនីអ្នកលក់របស់អ្នករួចរាល់ហើយ។ ការរៀបចំហាង និងឧបករណ៍លក់នឹងមកជាមួយការចុះឈ្មោះអ្នកលក់។',
+      accountTitle: 'គណនីរបស់អ្នក',
+      accountText: 'រក្សាគណនីរបស់អ្នកឱ្យមានសុវត្ថិភាព មុនពេលចាប់ផ្តើមលក់។',
+      checkAccount: 'បានបង្កើតគណនីអ្នកលក់',
+      checkEmail: 'បញ្ជាក់អ៊ីមែលសង្គ្រោះរបស់អ្នក',
+      checkEmailDone: 'បានបញ្ជាក់អ៊ីមែលសង្គ្រោះ',
+      manageSecurity: 'គ្រប់គ្រងសុវត្ថិភាពគណនី',
+      onboardingTitle: 'ការចុះឈ្មោះអ្នកលក់',
+      onboardingText: 'ការផ្ទៀងផ្ទាត់ និងការរៀបចំហាង គឺជាជំហានបន្ទាប់សម្រាប់អ្នកលក់ TeleCart។ មិនទាន់មាននៅឡើយទេ។',
+      comingNext: 'ជំហានបន្ទាប់',
+      systemTitle: 'ស្ថានភាពប្រព័ន្ធ',
     },
     auth: {
-      common: { loading: 'កំពុងផ្ទុក…', retry: 'ព្យាយាមម្តងទៀត', cancel: 'បោះបង់', signOut: 'ចាកចេញ' },
+      common: {
+        loading: 'កំពុងផ្ទុក…',
+        retry: 'ព្យាយាមម្តងទៀត',
+        cancel: 'បោះបង់',
+        signOut: 'ចាកចេញ',
+        showPassword: 'បង្ហាញពាក្យសម្ងាត់',
+        hidePassword: 'លាក់ពាក្យសម្ងាត់',
+      },
       fields: {
         username: 'ឈ្មោះអ្នកប្រើ',
         password: 'ពាក្យសម្ងាត់',
@@ -183,6 +244,7 @@ export const resources = {
       errors: errorsKm,
       login: {
         title: 'ចូលគណនីអ្នកលក់',
+        subtitle: 'សូមស្វាគមន៍ការត្រឡប់មកវិញ។ សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់។',
         remember: 'ចងចាំឧបករណ៍នេះរយៈពេល 30 ថ្ងៃ',
         rememberHint: 'សម្រាប់តែឧបករណ៍ដែលអ្នកទុកចិត្ត។ អ្នកនៅតែត្រូវបញ្ចូលពាក្យសម្ងាត់ក្រោយពេលអសកម្ម 30 នាទី។',
         submit: 'ចូល',
@@ -191,6 +253,9 @@ export const resources = {
       },
       register: {
         title: 'បង្កើតគណនីអ្នកលក់',
+        subtitle: 'ចំណាយពេលតែមួយនាទី។ អ្នកអាចរៀបចំហាងនៅពេលក្រោយ។',
+        reqLength: 'យ៉ាងតិច 15 តួ (ពាក្យច្រើនដែលមិនទាក់ទងគ្នាគឺល្អ)',
+        reqUsername: 'មិនមានឈ្មោះអ្នកប្រើរបស់អ្នក',
         usernameHint: 'អក្សរ លេខ ចំណុច ឬ _ ពី 3 ដល់ 32 តួ។ មិនមែនលេខទូរស័ព្ទ។',
         passwordHint: 'យ៉ាងតិច 15 តួ។ ប្រើកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់ ឬពាក្យច្រើនដែលមិនទាក់ទងគ្នា។',
         emailHint: 'ប្រើសម្រាប់តែសង្គ្រោះគណនី និងការជូនដំណឹងសុវត្ថិភាព។',
@@ -200,12 +265,14 @@ export const resources = {
       },
       forgot: {
         title: 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ',
+        subtitle: 'យើងនឹងផ្ញើតំណសុវត្ថិភាពទៅអ៊ីមែលរបស់អ្នក។',
         intro: 'បញ្ចូលឈ្មោះអ្នកប្រើ ឬអ៊ីមែលសង្គ្រោះដែលបានផ្ទៀងផ្ទាត់។ ប្រសិនបើមានគណនីត្រូវគ្នា យើងនឹងផ្ញើតំណដែលប្រើបាន 15 នាទី។',
         submit: 'ផ្ញើតំណកំណត់ឡើងវិញ',
         sent: 'ប្រសិនបើមានគណនីត្រូវគ្នា តំណកំណត់ឡើងវិញត្រូវបានផ្ញើទៅអ៊ីមែលសង្គ្រោះដែលបានផ្ទៀងផ្ទាត់។',
       },
       reset: {
         title: 'ជ្រើសរើសពាក្យសម្ងាត់ថ្មី',
+        subtitle: 'បន្ទាប់ពីនេះ សូមចូលម្តងទៀតនៅលើឧបករណ៍នីមួយៗ។',
         submit: 'កំណត់ពាក្យសម្ងាត់ថ្មី',
         done: 'ពាក្យសម្ងាត់របស់អ្នកត្រូវបានប្តូរ ហើយវគ្គទាំងអស់ត្រូវបានចាកចេញ។ សូមចូលដោយពាក្យសម្ងាត់ថ្មី។',
       },
@@ -228,6 +295,8 @@ export const resources = {
       },
       security: {
         title: 'សុវត្ថិភាពគណនី',
+        description: 'គ្រប់គ្រងពាក្យសម្ងាត់ អ៊ីមែលសង្គ្រោះ និងឧបករណ៍ដែលបានចូល។',
+        reauthNote: 'ដើម្បីការពារអ្នក អាចនឹងសួរពាក្យសម្ងាត់ម្តងទៀត។',
         account: 'គណនី',
         verified: 'បានផ្ទៀងផ្ទាត់',
         notVerified: 'មិនទាន់ផ្ទៀងផ្ទាត់',

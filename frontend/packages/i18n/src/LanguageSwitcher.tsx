@@ -12,7 +12,6 @@ export function LanguageSwitcher() {
           key={lng}
           type="button"
           lang={lng}
-          className={`tc-button ${lng === current ? 'tc-button--primary' : 'tc-button--secondary'}`}
           aria-pressed={lng === current}
           onClick={() => {
             void i18n.changeLanguage(lng);

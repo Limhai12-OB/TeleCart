@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Button, Card, ErrorMessage, LoadingIndicator, StatusBadge, TextField } from '@telecart/ui';
+import {
+  Button,
+  Card,
+  ErrorMessage,
+  LoadingIndicator,
+  PageHeader,
+  PasswordField,
+  StatusBadge,
+  TextField,
+} from '@telecart/ui';
+import { KeyRound, LogOut, Mail, MonitorSmartphone, UserRound } from 'lucide-react';
 import { formatDateTime, useTranslation } from '@telecart/i18n';
 import { ApiError, type SellerAccount, type SessionList } from '@telecart/api-client';
 import { api } from '../api';
@@ -46,20 +56,26 @@ function ReauthenticationPrompt({ onDone, onCancel }: { onDone: () => Promise<vo
   }
 
   return (
-    <section className="tc-card auth-reauth" role="dialog" aria-modal="false" aria-labelledby="reauth-title">
+    <section
+      className="tc-dialog auth-reauth"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="reauth-title"
+    >
       <h2 id="reauth-title" className="tc-card__title">
         {t('auth.reauth.title')}
       </h2>
       <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
         <p>{t('auth.reauth.intro')}</p>
         {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-        <TextField
+        <PasswordField
           label={t('auth.fields.password')}
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          showLabel={t('auth.common.showPassword')}
+          hideLabel={t('auth.common.hidePassword')}
         />
         <div className="auth-actions">
           <Button type="submit" loading={busy}>
@@ -164,7 +180,7 @@ export function SecurityPage() {
   const language = i18n.language === 'en' ? 'en' : 'km';
   return (
     <div className="tc-stack">
-      <h1>{t('auth.security.title')}</h1>
+      <PageHeader title={t('auth.security.title')} description={t('auth.security.description')} />
       {notice ? (
         <p role="status" className="auth-notice">
           {notice}
@@ -172,7 +188,7 @@ export function SecurityPage() {
       ) : null}
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
       {reauth.pending ? <ReauthenticationPrompt onDone={reauth.pending} onCancel={reauth.clear} /> : null}
-      <Card title={t('auth.security.account')}>
+      <Card title={t('auth.security.account')} icon={UserRound}>
         <dl className="auth-facts">
           <dt>{t('auth.fields.username')}</dt>
           <dd>{account.username}</dd>
@@ -198,32 +214,38 @@ export function SecurityPage() {
           </Button>
         ) : null}
       </Card>
-      <Card title={t('auth.security.changePassword')}>
+      <Card
+        title={t('auth.security.changePassword')}
+        icon={KeyRound}
+        subtitle={t('auth.security.reauthNote')}
+      >
         <form className="tc-stack" onSubmit={changePassword} noValidate>
-          <TextField
+          <PasswordField
             label={t('auth.fields.currentPassword')}
-            type="password"
             autoComplete="current-password"
             value={passwords.current}
             onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
             required
+            showLabel={t('auth.common.showPassword')}
+            hideLabel={t('auth.common.hidePassword')}
           />
-          <TextField
+          <PasswordField
             label={t('auth.fields.newPassword')}
             hint={t('auth.register.passwordHint')}
-            type="password"
             autoComplete="new-password"
             value={passwords.next}
             error={fieldError(t, error, 'newPassword')}
             onChange={(e) => setPasswords({ ...passwords, next: e.target.value })}
             required
+            showLabel={t('auth.common.showPassword')}
+            hideLabel={t('auth.common.hidePassword')}
           />
           <Button type="submit" loading={busy === 'password'}>
             {t('auth.security.changePassword')}
           </Button>
         </form>
       </Card>
-      <Card title={t('auth.security.changeEmail')}>
+      <Card title={t('auth.security.changeEmail')} icon={Mail} subtitle={t('auth.security.reauthNote')}>
         <form className="tc-stack" onSubmit={changeEmail} noValidate>
           <TextField
             label={t('auth.fields.newRecoveryEmail')}
@@ -239,11 +261,11 @@ export function SecurityPage() {
           </Button>
         </form>
       </Card>
-      <Card title={t('auth.security.sessions')}>
+      <Card title={t('auth.security.sessions')} icon={MonitorSmartphone}>
         <ul className="auth-sessions">
           {sessions.items.map((s) => (
             <li key={s.sessionId}>
-              <span>
+              <span className="auth-session__device">
                 {s.deviceLabel ?? t('auth.security.unknownDevice')}
                 {s.current ? <StatusBadge tone="info">{t('auth.security.thisDevice')}</StatusBadge> : null}
                 {s.remembered ? (
@@ -272,7 +294,8 @@ export function SecurityPage() {
           ))}
         </ul>
         <Button
-          variant="secondary"
+          variant="danger"
+          icon={LogOut}
           loading={busy === 'all'}
           onClick={() =>
             void (async () => {

@@ -6,7 +6,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Development status | **Pre-implementation.** No application code exists yet. |
@@ -135,12 +135,13 @@ scripts/dev.sh test         # backend tests (Docker required) + frontend unit te
 scripts/dev.sh provision-admin ops.admin   # create a platform administrator (password typed in the terminal; MFA set up at first sign-in)
 scripts/dev.sh e2e          # browser tests against the running backend (see scripts/dev.sh for the e2e profile)
 scripts/dev.sh deps-scan    # backend SBOM + OSV-Scanner for backend and frontend dependencies
+scripts/dev.sh telegram-up  # customer-only gateway for Telegram (127.0.0.1:3100); then telegram-tunnel / telegram-menu / telegram-status / telegram-down
 scripts/dev.sh contract     # OpenAPI validation and catalog consistency
 scripts/dev.sh full-up      # alternative: everything in Docker (profile "full"); full-down to stop
 scripts/dev.sh down         # stop containers (data is kept)
 ```
 
-Sign in at http://localhost:3001 (seller: register a new account) and http://localhost:3002 (administrator: use the account created with `provision-admin` and an authenticator app). The customer Mini App signs in only with Telegram data validated by the server; outside Telegram it stays in guest mode. All ports bind to `127.0.0.1`. Change ports in `.env` if one is occupied. `scripts/dev.sh reset-db` deletes local data and asks for confirmation. Nothing here deploys TeleCart anywhere.
+To open the Mini App inside Telegram with a development bot, follow [Telegram Integration Architecture §10](docs/04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md#10-development-bot-customer-gateway-and-temporary-tunnel-task-0071) (the temporary tunnel exposes only the customer gateway). Sign in at http://localhost:3001 (seller: register a new account) and http://localhost:3002 (administrator: use the account created with `provision-admin` and an authenticator app). The customer Mini App signs in only with Telegram data validated by the server; outside Telegram it stays in guest mode. All ports bind to `127.0.0.1`. Change ports in `.env` if one is occupied. `scripts/dev.sh reset-db` deletes local data and asks for confirmation. Nothing here deploys TeleCart anywhere.
 
 Common problems: *Docker not running* → start Docker Desktop; *port in use* → set `TELECART_*_PORT` in `.env`; *password authentication failed* after changing `.env` passwords → the database was initialized with the old values (run `reset-db` to re-initialize local data).
 
@@ -193,3 +194,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 | 1.4.0 | 2026-12-17 | TASK-005 | Status, roadmap and document list updated for Checkpoint G and the technical design package. |
 | 1.5.0 | 2026-12-18 | TASK-006 | IM0 local foundation: status, quick start and roadmap. |
 | 1.6.0 | 2026-12-18 | TASK-007 | IM1 identity and security: status and quick start (Mailpit, administrator provisioning, dependency scan). |
+| 1.7.0 | 2026-12-18 | TASK-007.1 | Telegram development commands and link to the live-test procedure. |

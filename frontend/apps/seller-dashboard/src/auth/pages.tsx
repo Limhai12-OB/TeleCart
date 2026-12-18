@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Button, Card, ErrorMessage, TextField } from '@telecart/ui';
+import { Button, Card, Checkbox, ErrorMessage, PasswordField, Requirements, TextField } from '@telecart/ui';
+import { KeyRound, LockKeyhole, MailCheck } from 'lucide-react';
+import { AuthCard } from './AuthCard';
 import { useTranslation } from '@telecart/i18n';
 import { ApiError } from '@telecart/api-client';
 import { api } from '../api';
@@ -44,42 +46,42 @@ export function LoginPage() {
   }
 
   return (
-    <div className="auth-page">
-      <Card title={t('auth.login.title')}>
-        <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-          {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-          <TextField
-            label={t('auth.fields.username')}
-            name="username"
-            autoComplete="username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-          <TextField
-            label={t('auth.fields.password')}
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <label className="auth-check">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            {t('auth.login.remember')}
-          </label>
-          <p className="app-muted">{t('auth.login.rememberHint')}</p>
-          <Button type="submit" loading={busy}>
-            {t('auth.login.submit')}
-          </Button>
-        </form>
-        <p className="auth-links">
-          <Link to="/register">{t('auth.login.toRegister')}</Link>
-          <Link to="/forgot-password">{t('auth.login.toForgot')}</Link>
-        </p>
-      </Card>
-    </div>
+    <AuthCard title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
+      <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
+        {error ? <ErrorMessage title={errorText(t, error)} /> : null}
+        <TextField
+          label={t('auth.fields.username')}
+          name="username"
+          autoComplete="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+        />
+        <PasswordField
+          label={t('auth.fields.password')}
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          showLabel={t('auth.common.showPassword')}
+          hideLabel={t('auth.common.hidePassword')}
+        />
+        <Checkbox
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+          label={t('auth.login.remember')}
+        />
+        <p className="app-muted">{t('auth.login.rememberHint')}</p>
+        <Button type="submit" loading={busy} block>
+          {t('auth.login.submit')}
+        </Button>
+      </form>
+      <p className="tc-auth__footer">
+        <Link to="/register">{t('auth.login.toRegister')}</Link>
+        <Link to="/forgot-password">{t('auth.login.toForgot')}</Link>
+      </p>
+    </AuthCard>
   );
 }
 
@@ -108,55 +110,66 @@ export function RegisterPage() {
 
   const general = error instanceof ApiError && error.fieldErrors.length === 0 ? errorText(t, error) : null;
   return (
-    <div className="auth-page">
-      <Card title={t('auth.register.title')}>
-        <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-          {general ? <ErrorMessage title={general} /> : null}
-          <TextField
-            label={t('auth.fields.username')}
-            hint={t('auth.register.usernameHint')}
-            name="username"
-            autoComplete="username"
-            value={form.username}
-            error={fieldError(t, error, 'username')}
-            onChange={(e) => setForm({ ...form, username: e.target.value })}
-            required
-          />
-          <TextField
-            label={t('auth.fields.password')}
-            hint={t('auth.register.passwordHint')}
-            name="new-password"
-            type="password"
-            autoComplete="new-password"
-            value={form.password}
-            error={fieldError(t, error, 'password')}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            required
-          />
-          <TextField
-            label={t('auth.fields.recoveryEmail')}
-            hint={t('auth.register.emailHint')}
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={form.recoveryEmail}
-            error={fieldError(t, error, 'recoveryEmail')}
-            onChange={(e) => setForm({ ...form, recoveryEmail: e.target.value })}
-            required
-          />
-          <label className="auth-check">
-            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-            {t('auth.register.terms')}
-          </label>
-          <Button type="submit" loading={busy} disabled={!accepted}>
-            {t('auth.register.submit')}
-          </Button>
-        </form>
-        <p className="auth-links">
-          <Link to="/">{t('auth.register.toLogin')}</Link>
-        </p>
-      </Card>
-    </div>
+    <AuthCard title={t('auth.register.title')} subtitle={t('auth.register.subtitle')}>
+      <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
+        {general ? <ErrorMessage title={general} /> : null}
+        <TextField
+          label={t('auth.fields.username')}
+          hint={t('auth.register.usernameHint')}
+          name="username"
+          autoComplete="username"
+          value={form.username}
+          error={fieldError(t, error, 'username')}
+          onChange={(e) => setForm({ ...form, username: e.target.value })}
+          required
+        />
+        <PasswordField
+          label={t('auth.fields.password')}
+          name="new-password"
+          autoComplete="new-password"
+          value={form.password}
+          error={fieldError(t, error, 'password')}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          required
+          showLabel={t('auth.common.showPassword')}
+          hideLabel={t('auth.common.hidePassword')}
+        />
+        <Requirements
+          items={[
+            { label: t('auth.register.reqLength'), met: Array.from(form.password).length >= 15 },
+            {
+              label: t('auth.register.reqUsername'),
+              met:
+                form.password.length > 0 &&
+                (form.username.trim().length < 3 ||
+                  !form.password.toLowerCase().includes(form.username.trim().toLowerCase())),
+            },
+          ]}
+        />
+        <TextField
+          label={t('auth.fields.recoveryEmail')}
+          hint={t('auth.register.emailHint')}
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={form.recoveryEmail}
+          error={fieldError(t, error, 'recoveryEmail')}
+          onChange={(e) => setForm({ ...form, recoveryEmail: e.target.value })}
+          required
+        />
+        <Checkbox
+          checked={accepted}
+          onChange={(e) => setAccepted(e.target.checked)}
+          label={t('auth.register.terms')}
+        />
+        <Button type="submit" loading={busy} disabled={!accepted} block>
+          {t('auth.register.submit')}
+        </Button>
+      </form>
+      <p className="tc-auth__footer">
+        <Link to="/">{t('auth.register.toLogin')}</Link>
+      </p>
+    </AuthCard>
   );
 }
 
@@ -182,32 +195,30 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth-page">
-      <Card title={t('auth.forgot.title')}>
-        {sent ? (
-          <p role="status">{t('auth.forgot.sent')}</p>
-        ) : (
-          <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-            {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-            <p>{t('auth.forgot.intro')}</p>
-            <TextField
-              label={t('auth.fields.usernameOrEmail')}
-              name="username"
-              autoComplete="username"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              required
-            />
-            <Button type="submit" loading={busy}>
-              {t('auth.forgot.submit')}
-            </Button>
-          </form>
-        )}
-        <p className="auth-links">
-          <Link to="/">{t('auth.register.toLogin')}</Link>
-        </p>
-      </Card>
-    </div>
+    <AuthCard title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')} icon={MailCheck}>
+      {sent ? (
+        <p role="status">{t('auth.forgot.sent')}</p>
+      ) : (
+        <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
+          {error ? <ErrorMessage title={errorText(t, error)} /> : null}
+          <p>{t('auth.forgot.intro')}</p>
+          <TextField
+            label={t('auth.fields.usernameOrEmail')}
+            name="username"
+            autoComplete="username"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            required
+          />
+          <Button type="submit" loading={busy} block>
+            {t('auth.forgot.submit')}
+          </Button>
+        </form>
+      )}
+      <p className="tc-auth__footer">
+        <Link to="/">{t('auth.register.toLogin')}</Link>
+      </p>
+    </AuthCard>
   );
 }
 
@@ -239,38 +250,37 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="auth-page">
-      <Card title={t('auth.reset.title')}>
-        {done ? (
-          <div className="tc-stack" role="status">
-            <p>{t('auth.reset.done')}</p>
-            <Link to="/">{t('auth.register.toLogin')}</Link>
-          </div>
-        ) : !token ? (
-          <ErrorMessage title={t('auth.errors.TOKEN_INVALID')} />
-        ) : (
-          <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-            {error && fieldError(t, error, 'newPassword') === undefined ? (
-              <ErrorMessage title={errorText(t, error)} />
-            ) : null}
-            <TextField
-              label={t('auth.fields.newPassword')}
-              hint={t('auth.register.passwordHint')}
-              name="new-password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              error={fieldError(t, error, 'newPassword')}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            <Button type="submit" loading={busy}>
-              {t('auth.reset.submit')}
-            </Button>
-          </form>
-        )}
-      </Card>
-    </div>
+    <AuthCard title={t('auth.reset.title')} subtitle={t('auth.reset.subtitle')} icon={KeyRound}>
+      {done ? (
+        <div className="tc-stack" role="status">
+          <p>{t('auth.reset.done')}</p>
+          <Link to="/">{t('auth.register.toLogin')}</Link>
+        </div>
+      ) : !token ? (
+        <ErrorMessage title={t('auth.errors.TOKEN_INVALID')} />
+      ) : (
+        <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
+          {error && fieldError(t, error, 'newPassword') === undefined ? (
+            <ErrorMessage title={errorText(t, error)} />
+          ) : null}
+          <PasswordField
+            label={t('auth.fields.newPassword')}
+            hint={t('auth.register.passwordHint')}
+            name="new-password"
+            autoComplete="new-password"
+            value={password}
+            error={fieldError(t, error, 'newPassword')}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            showLabel={t('auth.common.showPassword')}
+            hideLabel={t('auth.common.hidePassword')}
+          />
+          <Button type="submit" loading={busy} block>
+            {t('auth.reset.submit')}
+          </Button>
+        </form>
+      )}
+    </AuthCard>
   );
 }
 
@@ -345,36 +355,35 @@ export function LockScreen() {
   }
 
   return (
-    <div className="auth-page">
-      <Card title={t('auth.lock.title')}>
-        <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-          <p>{t('auth.lock.intro', { username: session?.username ?? '' })}</p>
-          {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-          <input
-            type="text"
-            name="username"
-            autoComplete="username"
-            value={session?.username ?? ''}
-            readOnly
-            hidden
-          />
-          <TextField
-            label={t('auth.fields.password')}
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <Button type="submit" loading={busy}>
-            {t('auth.lock.submit')}
-          </Button>
-          <Button variant="secondary" onClick={() => void signOut()}>
-            {t('auth.lock.switch')}
-          </Button>
-        </form>
-      </Card>
-    </div>
+    <AuthCard title={t('auth.lock.title')} icon={LockKeyhole}>
+      <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
+        <p>{t('auth.lock.intro', { username: session?.username ?? '' })}</p>
+        {error ? <ErrorMessage title={errorText(t, error)} /> : null}
+        <input
+          type="text"
+          name="username"
+          autoComplete="username"
+          value={session?.username ?? ''}
+          readOnly
+          hidden
+        />
+        <PasswordField
+          label={t('auth.fields.password')}
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          showLabel={t('auth.common.showPassword')}
+          hideLabel={t('auth.common.hidePassword')}
+        />
+        <Button type="submit" loading={busy} block>
+          {t('auth.lock.submit')}
+        </Button>
+        <Button variant="secondary" onClick={() => void signOut()}>
+          {t('auth.lock.switch')}
+        </Button>
+      </form>
+    </AuthCard>
   );
 }

@@ -38,12 +38,18 @@ const ok = () =>
 describe('customer mini app shell', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('renders the home route with loading then connected state', async () => {
+  it('renders the branded welcome screen for a guest, with diagnostics only in development', async () => {
     await renderAt('/', ok());
-    expect(screen.getByRole('heading', { name: 'Welcome to TeleCart' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Checking the TeleCart service');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Shop your favourite stores on Telegram' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/works best inside Telegram/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Browsing as a guest' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'How TeleCart works' })).toBeInTheDocument();
+    expect(screen.getByText(/not affiliated with Telegram/)).toBeInTheDocument();
+    // developer diagnostics are collapsed and exist only in development builds (import.meta.env.DEV)
+    expect(screen.getByText('Developer diagnostics').closest('details')).not.toHaveAttribute('open');
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
-    expect(screen.getByText(/outside Telegram/)).toBeInTheDocument();
   });
 
   it('shows an accessible error when the backend is unreachable', async () => {
@@ -53,19 +59,22 @@ describe('customer mini app shell', () => {
         throw new TypeError('Failed to fetch');
       }),
     );
-    expect(await screen.findByRole('alert')).toHaveTextContent('cannot be reached');
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(await screen.findByText(/cannot be reached/)).toBeInTheDocument();
   });
 
   it('routes store links and unknown paths', async () => {
     await renderAt('/s/demo-store', ok());
     expect(screen.getByText('Store link: demo-store')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'This store is not open yet' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   });
 
   it('switches language to Khmer', async () => {
     await renderAt('/', ok());
     await userEvent.click(screen.getByRole('button', { name: 'ខ្មែរ' }));
-    expect(await screen.findByRole('heading', { name: 'សូមស្វាគមន៍មកកាន់ TeleCart' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'ទិញពីហាងដែលអ្នកចូលចិត្តនៅលើ Telegram' }),
+    ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('km');
     expect(localStorage.getItem('telecart.language')).toBe('km');
   });

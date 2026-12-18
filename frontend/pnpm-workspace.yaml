@@ -3,3 +3,4 @@ packages:
   - packages/*
 minimumReleaseAgeExclude:
   - '@redocly/cli@2.94.1'
+  - lucide-react@1.94.0

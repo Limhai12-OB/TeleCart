@@ -68,11 +68,11 @@ describe('seller-dashboard authentication', () => {
     await userEvent.type(screen.getByLabelText('Username'), 'dara.shop');
     await userEvent.type(screen.getByLabelText('Password'), 'lantern orbit cashew 2026');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome, dara.shop' })).toBeInTheDocument();
     const login = calls.find((c) => c.key === 'POST /seller/auth/login');
     expect(login && header(login.init, 'X-CSRF-Token')).toBe('csrf-anon');
     expect(login?.init.credentials).toBe('same-origin');
-    expect(screen.getByText('dara.shop')).toBeInTheDocument();
+    expect(screen.getAllByText('dara.shop').length).toBeGreaterThan(0);
     // nothing credential-like is persisted in browser storage
     expect(JSON.stringify({ ...localStorage })).not.toContain('csrf');
     expect(sessionStorage.length).toBe(0);
@@ -203,9 +203,10 @@ describe('seller-dashboard authentication', () => {
   it('keeps the dashboard shell: navigation, planned areas and language switch', async () => {
     const { fetchImpl } = backend({ 'GET /seller/auth/session': () => json(ACTIVE) });
     await renderAt('/', fetchImpl);
-    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome, dara.shop' })).toBeInTheDocument();
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: 'Orders' }));
+    expect(screen.getByText('Confirm your recovery email')).toBeInTheDocument(); // real state, emailVerified=false
+    await userEvent.click(screen.getByRole('link', { name: /Orders/ }));
     expect(screen.getByText(/planned for a later milestone/)).toBeInTheDocument();
     const toggle = screen.getByRole('button', { name: 'Menu' });
     await userEvent.click(toggle);
@@ -221,5 +222,40 @@ describe('seller-dashboard authentication', () => {
     await renderAt('/', fetchImpl as unknown as typeof fetch);
     expect(await screen.findByText('The TeleCart service cannot be reached right now.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('lets the seller reveal the password and shows live password requirements', async () => {
+    const { fetchImpl } = backend({
+      'GET /seller/auth/session': () => json({ state: 'ANONYMOUS', csrfToken: 'c' }),
+    });
+    await renderAt('/register', fetchImpl);
+    const password = await screen.findByLabelText('Password');
+    expect(password).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.type(screen.getByLabelText('Username'), 'dara.shop');
+    await userEvent.type(password, 'short');
+    const length = screen.getByText(/At least 15 characters/).closest('li');
+    expect(length).toHaveAttribute('data-met', 'false');
+    await userEvent.type(password, ' but now long enough');
+    expect(length).toHaveAttribute('data-met', 'true');
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled();
+    await userEvent.click(screen.getByLabelText(/I accept the TeleCart seller terms/));
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled();
+  });
+
+  it('keyboard users reach the sign-in fields and action in order', async () => {
+    const { fetchImpl } = backend({
+      'GET /seller/auth/session': () => json({ state: 'ANONYMOUS', csrfToken: 'c' }),
+    });
+    await renderAt('/', fetchImpl);
+    await screen.findByLabelText('Username');
+    await userEvent.tab(); // language switcher
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(screen.getByLabelText('Username')).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByLabelText('Password')).toHaveFocus();
   });
 });

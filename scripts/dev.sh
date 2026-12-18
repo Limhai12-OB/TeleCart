@@ -35,6 +35,24 @@ generate_local_secrets() {
   chmod 600 .env
 }
 
+gateway_port() { echo "${TELECART_TELEGRAM_GATEWAY_PORT:-3100}"; }
+
+# Prints the current Quick Tunnel URL from the tunnel container log (empty if none).
+tunnel_url() {
+  docker compose --profile telegram --profile telegram-tunnel logs telegram-tunnel 2>/dev/null \
+    | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -1
+}
+
+# Calls a Bot API method with the token from .env; the token is never echoed or logged.
+bot_api() {
+  local method="$1"; shift
+  if [[ -z "${TELECART_TELEGRAM_BOT_TOKEN:-}" || "$TELECART_TELEGRAM_BOT_TOKEN" == *SYNTHETIC* ]]; then
+    echo "No real development bot token in .env (TELECART_TELEGRAM_BOT_TOKEN is synthetic or empty)." >&2
+    return 1
+  fi
+  curl -sS --max-time 15 "https://api.telegram.org/bot${TELECART_TELEGRAM_BOT_TOKEN}/${method}" "$@"
+}
+
 usage() {
   cat <<'USAGE'
 Usage: scripts/dev.sh <command>
@@ -55,6 +73,11 @@ Usage: scripts/dev.sh <command>
                    Create a platform administrator (password read from the terminal, MFA enrolment
                    required at first sign-in). Needs PostgreSQL running.
   deps-scan        Generate the backend SBOM and scan backend + frontend dependencies with OSV-Scanner
+  telegram-up      Build the customer Mini App and start the customer-only gateway (127.0.0.1:3100)
+  telegram-tunnel  Start a temporary Cloudflare Quick Tunnel to the gateway and print its HTTPS URL
+  telegram-status  Show gateway/tunnel state, the tunnel URL and the dev bot's configuration (token never printed)
+  telegram-menu    Point the dev bot's menu button "Open TeleCart" at the current tunnel URL (Bot API)
+  telegram-down    Stop the tunnel and the gateway
   reset-db         DESTRUCTIVE: delete the local database volume (asks for confirmation)
 USAGE
 }
@@ -136,6 +159,48 @@ case "$cmd" in
     (cd backend && ./mvnw -q -B org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom)
     docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.8.0 scan source \
       -L /src/frontend/pnpm-lock.yaml -L /src/backend/target/bom.json
+    ;;
+  telegram-up)
+    load_env
+    (cd frontend && pnpm --filter @telecart/customer-miniapp build)
+    docker compose --profile telegram up -d --wait telegram-gateway
+    echo "Customer-only gateway: http://127.0.0.1:$(gateway_port) (loopback only)."
+    echo "Backend must be running on port ${TELECART_HTTP_PORT:-8080} (scripts/dev.sh backend)."
+    ;;
+  telegram-tunnel)
+    load_env
+    docker compose --profile telegram up -d --wait telegram-gateway
+    docker compose --profile telegram --profile telegram-tunnel up -d telegram-tunnel
+    url=""
+    for _ in $(seq 1 30); do url="$(tunnel_url)"; [[ -n "$url" ]] && break; sleep 2; done
+    if [[ -z "$url" ]]; then
+      echo "Tunnel URL not found; see: docker compose --profile telegram --profile telegram-tunnel logs telegram-tunnel" >&2
+      exit 1
+    fi
+    echo "Temporary public URL (internet-accessible, customer gateway only): $url"
+    echo "Configure it with BotFather or run: scripts/dev.sh telegram-menu"
+    ;;
+  telegram-status)
+    load_env
+    docker compose --profile telegram --profile telegram-tunnel ps telegram-gateway telegram-tunnel
+    echo "Tunnel URL: $(tunnel_url)"
+    if bot_api getMe > /dev/null 2>&1; then
+      bot_api getMe | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Bot:", "@"+r["result"]["username"] if r.get("ok") else "token rejected: "+r.get("description",""))'
+      bot_api getChatMenuButton | python3 -c 'import sys,json;r=json.load(sys.stdin).get("result",{});print("Menu button:", r.get("type"), r.get("text",""), (r.get("web_app") or {}).get("url",""))'
+    fi
+    ;;
+  telegram-menu)
+    load_env
+    url="${2:-$(tunnel_url)}"
+    [[ "$url" == https://* ]] || { echo "Start the tunnel first (scripts/dev.sh telegram-tunnel) or pass an https URL." >&2; exit 1; }
+    payload=$(python3 -c 'import json,sys;print(json.dumps({"menu_button":{"type":"web_app","text":"Open TeleCart","web_app":{"url":sys.argv[1]}}}))' "$url")
+    bot_api setChatMenuButton -H 'Content-Type: application/json' -d "$payload" \
+      | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Menu button updated" if r.get("ok") else "Bot API refused: "+r.get("description",""))'
+    ;;
+  telegram-down)
+    docker compose --profile telegram --profile telegram-tunnel stop telegram-tunnel telegram-gateway
+    docker compose --profile telegram --profile telegram-tunnel rm -f telegram-tunnel telegram-gateway
+    echo "Tunnel and gateway stopped. The old tunnel URL no longer works."
     ;;
   reset-db)
     echo "WARNING: this permanently deletes the local TeleCart database volume (telecart_telecart-pgdata)."

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-020 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Record Telegram platform verification (OI-029) and design the central bot and Mini App integration. |
 | Related documents | [Integration Requirements](../01-requirements/INTEGRATION_REQUIREMENTS.md), [Telegram Bot Experience](../03-product-design/TELEGRAM_BOT_EXPERIENCE.md), [Authentication Architecture](AUTHENTICATION_ARCHITECTURE.md), [Event and Notification Architecture](EVENT_AND_NOTIFICATION_ARCHITECTURE.md) |
 | Source references | PROMPT-005 §9.1, §28; RD-B11, RD-B12, RD-D07, RD-E15; OI-007, OI-029 |
@@ -171,8 +171,65 @@ Bot token and webhook secret are never logged; staging uses a separate test bot 
 
 Bot linking, unlinking, blocked detection, every bot-initiated business command (with `actor_type = BOT`, seller id, update id) and refused callbacks are audited or logged as security events.
 
+## 10. Development bot, customer gateway and temporary tunnel (TASK-007.1)
+
+Development only. Telegram opens Mini Apps from an HTTPS URL, so a temporary tunnel exposes **one** local service: the customer-only gateway. Nothing here is a deployment.
+
+```
+Telegram client ──HTTPS──▶ Cloudflare Quick Tunnel (random *.trycloudflare.com, no account)
+                          └─▶ telegram-gateway (Caddy, 127.0.0.1:3100, compose profile "telegram")
+                                ├─ built customer Mini App (frontend/apps/customer-miniapp/dist, read-only)
+                                └─ allowlist → backend (host port TELECART_HTTP_PORT):
+                                     POST   /api/v1/customer/auth/telegram-sessions
+                                     DELETE /api/v1/customer/auth/session
+                                     GET    /api/v1/customer/me
+                                     PATCH  /api/v1/customer/me/preferences
+```
+
+| Control | Implementation (`infrastructure/telegram/Caddyfile`) |
+|---|---|
+| Route allowlist | Exact path + method; requests are rewritten to the canonical path; every other `/api/*` → 404 problem; `/actuator`, `/management`, `/mailpit`, `/admin`, `/seller` → 404 |
+| Ambiguous paths | Any `%`, `..`, `//`, `\`, `;` or `/.` in the raw path → 400 before routing |
+| Methods | Static content GET/HEAD only (others 405); API per allowlist |
+| Credentials | `Cookie`, `Origin`, `Referer`, `X-Forwarded-Host` removed before forwarding; `Set-Cookie` removed from responses; bearer token only |
+| Forwarding | Client `X-Forwarded-*` never trusted; gateway sets `X-Forwarded-For`; backend `TELECART_TRUSTED_PROXIES` stays empty (all tunnel users share one throttle bucket in development) |
+| Limits and headers | 16 KB request bodies; CSP (`script-src 'self' https://telegram.org`, `frame-ancestors https://web.telegram.org`), nosniff, no-referrer, short HSTS, no `Server` |
+| Container | Read-only filesystem, all capabilities dropped except `NET_BIND_SERVICE` (required by the Caddy binary), loopback port only |
+| Tunnel | `cloudflare/cloudflared:2026.12.2` quick tunnel to `http://telegram-gateway:3100` only; testing-only service with no uptime guarantee, 200 in-flight requests, new hostname on every start (Cloudflare documentation, checked 2026-12-18) |
+
+Automated checks: `frontend/e2e/gateway.spec.ts` (allowlist, private routes, methods, encoded/traversal paths, body limit, forwarding with a signed payload and replay refusal); runs in CI against the gateway (no tunnel in CI).
+
+### 10.1 Commands
+
+| Command | Effect |
+|---|---|
+| `scripts/dev.sh telegram-up` | Builds the customer Mini App and starts the gateway on `127.0.0.1:3100` (backend must be running) |
+| `scripts/dev.sh telegram-tunnel` | Starts the quick tunnel and prints the temporary `https://…trycloudflare.com` URL |
+| `scripts/dev.sh telegram-menu` | Sets the bot menu button "Open TeleCart" to the current tunnel URL (Bot API `setChatMenuButton`) |
+| `scripts/dev.sh telegram-status` | Gateway/tunnel state, tunnel URL, bot username and menu-button URL (`getMe`, `getChatMenuButton`); the token is never printed |
+| `scripts/dev.sh telegram-down` | Stops tunnel and gateway; the old URL stops working (verified: Cloudflare 530) |
+
+After changing the Mini App, run `telegram-up` again (rebuild); the tunnel can stay up. Each new tunnel has a new URL: run `telegram-menu` (or update BotFather) again.
+
+### 10.2 Development bot (owner actions)
+
+1. In Telegram open **@BotFather** → `/newbot` → name `TeleCart Dev` → a username ending in `bot` (for example `TeleCartDevBot`, if available). BotFather returns the token.
+2. Put the token **only** in the Git-ignored `.env`: `TELECART_TELEGRAM_BOT_TOKEN=<token>` (replaces the synthetic value). Never paste it into chat, screenshots, code or commits. Restart the backend (`scripts/dev.sh backend`).
+3. `scripts/dev.sh telegram-up`, then `scripts/dev.sh telegram-tunnel`.
+4. Set the launch button: either `scripts/dev.sh telegram-menu`, or in BotFather `/mybots` → the bot → **Bot Settings → Menu Button** → enter the tunnel URL and the title `Open TeleCart`. (BotFather also offers **Configure Mini App / Main Mini App**; the menu button is the simplest launch path for this test.)
+5. `scripts/dev.sh telegram-status` must show the bot username and the menu button URL.
+6. Open the bot in Telegram, tap **Open TeleCart**, and check: the app opens, the greeting shows your Telegram first name, light and dark Telegram themes, close and reopen, reload.
+7. When finished: `scripts/dev.sh telegram-down`. To stop using the real bot locally, put the synthetic token back (or run `scripts/dev.sh setup` after removing the line).
+
+Automated tests keep using synthetic tokens; the real token is used only by the locally running backend.
+
+### 10.3 Known behaviour to confirm live (OI-052, OI-060)
+
+Reopening a Mini App gives fresh `initData`. A **reload inside the same launch** may present the same `initData` again; the server then refuses it as a replay (decision I4: consumed payloads are rejected), and the app asks the customer to close and reopen TeleCart. If live testing shows reloads are common, an owner decision is needed (OI-060); the code does not weaken replay protection.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft; OI-029 verification record. |
+| 1.1.0 | 2026-12-18 | TASK-007.1 | §10 development bot, customer-only gateway, temporary tunnel and live-verification procedure. |

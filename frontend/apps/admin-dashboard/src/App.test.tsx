@@ -83,12 +83,13 @@ describe('admin-dashboard authentication', () => {
     await userEvent.type(screen.getByLabelText('6-digit code from your authenticator app'), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
     expect(await screen.findByRole('heading', { name: 'Save your recovery codes' })).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(10);
+    expect(document.querySelectorAll('.auth-codes li')).toHaveLength(10);
+    expect(screen.getByText('Shown only once')).toBeInTheDocument();
     const proceed = screen.getByRole('button', { name: 'Continue' });
     expect(proceed).toBeDisabled();
     await userEvent.click(screen.getByLabelText('I have stored these recovery codes safely'));
     await userEvent.click(proceed);
-    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Welcome/ })).toBeInTheDocument();
     expect(screen.queryByText(CODES[0] as string)).not.toBeInTheDocument();
     const confirm = calls.find((c) => c.key === 'POST /admin/auth/mfa-enrolment/confirmation');
     expect((confirm?.init.headers as Record<string, string>)['X-CSRF-Token']).toBe('c1');
@@ -109,7 +110,7 @@ describe('admin-dashboard authentication', () => {
     expect(await screen.findByText('The sign-in details are incorrect.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Authenticator code or recovery code'), 'ABCD-EFGH-IJKL-MNOP');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
-    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Welcome/ })).toBeInTheDocument();
   });
 
   it('requests an MFA step-up before regenerating recovery codes', async () => {
@@ -124,7 +125,7 @@ describe('admin-dashboard authentication', () => {
       },
     });
     await renderApp(fetchImpl);
-    await userEvent.click(await screen.findByRole('link', { name: 'Security' }));
+    await userEvent.click(await screen.findByRole('link', { name: /Security/ }));
     expect(screen.getByText('Unused recovery codes: 10')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Create new recovery codes' }));
     expect(
@@ -138,14 +139,52 @@ describe('admin-dashboard authentication', () => {
   it('keeps the dashboard shell for an active administrator', async () => {
     const { fetchImpl } = backend({ 'GET /admin/auth/session': () => json(ACTIVE) });
     await renderApp(fetchImpl);
-    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Welcome/ })).toBeInTheDocument();
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: 'Audit log' }));
+    await userEvent.click(screen.getByRole('link', { name: /Audit log/ }));
     expect(screen.getByText(/planned for a later milestone/)).toBeInTheDocument();
     const toggle = screen.getByRole('button', { name: 'Menu' });
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'ខ្មែរ' }));
     expect(await screen.findByRole('heading', { name: 'កំណត់ហេតុសវនកម្ម' })).toBeInTheDocument();
+  });
+
+  it('shows that the password step is done and the authenticator step is current', async () => {
+    const { fetchImpl } = backend({
+      'GET /admin/auth/session': () => json({ state: 'MFA_REQUIRED', username: 'ops.admin', csrfToken: 'c' }),
+    });
+    await renderApp(fetchImpl);
+    const steps = await screen.findByRole('list', { name: 'Sign-in progress' });
+    const items = steps.querySelectorAll('li');
+    expect(items[0]).toHaveAttribute('data-state', 'done');
+    expect(items[1]).toHaveAttribute('aria-current', 'step');
+    expect(screen.queryByRole('heading', { name: /^Welcome/ })).not.toBeInTheDocument();
+  });
+
+  it('copies recovery codes only when the administrator asks', async () => {
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const { fetchImpl } = backend({
+      'GET /admin/auth/session': () =>
+        json({ state: 'MFA_ENROLMENT_REQUIRED', username: 'ops.admin', csrfToken: 'c1' }),
+      'POST /admin/auth/mfa-enrolment': () =>
+        json({
+          otpauthUri: 'otpauth://totp/TeleCart%3Aops?secret=JBSWY3DPEHPK3PXP&issuer=TeleCart',
+          expiresAt: '2026-12-18T02:00:00Z',
+        }),
+      'POST /admin/auth/mfa-enrolment/confirmation': () => json({ ...ACTIVE, recoveryCodes: CODES }),
+    });
+    await renderApp(fetchImpl);
+    await userEvent.type(await screen.findByLabelText('6-digit code from your authenticator app'), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+    await screen.findByRole('heading', { name: 'Save your recovery codes' });
+    expect(writeText).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy all codes' }));
+    expect(writeText).toHaveBeenCalledWith(CODES.join('\n'));
+    expect(await screen.findByText('Copied')).toBeInTheDocument();
+    expect(JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage })).not.toContain(
+      CODES[0] as string,
+    );
   });
 });
