@@ -16,7 +16,8 @@ public record TelegramProperties(String botUsername, String botToken, String web
     }
 
     boolean webhookEnabled() {
-        return webhookSecret != null && webhookSecret.length() >= 16;
+        // The .env.example placeholder never enables the webhook.
+        return webhookSecret != null && webhookSecret.length() >= 16 && !webhookSecret.startsWith("change-me");
     }
 
     boolean deepLinksEnabled() {
