@@ -38,6 +38,22 @@ jobs:
       - name: Compile, test (Testcontainers PostgreSQL) and package
         working-directory: backend
         run: ./mvnw -B verify
+      - name: Summarize test failures as annotations
+        if: failure()
+        working-directory: backend
+        run: |
+          # Test output contains synthetic data only. Annotations make the failure readable
+          # without downloading logs or artifacts.
+          if ! ls target/surefire-reports/*.txt > /dev/null 2>&1; then
+            echo "::error title=No test reports::The build failed before tests produced reports"
+            exit 0
+          fi
+          for f in target/surefire-reports/*.txt; do
+            if grep -qE '<<< (FAILURE|ERROR)' "$f"; then
+              msg=$(grep -E '<<< (FAILURE|ERROR)|Exception|expected|but was' "$f" | head -10 | tr '\n' ' ' | tr -d '\r' | cut -c1-1500)
+              echo "::error title=$(basename "$f" .txt)::$msg"
+            fi
+          done
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
