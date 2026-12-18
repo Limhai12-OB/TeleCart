@@ -28,7 +28,8 @@ All notable changes to TeleCart documentation are recorded here. Versions follow
 ### Verified (executed locally)
 
 - Quick tunnel reached the gateway over public HTTPS: customer app 200, seller/admin APIs 404, encoded traversal 400, customer API forwarded; after `telegram-down` the URL returned Cloudflare 530.
-- Fresh-clone setup (AC-T007-108) — see TASK-007.1 report.
+- Fresh-clone setup (AC-T007-108) in an isolated clone (own Compose project, volume and ports): `setup` generated `.env` (mode 600, key ring, synthetic token) and installed dependencies; `up` started PostgreSQL and Mailpit; `backend` migrated an empty database and became ready; `provision-admin` read the password from the terminal without echo (and refused a weak password); the seller app ran from the clone, registration worked and the verification email reached the clone's Mailpit; all clone resources removed afterwards.
+- Finding: a second checkout must set `COMPOSE_PROJECT_NAME` (compose.yaml fixes the project name); documented in `.env.example` and README.
 
 ### Changed (documentation)
 
