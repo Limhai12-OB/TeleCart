@@ -4,7 +4,7 @@ import { STRONG_PASSWORD, uniqueName, URLS } from './support';
 
 /**
  * IM2 end-to-end flows against the real backend: store creation and setup, the publication
- * checklist blocked by the catalog (IM3), verification without a phone provider, tenant
+ * checklist (blocked without products and by the legal gate), verification without a phone provider, tenant
  * isolation through the API and the public store page of the customer Mini App.
  */
 test.beforeEach(async ({ context }) => {
@@ -35,7 +35,9 @@ const PNG = Buffer.from(
   'base64',
 );
 
-test('seller creates and sets up a store; publication waits for products', async ({ page }) => {
+test('seller creates and sets up a store; publication waits for products and legal approval', async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const username = uniqueName('e2es');
   await register(page, username);
@@ -62,8 +64,8 @@ test('seller creates and sets up a store; publication waits for products', async
   await expect(page.getByText(/stay unavailable to customers until TeleCart has reviewed/)).toBeVisible();
 
   await page.getByRole('link', { name: 'Publication' }).click();
-  await expect(page.getByText('At least one product')).toBeVisible();
-  await expect(page.getByText('Available in a later release (IM3)')).toBeVisible();
+  await expect(page.getByText('At least one active product with a price')).toBeVisible();
+  await expect(page.getByText('Waiting for TeleCart (OI-019); nothing to do on your side')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Publish store' })).toBeDisabled();
   await axeClean(page);
 

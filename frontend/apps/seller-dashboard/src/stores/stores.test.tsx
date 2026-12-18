@@ -115,7 +115,7 @@ describe('seller stores and verification (IM2)', () => {
     expect(screen.getByRole('button', { name: 'Submit for review' })).toBeDisabled();
   });
 
-  it('shows that publication is blocked until products exist', async () => {
+  it('shows that publication is blocked until a product exists and legal approval is recorded', async () => {
     const { fetchImpl } = backend({
       [`GET /seller/stores/${STORE.storeId}`]: () => json(STORE),
       [`GET /seller/stores/${STORE.storeId}/publication-checklist`]: () =>
@@ -123,13 +123,15 @@ describe('seller stores and verification (IM2)', () => {
           ready: false,
           items: [
             { code: 'SELLER_VERIFIED', satisfied: false },
-            { code: 'ACTIVE_PRODUCT', satisfied: false, blockedBy: 'IM3' },
+            { code: 'ACTIVE_PRODUCT', satisfied: false },
+            { code: 'LEGAL_APPROVAL', satisfied: false, blockedBy: 'OI-019' },
           ],
         }),
     });
     await renderAt(`/stores/${STORE.storeId}/publication`, fetchImpl);
-    expect(await screen.findByText('At least one product')).toBeInTheDocument();
-    expect(screen.getByText('Available in a later release (IM3)')).toBeInTheDocument();
+    expect(await screen.findByText('At least one active product with a price')).toBeInTheDocument();
+    expect(screen.getByText('Legal approval of disclosures (by TeleCart)')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for TeleCart (OI-019); nothing to do on your side')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Publish store' })).toBeDisabled();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Close store' })).toBeDisabled());
   });

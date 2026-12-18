@@ -108,7 +108,71 @@ export const SCREENS: Screen[] = [
     app: 'seller',
     path: `/stores/${IDS.store}/publication`,
     variant: { seller: 'active' },
-    ready: /IM3/,
+    ready: /OI-019/,
+  },
+  {
+    id: 'seller-products',
+    app: 'seller',
+    path: `/stores/${IDS.store}/products`,
+    variant: { seller: 'active' },
+    ready: /Cotton T-shirt|អាវយឺតកប្បាស/,
+  },
+  {
+    id: 'seller-product-new',
+    app: 'seller',
+    path: `/stores/${IDS.store}/products/new`,
+    variant: { seller: 'active' },
+    ready: /New product|ផលិតផលថ្មី/,
+  },
+  {
+    id: 'seller-product-edit',
+    app: 'seller',
+    path: `/stores/${IDS.store}/products/${IDS.product}`,
+    variant: { seller: 'active' },
+    ready: /TEE-M-BLA/,
+  },
+  {
+    id: 'seller-categories',
+    app: 'seller',
+    path: `/stores/${IDS.store}/categories`,
+    variant: { seller: 'active' },
+    ready: /Food and drinks|អាហារ និងភេសជ្ជៈ/,
+  },
+  {
+    id: 'seller-inventory',
+    app: 'seller',
+    path: `/stores/${IDS.store}/inventory`,
+    variant: { seller: 'active' },
+    ready: /SCARF-SILK-RED/,
+  },
+  {
+    id: 'seller-inventory-adjust',
+    app: 'seller',
+    path: `/stores/${IDS.store}/inventory`,
+    variant: { seller: 'active' },
+    ready: /SCARF-SILK-RED/,
+    act: async (page) => {
+      await page
+        .getByRole('button', { name: /^(Adjust|កែតម្រូវ)/ })
+        .first()
+        .click();
+      await page.getByRole('dialog').waitFor();
+      await page.evaluate(() => window.scrollTo(0, 0));
+    },
+  },
+  {
+    id: 'seller-inventory-history',
+    app: 'seller',
+    path: `/stores/${IDS.store}/inventory/history`,
+    variant: { seller: 'active' },
+    ready: /Supplier delivery/,
+  },
+  {
+    id: 'seller-disclosures',
+    app: 'seller',
+    path: `/stores/${IDS.store}/disclosures`,
+    variant: { seller: 'active' },
+    ready: /OI-019|We use your phone/,
   },
   {
     id: 'seller-security',

@@ -15,6 +15,13 @@ export const IDS = {
   khqr: '0190a0b0-0000-7000-8000-0000000000b3',
   review: '0190a0b0-0000-7000-8000-0000000000c1',
   submission: '0190a0b0-0000-7000-8000-0000000000d1',
+  product: '0190a0b0-0000-7000-8000-0000000000e1',
+  product2: '0190a0b0-0000-7000-8000-0000000000e2',
+  product3: '0190a0b0-0000-7000-8000-0000000000e3',
+  image1: '0190a0b0-0000-7000-8000-0000000000f1',
+  image2: '0190a0b0-0000-7000-8000-0000000000f2',
+  category: '0190a0b0-0000-7000-8000-0000000000c7',
+  category2: '0190a0b0-0000-7000-8000-0000000000c8',
 };
 
 const FIXED = '2026-12-18T03:00:00Z';
@@ -68,6 +75,8 @@ export function png(width: number, height: number, a: [number, number, number], 
 const LOGO = png(240, 240, [30, 90, 168], [34, 158, 217]);
 const BANNER = png(960, 320, [34, 158, 217], [236, 244, 255]);
 const KHQR = png(300, 300, [20, 20, 20], [255, 255, 255]);
+const SHIRT = png(400, 400, [21, 128, 61], [240, 253, 244]);
+const SHIRT_BACK = png(400, 400, [180, 83, 9], [255, 251, 235]);
 
 // ---------------------------------------------------------------- fixtures
 
@@ -138,11 +147,12 @@ const checklist = {
     { code: 'STORE_NAME', satisfied: true },
     { code: 'SLUG', satisfied: true },
     { code: 'CONTACT_TELEGRAM', satisfied: true },
-    { code: 'ACTIVE_PRODUCT', satisfied: false, blockedBy: 'IM3' },
+    { code: 'ACTIVE_PRODUCT', satisfied: true },
     { code: 'FULFILLMENT', satisfied: true },
     { code: 'PAYMENT_METHOD', satisfied: true },
     { code: 'POLICY', satisfied: true },
-    { code: 'DISCLOSURES', satisfied: false, blockedBy: 'OI-019' },
+    { code: 'DISCLOSURES', satisfied: false },
+    { code: 'LEGAL_APPROVAL', satisfied: false, blockedBy: 'OI-019' },
   ],
 };
 const payments = {
@@ -264,6 +274,147 @@ export type Variant = {
 
 const S = `/seller/stores/${IDS.store}`;
 
+// ---------------------------------------------------------------- IM3 catalog and inventory (synthetic)
+const media = (id: string) => `/api/v1${S}/media/${id}`;
+const khr = (amount: string) => ({ amount, currency: 'KHR' });
+const variant = (
+  n: number,
+  size: string,
+  color: { en: string; km: string },
+  available: number,
+  extra = {},
+) => ({
+  variantId: `0190a0b0-0000-7000-8000-00000000010${n}`,
+  skuId: `0190a0b0-0000-7000-8000-00000000010${n}`,
+  skuCode: `TEE-${size}-${color.en.slice(0, 3).toUpperCase()}`,
+  attributeValues: [{ en: size }, color],
+  active: true,
+  onHand: available,
+  reserved: 0,
+  available,
+  version: 1,
+  ...extra,
+});
+const BLACK = { en: 'Black', km: 'ខ្មៅ' };
+const WHITE = { en: 'White', km: 'ស' };
+const tee = {
+  productId: IDS.product,
+  type: 'VARIABLE',
+  status: 'ACTIVE',
+  moderationHidden: false,
+  name: { en: 'Cotton T-shirt', km: 'អាវយឺតកប្បាស' },
+  description: { en: 'Soft cotton T-shirt woven in Siem Reap.', km: 'អាវយឺតកប្បាសទន់ ត្បាញនៅសៀមរាប។' },
+  categoryId: IDS.category2,
+  basePrice: khr('50000'),
+  costPrice: khr('24000'),
+  attributes: [
+    { name: { en: 'Size', km: 'ទំហំ' }, values: [{ en: 'S' }, { en: 'M' }, { en: 'L' }] },
+    { name: { en: 'Color', km: 'ពណ៌' }, values: [BLACK, WHITE] },
+  ],
+  variants: [
+    variant(1, 'S', BLACK, 12),
+    variant(2, 'M', BLACK, 3, { price: khr('52000') }),
+    variant(3, 'L', WHITE, 0, { active: false }),
+  ],
+  images: [
+    {
+      mediaId: IDS.image1,
+      url: media(IDS.image1),
+      thumbnailUrl: media(IDS.image1),
+      width: 400,
+      height: 400,
+      position: 0,
+      variantSkuIds: [],
+    },
+    {
+      mediaId: IDS.image2,
+      url: media(IDS.image2),
+      thumbnailUrl: media(IDS.image2),
+      width: 400,
+      height: 400,
+      position: 1,
+      variantSkuIds: [],
+    },
+  ],
+  availableQuantity: 15,
+  availability: 'LOW_STOCK',
+  createdAt: FIXED,
+  version: 4,
+};
+const products = [
+  tee,
+  {
+    ...tee,
+    productId: IDS.product2,
+    type: 'SIMPLE',
+    status: 'DRAFT',
+    name: { en: 'Palm sugar, 500 g', km: 'ស្ករត្នោត ៥០០ ក្រាម' },
+    basePrice: khr('15000'),
+    attributes: [],
+    variants: [{ ...variant(4, 'X', BLACK, 0), skuCode: 'SKU-7KQ2M9PA', attributeValues: [] }],
+    images: [],
+    availableQuantity: 0,
+    availability: 'OUT_OF_STOCK',
+  },
+  {
+    ...tee,
+    productId: IDS.product3,
+    type: 'SIMPLE',
+    status: 'HIDDEN',
+    name: { en: 'Handwoven silk scarf with a very long descriptive product name', km: 'កន្សែងសូត្រត្បាញដោយដៃ' },
+    basePrice: khr('5000000'),
+    attributes: [],
+    variants: [{ ...variant(5, 'X', BLACK, 40), skuCode: 'SCARF-SILK-RED', attributeValues: [] }],
+    images: [{ ...tee.images[1], position: 0 }],
+    availableQuantity: 40,
+    availability: 'IN_STOCK',
+  },
+];
+const balances = [
+  ...tee.variants.map((v) => ({
+    skuId: v.skuId,
+    skuCode: v.skuCode,
+    productId: IDS.product,
+    productName: tee.name,
+    attributeValues: v.attributeValues,
+    productStatus: 'ACTIVE',
+    onHand: v.onHand,
+    reserved: v.reserved,
+    available: v.available,
+    effectiveThreshold: 5,
+    availability: v.available === 0 ? 'OUT_OF_STOCK' : v.available <= 5 ? 'LOW_STOCK' : 'IN_STOCK',
+    version: 2,
+  })),
+  {
+    skuId: '0190a0b0-0000-7000-8000-000000000105',
+    skuCode: 'SCARF-SILK-RED',
+    productId: IDS.product3,
+    productName: products[2]?.name,
+    attributeValues: [],
+    productStatus: 'HIDDEN',
+    onHand: 42,
+    reserved: 2,
+    available: 40,
+    lowStockThreshold: 10,
+    effectiveThreshold: 10,
+    availability: 'IN_STOCK',
+    version: 7,
+  },
+];
+const movement = (n: number, type: string, delta: string, after: number, reason?: string) => ({
+  movementId: `0190a0b0-0000-7000-8000-00000000020${n}`,
+  skuId: tee.variants[0]?.skuId,
+  skuCode: 'TEE-S-BLA',
+  type,
+  onHandDelta: delta,
+  reservedDelta: '0',
+  onHandAfter: after,
+  reservedAfter: 0,
+  actorType: 'SELLER',
+  ...(reason ? { reason } : {}),
+  occurredAt: FIXED,
+});
+
 function routesFor(v: Variant): Record<string, unknown> {
   const sellerState =
     v.seller === 'anonymous'
@@ -340,6 +491,91 @@ function routesFor(v: Variant): Record<string, unknown> {
     },
     [`GET ${S}/policies`]: { items: [policy] },
     [`GET ${S}/publication-checklist`]: checklist,
+    'GET /seller/attribute-templates': {
+      items: [
+        {
+          templateId: 't1',
+          code: 'FASHION_SIZE',
+          name: { en: 'Size', km: 'ទំហំ' },
+          values: [{ en: 'S' }, { en: 'M' }, { en: 'L' }],
+        },
+        { templateId: 't2', code: 'COLOR', name: { en: 'Color', km: 'ពណ៌' }, values: [BLACK, WHITE] },
+      ],
+    },
+    [`GET ${S}/categories`]: {
+      items: [
+        {
+          categoryId: IDS.category,
+          name: { en: 'Clothing', km: 'សម្លៀកបំពាក់' },
+          position: 0,
+          productCount: 2,
+          version: 1,
+        },
+        {
+          categoryId: IDS.category2,
+          parentId: IDS.category,
+          name: { en: 'T-shirts', km: 'អាវយឺត' },
+          position: 0,
+          productCount: 1,
+          version: 1,
+        },
+        {
+          categoryId: 'c9',
+          name: { en: 'Food and drinks', km: 'អាហារ និងភេសជ្ជៈ' },
+          position: 1,
+          productCount: 0,
+          version: 1,
+        },
+      ],
+    },
+    [`GET ${S}/products`]: { items: products, total: 3, nextCursor: null },
+    [`GET ${S}/products/${IDS.product}`]: tee,
+    [`GET ${S}/inventory`]: { items: balances, nextCursor: null },
+    [`GET ${S}/inventory/movements`]: {
+      items: [
+        movement(3, 'EXTERNAL_SALE', '-2', 12),
+        movement(2, 'RESTOCK', '+4', 14, 'Supplier delivery'),
+        movement(1, 'INITIAL_STOCK', '+10', 10),
+      ],
+      nextCursor: null,
+    },
+    [`GET ${S}/inventory/low-stock-settings`]: {
+      defaultThreshold: 5,
+      perSku: [],
+      quantityDisplay: 'STATE',
+      soldOutDisplay: 'SHOW',
+      version: 1,
+    },
+    [`GET ${S}/disclosures`]: {
+      publicSellerName: 'Sokha Crafts',
+      privacyNotice: { en: 'We use your phone number only to deliver your order.' },
+      showRegistration: false,
+      sections: [
+        { code: 'SELLER_IDENTITY', state: 'COMPLETE' },
+        { code: 'SUPPORT_CONTACT', state: 'COMPLETE' },
+        { code: 'DELIVERY_PICKUP', state: 'COMPLETE' },
+        { code: 'PAYMENT_METHODS', state: 'COMPLETE' },
+        { code: 'RETURN_POLICY', state: 'COMPLETE' },
+        { code: 'PRIVACY_NOTICE', state: 'COMPLETE' },
+        { code: 'TERMS', state: 'INCOMPLETE' },
+        { code: 'BUSINESS_REGISTRATION', state: 'NOT_APPLICABLE', blockedBy: 'OI-019' },
+      ],
+      complete: false,
+      legalStatus: 'INCOMPLETE',
+      version: 1,
+    },
+    'GET /seller/business-profile': {
+      sellerType: 'INDIVIDUAL',
+      legalName: 'Synthetic Seller',
+      complete: true,
+      registrationRequired: false,
+      addressRequired: false,
+      telegramVerified: true,
+      phoneVerified: true,
+      phoneMasked: '+855•••123',
+      updatedAt: FIXED,
+      version: 1,
+    },
     'GET /admin/auth/session': adminState,
     'POST /admin/auth/mfa-enrolment': {
       otpauthUri: 'otpauth://totp/TeleCart:ops.fixture?secret=JBSWY3DPEHPK3PXP&issuer=TeleCart',
@@ -371,6 +607,8 @@ const IMAGES: Record<string, Buffer> = {
   [IDS.logo]: LOGO,
   [IDS.banner]: BANNER,
   [IDS.khqr]: KHQR,
+  [IDS.image1]: SHIRT,
+  [IDS.image2]: SHIRT_BACK,
 };
 
 /** Answers every API request of {@code page} from the fixtures. */

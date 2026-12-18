@@ -52,6 +52,15 @@ const MATRIX: ReadonlyArray<[string, 'light' | 'dark', 'en' | 'km', 'mobile' | '
   ['customer-home', 'light', 'km', 'mobile'],
   ['customer-store', 'light', 'en', 'mobile'],
   ['customer-store', 'dark', 'en', 'mobile'],
+  ['seller-products', 'light', 'en', 'desktop'],
+  ['seller-products', 'light', 'km', 'mobile'],
+  ['seller-product-edit', 'light', 'en', 'desktop'],
+  ['seller-product-edit', 'dark', 'km', 'mobile'],
+  ['seller-categories', 'light', 'en', 'mobile'],
+  ['seller-inventory', 'dark', 'en', 'desktop'],
+  ['seller-inventory', 'light', 'en', 'mobile'],
+  ['seller-inventory-adjust', 'light', 'en', 'mobile'],
+  ['seller-disclosures', 'light', 'km', 'desktop'],
 ];
 
 test.describe('screenshots', () => {
