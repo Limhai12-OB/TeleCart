@@ -119,7 +119,7 @@ public class ProductService {
             throw new BusinessRuleViolation(HttpStatus.CONFLICT, "QUOTA_EXCEEDED",
                     "This store has reached its limit of " + limit + " products. Archive products or contact TeleCart support.");
         }
-        Fields f = fields(storeId, currency, type, w, null);
+        Fields f = fields(storeId, currency, type, w, null, Set.of());
         UUID id = ids.newId();
         Instant now = clock.instant();
         jdbc.sql("""
@@ -214,6 +214,12 @@ public class ProductService {
     }
 
     public CatalogViews.SellerProduct update(UUID sellerId, UUID storeId, UUID productId, long expectedVersion, CatalogViews.ProductWrite w) {
+        return update(sellerId, storeId, productId, expectedVersion, w, Set.of());
+    }
+
+    /** PATCH: absent fields keep their value; fields in {@code cleared} were sent as explicit null and are removed. */
+    public CatalogViews.SellerProduct update(UUID sellerId, UUID storeId, UUID productId, long expectedVersion, CatalogViews.ProductWrite w,
+                                             Set<String> cleared) {
         ProductRow p = lock(storeId, productId);
         if (p.version() != expectedVersion) {
             throw Versions.conflict();
@@ -224,7 +230,7 @@ public class ProductService {
         if (w.type() != null && !w.type().equals(p.type())) {
             throw new FieldValidationException("type", "VALIDATION_FAILED", "The product type cannot be changed after creation.");
         }
-        Fields f = fields(storeId, p.currency(), p.type(), w, p);
+        Fields f = fields(storeId, p.currency(), p.type(), w, p, cleared);
         if ("VARIABLE".equals(p.type())) {
             protectUsedAttributeValues(storeId, p, f.attributes);
         }
@@ -378,6 +384,12 @@ public class ProductService {
 
     public CatalogViews.Variant updateVariant(UUID sellerId, UUID storeId, UUID productId, UUID variantId, long expectedVersion,
                                               CatalogViews.VariantWrite w) {
+        return updateVariant(sellerId, storeId, productId, variantId, expectedVersion, w, Set.of());
+    }
+
+    /** PATCH: an explicit null price removes the override (the SKU inherits the product price, FR-PRICE-002). */
+    public CatalogViews.Variant updateVariant(UUID sellerId, UUID storeId, UUID productId, UUID variantId, long expectedVersion,
+                                              CatalogViews.VariantWrite w, Set<String> cleared) {
         ProductRow p = lock(storeId, productId);
         VariantRow v = jdbc.sql("SELECT " + VARIANT_COLUMNS + " FROM product_variant WHERE store_id = :s AND product_id = :p AND id = :id FOR UPDATE")
                 .param("s", storeId).param("p", productId).param("id", variantId).query(ProductService::variant).optional()
@@ -407,8 +419,10 @@ public class ProductService {
                 key = newKey;
             }
         }
-        BigDecimal price = w.price() == null ? v.price() : CatalogRules.money(w.price(), p.currency(), "price", false);
-        BigDecimal cost = w.costPrice() == null ? v.costPrice() : CatalogRules.money(w.costPrice(), p.currency(), "costPrice", false);
+        BigDecimal price = cleared.contains("price") ? null
+                : w.price() == null ? v.price() : CatalogRules.money(w.price(), p.currency(), "price", false);
+        BigDecimal cost = cleared.contains("costPrice") ? null
+                : w.costPrice() == null ? v.costPrice() : CatalogRules.money(w.costPrice(), p.currency(), "costPrice", false);
         boolean active = w.active() == null ? v.active() : w.active();
         try {
             jdbc.sql("""
@@ -488,13 +502,14 @@ public class ProductService {
                   String discountType, BigDecimal discountValue, boolean discountActive, List<CatalogViews.ProductAttribute> attributes) {
     }
 
-    private Fields fields(UUID storeId, String currency, String type, CatalogViews.ProductWrite w, ProductRow current) {
+    private Fields fields(UUID storeId, String currency, String type, CatalogViews.ProductWrite w, ProductRow current, Set<String> cleared) {
         StoreViews.LocalizedText name = w.name() == null && current != null ? json.readValue(current.nameJson(), StoreViews.LocalizedText.class)
                 : CatalogRules.text(w.name(), NAME_MAX, "name", true);
         StoreViews.LocalizedText description = w.description() == null && current != null
                 ? (current.descriptionJson() == null ? null : json.readValue(current.descriptionJson(), StoreViews.LocalizedText.class))
                 : CatalogRules.text(w.description(), DESCRIPTION_MAX, "description", false);
-        UUID category = w.categoryId() == null ? (current == null ? null : current.categoryId()) : w.categoryId();
+        UUID category = cleared.contains("categoryId") ? null
+                : w.categoryId() == null ? (current == null ? null : current.categoryId()) : w.categoryId();
         if (category != null) {
             boolean ok = jdbc.sql("SELECT EXISTS (SELECT 1 FROM category WHERE store_id = :s AND id = :c)").param("s", storeId).param("c", category)
                     .query(Boolean.class).single();
@@ -503,7 +518,8 @@ public class ProductService {
             }
         }
         BigDecimal base = w.basePrice() == null && current != null ? current.basePrice() : CatalogRules.money(w.basePrice(), currency, "basePrice", true);
-        BigDecimal cost = w.costPrice() == null ? (current == null ? null : current.costPrice()) : CatalogRules.money(w.costPrice(), currency, "costPrice", false);
+        BigDecimal cost = cleared.contains("costPrice") ? null
+                : w.costPrice() == null ? (current == null ? null : current.costPrice()) : CatalogRules.money(w.costPrice(), currency, "costPrice", false);
         String dType = current == null ? null : current.discountType();
         BigDecimal dValue = current == null ? null : current.discountValue();
         boolean dActive = current != null && current.discountActive();

@@ -73,6 +73,12 @@ public class CategoryService {
     }
 
     public CatalogViews.Category update(UUID sellerId, UUID storeId, UUID id, long expectedVersion, CatalogViews.CategoryWrite w) {
+        return update(sellerId, storeId, id, expectedVersion, w, java.util.Set.of());
+    }
+
+    /** PATCH: an absent parentId keeps the parent; an explicit null makes the category top-level. */
+    public CatalogViews.Category update(UUID sellerId, UUID storeId, UUID id, long expectedVersion, CatalogViews.CategoryWrite w,
+                                        java.util.Set<String> cleared) {
         Row row = jdbc.sql("SELECT id, parent_id, CAST(name AS text), position, version FROM category WHERE store_id = :s AND id = :id FOR UPDATE")
                 .param("s", storeId).param("id", id)
                 .query((rs, n) -> new Row(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getString(3), rs.getInt(4), rs.getLong(5)))
@@ -80,8 +86,9 @@ public class CategoryService {
         if (row.version() != expectedVersion) {
             throw Versions.conflict();
         }
-        StoreViews.LocalizedText name = CatalogRules.text(w.name(), NAME_MAX, "name", true);
-        UUID parent = validParent(storeId, w.parentId(), id);
+        StoreViews.LocalizedText name = w.name() == null ? json.readValue(row.nameJson(), StoreViews.LocalizedText.class)
+                : CatalogRules.text(w.name(), NAME_MAX, "name", true);
+        UUID parent = cleared.contains("parentId") ? null : validParent(storeId, w.parentId() == null ? row.parentId() : w.parentId(), id);
         if (parent != null) {
             int children = jdbc.sql("SELECT count(*) FROM category WHERE store_id = :s AND parent_id = :id").param("s", storeId).param("id", id)
                     .query(Integer.class).single();

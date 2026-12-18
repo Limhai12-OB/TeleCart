@@ -12134,8 +12134,11 @@ components:
       additionalProperties: false
       properties:
         parentId:
-          type: "string"
-          format: "uuid"
+          type:
+            - string
+            - "null"
+          format: uuid
+          description: "PATCH: absent keeps the parent; null makes the category top-level"
         name:
           $ref: "#/components/schemas/LocalizedText"
         position:
@@ -14083,12 +14086,18 @@ components:
         description:
           $ref: "#/components/schemas/LocalizedLongText"
         categoryId:
-          type: "string"
-          format: "uuid"
+          type:
+            - string
+            - "null"
+          format: uuid
+          description: "PATCH: absent keeps the category; null removes it"
         basePrice:
           $ref: "#/components/schemas/Money"
         costPrice:
-          $ref: "#/components/schemas/Money"
+          anyOf:
+            - $ref: "#/components/schemas/Money"
+            - type: "null"
+          description: "PATCH: absent keeps the cost price; null removes it"
         discount:
           $ref: "#/components/schemas/Discount"
         attributes:
@@ -14175,9 +14184,15 @@ components:
             $ref: "#/components/schemas/LocalizedText"
           maxItems: 100
         price:
-          $ref: "#/components/schemas/Money"
+          anyOf:
+            - $ref: "#/components/schemas/Money"
+            - type: "null"
+          description: "PATCH: absent keeps the price; null removes the override (inherits the product price)"
         costPrice:
-          $ref: "#/components/schemas/Money"
+          anyOf:
+            - $ref: "#/components/schemas/Money"
+            - type: "null"
+          description: "PATCH: absent keeps; null removes"
         active:
           type: "boolean"
     ProductImageUpload:

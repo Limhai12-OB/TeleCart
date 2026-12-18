@@ -3320,8 +3320,11 @@ export interface components {
             en?: string;
         };
         CategoryWrite: {
-            /** Format: uuid */
-            parentId?: string;
+            /**
+             * Format: uuid
+             * @description PATCH: absent keeps the parent; null makes the category top-level
+             */
+            parentId?: string | null;
             name: components["schemas"]["LocalizedText"];
             /** Format: int32 */
             position?: number;
@@ -4066,10 +4069,14 @@ export interface components {
         ProductWrite: {
             name?: components["schemas"]["LocalizedText"];
             description?: components["schemas"]["LocalizedLongText"];
-            /** Format: uuid */
-            categoryId?: string;
+            /**
+             * Format: uuid
+             * @description PATCH: absent keeps the category; null removes it
+             */
+            categoryId?: string | null;
             basePrice?: components["schemas"]["Money"];
-            costPrice?: components["schemas"]["Money"];
+            /** @description PATCH: absent keeps the cost price; null removes it */
+            costPrice?: components["schemas"]["Money"] | null;
             discount?: components["schemas"]["Discount"];
             attributes?: components["schemas"]["ProductAttribute"][];
             /**
@@ -4107,8 +4114,10 @@ export interface components {
         VariantWrite: {
             skuCode?: string;
             attributeValues?: components["schemas"]["LocalizedText"][];
-            price?: components["schemas"]["Money"];
-            costPrice?: components["schemas"]["Money"];
+            /** @description PATCH: absent keeps the price; null removes the override (inherits the product price) */
+            price?: components["schemas"]["Money"] | null;
+            /** @description PATCH: absent keeps; null removes */
+            costPrice?: components["schemas"]["Money"] | null;
             active?: boolean;
         };
         ProductImageUpload: {

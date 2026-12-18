@@ -169,9 +169,18 @@ function DetailsForm({
     const body = {
       name: compact(form.name) ?? {},
       description: compact(form.description),
-      ...(form.categoryId ? { categoryId: form.categoryId } : {}),
+      // PATCH: an emptied category or cost price is removed with an explicit null.
+      ...(form.categoryId
+        ? { categoryId: form.categoryId }
+        : product?.categoryId
+          ? { categoryId: null }
+          : {}),
       basePrice: { amount: form.basePrice.trim(), currency },
-      ...(form.costPrice.trim() ? { costPrice: { amount: form.costPrice.trim(), currency } } : {}),
+      ...(form.costPrice.trim()
+        ? { costPrice: { amount: form.costPrice.trim(), currency } }
+        : product?.costPrice
+          ? { costPrice: null }
+          : {}),
     };
     if (!product) {
       await action.run('save', async () => {
@@ -484,7 +493,12 @@ function VariantDialog({
                   {
                     skuCode: form.skuCode.trim(),
                     active: form.active,
-                    ...(form.price.trim() ? { price: { amount: form.price.trim(), currency } } : {}),
+                    // An emptied price removes the override (explicit null, FR-PRICE-002).
+                    ...(form.price.trim()
+                      ? { price: { amount: form.price.trim(), currency } }
+                      : variant.price
+                        ? { price: null }
+                        : {}),
                   },
                 );
                 await onSaved();

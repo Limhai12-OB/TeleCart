@@ -53,6 +53,25 @@ public class SellerCatalogController {
         this.json = json;
     }
 
+    /** Top-level fields sent as JSON null (PATCH: clear the value). */
+    private java.util.Set<String> nulls(tools.jackson.databind.JsonNode body, String... allowed) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (String f : allowed) {
+            if (body != null && body.has(f) && body.get(f).isNull()) {
+                out.add(f);
+            }
+        }
+        return out;
+    }
+
+    private <T> T read(tools.jackson.databind.JsonNode body, Class<T> type) {
+        try {
+            return json.treeToValue(body, type);
+        } catch (RuntimeException e) {
+            throw new BusinessRuleViolation(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "The request body is not valid.");
+        }
+    }
+
     @GetMapping("/attribute-templates")
     CatalogViews.AttributeTemplateList templates() {
         access.currentSeller();
@@ -82,12 +101,14 @@ public class SellerCatalogController {
     @PatchMapping("/stores/{storeId}/categories/{categoryId}")
     ResponseEntity<CatalogViews.Category> updateCategory(@PathVariable UUID storeId, @PathVariable UUID categoryId,
                                                          @RequestHeader(value = "If-Match", required = false) String ifMatch,
-                                                         @RequestBody CatalogViews.CategoryWrite body) {
+                                                         @RequestBody tools.jackson.databind.JsonNode raw) {
         long version = Versions.ifMatch(ifMatch, true);
         UUID seller = access.currentSeller();
+        CatalogViews.CategoryWrite body = read(raw, CatalogViews.CategoryWrite.class);
+        java.util.Set<String> cleared = nulls(raw, "parentId");
         CatalogViews.Category c = access.inOwnedStore(storeId, () -> {
             stores.requireMutable(storeId);
-            return categories.update(seller, storeId, categoryId, version, body);
+            return categories.update(seller, storeId, categoryId, version, body, cleared);
         });
         return ResponseEntity.ok().eTag(Versions.etag(c.version())).body(c);
     }
@@ -139,12 +160,14 @@ public class SellerCatalogController {
     @PatchMapping("/stores/{storeId}/products/{productId}")
     ResponseEntity<CatalogViews.SellerProduct> updateProduct(@PathVariable UUID storeId, @PathVariable UUID productId,
                                                              @RequestHeader(value = "If-Match", required = false) String ifMatch,
-                                                             @RequestBody CatalogViews.ProductWrite body) {
+                                                             @RequestBody tools.jackson.databind.JsonNode raw) {
         long version = Versions.ifMatch(ifMatch, true);
         UUID seller = access.currentSeller();
+        CatalogViews.ProductWrite body = read(raw, CatalogViews.ProductWrite.class);
+        java.util.Set<String> cleared = nulls(raw, "categoryId", "costPrice");
         CatalogViews.SellerProduct p = access.inOwnedStore(storeId, () -> {
             stores.requireMutable(storeId);
-            return products.update(seller, storeId, productId, version, body);
+            return products.update(seller, storeId, productId, version, body, cleared);
         });
         return ResponseEntity.ok().eTag(Versions.etag(p.version())).body(p);
     }
@@ -187,12 +210,14 @@ public class SellerCatalogController {
     @PatchMapping("/stores/{storeId}/products/{productId}/variants/{variantId}")
     ResponseEntity<CatalogViews.Variant> updateVariant(@PathVariable UUID storeId, @PathVariable UUID productId, @PathVariable UUID variantId,
                                                        @RequestHeader(value = "If-Match", required = false) String ifMatch,
-                                                       @RequestBody CatalogViews.VariantWrite body) {
+                                                       @RequestBody tools.jackson.databind.JsonNode raw) {
         long version = Versions.ifMatch(ifMatch, true);
         UUID seller = access.currentSeller();
+        CatalogViews.VariantWrite body = read(raw, CatalogViews.VariantWrite.class);
+        java.util.Set<String> cleared = nulls(raw, "price", "costPrice");
         CatalogViews.Variant v = access.inOwnedStore(storeId, () -> {
             stores.requireMutable(storeId);
-            return products.updateVariant(seller, storeId, productId, variantId, version, body);
+            return products.updateVariant(seller, storeId, productId, variantId, version, body, cleared);
         });
         return ResponseEntity.ok().eTag(Versions.etag(v.version())).body(v);
     }

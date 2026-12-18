@@ -208,7 +208,6 @@ function RenameDialog({
               void action.run('save', async () => {
                 await api.seller.updateCategory(store.storeId, category.categoryId, category.version ?? 0, {
                   name: compact(name) ?? {},
-                  ...(category.parentId ? { parentId: category.parentId } : {}),
                 });
                 await onSaved();
               })
