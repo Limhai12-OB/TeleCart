@@ -42,7 +42,7 @@ export const adminIm2En = {
   stepUp: { title: 'Confirm with your authenticator code to continue' },
   review: {
     title: 'Seller verification',
-    text: 'Check that the Telegram account and phone number were verified, then approve or reject. Decisions need a fresh authenticator code.',
+    text: 'Check that the Telegram account was verified and that the phone number was shared from that Telegram account, then approve or reject. The phone check records the number Telegram holds for the account; it is not proof of current SIM ownership or of legal identity. Decisions need a fresh authenticator code.',
     filter: 'Show',
     status: {
       PENDING_REVIEW: 'Waiting for review',
@@ -60,6 +60,10 @@ export const adminIm2En = {
     reason: 'Reason given',
     note: 'Note to the seller',
     noteHint: 'Required when rejecting; the seller sees it.',
+    noteOptional: 'optional when approving',
+    method: 'Phone verification method',
+    statusLabel: 'Application status',
+    methods: { TELEGRAM_CONTACT: 'Telegram contact sharing', SMS: 'SMS code' },
     approve: 'Approve',
     reject: 'Reject',
     decided: 'Decision recorded.',
@@ -137,7 +141,7 @@ export const adminIm2Km = {
   stepUp: { title: 'សូមបញ្ជាក់ដោយលេខកូដកម្មវិធីផ្ទៀងផ្ទាត់ ដើម្បីបន្ត' },
   review: {
     title: 'ការផ្ទៀងផ្ទាត់អ្នកលក់',
-    text: 'ពិនិត្យថាគណនី Telegram និងលេខទូរស័ព្ទត្រូវបានផ្ទៀងផ្ទាត់ បន្ទាប់មកអនុម័ត ឬបដិសេធ។ ការសម្រេចត្រូវការលេខកូដផ្ទៀងផ្ទាត់ថ្មី។',
+    text: 'ពិនិត្យថាគណនី Telegram ត្រូវបានផ្ទៀងផ្ទាត់ ហើយលេខទូរស័ព្ទត្រូវបានចែករំលែកពីគណនី Telegram នោះ បន្ទាប់មកអនុម័ត ឬបដិសេធ។ នេះមិនបញ្ជាក់ម្ចាស់ស៊ីមកាត ឬអត្តសញ្ញាណផ្លូវច្បាប់ទេ។ ការសម្រេចត្រូវការលេខកូដផ្ទៀងផ្ទាត់ថ្មី។',
     filter: 'បង្ហាញ',
     status: {
       PENDING_REVIEW: 'កំពុងរង់ចាំការពិនិត្យ',
@@ -155,6 +159,10 @@ export const adminIm2Km = {
     reason: 'មូលហេតុ',
     note: 'កំណត់ចំណាំទៅអ្នកលក់',
     noteHint: 'ចាំបាច់ពេលបដិសេធ អ្នកលក់នឹងឃើញវា។',
+    noteOptional: 'មិនចាំបាច់ពេលអនុម័ត',
+    method: 'វិធីផ្ទៀងផ្ទាត់លេខទូរស័ព្ទ',
+    statusLabel: 'ស្ថានភាពពាក្យស្នើ',
+    methods: { TELEGRAM_CONTACT: 'ការចែករំលែកទំនាក់ទំនង Telegram', SMS: 'លេខកូដ SMS' },
     approve: 'អនុម័ត',
     reject: 'បដិសេធ',
     decided: 'ការសម្រេចត្រូវបានកត់ត្រា។',

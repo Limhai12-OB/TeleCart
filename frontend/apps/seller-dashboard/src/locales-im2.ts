@@ -68,7 +68,7 @@ export const im2En = {
   verify: {
     title: 'Seller verification',
     description:
-      'TeleCart verifies that you control your Telegram account and phone number. A TeleCart team member reviews every submission.',
+      'TeleCart confirms that you control your Telegram account and records the phone number of that Telegram account. A TeleCart team member reviews every submission. This is not a check of legal identity.',
     status: {
       NOT_SUBMITTED: 'Not submitted',
       PENDING_REVIEW: 'Waiting for review',
@@ -85,7 +85,8 @@ export const im2En = {
     telegramDone: 'Telegram account verified',
     checkAgain: 'I pressed Start — check again',
     phoneTitle: 'Phone number',
-    phoneText: 'Enter your number, then share it from your verified Telegram account in the TeleCart bot.',
+    phoneText:
+      'Enter the phone number of your verified Telegram account, then share it in the TeleCart bot. TeleCart records the number Telegram holds for your account; it does not prove who currently holds the SIM card.',
     phoneShareTitle: 'Share your number in Telegram',
     phoneShareText:
       'In the bot, press Start and then “Share my phone number”. The number must match the one you entered. The link is valid for 10 minutes.',
@@ -99,6 +100,8 @@ export const im2En = {
     phoneUnavailable:
       'Phone verification is not available yet. TeleCart will enable it soon; you can continue setting up your stores.',
     submitTitle: 'Submit for review',
+    approvedTitle: 'Verification complete',
+    approvedText: 'You are a verified seller. There is nothing more to submit.',
     submitText: 'When both checks are complete, submit them for review.',
     submit: 'Submit for review',
     submitted: 'Submitted. We will review it soon.',
@@ -276,7 +279,7 @@ export const im2Km = {
   verify: {
     title: 'ការផ្ទៀងផ្ទាត់អ្នកលក់',
     description:
-      'TeleCart ផ្ទៀងផ្ទាត់ថាអ្នកគ្រប់គ្រងគណនី Telegram និងលេខទូរស័ព្ទរបស់អ្នក។ ក្រុមការងារ TeleCart ពិនិត្យរាល់ការដាក់ស្នើ។',
+      'TeleCart បញ្ជាក់ថាអ្នកគ្រប់គ្រងគណនី Telegram របស់អ្នក ហើយកត់ត្រាលេខទូរស័ព្ទនៃគណនី Telegram នោះ។ ក្រុមការងារ TeleCart ពិនិត្យរាល់ការដាក់ស្នើ។ នេះមិនមែនជាការពិនិត្យអត្តសញ្ញាណផ្លូវច្បាប់ទេ។',
     status: {
       NOT_SUBMITTED: 'មិនទាន់ដាក់ស្នើ',
       PENDING_REVIEW: 'កំពុងរង់ចាំការពិនិត្យ',
@@ -293,7 +296,8 @@ export const im2Km = {
     telegramDone: 'គណនី Telegram បានផ្ទៀងផ្ទាត់',
     checkAgain: 'ខ្ញុំបានចុច Start — ពិនិត្យម្តងទៀត',
     phoneTitle: 'លេខទូរស័ព្ទ',
-    phoneText: 'បញ្ចូលលេខរបស់អ្នក បន្ទាប់មកចែករំលែកវាពីគណនី Telegram ដែលបានផ្ទៀងផ្ទាត់ក្នុង bot TeleCart។',
+    phoneText:
+      'បញ្ចូលលេខទូរស័ព្ទនៃគណនី Telegram ដែលបានផ្ទៀងផ្ទាត់ រួចចែករំលែកវាក្នុង bot TeleCart។ TeleCart កត់ត្រាលេខដែល Telegram មានសម្រាប់គណនីរបស់អ្នក ប៉ុន្តែមិនបញ្ជាក់ថាអ្នកណាកំពុងកាន់ស៊ីមកាតនោះទេ។',
     phoneShareTitle: 'ចែករំលែកលេខរបស់អ្នកក្នុង Telegram',
     phoneShareText:
       'ក្នុង bot សូមចុច Start រួចចុច “ចែករំលែកលេខទូរស័ព្ទរបស់ខ្ញុំ”។ លេខត្រូវតែដូចលេខដែលអ្នកបានបញ្ចូល។ តំណមានសុពលភាព ១០ នាទី។',
@@ -306,6 +310,8 @@ export const im2Km = {
     phoneDone: 'លេខទូរស័ព្ទបានផ្ទៀងផ្ទាត់',
     phoneUnavailable: 'ការផ្ទៀងផ្ទាត់លេខទូរស័ព្ទមិនទាន់មានទេ។ TeleCart នឹងបើកឆាប់ៗ អ្នកអាចបន្តរៀបចំហាងបាន។',
     submitTitle: 'ដាក់ស្នើដើម្បីពិនិត្យ',
+    approvedTitle: 'ការផ្ទៀងផ្ទាត់បានបញ្ចប់',
+    approvedText: 'អ្នកជាអ្នកលក់ដែលបានផ្ទៀងផ្ទាត់។ មិនចាំបាច់ដាក់ស្នើអ្វីទៀតទេ។',
     submitText: 'នៅពេលការត្រួតពិនិត្យទាំងពីររួចរាល់ សូមដាក់ស្នើដើម្បីពិនិត្យ។',
     submit: 'ដាក់ស្នើដើម្បីពិនិត្យ',
     submitted: 'បានដាក់ស្នើ។ យើងនឹងពិនិត្យឆាប់ៗ។',

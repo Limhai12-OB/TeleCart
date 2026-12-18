@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Button,
   Card,
@@ -61,12 +61,28 @@ export function ReauthenticationPrompt({
     }
   }
 
+  // Dialog focus management (UI-030): focus moves into the dialog when it opens; Escape cancels.
+  const dialog = useRef<HTMLElement>(null);
+  useEffect(() => {
+    dialog.current?.querySelector<HTMLInputElement>('input')?.focus();
+  }, []);
+  useEffect(() => {
+    const element = dialog.current;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    element?.addEventListener('keydown', onKey);
+    return () => element?.removeEventListener('keydown', onKey);
+  }, [onCancel]);
+
   return (
     <section
+      ref={dialog}
       className="tc-dialog auth-reauth"
       role="dialog"
       aria-modal="false"
       aria-labelledby="reauth-title"
+      tabIndex={-1}
     >
       <h2 id="reauth-title" className="tc-card__title">
         {t('auth.reauth.title')}

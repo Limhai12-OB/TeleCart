@@ -58,6 +58,51 @@ bot_api() {
   curl -sS --max-time 15 "https://api.telegram.org/bot${TELECART_TELEGRAM_BOT_TOKEN}/${method}" "$@"
 }
 
+# Checks that a tunnel URL is a plain https origin, resolves in DNS and answers HTTP 200 (bounded).
+tunnel_ready() {
+  local url="$1" host attempts="${TELECART_TUNNEL_READY_ATTEMPTS:-12}"
+  if [[ ! "$url" =~ ^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]+)?/?$ ]]; then
+    echo "Not a valid https origin: $url (expected for example https://name.trycloudflare.com)" >&2
+    return 2
+  fi
+  host="${url#https://}"; host="${host%%/*}"; host="${host%%:*}"
+  for ((i = 1; i <= attempts; i++)); do
+    if python3 -c 'import socket,sys;socket.getaddrinfo(sys.argv[1],443)' "$host" 2>/dev/null \
+      && [[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${url%/}/")" == 200 ]]; then
+      return 0
+    fi
+    echo "Waiting for $host to resolve and answer (attempt $i/$attempts)..." >&2
+    sleep 5
+  done
+  echo "The tunnel URL does not resolve or answer yet. Check: scripts/dev.sh telegram-status" >&2
+  return 1
+}
+
+# Calls a Bot API method with bounded retries for Telegram-side DNS failures; prints the outcome
+# and returns nonzero when Telegram refuses. The token is never printed.
+bot_api_retry() {
+  local method="$1" payload="$2" ok_message="$3" attempts="${TELECART_BOT_API_ATTEMPTS:-4}" result description
+  for ((i = 1; i <= attempts; i++)); do
+    result="$(bot_api "$method" -H 'Content-Type: application/json' -d "$payload")" || { echo "Bot API unreachable." >&2; return 1; }
+    if python3 -c 'import sys,json;sys.exit(0 if json.loads(sys.argv[1]).get("ok") else 1)' "$result"; then
+      echo "$ok_message"
+      return 0
+    fi
+    description="$(python3 -c 'import sys,json;print(json.loads(sys.argv[1]).get("description",""))' "$result")"
+    if [[ "$description" == *"resolve host"* && $i -lt $attempts ]]; then
+      echo "Telegram could not resolve the tunnel host yet (attempt $i/$attempts); retrying in 20 s..." >&2
+      sleep 20
+      continue
+    fi
+    echo "Bot API refused $method: $description" >&2
+    if [[ "$description" == *"resolve host"* ]]; then
+      echo "Telegram may have cached a failed lookup of this new hostname. Start a fresh tunnel" >&2
+      echo "(scripts/dev.sh telegram-down; telegram-up; telegram-tunnel), wait about 60 s, then register again." >&2
+    fi
+    return 1
+  done
+}
+
 usage() {
   cat <<'USAGE'
 Usage: scripts/dev.sh <command>
@@ -202,26 +247,27 @@ case "$cmd" in
   telegram-menu)
     load_env
     url="${2:-$(tunnel_url)}"
-    [[ "$url" == https://* ]] || { echo "Start the tunnel first (scripts/dev.sh telegram-tunnel) or pass an https URL." >&2; exit 1; }
-    payload=$(python3 -c 'import json,sys;print(json.dumps({"menu_button":{"type":"web_app","text":"Open TeleCart","web_app":{"url":sys.argv[1]}}}))' "$url")
-    bot_api setChatMenuButton -H 'Content-Type: application/json' -d "$payload" \
-      | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Menu button updated" if r.get("ok") else "Bot API refused: "+r.get("description",""))'
+    [[ -n "$url" ]] || { echo "Start the tunnel first (scripts/dev.sh telegram-tunnel) or pass an https URL." >&2; exit 1; }
+    tunnel_ready "$url" || exit 1
+    payload=$(python3 -c 'import json,sys;print(json.dumps({"menu_button":{"type":"web_app","text":"Open TeleCart","web_app":{"url":sys.argv[1]}}}))' "${url%/}")
+    bot_api_retry setChatMenuButton "$payload" "Menu button updated. The Main Mini App (BotFather) is configured separately; see TD-020 §10." || exit 1
     ;;
   telegram-webhook)
     load_env
     url="${2:-$(tunnel_url)}"
-    [[ "$url" == https://* ]] || { echo "Start the tunnel first (scripts/dev.sh telegram-tunnel) or pass an https URL." >&2; exit 1; }
+    [[ -n "$url" ]] || { echo "Start the tunnel first (scripts/dev.sh telegram-tunnel) or pass an https URL." >&2; exit 1; }
     if [[ -z "${TELECART_TELEGRAM_WEBHOOK_SECRET:-}" || "$TELECART_TELEGRAM_WEBHOOK_SECRET" == change-me* ]]; then
       echo "No webhook secret in .env; run scripts/dev.sh setup first." >&2
       exit 1
     fi
-    payload=$(python3 -c 'import json,sys;print(json.dumps({"url":sys.argv[1]+"/api/v1/integrations/telegram/webhook","secret_token":sys.argv[2],"allowed_updates":["message","my_chat_member","callback_query"],"drop_pending_updates":True}))' "${url%/}" "$TELECART_TELEGRAM_WEBHOOK_SECRET")
-    bot_api setWebhook -H 'Content-Type: application/json' -d "$payload" \
-      | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Webhook registered (restart the backend with the same .env so it knows the secret)" if r.get("ok") else "Bot API refused: "+r.get("description",""))'
+    tunnel_ready "$url" || exit 1
+    # Pending updates are kept (not dropped) so that retries never discard messages silently.
+    payload=$(python3 -c 'import json,sys;print(json.dumps({"url":sys.argv[1]+"/api/v1/integrations/telegram/webhook","secret_token":sys.argv[2],"allowed_updates":["message","my_chat_member","callback_query"],"drop_pending_updates":False}))' "${url%/}" "$TELECART_TELEGRAM_WEBHOOK_SECRET")
+    bot_api_retry setWebhook "$payload" "Webhook registered (restart the backend with the same .env so it knows the secret)" || exit 1
     ;;
   telegram-webhook-off)
     load_env
-    bot_api deleteWebhook | python3 -c 'import sys,json;r=json.load(sys.stdin);print("Webhook removed" if r.get("ok") else "Bot API refused: "+r.get("description",""))'
+    bot_api_retry deleteWebhook '{}' "Webhook removed" || exit 1
     ;;
   telegram-down)
     docker compose --profile telegram --profile telegram-tunnel stop telegram-tunnel telegram-gateway

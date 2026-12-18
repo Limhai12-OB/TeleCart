@@ -112,13 +112,21 @@ export function VerificationReviewPage() {
           icon={UserCheck}
           actions={<StatusBadge tone="info">{t(`review.status.${selected.status}`)}</StatusBadge>}
         >
-          <dl className="auth-facts">
+          <dl className="tc-facts">
             <dt>{t('review.telegram')}</dt>
             <dd>{when(selected.telegramVerifiedAt)}</dd>
             <dt>{t('review.phone')}</dt>
             <dd>
               {selected.phoneMasked ? `${selected.phoneMasked} · ${when(selected.phoneVerifiedAt)}` : '—'}
             </dd>
+            <dt>{t('review.method')}</dt>
+            <dd>
+              {selected.phoneMethod
+                ? t(`review.methods.${selected.phoneMethod}`, { defaultValue: selected.phoneMethod })
+                : '—'}
+            </dd>
+            <dt>{t('review.statusLabel')}</dt>
+            <dd>{t(`review.status.${selected.status}`)}</dd>
             <dt>{t('review.submitted')}</dt>
             <dd>{when(selected.submittedAt)}</dd>
             {selected.rejectionReason ? (
@@ -134,8 +142,8 @@ export function VerificationReviewPage() {
               <TextArea
                 label={t('review.note')}
                 hint={t('review.noteHint')}
+                optionalLabel={t('review.noteOptional')}
                 rows={3}
-                required
                 maxLength={4000}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}

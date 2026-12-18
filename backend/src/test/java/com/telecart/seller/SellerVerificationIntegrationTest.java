@@ -171,6 +171,14 @@ class SellerVerificationIntegrationTest extends Im2TestSupport {
         Response noReason = admin.client().send(HttpMethod.POST, "/api/v1/admin/verification-submissions/" + submission + "/decision",
                 Map.of("decision", "REJECT"), Map.of("Idempotency-Key", UUID.randomUUID().toString()));
         assertThat(noReason.status()).isEqualTo(422);
+        // A3: a whitespace-only note is no reason; approval never needs one (below).
+        Response blankReason = admin.client().send(HttpMethod.POST, "/api/v1/admin/verification-submissions/" + submission + "/decision",
+                Map.of("decision", "REJECT", "note", "   "), Map.of("Idempotency-Key", UUID.randomUUID().toString()));
+        assertThat(blankReason.code()).isEqualTo("REASON_REQUIRED");
+        // A2: the review shows how the phone was verified, with the number masked.
+        Response detail = admin.client().get("/api/v1/admin/verification-submissions/" + submission);
+        assertThat(detail.body().get("phoneMethod").asString()).isEqualTo("TELEGRAM_CONTACT");
+        assertThat(detail.body().get("phoneMasked").asString()).contains("•");
 
         clock.advance(Duration.ofMinutes(6)); // MFA step-up is 5 minutes (RD-J05)
         Response stale = admin.client().send(HttpMethod.POST, "/api/v1/admin/verification-submissions/" + submission + "/decision",

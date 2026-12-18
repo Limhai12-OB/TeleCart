@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError, type SellerSessionState } from '@telecart/api-client';
 import { api, setCsrfToken } from '../api';
+import { forgetActiveStore } from '../stores/activeStore';
 
 import { AuthContext, type AuthState, type AuthStatus } from './useAuth';
 
@@ -48,6 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.seller.logout();
     } finally {
+      // The remembered store belongs to this seller's session only (A6: no carry-over to the next sign-in).
+      forgetActiveStore();
       await refresh();
     }
   }, [refresh]);

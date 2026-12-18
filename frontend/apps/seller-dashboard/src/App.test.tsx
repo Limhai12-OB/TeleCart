@@ -182,6 +182,37 @@ describe('seller-dashboard authentication', () => {
     expect(calls.filter((c) => c.key === 'POST /seller/account/password')).toHaveLength(2);
   });
 
+  it('moves focus into the re-authentication dialog and closes it with Escape (A7)', async () => {
+    const { fetchImpl, calls } = backend({
+      'GET /seller/auth/session': () => json(ACTIVE),
+      'GET /seller/account': () =>
+        json({
+          sellerId: ACTIVE.sellerId,
+          username: 'dara.shop',
+          recoveryEmailMasked: 'd***@example.test',
+          recoveryEmailVerified: true,
+          verification: 'NOT_SUBMITTED',
+          restriction: 'ACTIVE',
+          telegramVerified: false,
+          phoneVerified: false,
+        }),
+      'GET /seller/auth/sessions': () => json({ items: [] }),
+      'POST /seller/account/password': () => problem(403, 'REAUTHENTICATION_REQUIRED'),
+    });
+    await renderAt('/settings/security', fetchImpl);
+    await userEvent.type(await screen.findByLabelText('Current password'), 'lantern orbit cashew 2026');
+    await userEvent.type(screen.getByLabelText('New password'), 'violet harbor quartz 77');
+    await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm it is you' });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).toHaveAttribute('type', 'password');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Confirm it is you' })).not.toBeInTheDocument(),
+    );
+    expect(calls.filter((c) => c.key === 'POST /seller/auth/reauthentication')).toHaveLength(0);
+  });
+
   it('reads the reset token from the URL fragment, removes it from the address bar and posts it', async () => {
     window.history.replaceState(null, '', '/reset-password#token=' + 'a'.repeat(43));
     const { fetchImpl, calls } = backend({

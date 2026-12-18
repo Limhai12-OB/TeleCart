@@ -183,4 +183,58 @@ describe('seller stores and verification (IM2)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Second Shop' })).toBeInTheDocument();
     expect(localStorage.getItem('telecart.seller.activeStore')).toBe(other.storeId);
   });
+
+  describe('store selector persistence (A6)', () => {
+    const SUMMARY = {
+      storeId: STORE.storeId,
+      name: STORE.name,
+      slug: STORE.slug,
+      status: 'DRAFT',
+      counted: true,
+    };
+    beforeEach(() => localStorage.clear());
+
+    it('restores the remembered store after a refresh outside store pages', async () => {
+      localStorage.setItem('telecart.seller.activeStore', STORE.storeId);
+      const { fetchImpl } = backend({
+        'GET /seller/stores': () => json({ items: [SUMMARY] }),
+        'GET /seller/account': () => json(ACCOUNT),
+      });
+      await renderAt('/', fetchImpl);
+      expect(await screen.findByRole('combobox', { name: 'Active store' })).toHaveValue(STORE.storeId);
+    });
+
+    it("drops a remembered store that is no longer in the seller's list and shows only server stores", async () => {
+      const removed = '0190a0b0-0000-7000-8000-0000000000ff';
+      localStorage.setItem('telecart.seller.activeStore', removed);
+      const { fetchImpl } = backend({
+        'GET /seller/stores': () => json({ items: [SUMMARY] }),
+        'GET /seller/account': () => json(ACCOUNT),
+      });
+      await renderAt('/', fetchImpl);
+      const selector = await screen.findByRole('combobox', { name: 'Active store' });
+      await waitFor(() => expect(localStorage.getItem('telecart.seller.activeStore')).toBeNull());
+      expect(selector).toHaveValue('');
+      const values = Array.from((selector as HTMLSelectElement).options).map((o) => o.value);
+      expect(values).toEqual(['', STORE.storeId]);
+      expect(values).not.toContain(removed);
+    });
+
+    it('ignores a tampered value and forgets the store on sign-out', async () => {
+      localStorage.setItem('telecart.seller.activeStore', "x'; alert(1)");
+      const { fetchImpl, calls } = backend({
+        'GET /seller/stores': () => json({ items: [SUMMARY] }),
+        'GET /seller/account': () => json(ACCOUNT),
+        'POST /seller/auth/logout': () => new Response(null, { status: 204 }),
+      });
+      await renderAt('/', fetchImpl);
+      const selector = await screen.findByRole('combobox', { name: 'Active store' });
+      expect(selector).toHaveValue('');
+      await userEvent.selectOptions(selector, STORE.storeId);
+      expect(localStorage.getItem('telecart.seller.activeStore')).toBe(STORE.storeId);
+      await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+      await waitFor(() => expect(calls.some((c) => c.key === 'POST /seller/auth/logout')).toBe(true));
+      await waitFor(() => expect(localStorage.getItem('telecart.seller.activeStore')).toBeNull());
+    });
+  });
 });

@@ -104,3 +104,40 @@ test.describe('responsive sweep', () => {
     });
   }
 });
+
+/**
+ * A7 keyboard reachability and focus styles: on every screen, Tab moves through visible controls and
+ * each focused control shows a focus indicator (outline or focus ring), in both themes.
+ */
+test.describe('keyboard focus', () => {
+  for (const screen of SCREENS) {
+    test(`focus: ${screen.id}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'desktop', 'keyboard focus is checked on desktop');
+      for (const theme of ['light', 'dark'] as const) {
+        await load(page, screen, theme, 'en');
+        const findings: string[] = [];
+        let reached = 0;
+        for (let i = 0; i < 12; i++) {
+          await page.keyboard.press('Tab');
+          const focus = await page.evaluate(() => {
+            const el = document.activeElement as HTMLElement | null;
+            if (!el || el === document.body) return null;
+            const style = getComputedStyle(el);
+            const rect = el.getBoundingClientRect();
+            const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
+            const ring = style.boxShadow !== 'none' && style.boxShadow !== '';
+            const name = `${el.tagName.toLowerCase()}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}${el.textContent ? ` "${el.textContent.trim().slice(0, 24)}"` : ''}`;
+            return { name, visible: rect.width > 0 && rect.height > 0, indicator: outline || ring };
+          });
+          if (!focus) continue;
+          reached++;
+          if (!focus.visible) findings.push(`${focus.name}: focused but not visible`);
+          if (!focus.indicator) findings.push(`${focus.name}: no focus indicator`);
+        }
+        expect(reached, `${screen.id} ${theme}: no keyboard-focusable control`).toBeGreaterThan(0);
+        expect(findings, `${screen.id} ${theme}`).toEqual([]);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+      }
+    });
+  }
+});

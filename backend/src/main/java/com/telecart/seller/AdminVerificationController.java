@@ -35,7 +35,8 @@ public class AdminVerificationController {
     /** Contract VerificationSubmission plus the optional IM2 additions username and rejectionReason (reported). */
     @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     public record VerificationSubmission(UUID submissionId, UUID sellerId, String username, String status, Instant telegramVerifiedAt,
-                                         Instant phoneVerifiedAt, String phoneMasked, Instant submittedAt, String rejectionReason) {
+                                         Instant phoneVerifiedAt, String phoneMasked, String phoneMethod, Instant submittedAt,
+                                         String rejectionReason) {
     }
 
     public record VerificationSubmissionPage(List<VerificationSubmission> items, String nextCursor) {
@@ -114,6 +115,6 @@ public class AdminVerificationController {
     private VerificationSubmission view(SellerVerificationRecord v, boolean withHistory) {
         String username = accounts.find(v.sellerId()).map(SellerAccountOperations.SellerSummary::username).orElse(null);
         return new VerificationSubmission(v.id(), v.sellerId(), username, v.status(), v.telegramVerifiedAt(), v.phoneVerifiedAt(),
-                v.phoneMasked(), v.submittedAt(), v.rejectionReason());
+                v.phoneMasked(), v.phoneMethod(), v.submittedAt(), v.rejectionReason());
     }
 }

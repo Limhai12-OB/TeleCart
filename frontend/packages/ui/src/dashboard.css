@@ -365,3 +365,38 @@ fieldset.dash-zone {
 .dash-filter {
   max-width: 20rem;
 }
+
+/* Label/value lists (review details, account facts): aligned columns, stacked on phones. */
+.tc-facts,
+.auth-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--tc-space-3) var(--tc-space-6);
+  margin: 0;
+}
+.tc-facts dt,
+.auth-facts dt {
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+  font-weight: var(--tc-font-weight-medium);
+}
+.tc-facts dd,
+.auth-facts dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tc-space-2);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .tc-facts,
+  .auth-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tc-space-1);
+  }
+  .tc-facts dd,
+  .auth-facts dd {
+    margin-bottom: var(--tc-space-3);
+  }
+}

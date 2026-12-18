@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, KeyRound, ShieldCheck, Smartphone } from 'lucide-react';
 import {
@@ -147,8 +147,14 @@ export function MfaForm({ onVerified, compact = false }: { onVerified?: () => vo
     }
   }
 
+  // In the step-up dialog the code field receives focus when the dialog opens (UI-030).
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (compact) form.current?.querySelector<HTMLInputElement>('input')?.focus();
+  }, [compact]);
+
   return (
-    <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
+    <form ref={form} className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
       {!compact ? <p className="app-muted">{t('auth.mfa.intro')}</p> : null}
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
       <TextField

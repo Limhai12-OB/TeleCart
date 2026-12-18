@@ -233,7 +233,11 @@ export function VerificationPage() {
           )}
         </Card>
 
-        <Card title={t('verify.submitTitle')} icon={ShieldCheck} subtitle={t('verify.submitText')}>
+        <Card
+          title={account.verification === 'APPROVED' ? t('verify.approvedTitle') : t('verify.submitTitle')}
+          icon={ShieldCheck}
+          subtitle={account.verification === 'APPROVED' ? t('verify.approvedText') : t('verify.submitText')}
+        >
           <ul className="dash-checklist">
             <li>
               {account.telegramVerified ? (
@@ -252,19 +256,23 @@ export function VerificationPage() {
               <span>{t('verify.phoneTitle')}</span>
             </li>
           </ul>
-          <Button
-            disabled={!canSubmit}
-            loading={action.busy === 'submit'}
-            onClick={() =>
-              void action.run(
-                'submit',
-                async () => setAccount(await api.seller.submitVerification()),
-                t('verify.submitted'),
-              )
-            }
-          >
-            {t('verify.submit')}
-          </Button>
+          {account.verification === 'APPROVED' ? (
+            <StatusBadge tone="success">{t('verify.status.APPROVED')}</StatusBadge>
+          ) : (
+            <Button
+              disabled={!canSubmit}
+              loading={action.busy === 'submit'}
+              onClick={() =>
+                void action.run(
+                  'submit',
+                  async () => setAccount(await api.seller.submitVerification()),
+                  t('verify.submitted'),
+                )
+              }
+            >
+              {t('verify.submit')}
+            </Button>
+          )}
         </Card>
 
         <Card title={t('verify.botTitle')} icon={BellRing} subtitle={t('verify.botText')}>

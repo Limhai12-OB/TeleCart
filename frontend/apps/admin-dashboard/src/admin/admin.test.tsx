@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
@@ -100,5 +100,8 @@ describe('administrator payment reviews (IM2)', () => {
     ).toBeInTheDocument();
     const decision = calls.find((c) => c.key === 'POST /admin/payment-configuration-reviews/r1/decision');
     expect((decision?.init.headers as Record<string, string>)['Idempotency-Key']).toBeTruthy();
+    // A7: focus moves to the authenticator code field of the step-up form.
+    await waitFor(() => expect(document.activeElement?.tagName).toBe('INPUT'));
+    expect(document.activeElement?.closest('form')).not.toBeNull();
   });
 });
