@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-030 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Record the validation of the technical design package: checks executed, results, findings, limitations and readiness. |
@@ -116,9 +116,21 @@ The consolidated register is [ADR document §2](ARCHITECTURE_DECISION_RECORDS.md
 
 Finding F-10 is resolved for OpenAPI (Mermaid remains structurally checked only). Planned versus implemented operations: 195 planned; **1 implemented** (`getPlatformStatus`).
 
+## 7. TASK-007 update — IM1 contract changes
+
+| Check | Result |
+|---|---|
+| Redocly CLI 2.94.1 (same rules) | **Valid; 0 errors, 0 warnings** |
+| Catalog consistency | 198 = 198 (3 operations added: `getAdministratorSession`, `regenerateRecoveryCodes`, `resendRecoveryEmailVerification`) |
+| Generated client types | Up to date |
+| Implemented operations | **28** (`getPlatformStatus` and 27 identity operations), listed in `check-contract.mjs`; request/response behaviour covered by backend integration tests and browser tests |
+
+The contract was edited as a YAML document (formatting and tag descriptions preserved); the catalog rows were added by hand, so the earlier "generated from one operation list" note in TD-015 §1 no longer holds for these three rows — parity is enforced by the consistency check instead.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial validation record. |
 | 1.1.0 | 2026-12-18 | TASK-006 | §6 full OpenAPI validation (Redocly) and repeatable command; contract tag descriptions added. |
+| 1.2.0 | 2026-12-18 | TASK-007 | §7 IM1 contract changes validated. |

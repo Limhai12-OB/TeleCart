@@ -3,6 +3,7 @@ import { Card, EmptyState } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import type { TelegramEnvironment } from '@telecart/telegram';
 import { ServiceStatus } from './ServiceStatus';
+import { CustomerStatus } from './customer/CustomerStatus';
 
 function Home({ telegram }: { telegram: TelegramEnvironment }) {
   const { t } = useTranslation();
@@ -15,6 +16,7 @@ function Home({ telegram }: { telegram: TelegramEnvironment }) {
             ? t('home.insideTelegram', { platform: telegram.platform ?? '?' })
             : t('home.outsideTelegram')}
         </p>
+        <CustomerStatus />
         <ServiceStatus />
         <p className="app-muted">{t('foundation.notice')}</p>
       </Card>

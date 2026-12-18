@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-016 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Define authentication for sellers, customers and administrators, sessions, idle lock, remembered login, re-authentication, recovery and MFA. |
 | Related documents | [Authentication and Session Workflow](../02-workflows/AUTHENTICATION_AND_SESSION_WORKFLOW.md), [Security Architecture](SECURITY_ARCHITECTURE.md), [Telegram Integration](TELEGRAM_INTEGRATION_ARCHITECTURE.md), [ADR-011 to ADR-014](ARCHITECTURE_DECISION_RECORDS.md) |
 | Source references | PROMPT-005 §24; RD-B01, RD-B03, RD-B10, RD-B11, RD-F05, RD-G08, RD-G10 |
@@ -138,8 +138,29 @@ sequenceDiagram
 | Admin idle / absolute / step-up | 15 min / 8 h / 5 min | Proposed |
 | No account lockout | Throttling only; no permanent lockout policy is introduced (PROMPT-005 §26) | — |
 
+## 7. IM1 implementation record (TASK-007, 2026-12-18)
+
+Checkpoint I adopted this design (ADR-011 to ADR-014). The implementation refines it as follows; each refinement is deliberate and recorded, not silent.
+
+| Topic | Design above | Implemented |
+|---|---|---|
+| Seller absolute session | 12 h without remember; 30 days with remember | 24 h for every session (I5); remembering a device does not lengthen the session |
+| Remembered device | Second secret stored on the session | Own table `remembered_device` (30 days from creation, never extended). Without a live session the device cookie lets the lock screen show the username; the password then creates a new session. The device cookie authorizes nothing else |
+| Reset token lifetime | 30 min (proposed) | 15 min (I5) |
+| CSRF | Synchronizer token bound to the session | Signed double-submit token (HMAC with a key derived from the key ring) in an HttpOnly SameSite=Strict cookie; the SPA receives it in the session-state response and keeps it in memory; Spring Security's CSRF filter compares it (BREACH-masked). Plus an Origin check |
+| Cookies (local) | `__Host-tc_sid`, `__Host-tc_asid`, `__Host-tc_rd`, Path=/ | Local apps share the host `localhost`, so local cookies are `tc_sid` (Path `/api/v1/seller`), `tc_asid` (`/api/v1/admin`), `tc_rd` (`/api/v1/seller/auth`) without `Secure`. Outside local/test/ci the application refuses to start unless `__Host-` names, `Path=/` and `Secure` are configured |
+| Idle lock activity | Written at most once per 60 s | At most once per 60 s and at least ten times per idle window; the session-state endpoint never refreshes activity |
+| Session-state endpoints | Session required | `getSellerSession` and `getAdministratorSession` answer anonymous callers (`ANONYMOUS`) and always issue a CSRF token |
+| Administrator provisioning | CLI producing a 24 h setup token | Operator command `scripts/dev.sh provision-admin <username>` reading the password from the terminal (never from arguments or files); the account is `PROVISIONED` and must enrol TOTP in a 10-minute enrolment-only session at first sign-in |
+| Recovery | Another administrator resets MFA | Ten single-use recovery codes (I3), regeneration with MFA step-up; MFA reset by another administrator deferred (OI-054) |
+| Administrator idle | 15 min | 15 min; an idle administrator session reports `LOCKED` and requires a new sign-in (no administrator unlock) |
+| Telegram | HMAC validation, 5 min, replay | As designed; `signature` is included in the HMAC data-check-string because the documentation says "all received fields" (live-client confirmation pending, OI-052); duplicate fields refused; replay key independent of encoding and field order |
+| Password policy | — | 15–128 characters, local blocklist, no composition rules (TD-018 §3) |
+| Seller verification state | `seller_verification` created at registration | Not created in IM1 (IM2 scope); `getSellerAccount` reports `NOT_SUBMITTED` |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-007 | §7 IM1 implementation record (adopted design and recorded refinements). |

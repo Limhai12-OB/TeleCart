@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-003 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Evaluate and propose the technologies, versions and providers for TeleCart. |
@@ -151,9 +151,27 @@ Resolved from Maven Central, the npm registry and Docker Hub on 2026-12-17/18 an
 | Spring Data JPA present without entities | First entities arrive in IM1; IM0 persistence uses `JdbcClient` (explicit SQL, ADR-016) |
 | Structured logs | Spring Boot ECS JSON format in `docker` and `ci` profiles; human-readable in `local` |
 
+## 9. Additions in IM1 (2026-12-18)
+
+Latest releases verified on Maven Central, the npm registry and GitHub tags on 2026-12-18.
+
+| Area | Added | Use |
+|---|---|---|
+| Password hashing | Bouncy Castle `bcprov-jdk18on` 1.87 (via Spring Security `Argon2PasswordEncoder`) | Argon2id |
+| TOTP | `com.eatthepath:java-otp` 1.0.0; `commons-codec` 1.23.0 (Boot-managed) for Base32 | RFC 6238 |
+| Email | `spring-boot-starter-mail` (Angus Mail, Boot-managed) | SMTP delivery from the outbox |
+| Local email | Mailpit `axllent/mailpit:v1.35.1` (Compose, loopback only) | Captures all local email |
+| SBOM | `cyclonedx-maven-plugin` 2.9.3 (invoked explicitly, not bound to the build) | Backend runtime dependency SBOM |
+| Vulnerability scan | OSV-Scanner `ghcr.io/google/osv-scanner:v2.8.0` (no API key; downloads the OSV database over the network) | Backend SBOM + `pnpm-lock.yaml` (`scripts/dev.sh deps-scan`, CI security job) |
+| QR code | `qrcode` 1.5.4 (MIT), `@types/qrcode` 1.5.6 (admin app only) | Authenticator enrolment QR code |
+| Password blocklist | SecLists subset (MIT, notice in `backend/src/main/resources/security/`) | Common-password check |
+
+Not added: Redis, a JWT library, a UUID library (the IM0 generator passed the RFC 9562 review), or any cloud SDK.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-006 | §8 versions resolved and pinned in IM0 and recorded deviations. |
+| 1.2.0 | 2026-12-18 | TASK-007 | §9 IM1 additions. |

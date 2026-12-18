@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,28 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.6.0] — 2026-12-18 — IM1 identity, authentication, authorization and security
+
+**Task:** TASK-007 · **Prompt:** PROMPT-007 · **Baseline:** `b329fe9`
+**Status:** Implemented locally and verified; pending owner review. No cloud resource or deployment.
+
+### Added (software)
+
+- Database migration `V202612180001__identity_foundation` (10 tables: seller and administrator accounts, sessions, remembered devices, recovery codes, customer identities and sessions, Telegram replay receipts, one-time tokens, throttling) with constraints, indexes and least-privilege grants; FKs from platform settings to administrators.
+- Identity module: Argon2id passwords (15–128 characters, local blocklist, no composition rules); PostgreSQL server-side sessions with 30-min idle lock, 24-h absolute expiry, rotation and immediate revocation; remembered devices (30 days, password always required); recent re-authentication (10 min); email verification and password reset through the transactional outbox; operator-only administrator provisioning; mandatory administrator TOTP with encrypted secrets, replay protection, 10 recovery codes and step-up; Telegram init-data validation with freshness and replay protection; customer bearer sessions (24 h, memory only); PostgreSQL-backed progressive throttling; housekeeping; fail-closed store-ownership guard for IM2.
+- Platform: AES-256-GCM key ring, CSRF extension point, Origin check, trusted-proxy client address, 429 with Retry-After, field validation problems.
+- Notification module: identity email delivery (Mailpit locally) with sealed recipients/links removed after delivery.
+- Frontend: seller sign-in, registration, lock screen, recovery, email verification and security page; administrator sign-in, TOTP enrolment (QR code), MFA challenge, recovery codes and step-up; Mini App Telegram sign-in with guest and failure states; API client for 27 identity operations; English and provisional Khmer strings.
+- Tooling: Mailpit in Compose; `scripts/dev.sh provision-admin`, `deps-scan`; CycloneDX SBOM + OSV-Scanner in CI; e2e job with PostgreSQL, Mailpit, provisioned administrators and a synthetic bot token.
+
+### Changed (documentation)
+
+- Security Architecture §3 reconciled against NIST SP 800-63B rev. 4, OWASP cheat sheets and RFC 6238; ADR-011 to ADR-014 adopted (IM1 notes); ADR-028 reviewed; OI-036 partially resolved; OI-052 to OI-059 added; contract +3 operations (`getAdministratorSession`, `regenerateRecoveryCodes`, `resendRecoveryEmailVerification`), optional authentication on session-state/unlock/logout, `ANONYMOUS` states and new response fields; catalog 198 rows; Authentication Architecture §7, Database Schema Specification identity note, Environment Configuration §6, Technology Stack §9, Implementation Roadmap §6, README quick start, Project Status.
+
+### Not changed
+
+- No seller verification, store, catalog, cart, order, payment, fulfillment, reporting or administration features; no cloud resource, public deployment, real Telegram bot or real data. Live Telegram client testing not executed (OI-052).
 
 ## [1.5.0] — 2026-12-18 — IM0 local application foundation
 

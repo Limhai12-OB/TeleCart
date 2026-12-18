@@ -33,6 +33,21 @@ public class ApiExceptionHandler {
         return ApiProblems.response(ex.status(), ex.code(), "Request refused", ex.getMessage());
     }
 
+    @ExceptionHandler(FieldValidationException.class)
+    ResponseEntity<ProblemDetail> invalidField(FieldValidationException ex) {
+        return validation(List.of(Map.of("field", ex.field(), "code", ex.code(), "message", ex.getMessage())));
+    }
+
+    @ExceptionHandler(RateLimitedException.class)
+    ResponseEntity<ProblemDetail> rateLimited(RateLimitedException ex) {
+        long seconds = Math.max(1, ex.retryAfter().toSeconds());
+        ResponseEntity<ProblemDetail> response = ApiProblems.response(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED",
+                "Too many requests", "Too many attempts. Try again later.");
+        response.getBody().setProperty("retryAfterSeconds", seconds);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).contentType(ApiProblems.PROBLEM_JSON)
+                .header("Retry-After", String.valueOf(seconds)).body(response.getBody());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ProblemDetail> invalidBody(MethodArgumentNotValidException ex) {
         List<Map<String, String>> errors = ex.getBindingResult().getFieldErrors().stream()

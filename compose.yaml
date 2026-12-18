@@ -32,6 +32,22 @@ services:
           memory: 512m
     restart: unless-stopped
 
+  mailpit:
+    # Local email capture only (decision I6). Never relays mail to the internet.
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      MP_MAX_MESSAGES: "500"
+    ports:
+      - "127.0.0.1:${TELECART_MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${TELECART_MAILPIT_UI_PORT:-8025}:8025"
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    restart: unless-stopped
+
   backend:
     profiles: ["full"]
     build:
@@ -45,6 +61,12 @@ services:
       TELECART_HTTP_ADDRESS: 0.0.0.0
       TELECART_MANAGEMENT_ADDRESS: 0.0.0.0
       TELECART_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002
+      TELECART_ENCRYPTION_KEYS: ${TELECART_ENCRYPTION_KEYS:?Set TELECART_ENCRYPTION_KEYS in .env}
+      TELECART_TELEGRAM_BOT_TOKEN: ${TELECART_TELEGRAM_BOT_TOKEN:-}
+      TELECART_MAIL_ENABLED: ${TELECART_MAIL_ENABLED:-true}
+      TELECART_SMTP_HOST: mailpit
+      TELECART_SMTP_PORT: "1025"
+      TELECART_TRUSTED_PROXIES: ""
     ports:
       - "127.0.0.1:${TELECART_HTTP_PORT:-8080}:8080"
       - "127.0.0.1:${TELECART_MANAGEMENT_PORT:-8081}:8081"

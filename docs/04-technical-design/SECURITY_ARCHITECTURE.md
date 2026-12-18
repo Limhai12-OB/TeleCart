@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-018 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Define security controls, proposed security parameters and logging/redaction rules. |
 | Related documents | [Authentication Architecture](AUTHENTICATION_ARCHITECTURE.md), [Authorization and Tenant Isolation](AUTHORIZATION_AND_TENANT_ISOLATION.md), [Threat Model](THREAT_MODEL.md), [File Storage Architecture](FILE_STORAGE_ARCHITECTURE.md) |
 | Source references | PROMPT-005 §26; NFR-SEC-001 to NFR-SEC-018; OI-036; OWASP ASVS, OWASP Cheat Sheet Series (consulted as guidance; no conformance claimed) |
@@ -48,23 +48,59 @@ Controls follow OWASP guidance (ASVS levels and the Cheat Sheet Series topics na
 | Resource exhaustion | Proxy body limits; request timeouts; DB statement timeouts; pagination caps; upload concurrency limits; per-category rate limits; outbox batch sizes | NFR-AVAIL-004 |
 | Backup security | Encrypted before upload; separate account; write-only credentials from production; restore access restricted | NFR-BDR-001 |
 
-## 3. Proposed security parameters (OI-036)
+## 3. Security parameters (OI-036) — IM1 reconciliation (Checkpoint I5)
 
-| Parameter | Proposed value | Rationale | Status |
-|---|---|---|---|
-| Password hashing | Argon2id, memory 19 MiB, iterations 2, parallelism 1 (minimum configuration in the OWASP Password Storage Cheat Sheet as understood; verify at IM1) | Memory-hard, affordable on small VMs | Proposed |
-| Password policy | Minimum 10 characters, maximum 128; no composition rules; reject the username and a local list of common passwords | NIST-style length-based policy | Proposed |
-| Username normalization | Unicode NFKC, lower-case, allowed `[a-z0-9._]`, 3–32 chars | Prevents look-alike duplicates | Proposed |
-| Recovery/reset tokens | 256-bit random, SHA-256 hash stored, 30 min (reset), 24 h (email verification), single use | NFR-SEC-018 | Proposed |
-| Recent re-authentication | 10 min | Balance of security and usability | Proposed |
-| Seller idle / remembered | 30 min / 30 days | — | Approved (RD-B03, RD-G08) |
-| Admin idle / absolute / step-up | 15 min / 8 h / 5 min | Higher privilege | Proposed |
-| Rate limits | RD-D08 values; failed logins counted per account+IP prefix | — | Provisional approved; validation in load/security tests |
-| Suspicious payment-change rules | Flag when: change within 24 h of a password reset or new-device login; change of account holder name; more than 2 changes in 7 days; change while unverified online orders are open | Feeds FR-PAY-031 review | Proposed (owner and security approval needed) |
-| Evidence/presigned URL lifetime | 5 min | Limits link sharing | Proposed |
-| Upload limits | Images 10 MB (approved RD-C09); evidence 10 MB; imports 5 MB / 5,000 rows | — | Image approved; others proposed |
-| Account lockout | None (throttling only) | PROMPT-005 forbids unapproved lockout policy | — |
-| Data retention | RD-E07 provisional values; destructive jobs disabled until OI-008 | — | Provisional |
+Checkpoint I5 approved the parameter baseline *in principle* and asked for reconciliation against authoritative guidance without silently overriding approved decisions. Sources checked on 2026-12-18 (fetched pages, quoted in the IM1 report): NIST SP 800-63B rev. 4 (page dated 2025-08-26), OWASP Password Storage, Authentication, Session Management, Forgot Password and Multifactor Authentication cheat sheets (no version shown), RFC 6238, and the Telegram Mini Apps documentation. **No compliance or conformance is claimed.** Every value is configuration (`telecart.identity.*`, see [Environment Configuration](../05-implementation-planning/ENVIRONMENT_CONFIGURATION.md)) and is validated at startup; the bounds marked *hard limit* cannot be exceeded by configuration.
+
+| Parameter | TD-018 1.0.0 proposal | Implemented in IM1 | Basis | Status |
+|---|---|---|---|---|
+| Password hashing | Argon2id m=19 MiB, t=2, p=1 | Argon2id **m=19,456 KiB, t=2, p=1**, 16-byte salt, 32-byte hash (Spring Security `Argon2PasswordEncoder` + Bouncy Castle 1.87); parameters encoded in each hash; transparent re-hash on login | OWASP Password Storage minimum (quoted); local benchmark (Apple M4, JDK 21): 19.0 ms per verification; m=46 MiB/t=1: 26.1 ms; m=64 MiB/t=2: 71.8 ms. Production host benchmark still required (OI-053) | Implemented; re-benchmark on production host |
+| Minimum password length | 10 | **15** (seller and administrator; hard limit ≥ 15) | I5 baseline; NIST rev. 4: single-factor passwords "a minimum of 15 characters"; sellers have no second factor | Approved (I5) |
+| Maximum password length | 128 | **128** code points (hard limit ≥ 64); input above 2 × maximum refused before hashing; never truncated | I5 (≥ 64); NIST "at least 64"; OWASP "do not silently truncate" | Approved (I5) |
+| Composition rules | None | None; Unicode and spaces allowed; paste allowed | NIST "SHALL NOT impose other composition rules" | Approved (I5) |
+| Blocklist | Local common list | 11,174 entries (SecLists, MIT, filtered to ≥ 15 characters, bundled; no network lookup), plus username, "TeleCart" and repeated-character checks | NIST blocklist requirement; breached-password API not used (no external data sharing) | Implemented |
+| Username normalization | NFKC, lower-case, `[a-z0-9._]`, 3–32 | Same | — | Implemented (proposal unchanged) |
+| Reset token | 256-bit, hash stored, 30 min, single use | 256-bit, SHA-256 stored, **15 min**, single use, superseded by newer requests; consumed by POST only | I5 baseline (15 min) supersedes the 30-min proposal | Approved (I5) |
+| Email verification token | 24 h | 24 h, single use, bound to the address it was sent to | I5 | Approved (I5) |
+| Seller idle / absolute session | 30 min / 12 h (non-remembered) | **30 min / 24 h** | RD-B03 and I5 (24 h); NIST AAL2 overall ≤ 24 h, inactivity ≤ 1 h | Approved (RD-B03, I5) |
+| Remembered device | 30 days | 30 days from creation (never extended), password always required after idle lock or session end | RD-B03, RD-G08, I2 | Approved |
+| Recent re-authentication | 10 min | 10 min | I5 | Approved (I5) |
+| Administrator idle / absolute | 15 min / 8 h | 15 min / 8 h (hard limits) | I5 | Approved (I5) |
+| Administrator MFA challenge / enrolment window | — | 5 min / 10 min; challenge revoked after 5 failed codes | Proposed in IM1 | Proposed |
+| Administrator MFA step-up freshness | 5 min | 5 min | TD-016 §4 | Proposed |
+| TOTP | RFC 6238, 30 s, ±1 step | HMAC-SHA-1, **6 digits, 30 s**, current and **one previous** step accepted (no future step), last used step stored (no reuse) | I5; RFC 6238 ("at most one time step … network delay", replay rule); OWASP MFA ("current time step and at most one previous step") | Approved (I5) |
+| Recovery codes | — | **10** single-use codes, 80 random bits each, SHA-256 stored, shown once; regeneration requires MFA step-up and invalidates the previous set | I3 | Approved (I3) |
+| TOTP secret storage | Envelope-encrypted | AES-256-GCM with key ring `TELECART_ENCRYPTION_KEYS` (outside the database and source control), associated data binds ciphertext to the administrator | I3; OWASP MFA ("store TOTP seeds encrypted") | Implemented |
+| Telegram init-data maximum age | 5 min | 5 min; future skew ≤ 30 s | RD-B11, I4 | Approved |
+| Telegram replay | Hash stored | Digest of canonical data-check-string + hash stored until expiry; second use refused (also concurrently) | I4 | Approved (I4) |
+| Customer session | ≤ 24 h | 24 h bearer token, memory only | RD-B11 | Approved |
+| Login throttling | 5 / 15 min per account and IP prefix | Per account: 5 failures in 15 min → 15-min block, doubling per repeated block up to 4 h, block counter reset after 24 h without failures; per IPv4 /24 (IPv6 /64-ish): 50 / 15 min. Temporary only; no permanent lockout | RD-D08, I5 | Provisional approved (RD-D08); validation open (OI-015/OI-036) |
+| Other throttles | — | Registration 10/h per network; reset requests 3/h per identifier and 20/h per network; verification resend 3/h per seller; MFA 5/15 min per administrator; Telegram session creation 60/min per network; token submissions 20/15 min per network | RD-D08 (resets 3/h); others proposed | Proposed |
+| Revocation | Immediate | Immediate: every request reads the session row; password change/reset increments the credential version | I1 | Approved (I1) |
+| Account lockout | None | None | PROMPT-005 | — |
+
+Remaining owner decisions for OI-036 (not resolved by IM1): suspicious payment-change rules, evidence URL lifetime, upload limits other than images, the "other throttles" values, MFA challenge window and step-up freshness, and validation of rate limits under carrier-grade NAT. **OI-036 therefore remains open (partially resolved).**
+
+### 3.1 Earlier proposals kept for traceability
+
+| Parameter | Proposed value (TD-018 1.0.0) | Status |
+|---|---|---|
+| Suspicious payment-change rules | Flag when: change within 24 h of a password reset or new-device login; change of account holder name; more than 2 changes in 7 days; change while unverified online orders are open | Proposed (owner and security approval needed) |
+| Evidence/presigned URL lifetime | 5 min | Proposed |
+| Upload limits | Images 10 MB (approved RD-C09); evidence 10 MB; imports 5 MB / 5,000 rows | Image approved; others proposed |
+| Data retention | RD-E07 provisional values; destructive jobs disabled until OI-008 | Provisional |
+
+### 3.2 Implemented browser and API controls (IM1)
+
+| Control | Implementation |
+|---|---|
+| Session cookies | `HttpOnly`, `SameSite=Strict`, no `Domain`; production: `Secure` and `__Host-` prefix with `Path=/` (enforced at startup outside local/test/ci); local: `tc_sid` (Path `/api/v1/seller`), `tc_asid` (`/api/v1/admin`), `tc_rd` (`/api/v1/seller/auth`) because the local apps share the host `localhost` |
+| CSRF | Spring Security `CsrfFilter` kept enabled; signed double-submit token (HMAC) in an HttpOnly cookie, given to the SPA in the session-state response and sent as `X-CSRF-Token`; BREACH-masked value; only `/api/v1/customer/**` (bearer token, no ambient credential) is exempt |
+| Origin check | Unsafe requests with an `Origin` header must come from an allow-listed origin or the same origin as the request |
+| CORS | Allow-listed origins only (no wildcard), credentials allowed only for those origins |
+| Client address | `X-Forwarded-For` is honoured only from configured `TELECART_TRUSTED_PROXIES` |
+| Generic failures | Login, MFA and reset responses do not reveal whether an account exists; unknown accounts are verified against a dummy Argon2id hash |
+| Secrets in storage | Only SHA-256 digests of session, device, customer, reset and verification secrets; HMAC-keyed digests for throttle keys; AES-GCM for TOTP secrets and queued email recipient/link (removed after delivery) |
 
 ## 4. Logging and redaction
 
@@ -100,3 +136,4 @@ Thresholds from RD-D08 are configuration. Validation (OI-015/OI-036): replay rea
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
+| 1.1.0 | 2026-12-18 | TASK-007 | §3 reconciled against NIST SP 800-63B rev. 4, OWASP cheat sheets and RFC 6238 (Checkpoint I5); implemented values recorded; §3.1 earlier proposals; §3.2 implemented browser and API controls. |

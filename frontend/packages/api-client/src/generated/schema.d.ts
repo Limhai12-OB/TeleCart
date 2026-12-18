@@ -703,6 +703,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seller/account/recovery-email/verification-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a new recovery email verification link */
+        post: operations["resendRecoveryEmailVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seller/account/recovery-email/confirmations": {
         parameters: {
             query?: never;
@@ -2364,6 +2381,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current administrator authentication state and CSRF token */
+        get: operations["getAdministratorSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/auth/mfa-verification": {
         parameters: {
             query?: never;
@@ -2409,6 +2443,23 @@ export interface paths {
         put?: never;
         /** Confirm enrolment with a TOTP code */
         post: operations["confirmMfaEnrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auth/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace the administrator's recovery codes (MFA step-up required) */
+        post: operations["regenerateRecoveryCodes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3082,7 +3133,7 @@ export interface components {
         /** @enum {string} */
         Language: "km" | "en";
         /** @enum {string} */
-        SessionState: "ACTIVE" | "LOCKED" | "REAUTHENTICATED";
+        SessionState: "ANONYMOUS" | "ACTIVE" | "LOCKED" | "REAUTHENTICATED";
         /** @description Exact decimal amount as a string. USD: up to 2 decimal places; KHR: whole riel. Never a binary float. */
         Money: {
             /** @example 12.50 */
@@ -3537,6 +3588,9 @@ export interface components {
             recentAuthenticationUntil?: string;
             csrfToken?: string;
             remembered?: boolean;
+            /** @description Shown on the lock screen (locked session or remembered device) */
+            username?: string;
+            emailVerified?: boolean;
         };
         PasswordConfirmation: {
             /** Format: password */
@@ -4315,12 +4369,21 @@ export interface components {
         };
         AdminAuthState: {
             /** @enum {string} */
-            state: "MFA_REQUIRED" | "MFA_ENROLMENT_REQUIRED" | "ACTIVE" | "LOCKED";
+            state: "ANONYMOUS" | "MFA_REQUIRED" | "MFA_ENROLMENT_REQUIRED" | "ACTIVE" | "LOCKED";
             /** Format: uuid */
             administratorId?: string;
             /** Format: date-time */
             mfaFreshUntil?: string;
             csrfToken?: string;
+            username?: string;
+            /**
+             * Format: date-time
+             * @description End of the MFA challenge or enrolment window
+             */
+            challengeExpiresAt?: string;
+            /** @description Returned once, after MFA enrolment; never retrievable again */
+            recoveryCodes?: string[];
+            recoveryCodesRemaining?: number;
         };
         MfaCode: {
             /** Format: password */
@@ -4580,6 +4643,10 @@ export interface components {
             update_id: number;
         } & {
             [key: string]: unknown;
+        };
+        /** @description New single-use recovery codes; the previous set is invalidated. Shown once. */
+        RecoveryCodeSet: {
+            recoveryCodes: string[];
         };
     };
     responses: {
@@ -6024,6 +6091,29 @@ export interface operations {
             401: components["responses"]["Problem401"];
             403: components["responses"]["Problem403"];
             422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    resendRecoveryEmailVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success, no content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Problem401"];
             429: components["responses"]["Problem429"];
         };
     };
@@ -9746,6 +9836,30 @@ export interface operations {
             429: components["responses"]["Problem429"];
         };
     };
+    getAdministratorSession: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authentication state (ANONYMOUS when there is no usable session) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuthState"];
+                };
+            };
+            429: components["responses"]["Problem429"];
+        };
+    };
     verifyAdministratorMfa: {
         parameters: {
             query?: never;
@@ -9827,6 +9941,32 @@ export interface operations {
             };
             401: components["responses"]["Problem401"];
             422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    regenerateRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description New recovery codes (shown once) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodeSet"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
             429: components["responses"]["Problem429"];
         };
     };

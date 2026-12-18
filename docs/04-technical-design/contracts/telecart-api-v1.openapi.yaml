@@ -1758,6 +1758,7 @@ paths:
         errorCodes:
           - "RATE_LIMITED"
       security:
+        - {}
         - sellerSession: []
       responses:
         "200":
@@ -1794,6 +1795,7 @@ paths:
           - "SESSION_EXPIRED"
           - "VALIDATION_FAILED"
       security:
+        - {}
         - sellerSession: []
           csrfHeader: []
       requestBody:
@@ -1884,6 +1886,7 @@ paths:
         errorCodes:
           - "RATE_LIMITED"
       security:
+        - {}
         - sellerSession: []
           csrfHeader: []
       responses:
@@ -2207,6 +2210,40 @@ paths:
           $ref: "#/components/responses/Problem403"
         "422":
           $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/account/recovery-email/verification-requests":
+    post:
+      operationId: "resendRecoveryEmailVerification"
+      summary: "Send a new recovery email verification link"
+      tags:
+        - "Seller"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        requirements: "FR-AUTH-002, FR-AUTH-013"
+        screens: "SCR-SEL-005"
+        rateLimitCategory: "auth"
+        audit: false
+        idempotency: "State-conditional; no email when already verified"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "RATE_LIMITED"
+          - "SESSION_LOCKED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      responses:
+        "204":
+          description: "Success, no content"
+        "401":
+          $ref: "#/components/responses/Problem401"
         "429":
           $ref: "#/components/responses/Problem429"
   "/seller/account/recovery-email/confirmations":
@@ -8883,6 +8920,40 @@ paths:
           $ref: "#/components/responses/Problem422"
         "429":
           $ref: "#/components/responses/Problem429"
+  "/admin/auth/session":
+    get:
+      operationId: "getAdministratorSession"
+      summary: "Current administrator authentication state and CSRF token"
+      tags:
+        - "Administrator authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        requirements: "FR-ADMIN-013, NFR-SEC-015"
+        screens: "SCR-ADM-001"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Naturally idempotent"
+        tenantScope: "Platform (audited; case-bound for customer data)"
+        errorCodes:
+          - "RATE_LIMITED"
+      security:
+        - {}
+        - adminSession: []
+      responses:
+        "200":
+          description: "Authentication state (ANONYMOUS when there is no usable session)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAuthState"
+        "429":
+          $ref: "#/components/responses/Problem429"
   "/admin/auth/mfa-verification":
     post:
       operationId: "verifyAdministratorMfa"
@@ -9007,6 +9078,45 @@ paths:
           $ref: "#/components/responses/Problem401"
         "422":
           $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/admin/auth/recovery-codes":
+    post:
+      operationId: "regenerateRecoveryCodes"
+      summary: "Replace the administrator's recovery codes (MFA step-up required)"
+      tags:
+        - "Administrator authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        recentReauthentication: false
+        recentMfa: true
+        conditional: false
+        stateTransition: "—"
+        requirements: "FR-ADMIN-013, NFR-SEC-015"
+        screens: "SCR-ADM-002"
+        rateLimitCategory: "auth"
+        audit: true
+        idempotency: "Not idempotent: each call issues a new set and invalidates the previous one"
+        tenantScope: "Platform (audited; case-bound for customer data)"
+        errorCodes:
+          - "MFA_STEP_UP_REQUIRED"
+          - "RATE_LIMITED"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      responses:
+        "200":
+          description: "New recovery codes (shown once)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryCodeSet"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
         "429":
           $ref: "#/components/responses/Problem429"
   "/admin/auth/logout":
@@ -11208,6 +11318,7 @@ components:
     SessionState:
       type: "string"
       enum:
+        - "ANONYMOUS"
         - "ACTIVE"
         - "LOCKED"
         - "REAUTHENTICATED"
@@ -12392,6 +12503,12 @@ components:
           type: "string"
           maxLength: 500
         remembered:
+          type: "boolean"
+        username:
+          type: "string"
+          maxLength: 32
+          description: "Shown on the lock screen (locked session or remembered device)"
+        emailVerified:
           type: "boolean"
       required:
         - "state"
@@ -14471,6 +14588,7 @@ components:
         state:
           type: "string"
           enum:
+            - "ANONYMOUS"
             - "MFA_REQUIRED"
             - "MFA_ENROLMENT_REQUIRED"
             - "ACTIVE"
@@ -14484,6 +14602,24 @@ components:
         csrfToken:
           type: "string"
           maxLength: 500
+        username:
+          type: "string"
+          maxLength: 64
+        challengeExpiresAt:
+          type: "string"
+          format: "date-time"
+          description: "End of the MFA challenge or enrolment window"
+        recoveryCodes:
+          type: "array"
+          maxItems: 20
+          items:
+            type: "string"
+            maxLength: 32
+          description: "Returned once, after MFA enrolment; never retrievable again"
+        recoveryCodesRemaining:
+          type: "integer"
+          minimum: 0
+          maximum: 20
       required:
         - "state"
     MfaCode:
@@ -15211,6 +15347,20 @@ components:
           type: "integer"
           format: "int64"
       additionalProperties: true
+    RecoveryCodeSet:
+      type: "object"
+      additionalProperties: false
+      properties:
+        recoveryCodes:
+          type: "array"
+          minItems: 1
+          maxItems: 20
+          items:
+            type: "string"
+            maxLength: 32
+      required:
+        - "recoveryCodes"
+      description: "New single-use recovery codes; the previous set is invalidated. Shown once."
   responses:
     Problem400:
       description: "RFC 9457 problem (400); machine-readable code in `code` (see x-telecart.errorCodes)"

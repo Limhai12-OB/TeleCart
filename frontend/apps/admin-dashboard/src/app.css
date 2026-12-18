@@ -91,3 +91,47 @@ h1 {
     padding: var(--tc-space-4);
   }
 }
+
+/* IM1 authentication screens */
+.auth-shell {
+  min-height: 100dvh;
+}
+.auth-page {
+  max-width: 460px;
+  margin: var(--tc-space-6) auto;
+  padding: 0 var(--tc-space-4);
+}
+.auth-check {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-2);
+  min-height: var(--tc-touch-target);
+}
+.auth-check input {
+  width: 20px;
+  height: 20px;
+}
+.auth-qr {
+  align-self: center;
+  border: 1px solid var(--tc-color-border);
+}
+.auth-secret {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+.auth-codes {
+  columns: 2;
+  font-size: 1.05rem;
+}
+.dash-user {
+  font-weight: 600;
+}
+.dash-header {
+  flex-wrap: wrap;
+}
+@media (max-width: 599px) {
+  .dash-user {
+    display: none;
+  }
+}

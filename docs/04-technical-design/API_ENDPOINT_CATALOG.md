@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-015 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Catalog every P0 and P1 API operation with its controls and traceability. |
 | Related documents | [API Design Standard](API_DESIGN_STANDARD.md), [OpenAPI contract](contracts/telecart-api-v1.openapi.yaml), [Authorization and Tenant Isolation](AUTHORIZATION_AND_TENANT_ISOLATION.md), [Data Integrity and Concurrency](DATA_INTEGRITY_AND_CONCURRENCY.md) |
 | Source references | PROMPT-005 §23 |
@@ -29,14 +29,14 @@ The tables below and the OpenAPI contract are generated from one operation list,
 
 | Measure | Value |
 |---|---|
-| Operations | 195 |
-| Paths | 178 |
-| Component schemas | 213 |
-| P0 / P1 | 175 / 20 |
+| Operations | 198 |
+| Paths | 181 |
+| Component schemas | 214 |
+| P0 / P1 | 178 / 20 |
 | Public (anonymous) | 6 |
 | Customer (incl. 2 authentication) | 23 |
-| Seller (incl. 11 authentication) | 122 |
-| Administration (incl. 5 authentication) | 43 |
+| Seller (incl. 11 authentication) | 123 |
+| Administration (incl. 7 authentication) | 45 |
 | Integrations (Telegram webhook) | 1 |
 | Operations requiring `Idempotency-Key` | see `x-telecart.idempotency` (all money, stock, order-state and creation commands) |
 
@@ -106,13 +106,14 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 | `requestPasswordReset` | POST | `/seller/auth/password-reset-requests` | Request a reset link to the verified recovery email (generic response) | None or seller session (operation-specific) | Session seller's own records | State-conditional; repeat returns current state | — | — | password-reset | — | FR-AUTH-009, FR-AUTH-018 | SCR-SEL-003 | P0 |
 | `completePasswordReset` | POST | `/seller/auth/password-resets` | Set a new password with a single-use token; revokes all sessions | None or seller session (operation-specific) | Session seller's own records | State-conditional; repeat returns current state | — | Audit | password-reset | TOKEN_INVALID | FR-AUTH-009, NFR-SEC-018, FR-AUTH-019 | SCR-SEL-004 | P0 |
 
-### Seller (111)
+### Seller (112)
 
 | Operation ID | Method | Path (under `/api/v1`) | Purpose | Authentication | Tenant scope | Idempotency | State transition | Controls | Rate-limit category | Specific error codes | Requirements | Screens | Release |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `getSellerAccount` | GET | `/seller/account` | Seller account, verification and restriction status | Seller session cookie + CSRF header | Session seller's own records | Naturally idempotent | — | — | authenticated | — | FR-ONB-003, FR-AUTH-010 | SCR-SEL-006, SCR-SEL-041, SCR-SEL-047 | P0 |
 | `changePassword` | POST | `/seller/account/password` | Change password (recent re-authentication; other sessions revoked) | Seller session cookie + CSRF header; recent re-authentication | Session seller's own records | State-conditional; repeat returns current state | — | Audit, Re-auth | authenticated | REAUTHENTICATION_REQUIRED | FR-AUTH-015, FR-AUTH-008, FR-AUTH-019 | SCR-SEL-041 | P0 |
 | `changeRecoveryEmail` | PUT | `/seller/account/recovery-email` | Change recovery email (recent re-authentication) | Seller session cookie + CSRF header; recent re-authentication | Session seller's own records | Naturally idempotent | — | Audit, Re-auth | authenticated | REAUTHENTICATION_REQUIRED | FR-AUTH-002, FR-AUTH-017 | SCR-SEL-041 | P0 |
+| `resendRecoveryEmailVerification` | POST | `/seller/account/recovery-email/verification-requests` | Send a new recovery email verification link (IM1) | Seller session cookie + CSRF header | Session seller's own records | State-conditional; no email when already verified | — | Rate limit (3 per hour) | auth | — | FR-AUTH-002, FR-AUTH-013 | SCR-SEL-005 | P0 |
 | `confirmRecoveryEmail` | POST | `/seller/account/recovery-email/confirmations` | Confirm recovery email with a single-use token | Seller session cookie + CSRF header | Session seller's own records | State-conditional; repeat returns current state | — | Audit | authenticated | TOKEN_INVALID | FR-AUTH-002 | SCR-SEL-005 | P0 |
 | `requestSellerDeletion` | POST | `/seller/account/deletion-requests` | Request account deletion (blocked by unresolved obligations) | Seller session cookie + CSRF header; recent re-authentication | Session seller's own records | Idempotency-Key required | — | Audit, Re-auth | authenticated | IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_KEY_REUSED, OBLIGATIONS_OUTSTANDING, REAUTHENTICATION_REQUIRED | FR-GOV-004 | SCR-SEL-041 | P0 |
 | `createTelegramVerificationLink` | POST | `/seller/verification/telegram-links` | Create a one-time bot deep link for Telegram verification | Seller session cookie + CSRF header | Session seller's own records | State-conditional; repeat returns current state | — | Audit | authenticated | — | FR-ONB-002 | SCR-SEL-008 | P0 |
@@ -222,14 +223,16 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 | `createSellerSupportCase` | POST | `/seller/support-cases` | Open a support case or complaint | Seller session cookie + CSRF header | Session seller's own records | Idempotency-Key required | — | Audit | authenticated | IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_KEY_REUSED | FR-RET-017, FR-ADMIN-007 | SCR-SEL-046 | P0 |
 | `listSellerSupportCases` | GET | `/seller/support-cases` | Own support cases | Seller session cookie + CSRF header | Session seller's own records | Naturally idempotent | — | — | authenticated | — | FR-RET-018 | SCR-SEL-046 | P1 |
 
-### Administrator authentication (5)
+### Administrator authentication (7)
 
 | Operation ID | Method | Path (under `/api/v1`) | Purpose | Authentication | Tenant scope | Idempotency | State transition | Controls | Rate-limit category | Specific error codes | Requirements | Screens | Release |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `loginAdministrator` | POST | `/admin/auth/login` | Administrator password step (returns MFA challenge) | Administrator password and TOTP steps | Platform (audited; case-bound for customer data) | State-conditional; repeat returns current state | — | Audit | auth | AUTHENTICATION_FAILED | FR-ADMIN-013, NFR-SEC-015 | SCR-ADM-001 | P0 |
+| `getAdministratorSession` | GET | `/admin/auth/session` | Current authentication state and CSRF token (IM1) | None, or administrator session cookie | Platform (audited; case-bound for customer data) | Naturally idempotent | — | — | authenticated | — | FR-ADMIN-013, NFR-SEC-015 | SCR-ADM-001 | P0 |
 | `verifyAdministratorMfa` | POST | `/admin/auth/mfa-verification` | Complete sign-in or step-up with a TOTP code | Administrator password and TOTP steps | Platform (audited; case-bound for customer data) | State-conditional; repeat returns current state | — | Audit | auth | AUTHENTICATION_FAILED | FR-ADMIN-013, FR-ADMIN-015 | SCR-ADM-001 | P0 |
 | `startMfaEnrolment` | POST | `/admin/auth/mfa-enrolment` | Start authenticator enrolment (provisioned account, one-time setup) | Administrator password and TOTP steps | Platform (audited; case-bound for customer data) | State-conditional; repeat returns current state | — | Audit | auth | — | FR-ADMIN-013 | SCR-ADM-002 | P0 |
 | `confirmMfaEnrolment` | POST | `/admin/auth/mfa-enrolment/confirmation` | Confirm enrolment with a TOTP code | Administrator password and TOTP steps | Platform (audited; case-bound for customer data) | State-conditional; repeat returns current state | — | Audit | auth | AUTHENTICATION_FAILED | FR-ADMIN-013 | SCR-ADM-002 | P0 |
+| `regenerateRecoveryCodes` | POST | `/admin/auth/recovery-codes` | Replace recovery codes; previous set invalidated (IM1) | Administrator session cookie + CSRF header; MFA step-up | Platform (audited; case-bound for customer data) | Not idempotent: each call issues a new set | — | Audit, MFA step-up | auth | MFA_STEP_UP_REQUIRED | FR-ADMIN-013, NFR-SEC-015 | SCR-ADM-002 | P0 |
 | `logoutAdministrator` | POST | `/admin/auth/logout` | Sign out | Administrator password and TOTP steps | Platform (audited; case-bound for customer data) | State-conditional; repeat returns current state | — | Audit | auth | — | FR-ADMIN-013 | SCR-ADM-003 | P0 |
 
 ### Administration (38)
@@ -320,3 +323,4 @@ Phone numbers, references and identifiers in examples are synthetic.
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft (195 operations). |
+| 1.1.0 | 2026-12-18 | TASK-007 | IM1: added `getAdministratorSession`, `regenerateRecoveryCodes`, `resendRecoveryEmailVerification` (198 operations); session-state, unlock and logout operations accept anonymous callers. |

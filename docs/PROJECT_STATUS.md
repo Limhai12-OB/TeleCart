@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.5.1 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -14,8 +14,8 @@
 
 | Item | Value |
 |---|---|
-| Current phase | Implementation — IM0 local foundation complete. Earlier documentation remains pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | TASK-006 (PROMPT-006, IM0) — complete; awaiting owner review before IM1 |
+| Current phase | Implementation — IM1 identity and security complete locally. Earlier documentation remains pending owner review. Cloud deployment postponed (product owner direction). |
+| Current task | TASK-007 (PROMPT-007, IM1) — complete; awaiting owner review before IM2 |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
 
@@ -36,6 +36,7 @@
 | Checkpoint G review decisions | **10 approved** (RD-G01 to RD-G10; RD-G04 conditional) — OD-022 to OD-024 and VF-09, VF-11 to VF-18 resolved; OD-025 still open |
 | Technical design (TASK-005) | Completed as draft: 30 technical design documents (TD-001 to TD-030), OpenAPI 3.1 contract (195 operations), 6 implementation planning documents (IMP-001 to IMP-006) |
 | IM0 local foundation (TASK-006) | Implemented 2026-12-18: Spring Boot 4.2 / Java 21 backend with 16 module boundaries, PostgreSQL 18 with restricted roles and RLS helpers, 5 foundation tables, audit and outbox, three React apps, shared UI/i18n/API packages, CI workflow. Tests executed locally: backend 47, frontend 29, browser 28 — all passing. OpenAPI contract fully validated (Redocly, 0 errors/warnings) |
+| IM1 identity, authentication, authorization and security (TASK-007) | Implemented 2026-12-18 (Checkpoint I1–I7): seller, administrator (mandatory TOTP) and Telegram customer authentication; PostgreSQL sessions, remembered devices, recovery, throttling; 10 identity tables. Tests executed locally: backend 112, frontend 37, browser 40 (28 smoke/axe + 12 identity, mobile and desktop) — all passing. OSV-Scanner: no known vulnerabilities (backend 108, frontend 450 packages). Live Telegram client testing **not executed** (OI-052) |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
 
@@ -51,8 +52,8 @@
 | Product design and UI/UX | **Draft 1.0.0 — pending product owner design review.** 95 screens, 53 journeys, 60 components, proposed design tokens; textual wireframes only; no usability, accessibility or performance test executed |
 | Release gates | Defined in [Release Readiness Criteria](01-requirements/RELEASE_READINESS_CRITERIA.md); **no gate passed** |
 | Architecture | **Draft 1.0.0 — pending technical and product owner review.** Modular monolith (16 modules), 72 proposed tables, 195 API operations, 30 proposed ADRs, test-order isolation design (OI-048), Telegram verification record (OI-029 partially verified) |
-| Application implementation | **IM0 implemented locally** (foundation only; no business features). IM1 not started |
-| Infrastructure, environments, Telegram bot | Local Docker only (PostgreSQL; optional full profile). No cloud resource, staging, production or Telegram bot exists — cloud deployment postponed |
+| Application implementation | **IM0 and IM1 implemented locally** (foundation; identity, authentication, authorization foundation and security). No business features (stores, catalog, orders, payments). IM2 not started |
+| Infrastructure, environments, Telegram bot | Local Docker only (PostgreSQL, Mailpit; optional full profile). No cloud resource, staging, production or Telegram bot exists — cloud deployment postponed; Telegram sign-in tested only with signed fixtures (synthetic token) |
 | Pilot | Not started; no sellers recruited |
 
 ## 4. Completed checkpoints
@@ -80,7 +81,8 @@
 | TASK-003 commit | `52c0ee4`, pushed to `origin/main` |
 | TASK-004 commit | `24ff2f0` on `origin/main` (replaced the original `7a15573` on the remote; same document content plus `.vscode/`, font files and a rewritten `.gitignore`) |
 | TASK-005 commit | `e5a7d5d`, pushed to `origin/main` (rebased onto `24ff2f0`) |
-| TASK-006 commits | `305f8c5` (IM0 foundation), `e0be9aa` (build fix: Maven Wrapper checksum needs `unzip`), pushed to `origin/main` |
+| TASK-006 commits | `305f8c5` (IM0 foundation), `e0be9aa` (build fix: Maven Wrapper checksum needs `unzip`), `b329fe9` (status), pushed to `origin/main` |
+| TASK-007 commit | Recorded after push (see revision 1.6.1) |
 | Remote CI | GitHub Actions run 50186525408 on `e0be9aa`: **all 5 jobs passed** (backend, frontend, contract, e2e, security). The first run on `305f8c5` failed in the backend job (Maven Wrapper checksum without `unzip`); fixed in `e0be9aa` |
 | License | None. No open-source license may be added without product owner approval. |
 
@@ -95,12 +97,12 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 | Product owner review of TASK-003 and TASK-004 documents | Required for Gate 1, Phase 1 approval and design approval |
 | OD-025 (conditional, RD-G04) and unresolved technical/owner decisions TOD-01 to TOD-20 | Need product owner or technical owner decisions ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md#2-consolidated-register-of-unresolved-technical-and-owner-decisions)) |
 | Technical design review | Required before PROMPT-006 (Gate 1, RG1-07) |
-| 36 open issues (see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
+| 44 open or partially resolved issues (see register; OI-052 to OI-059 added in IM1) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
 | Legal review not engaged | Blocks real paid orders (commercial safety gate) |
 
 ## 8. Next planned task
 
-Recommended: **IM1 — identity and platform foundation** (seller authentication, administrator MFA, Telegram init-data validation, sessions, authorization scaffolding), after owner review of IM0 and approval of ADR-011 to ADR-014 and the OI-036 security values. Not started.
+Recommended: **IM2 — seller onboarding and store management**, after owner review of IM1, the remaining OI-036 values (TD-018 §3) and OI-054 (administrator lifecycle). Not started. Before any Telegram pilot: live client test (OI-052).
 
 ## 9. Revision history
 
@@ -115,3 +117,4 @@ Recommended: **IM1 — identity and platform foundation** (seller authentication
 | 1.4.1 | 2026-12-17 | TASK-005 | Commit hashes corrected: TASK-004 `24ff2f0`, TASK-005 `e5a7d5d`. |
 | 1.5.0 | 2026-12-18 | TASK-006 | IM0 local foundation implemented (TASK-006). |
 | 1.5.1 | 2026-12-18 | TASK-006 | Commit hashes and remote CI result recorded. |
+| 1.6.0 | 2026-12-18 | TASK-007 | IM1 identity, authentication, authorization and security implemented (TASK-007). |

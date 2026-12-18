@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
 | Related documents | [Database Architecture](DATABASE_ARCHITECTURE.md), [Entity Relationship Diagram](ENTITY_RELATIONSHIP_DIAGRAM.md), [Data Dictionary](DATA_DICTIONARY.md), [Data Integrity and Concurrency](DATA_INTEGRITY_AND_CONCURRENCY.md) |
 | Source references | PROMPT-005 §19; DR-001 to DR-036 |
@@ -68,6 +68,8 @@ Reporting code is denied direct SELECT on `customer_order` by an ArchUnit rule; 
 ## 5. Table specifications
 
 ## Module `identity` (7 tables)
+
+> **IM1 implementation (migration `V202612180001__identity_foundation`, 2026-12-18).** The seven tables below were implemented with these recorded refinements: `seller_account` gains `credential_version` and `recovery_email_verified_at` and has no `seller_verification` row at registration (IM2); `administrator` gains `credential_version`, `status` (`PROVISIONED`, `ACTIVE`, `DEACTIVATED`; ACTIVE requires an enrolled MFA secret), AES-GCM `mfa_secret_ciphertext`/`mfa_pending_secret_ciphertext` and `last_totp_step`; `auth_session` gains `MFA_ENROLMENT_REQUIRED`, `challenge_expires_at`, `recent_auth_at`, `credential_version`, `remembered_device_id` and `failed_challenge_attempts`; `customer_session` is capped at 24 h by a CHECK; `one_time_token` gains `bound_value_hash` (verification tokens are bound to the address). **Three tables were added:** `remembered_device` (decision I2: a device lives up to 30 days, longer than a 24-hour session), `admin_recovery_code` (decision I3: SHA-256 digests, single use) and `auth_throttle` (PostgreSQL-backed throttling with HMAC-keyed rows). Roles and permissions are derived from the actor type (owner-only MVP), so no role tables exist. FKs `platform_setting.updated_by` and `platform_setting_history.changed_by` → `administrator` were added. `audit_event.actor_id` stays without FK (polymorphic actor, history must survive account changes). Runtime grants: no DELETE on account tables; DELETE only on session, token, throttle and replay-receipt tables (housekeeping).
 
 ### seller_account
 
@@ -2419,3 +2421,4 @@ Reporting code is denied direct SELECT on `customer_order` by an ArchUnit rule; 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft (72 tables). |
+| 1.1.0 | 2026-12-18 | TASK-007 | IM1 implementation note for the identity module (refinements and three added tables). |

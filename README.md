@@ -6,7 +6,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Development status | **Pre-implementation.** No application code exists yet. |
@@ -103,7 +103,7 @@ The MVP targets **owner-operated businesses only**. Employee accounts, staff rol
 | Product design and UI/UX | Draft 1.0.0 — 20 documents, pending product owner design review |
 | Business and system requirements (Phase 1) | Baseline 1.3.0 (508 requirements) with SRS, workflows, state machines, use cases and acceptance criteria — Draft, Pending Product Owner Review |
 | Technical architecture and implementation planning | Draft — 30 technical design documents, OpenAPI 3.1 contract (validated) and 6 implementation planning documents; ADR-001 to ADR-010 adopted for implementation |
-| Application implementation | **IM0 local foundation implemented** (backend, PostgreSQL, three frontends, CI). No business features yet; cloud deployment postponed |
+| Application implementation | **IM0 foundation and IM1 identity and security implemented locally** (seller, administrator and Telegram customer sign-in, sessions, MFA, recovery). No shop, order or payment features yet; cloud deployment postponed |
 
 ## 9. High-level roadmap
 
@@ -127,18 +127,20 @@ No delivery dates are committed. See [MVP Roadmap](docs/00-discovery/MVP_ROADMAP
 Prerequisites: Docker Desktop (or Docker Engine with Compose v2), JDK 21, Node.js 24 LTS with Corepack. Tested on macOS (Apple silicon).
 
 ```bash
-scripts/dev.sh setup        # creates .env from .env.example (edit the change-me values) and installs frontend deps
-scripts/dev.sh up           # PostgreSQL 18 on 127.0.0.1:5432 (Docker)
+scripts/dev.sh setup        # creates .env from .env.example (edit the change-me values), generates local-only keys, installs frontend deps
+scripts/dev.sh up           # PostgreSQL 18 on 127.0.0.1:5432 and Mailpit (local email inbox: http://localhost:8025)
 scripts/dev.sh backend      # Spring Boot on http://localhost:8080 (health: http://127.0.0.1:8081/actuator/health)
 scripts/dev.sh frontend     # customer http://localhost:3000, seller :3001, admin :3002 (or: frontend customer|seller|admin)
 scripts/dev.sh test         # backend tests (Docker required) + frontend unit tests
-scripts/dev.sh e2e          # browser smoke tests against the running backend
+scripts/dev.sh provision-admin ops.admin   # create a platform administrator (password typed in the terminal; MFA set up at first sign-in)
+scripts/dev.sh e2e          # browser tests against the running backend (see scripts/dev.sh for the e2e profile)
+scripts/dev.sh deps-scan    # backend SBOM + OSV-Scanner for backend and frontend dependencies
 scripts/dev.sh contract     # OpenAPI validation and catalog consistency
 scripts/dev.sh full-up      # alternative: everything in Docker (profile "full"); full-down to stop
 scripts/dev.sh down         # stop containers (data is kept)
 ```
 
-All ports bind to `127.0.0.1`. Change ports in `.env` if one is occupied. `scripts/dev.sh reset-db` deletes local data and asks for confirmation. Nothing here deploys TeleCart anywhere.
+Sign in at http://localhost:3001 (seller: register a new account) and http://localhost:3002 (administrator: use the account created with `provision-admin` and an authenticator app). The customer Mini App signs in only with Telegram data validated by the server; outside Telegram it stays in guest mode. All ports bind to `127.0.0.1`. Change ports in `.env` if one is occupied. `scripts/dev.sh reset-db` deletes local data and asks for confirmation. Nothing here deploys TeleCart anywhere.
 
 Common problems: *Docker not running* → start Docker Desktop; *port in use* → set `TELECART_*_PORT` in `.env`; *password authentication failed* after changing `.env` passwords → the database was initialized with the old values (run `reset-db` to re-initialize local data).
 
@@ -190,3 +192,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 | 1.3.0 | 2026-12-17 | TASK-004 | Status and document list updated for audit remediation and product design. |
 | 1.4.0 | 2026-12-17 | TASK-005 | Status, roadmap and document list updated for Checkpoint G and the technical design package. |
 | 1.5.0 | 2026-12-18 | TASK-006 | IM0 local foundation: status, quick start and roadmap. |
+| 1.6.0 | 2026-12-18 | TASK-007 | IM1 identity and security: status and quick start (Mailpit, administrator provisioning, dependency scan). |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
@@ -221,9 +221,25 @@ Each milestone is split into tasks of one module slice each (migration + domain 
 | Tests | Backend 47 (unit, architecture, PostgreSQL integration); frontend 29 unit/component; 28 Playwright smoke + axe checks against the real backend |
 | CI | One workflow: backend, frontend, contract, e2e, security jobs (designed in IMP-005; deployment jobs not created) |
 
+## 6. IM1 implementation record (TASK-007, 2026-12-18)
+
+**Status: implemented locally and verified; pending owner review.** No cloud resource exists.
+
+| Area | Implemented |
+|---|---|
+| Decisions | Checkpoint I (I1–I7); ADR-011 to ADR-014 adopted for implementation; ADR-028 reviewed (remains Proposed); OI-036 partially resolved (TD-018 §3) |
+| Database | Migration `V202612180001__identity_foundation`: `seller_account`, `administrator`, `admin_recovery_code`, `remembered_device`, `auth_session`, `customer_identity`, `customer_session`, `telegram_init_data_receipt`, `one_time_token`, `auth_throttle`; FKs from platform settings to administrators |
+| Backend | Identity module: Argon2id passwords and policy; PostgreSQL sessions with idle lock, absolute expiry, rotation and immediate revocation; remembered devices; recent re-authentication; email verification and password reset through the outbox; administrator provisioning command, TOTP enrolment/verification, recovery codes, step-up; Telegram init-data validation with replay protection; customer bearer sessions; PostgreSQL-backed throttling; housekeeping; reusable fail-closed `StoreAccess` guard (real ownership in IM2). Notification module: identity email delivery |
+| API operations | 27 identity operations (28 implemented in total incl. `getPlatformStatus`); 3 added to the contract (`getAdministratorSession`, `regenerateRecoveryCodes`, `resendRecoveryEmailVerification`) |
+| Frontend | Seller: sign-in, registration, lock screen, recovery, email verification, security page (password, recovery email, devices). Administrator: sign-in, TOTP enrolment with QR code, MFA challenge, recovery codes, step-up. Mini App: Telegram sign-in with in-memory token, guest and failure states |
+| Deferred from the IM1 plan | `provisionAdministrator`, `listAdministrators`, `deactivateAdministrator` APIs and MFA reset by another administrator (OI-054); RLS spike on business tables (no store tables until IM2); `seller_verification` (IM2) |
+| Tests | See Project Status for the executed counts |
+| CI | e2e job runs against PostgreSQL and Mailpit with provisioned administrators and a synthetic bot token; security job adds CycloneDX SBOM + OSV-Scanner |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft. |
 | 1.1.0 | 2026-12-18 | TASK-006 | §5 IM0 implementation record. |
+| 1.2.0 | 2026-12-18 | TASK-007 | §6 IM1 implementation record. |

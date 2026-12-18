@@ -28,6 +28,12 @@ public class OutboxStore {
 
     @Transactional
     public List<ClaimedOutboxEvent> claimDue(String workerId, int limit, Duration claimDuration) {
+        return claimDue(workerId, limit, claimDuration, null);
+    }
+
+    /** Claims only events whose type is in {@code eventTypes} (all types when null). */
+    @Transactional
+    public List<ClaimedOutboxEvent> claimDue(String workerId, int limit, Duration claimDuration, java.util.Collection<String> eventTypes) {
         return jdbc.sql("""
                 UPDATE outbox_event e
                    SET status = 'PROCESSING', claimed_by = :worker,
@@ -36,6 +42,7 @@ public class OutboxStore {
                        SELECT c.id FROM outbox_event c
                         WHERE (c.status = 'PENDING' OR (c.status = 'PROCESSING' AND c.claimed_until < now()))
                           AND c.next_attempt_at <= now()
+                          AND (CAST(:filtered AS boolean) = false OR c.event_type IN (:types))
                           AND NOT EXISTS (SELECT 1 FROM outbox_event p
                                            WHERE p.aggregate_id = c.aggregate_id
                                              AND p.status IN ('PENDING', 'PROCESSING')
@@ -49,6 +56,8 @@ public class OutboxStore {
                 .param("worker", workerId)
                 .param("claimSeconds", claimDuration.toSeconds())
                 .param("limit", limit)
+                .param("filtered", eventTypes != null)
+                .param("types", eventTypes == null || eventTypes.isEmpty() ? List.of("-") : List.copyOf(eventTypes))
                 .query((rs, n) -> new ClaimedOutboxEvent(
                         rs.getObject("id", UUID.class), rs.getString("event_type"), rs.getInt("event_version"),
                         rs.getString("aggregate_type"), rs.getObject("aggregate_id", UUID.class),
@@ -64,6 +73,19 @@ public class OutboxStore {
                        claimed_until = NULL, last_error = NULL
                  WHERE id = :id AND status = 'PROCESSING' AND claimed_by = :worker
                 """).param("id", id).param("worker", workerId).update() == 1;
+    }
+
+    /**
+     * Completes an event and removes the listed payload fields (for example sealed secrets that
+     * were only needed for delivery), so processed events keep no recoverable token material.
+     */
+    @Transactional
+    public boolean markDoneAndScrub(UUID id, String workerId, String... payloadFields) {
+        return jdbc.sql("""
+                UPDATE outbox_event SET status = 'DONE', processed_at = now(), claimed_by = NULL,
+                       claimed_until = NULL, last_error = NULL, payload = payload - CAST(:fields AS text[])
+                 WHERE id = :id AND status = 'PROCESSING' AND claimed_by = :worker
+                """).param("id", id).param("worker", workerId).param("fields", payloadFields).update() == 1;
     }
 
     /**

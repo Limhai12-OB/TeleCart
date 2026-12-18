@@ -51,4 +51,48 @@ class UuidV7GeneratorTest {
         assertThatThrownBy(() -> UuidV7Generator.timestampOf(UUID.randomUUID()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @org.junit.jupiter.api.Test
+    void staysMonotonicWhenTheClockMovesBackwards() {
+        com.telecart.support.MutableClock clock = new com.telecart.support.MutableClock();
+        clock.set(FIXED);
+        UuidV7Generator generator = new UuidV7Generator(clock);
+        UUID before = generator.newId();
+        clock.set(FIXED.minusSeconds(5));
+        UUID after = generator.newId();
+        org.assertj.core.api.Assertions.assertThat(after).isGreaterThan(before);
+        org.assertj.core.api.Assertions.assertThat(after.toString().compareTo(before.toString())).isPositive();
+    }
+
+    @org.junit.jupiter.api.Test
+    void isUniqueAndOrderedPerThreadUnderConcurrency() throws Exception {
+        UuidV7Generator generator = new UuidV7Generator(Clock.systemUTC());
+        int threads = 8;
+        int perThread = 20_000;
+        java.util.Set<UUID> all = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
+        try {
+            java.util.List<java.util.concurrent.Future<Boolean>> results = new java.util.ArrayList<>();
+            for (int t = 0; t < threads; t++) {
+                results.add(pool.submit(() -> {
+                    UUID previous = null;
+                    for (int i = 0; i < perThread; i++) {
+                        UUID id = generator.newId();
+                        all.add(id);
+                        if (previous != null && id.toString().compareTo(previous.toString()) <= 0) {
+                            return false;
+                        }
+                        previous = id;
+                    }
+                    return true;
+                }));
+            }
+            for (java.util.concurrent.Future<Boolean> r : results) {
+                org.assertj.core.api.Assertions.assertThat(r.get()).isTrue();
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        org.assertj.core.api.Assertions.assertThat(all).hasSize(threads * perThread);
+    }
 }

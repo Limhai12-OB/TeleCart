@@ -16,12 +16,31 @@ load_env() {
   set +a
 }
 
+# Fills generated local-only values into .env (never printed): the encryption key ring and a
+# synthetic Telegram bot token. Adds missing keys to an existing .env without touching others.
+generate_local_secrets() {
+  local key token
+  if ! grep -q '^TELECART_ENCRYPTION_KEYS=' .env || grep -q '^TELECART_ENCRYPTION_KEYS=k1:change-me' .env; then
+    key="k1:$(openssl rand -base64 32)"
+    grep -v '^TELECART_ENCRYPTION_KEYS=' .env > .env.tmp && mv .env.tmp .env
+    printf 'TELECART_ENCRYPTION_KEYS=%s\n' "$key" >> .env
+    echo "Generated a local encryption key in .env"
+  fi
+  if ! grep -q '^TELECART_TELEGRAM_BOT_TOKEN=' .env || grep -q '^TELECART_TELEGRAM_BOT_TOKEN=change-me' .env; then
+    token="$((RANDOM % 900000000 + 100000000)):SYNTHETIC$(openssl rand -hex 16)"
+    grep -v '^TELECART_TELEGRAM_BOT_TOKEN=' .env > .env.tmp && mv .env.tmp .env
+    printf 'TELECART_TELEGRAM_BOT_TOKEN=%s\n' "$token" >> .env
+    echo "Generated a synthetic local Telegram bot token in .env (not a real bot)"
+  fi
+  chmod 600 .env
+}
+
 usage() {
   cat <<'USAGE'
 Usage: scripts/dev.sh <command>
 
-  setup            Create .env from .env.example (if missing) and install frontend dependencies
-  up               Start PostgreSQL (Docker) and wait until healthy
+  setup            Create .env from .env.example (if missing), generate local-only keys, install frontend deps
+  up               Start PostgreSQL and Mailpit (Docker) and wait until healthy
   down             Stop local containers (data volume is kept)
   backend          Run the Spring Boot backend natively (http://localhost:8080)
   frontend [app]   Run frontend dev servers: customer | seller | admin | all (default: all)
@@ -32,6 +51,10 @@ Usage: scripts/dev.sh <command>
   contract         Validate the OpenAPI contract and catalog consistency
   build            Build the backend jar and the three frontend apps
   status           Show container status and probe the backend
+  provision-admin <username> [display name]
+                   Create a platform administrator (password read from the terminal, MFA enrolment
+                   required at first sign-in). Needs PostgreSQL running.
+  deps-scan        Generate the backend SBOM and scan backend + frontend dependencies with OSV-Scanner
   reset-db         DESTRUCTIVE: delete the local database volume (asks for confirmation)
 USAGE
 }
@@ -43,12 +66,13 @@ case "$cmd" in
       cp .env.example .env
       echo "Created .env from .env.example — edit the change-me values before first start."
     fi
+    generate_local_secrets
     (cd frontend && corepack enable && pnpm install --frozen-lockfile)
     ;;
   up)
     load_env
-    docker compose up -d --wait postgres
-    docker compose ps postgres
+    docker compose up -d --wait postgres mailpit
+    docker compose ps postgres mailpit
     ;;
   down)
     docker compose --profile full down
@@ -80,6 +104,11 @@ case "$cmd" in
     (cd frontend && pnpm test)
     ;;
   e2e)
+    # Needs: scripts/dev.sh up, and the backend started with the e2e profile, e.g.
+    #   SPRING_PROFILES_ACTIVE=e2e TELECART_MAIL_ENABLED=true scripts/dev.sh backend
+    # Administrator tests need provisioned e2e.admin.mobile / e2e.admin.desktop and
+    # TELECART_E2E_ADMIN_PASSWORD in the environment (never stored in files).
+    load_env
     (cd frontend && pnpm e2e)
     ;;
   contract)
@@ -93,6 +122,20 @@ case "$cmd" in
     docker compose --profile full ps
     curl -fsS "http://127.0.0.1:${TELECART_MANAGEMENT_PORT:-8081}/actuator/health" && echo
     curl -fsS "http://127.0.0.1:${TELECART_HTTP_PORT:-8080}/api/v1/public/platform-status" && echo
+    ;;
+  provision-admin)
+    load_env
+    username="${2:?Usage: scripts/dev.sh provision-admin <username> [display name]}"
+    display="${3:-$username}"
+    (cd backend && ./mvnw -q -B -DskipTests package \
+      && java -jar target/telecart-backend.jar --spring.main.web-application-type=none \
+        --telecart.admin-provisioning.username="$username" \
+        --telecart.admin-provisioning.display-name="$display" --telecart.mail.enabled=false)
+    ;;
+  deps-scan)
+    (cd backend && ./mvnw -q -B org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom)
+    docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.8.0 scan source \
+      -L /src/frontend/pnpm-lock.yaml -L /src/backend/target/bom.json
     ;;
   reset-db)
     echo "WARNING: this permanently deletes the local TeleCart database volume (telecart_telecart-pgdata)."

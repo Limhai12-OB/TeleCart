@@ -1,4 +1,4 @@
-import { readTelegramEnvironment } from './index';
+import { readTelegramEnvironment, readTelegramInitData } from './index';
 
 describe('readTelegramEnvironment', () => {
   it('is safe outside Telegram', () => {
@@ -33,5 +33,16 @@ describe('readTelegramEnvironment', () => {
       Telegram: { WebApp: { initData: 'x', initDataUnsafe: { start_param: '../admin' } } },
     });
     expect(env.startParam).toBeNull();
+  });
+});
+
+describe('readTelegramInitData', () => {
+  it('returns the raw signed string only inside Telegram', () => {
+    expect(readTelegramInitData({})).toBeNull();
+    expect(readTelegramInitData({ Telegram: { WebApp: { initData: '' } } })).toBeNull();
+    expect(readTelegramInitData({ Telegram: { WebApp: { initData: 'auth_date=1&hash=ab' } } })).toBe(
+      'auth_date=1&hash=ab',
+    );
+    expect(readTelegramInitData({ Telegram: { WebApp: { initData: 'x'.repeat(4001) } } })).toBeNull();
   });
 });

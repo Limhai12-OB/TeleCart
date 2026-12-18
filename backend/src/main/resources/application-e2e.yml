@@ -1,0 +1,12 @@
+# End-to-end test profile (browser tests only). Activated explicitly with SPRING_PROFILES_ACTIVE=...,e2e.
+# Refused outside local/test/ci environments (IdentityConfigurationGuard). Production defaults are
+# unchanged: only the idle lock is shortened so the lock screen can be exercised in a browser, and
+# the per-network registration limit is raised because every browser test runs from 127.0.0.1.
+telecart:
+  identity:
+    seller:
+      idle-timeout: 1m
+    throttle:
+      registration-ip: { max-attempts: 500, window: 1h, block: 1h, max-block: 24h }
+      login-ip: { max-attempts: 500, window: 15m, block: 15m, max-block: 4h }
+      telegram-ip: { max-attempts: 500, window: 1m, block: 5m, max-block: 1h }

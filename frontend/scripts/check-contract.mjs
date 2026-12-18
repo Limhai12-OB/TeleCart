@@ -50,8 +50,40 @@ for (const o of ops) {
 }
 for (const r of catalogRows) if (!ids.includes(r.id)) errors.push(`${r.id}: in catalog but not in contract`);
 
-// Implemented operations (IM0). Keep in sync with the backend controllers.
-const IMPLEMENTED = ['getPlatformStatus'];
+// Implemented operations (IM0, IM1). Keep in sync with the backend controllers.
+const IMPLEMENTED = [
+  'getPlatformStatus',
+  // IM1 — seller authentication and account security
+  'registerSeller',
+  'loginSeller',
+  'getSellerSession',
+  'unlockSellerSession',
+  'reauthenticateSeller',
+  'logoutSeller',
+  'listSellerSessions',
+  'revokeSellerSession',
+  'logoutAllSellerSessions',
+  'requestPasswordReset',
+  'completePasswordReset',
+  'getSellerAccount',
+  'changePassword',
+  'changeRecoveryEmail',
+  'resendRecoveryEmailVerification',
+  'confirmRecoveryEmail',
+  // IM1 — administrator authentication
+  'loginAdministrator',
+  'getAdministratorSession',
+  'verifyAdministratorMfa',
+  'startMfaEnrolment',
+  'confirmMfaEnrolment',
+  'regenerateRecoveryCodes',
+  'logoutAdministrator',
+  // IM1 — customer (Telegram Mini App) identity
+  'createCustomerSession',
+  'deleteCustomerSession',
+  'getCustomerProfile',
+  'updateCustomerPreferences',
+];
 for (const id of IMPLEMENTED)
   if (!ids.includes(id)) errors.push(`implemented operation ${id} missing from contract`);
 
@@ -60,5 +92,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `Contract consistency OK: ${ops.length} operations, ${catalogRows.length} catalog rows, ${IMPLEMENTED.length} implemented (${IMPLEMENTED.join(', ')}).`,
+  `Contract consistency OK: ${ops.length} operations, ${catalogRows.length} catalog rows, ${IMPLEMENTED.length} implemented.`,
 );

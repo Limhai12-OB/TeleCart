@@ -41,7 +41,16 @@ public abstract class PostgresTestSupport {
         registry.add("spring.datasource.password", () -> APP_PASSWORD);
         registry.add("spring.flyway.user", () -> "telecart_owner");
         registry.add("spring.flyway.password", () -> OWNER_PASSWORD);
+        registry.add("telecart.crypto.keys", () -> TEST_ENCRYPTION_KEYS);
+        registry.add("telecart.identity.telegram.bot-token", () -> TEST_BOT_TOKEN);
     }
+
+    /** Random per test JVM; never a real key. */
+    protected static final String TEST_ENCRYPTION_KEYS = "k1:" + java.util.Base64.getEncoder()
+            .encodeToString(new java.security.SecureRandom().generateSeed(32));
+
+    /** Synthetic Telegram bot token for signed test fixtures (not a real bot). */
+    public static final String TEST_BOT_TOKEN = "123456789:SYNTHETIC-test-token-not-a-real-bot";
 
     protected static Connection ownerConnection() throws SQLException {
         return DriverManager.getConnection(POSTGRES.getJdbcUrl(), "telecart_owner", OWNER_PASSWORD);

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-004 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Record architecture decisions, their alternatives and consequences, and the consolidated register of unresolved technical and owner decisions. |
@@ -12,7 +12,7 @@
 
 ---
 
-> **Status (updated 2026-12-18):** ADR-001 to ADR-010 were adopted for implementation by product owner direction in PROMPT-006 and implemented in IM0. **ADR-011 to ADR-030 remain Proposed.** Original note:
+> **Status (updated 2026-12-18):** ADR-001 to ADR-010 were adopted for implementation by product owner direction in PROMPT-006 and implemented in IM0. ADR-011 to ADR-014 were adopted for implementation by Checkpoint I (PROMPT-007) and implemented in IM1, with the refinements recorded in each ADR. ADR-028 was reviewed in IM1 and **remains Proposed** (OI-036 partially resolved). **ADR-015 to ADR-030 remain Proposed.** Original note:
 >
 > **Status of every ADR: Proposed.** None is approved by the technical owner or the product owner. Where an ADR implements an approved constraint (RD-D03, RD-D04, RD-D11) that constraint is named; the specific design remains proposed.
 
@@ -30,10 +30,10 @@
 | [ADR-008](#adr-008--identifier-strategy) | Identifier strategy | **Adopted for implementation (IM0)** |
 | [ADR-009](#adr-009--monetary-representation) | Monetary representation | **Adopted for implementation (IM0)** |
 | [ADR-010](#adr-010--database-migration-strategy) | Database migration strategy | **Adopted for implementation (IM0)** |
-| [ADR-011](#adr-011--session-and-authentication-architecture) | Session and authentication architecture | Proposed |
-| [ADR-012](#adr-012--remembered-device-design) | Remembered-device design | Proposed |
-| [ADR-013](#adr-013--administrator-mfa) | Administrator MFA | Proposed |
-| [ADR-014](#adr-014--telegram-identity-validation) | Telegram identity validation | Proposed |
+| [ADR-011](#adr-011--session-and-authentication-architecture) | Session and authentication architecture | **Adopted for implementation (IM1)** |
+| [ADR-012](#adr-012--remembered-device-design) | Remembered-device design | **Adopted for implementation (IM1)** |
+| [ADR-013](#adr-013--administrator-mfa) | Administrator MFA | **Adopted for implementation (IM1)** |
+| [ADR-014](#adr-014--telegram-identity-validation) | Telegram identity validation | **Adopted for implementation (IM1)** |
 | [ADR-015](#adr-015--api-versioning) | API versioning | Proposed |
 | [ADR-016](#adr-016--transaction-management) | Transaction management | Proposed |
 | [ADR-017](#adr-017--inventory-concurrency) | Inventory concurrency | Proposed |
@@ -47,7 +47,7 @@
 | [ADR-025](#adr-025--deployment-topology) | Deployment topology | Proposed |
 | [ADR-026](#adr-026--backup-and-recovery) | Backup and recovery | Proposed |
 | [ADR-027](#adr-027--localization-architecture) | Localization architecture | Proposed |
-| [ADR-028](#adr-028--security-configuration-baseline) | Security configuration baseline | Proposed |
+| [ADR-028](#adr-028--security-configuration-baseline) | Security configuration baseline | Proposed — reviewed in IM1 |
 | [ADR-029](#adr-029--reporting-strategy) | Reporting strategy | Proposed |
 | [ADR-030](#adr-030--cancellation-request-system-withdrawal-mechanism) | Cancellation-request system withdrawal mechanism | Proposed |
 
@@ -225,7 +225,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | **Adopted for implementation (IM1)** — Checkpoint I1 |
 | Context | Three realms; no requirement for JWT; idle lock must be server-enforced. |
 | Decision drivers | Revocability; simplicity; XSS resistance |
 | Alternatives | JWT access/refresh; server-side sessions; hybrid |
@@ -237,12 +237,13 @@
 | Reversal or migration | Could add a short-lived cache if needed |
 | Related requirements | FR-AUTH-007, NFR-SEC-005 |
 | Validation criteria | Session tests incl. revocation and fixation |
+| Implementation (IM1) | `auth_session` rows resolved on every request (no cache); secrets rotated at login, unlock and MFA completion; seller absolute session 24 h (I5) instead of the 12 h proposal; credential version invalidates sessions after password change/reset; signed double-submit CSRF token (HMAC) kept by the SPA in memory; local cookie names without `__Host-` (enforced in non-local environments) |
 
 ## ADR-012 — Remembered-device design
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | **Adopted for implementation (IM1)** — Checkpoint I2 |
 | Context | RD-G08: idle lock applies during 30-day remembered login. |
 | Decision drivers | Security; convenience |
 | Alternatives | Long-lived session cookie; separate device token |
@@ -254,12 +255,13 @@
 | Reversal or migration | — |
 | Related requirements | FR-AUTH-007, RD-G08 |
 | Validation criteria | Idle-lock bypass tests |
+| Implementation (IM1) | Separate `remembered_device` table (device lifetime 30 days ≠ session lifetime 24 h); device cookie accepted only by `getSellerSession` and `unlockSellerSession`; unlock always requires the password and rotates the device secret; password change/reset, logout and logout-everywhere revoke devices |
 
 ## ADR-013 — Administrator MFA
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | **Adopted for implementation (IM1)** — Checkpoint I3 |
 | Context | RD-B10 requires mandatory MFA with authenticator apps. |
 | Decision drivers | Strength; availability |
 | Alternatives | SMS; TOTP; WebAuthn |
@@ -271,12 +273,13 @@
 | Reversal or migration | Add WebAuthn later |
 | Related requirements | FR-ADMIN-013, NFR-SEC-015 |
 | Validation criteria | MFA bypass tests |
+| Implementation (IM1) | Provisioning by operator command only (`scripts/dev.sh provision-admin`, password from the terminal); PROVISIONED accounts get a 10-minute enrolment-only session; TOTP SHA-1/6 digits/30 s, current and one previous step, step reuse refused; 10 recovery codes (decision I3); regeneration requires MFA step-up. Recovery by another administrator and administrator management APIs are **not implemented** (deferred, OI-054) |
 
 ## ADR-014 — Telegram identity validation
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | **Adopted for implementation (IM1)** — Checkpoint I4 |
 | Context | Server-side validation of init data (RD-B11, OI-029). |
 | Decision drivers | Correctness; replay protection |
 | Alternatives | Trust initDataUnsafe (rejected); HMAC validation; Ed25519 third-party validation |
@@ -288,6 +291,7 @@
 | Reversal or migration | Ed25519 validation can be added without schema change |
 | Related requirements | FR-AUTH-006, IR-TG-004 |
 | Validation criteria | Tests with tampered, expired and replayed payloads |
+| Implementation (IM1) | HMAC validation of raw `initData` per the Telegram documentation (all received fields except `hash`, including `signature`, sorted, LF-joined); duplicate fields and oversized payloads rejected; replay key = SHA-256 of the canonical data-check-string and hash (encoding-independent); Ed25519 third-party validation not implemented; live Telegram client compatibility **not yet tested** (OI-052) |
 
 ## ADR-015 — API versioning
 
@@ -514,7 +518,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Proposed — reviewed in IM1 (2026-12-18); values implemented as configuration and reconciled in TD-018 §3; remaining owner decisions listed there (OI-036 partially resolved) |
 | Context | OI-036 requires exact parameters. |
 | Decision drivers | Defensible defaults |
 | Alternatives | Ad hoc; OWASP-aligned baseline |
@@ -594,3 +598,4 @@ Identifiers `TOD-nn` are local to this register; each links to the governing ope
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft: ADR-001 to ADR-030 and unresolved decision register TOD-01 to TOD-20. |
 | 1.1.0 | 2026-12-18 | TASK-006 | ADR-001 to ADR-010 adopted for implementation (product owner direction, PROMPT-006) and implemented in IM0; others unchanged. |
+| 1.2.0 | 2026-12-18 | TASK-007 | ADR-011 to ADR-014 adopted for implementation (Checkpoint I) with IM1 implementation notes; ADR-028 reviewed, remains Proposed; others unchanged. |

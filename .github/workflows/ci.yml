@@ -92,7 +92,7 @@ jobs:
       - run: pnpm contract:check-types
 
   e2e:
-    name: End-to-end smoke (real backend and PostgreSQL)
+    name: End-to-end (real backend, PostgreSQL and Mailpit)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     needs: [backend, frontend]
@@ -117,15 +117,27 @@ jobs:
           for k in POSTGRES_SUPERUSER_PASSWORD TELECART_DB_MIGRATION_PASSWORD TELECART_DB_APP_PASSWORD; do
             sed -i "s/^$k=.*/$k=$(openssl rand -hex 20)/" .env
           done
-      - name: Start PostgreSQL
-        run: docker compose up -d --wait postgres
+          # Random encryption key and a SYNTHETIC Telegram bot token (not a real bot).
+          sed -i "s|^TELECART_ENCRYPTION_KEYS=.*|TELECART_ENCRYPTION_KEYS=k1:$(openssl rand -base64 32)|" .env
+          sed -i "s|^TELECART_TELEGRAM_BOT_TOKEN=.*|TELECART_TELEGRAM_BOT_TOKEN=123456789:SYNTHETIC$(openssl rand -hex 16)|" .env
+          admin_password="e2e admin $(openssl rand -hex 12)"
+          echo "::add-mask::$admin_password"
+          echo "TELECART_E2E_ADMIN_PASSWORD=$admin_password" >> "$GITHUB_ENV"
+      - name: Start PostgreSQL and Mailpit
+        run: docker compose up -d --wait postgres mailpit
       - name: Ensure unzip (Maven Wrapper verifies the pinned .zip distribution)
         run: command -v unzip || (sudo apt-get update && sudo apt-get install -y unzip)
       - name: Build and start backend
         run: |
           set -a; source .env; set +a
           (cd backend && ./mvnw -B -q -DskipTests package)
-          SPRING_PROFILES_ACTIVE=ci nohup java -jar backend/target/telecart-backend.jar > backend.log 2>&1 &
+          # Controlled administrator provisioning (operator command; password on stdin only)
+          for who in mobile desktop; do
+            printf '%s\n%s\n' "$TELECART_E2E_ADMIN_PASSWORD" "$TELECART_E2E_ADMIN_PASSWORD" | java -jar backend/target/telecart-backend.jar \
+              --spring.main.web-application-type=none --telecart.admin-provisioning.username=e2e.admin.$who \
+              --telecart.mail.enabled=false > "provision-$who.log" 2>&1 || { cat "provision-$who.log"; exit 1; }
+          done
+          SPRING_PROFILES_ACTIVE=ci,e2e TELECART_MAIL_ENABLED=true nohup java -jar backend/target/telecart-backend.jar > backend.log 2>&1 &
           for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:8081/actuator/health/readiness && exit 0; sleep 2; done
           cat backend.log; exit 1
       - name: Install frontend and browser
@@ -134,9 +146,11 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm build
           pnpm exec playwright install --with-deps chromium
-      - name: Smoke tests
+      - name: End-to-end tests (smoke and identity)
         working-directory: frontend
-        run: pnpm e2e
+        run: |
+          set -a; source ../.env; set +a
+          pnpm e2e
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -148,7 +162,7 @@ jobs:
   security:
     name: Security (secrets, dependencies)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -171,3 +185,17 @@ jobs:
       - name: Frontend dependency audit (high and critical)
         working-directory: frontend
         run: pnpm audit --audit-level high
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Backend SBOM (CycloneDX, runtime dependencies)
+        working-directory: backend
+        run: |
+          command -v unzip || (sudo apt-get update && sudo apt-get install -y unzip)
+          ./mvnw -B -q org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom
+      - name: Known-vulnerability scan (OSV-Scanner, backend SBOM and frontend lockfile)
+        run: >
+          docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.8.0 scan source
+          -L /src/frontend/pnpm-lock.yaml -L /src/backend/target/bom.json

@@ -89,4 +89,57 @@ describe('api client', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ kind: 'invalid-response' });
   });
+
+  it('sends the in-memory CSRF token on unsafe methods only and the bearer token when configured', async () => {
+    const seen: RequestInit[] = [];
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init: RequestInit = {}) => {
+      seen.push(init);
+      return init.method === 'POST'
+        ? new Response(null, { status: 204 })
+        : new Response(JSON.stringify({ state: 'ANONYMOUS' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+    });
+    const client = createApiClient({
+      baseUrl: '/api/v1',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      csrfToken: () => 'csrf-1',
+      accessToken: () => 'bearer-1',
+    });
+    await client.seller.session();
+    await expect(client.seller.logout()).resolves.toBeUndefined();
+    const get = seen[0]?.headers as Record<string, string>;
+    const post = seen[1]?.headers as Record<string, string>;
+    expect(get['X-CSRF-Token']).toBeUndefined();
+    expect(post['X-CSRF-Token']).toBe('csrf-1');
+    expect(post.Authorization).toBe('Bearer bearer-1');
+    expect(seen[1]?.credentials).toBe('same-origin');
+    expect(seen[1]?.cache).toBe('no-store');
+  });
+
+  it('exposes field errors and Retry-After from problems', async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            type: 'urn:x',
+            title: 'x',
+            status: 422,
+            code: 'VALIDATION_FAILED',
+            errors: [
+              { field: 'password', code: 'PASSWORD_TOO_SHORT', message: 'Use at least 15 characters.' },
+            ],
+          }),
+          { status: 422, headers: { 'Content-Type': 'application/problem+json', 'Retry-After': '30' } },
+        ),
+    );
+    const client = createApiClient({ baseUrl: '/api/v1', fetchImpl: fetchImpl as unknown as typeof fetch });
+    const error = await client.seller
+      .register({ username: 'a', password: 'b', recoveryEmail: 'c@d.test', acceptedTermsVersion: 'v' })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).fieldErrors[0]?.code).toBe('PASSWORD_TOO_SHORT');
+    expect((error as ApiError).retryAfterSeconds).toBe(30);
+  });
 });

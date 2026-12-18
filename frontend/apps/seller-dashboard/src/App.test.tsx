@@ -1,9 +1,43 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
 import { App } from './App';
 import { resources } from './locales';
+
+type Handler = (body: unknown, init: RequestInit) => Response;
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const problem = (status: number, code: string) =>
+  new Response(JSON.stringify({ type: 'urn:x', title: 'x', status, code, correlationId: 'corr-1' }), {
+    status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
+
+const ACTIVE = {
+  state: 'ACTIVE',
+  sellerId: '0190a0b0-0000-7000-8000-000000000001',
+  username: 'dara.shop',
+  emailVerified: false,
+  idleExpiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+  csrfToken: 'csrf-active',
+  remembered: false,
+};
+
+/** A fake backend keyed by "METHOD /path"; records every request. */
+function backend(routes: Record<string, Handler>) {
+  const calls: { key: string; init: RequestInit }[] = [];
+  const fetchImpl = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+    const url = new URL(String(input), 'http://localhost');
+    const key = `${init.method ?? 'GET'} ${url.pathname.replace('/api/v1', '')}`;
+    calls.push({ key, init });
+    const handler = routes[key];
+    if (!handler) return json({ maintenanceScheduled: false });
+    return handler(init.body ? JSON.parse(String(init.body)) : undefined, init);
+  });
+  return { fetchImpl, calls };
+}
 
 async function renderAt(path: string, fetchImpl: typeof fetch) {
   vi.stubGlobal('fetch', fetchImpl);
@@ -17,63 +51,175 @@ async function renderAt(path: string, fetchImpl: typeof fetch) {
   );
 }
 
-const ok = () =>
-  vi.fn(
-    async () =>
-      new Response(JSON.stringify({ maintenanceScheduled: false }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-  );
+const header = (init: RequestInit, name: string) => (init.headers as Record<string, string>)[name];
 
-describe('seller-dashboard shell', () => {
+describe('seller-dashboard authentication', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('renders the overview with navigation and backend status', async () => {
-    await renderAt('/', ok());
-    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+  it('shows sign-in for anonymous visitors and signs in with the CSRF token from the session state', async () => {
+    const { fetchImpl, calls } = backend({
+      'GET /seller/auth/session': () => json({ state: 'ANONYMOUS', csrfToken: 'csrf-anon' }),
+      'POST /seller/auth/login': () => json(ACTIVE),
+    });
+    await renderAt('/', fetchImpl);
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to your seller account' }),
+    ).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Username'), 'dara.shop');
+    await userEvent.type(screen.getByLabelText('Password'), 'lantern orbit cashew 2026');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    const login = calls.find((c) => c.key === 'POST /seller/auth/login');
+    expect(login && header(login.init, 'X-CSRF-Token')).toBe('csrf-anon');
+    expect(login?.init.credentials).toBe('same-origin');
+    expect(screen.getByText('dara.shop')).toBeInTheDocument();
+    // nothing credential-like is persisted in browser storage
+    expect(JSON.stringify({ ...localStorage })).not.toContain('csrf');
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('shows generic, localized sign-in failures and throttling waits', async () => {
+    let attempt = 0;
+    const { fetchImpl } = backend({
+      'GET /seller/auth/session': () => json({ state: 'ANONYMOUS', csrfToken: 'c' }),
+      'POST /seller/auth/login': () => {
+        attempt += 1;
+        if (attempt === 1) return problem(401, 'AUTHENTICATION_FAILED');
+        const r = problem(429, 'RATE_LIMITED');
+        r.headers.set('Retry-After', '600');
+        return r;
+      },
+    });
+    await renderAt('/', fetchImpl);
+    await userEvent.type(await screen.findByLabelText('Username'), 'x');
+    await userEvent.type(screen.getByLabelText('Password'), 'y');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText('The username or password is incorrect.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+    await userEvent.type(screen.getByLabelText('Password'), 'y');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(
+      await screen.findByText('Too many attempts. Try again in about 10 minute(s).'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the lock screen for a locked session and unlocks with the password', async () => {
+    const { fetchImpl, calls } = backend({
+      'GET /seller/auth/session': () =>
+        json({ state: 'LOCKED', username: 'dara.shop', csrfToken: 'csrf-lock' }),
+      'POST /seller/auth/session/unlock': () => json(ACTIVE),
+    });
+    await renderAt('/orders', fetchImpl);
+    expect(await screen.findByRole('heading', { name: 'Session locked' })).toBeInTheDocument();
+    expect(screen.getByText(/session for dara.shop was locked/)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Password'), 'lantern orbit cashew 2026');
+    await userEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+    expect(await screen.findByRole('heading', { name: 'Orders' })).toBeInTheDocument();
+    const unlock = calls.find((c) => c.key === 'POST /seller/auth/session/unlock');
+    expect(unlock && header(unlock.init, 'X-CSRF-Token')).toBe('csrf-lock');
+  });
+
+  it('locks the dashboard when the server reports SESSION_LOCKED', async () => {
+    let locked = false;
+    const { fetchImpl } = backend({
+      'GET /seller/auth/session': () =>
+        json(locked ? { state: 'LOCKED', username: 'dara.shop', csrfToken: 'c2' } : ACTIVE),
+      'GET /seller/account': () => {
+        locked = true;
+        return problem(401, 'SESSION_LOCKED');
+      },
+      'GET /seller/auth/sessions': () => json({ items: [] }),
+    });
+    await renderAt('/settings/security', fetchImpl);
+    expect(await screen.findByRole('heading', { name: 'Session locked' })).toBeInTheDocument();
+  });
+
+  it('asks for the password when a change needs recent re-authentication, then retries', async () => {
+    let reauthenticated = false;
+    const { fetchImpl, calls } = backend({
+      'GET /seller/auth/session': () => json(ACTIVE),
+      'GET /seller/account': () =>
+        json({
+          sellerId: ACTIVE.sellerId,
+          username: 'dara.shop',
+          recoveryEmailMasked: 'd***@example.test',
+          recoveryEmailVerified: true,
+          verification: 'NOT_SUBMITTED',
+          restriction: 'ACTIVE',
+          telegramVerified: false,
+          phoneVerified: false,
+        }),
+      'GET /seller/auth/sessions': () =>
+        json({
+          items: [
+            {
+              sessionId: 's1',
+              createdAt: '2026-12-18T01:00:00Z',
+              lastActivityAt: '2026-12-18T01:00:00Z',
+              remembered: false,
+              current: true,
+              deviceLabel: 'Chrome on Android',
+            },
+          ],
+        }),
+      'POST /seller/account/password': () =>
+        reauthenticated ? new Response(null, { status: 204 }) : problem(403, 'REAUTHENTICATION_REQUIRED'),
+      'POST /seller/auth/reauthentication': () => {
+        reauthenticated = true;
+        return json({ ...ACTIVE, state: 'REAUTHENTICATED' });
+      },
+    });
+    await renderAt('/settings/security', fetchImpl);
+    expect(await screen.findByText('Chrome on Android')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Current password'), 'lantern orbit cashew 2026');
+    await userEvent.type(screen.getByLabelText('New password'), 'violet harbor quartz 77');
+    await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm it is you' });
+    expect(dialog).toBeInTheDocument();
+    await userEvent.type(screen.getAllByLabelText('Password')[0] as HTMLElement, 'lantern orbit cashew 2026');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText(/Your password was changed/)).toBeInTheDocument();
+    expect(calls.filter((c) => c.key === 'POST /seller/account/password')).toHaveLength(2);
+  });
+
+  it('reads the reset token from the URL fragment, removes it from the address bar and posts it', async () => {
+    window.history.replaceState(null, '', '/reset-password#token=' + 'a'.repeat(43));
+    const { fetchImpl, calls } = backend({
+      'GET /seller/auth/session': () => json({ state: 'ANONYMOUS', csrfToken: 'c' }),
+      'POST /seller/auth/password-resets': () => new Response(null, { status: 204 }),
+    });
+    await renderAt('/reset-password', fetchImpl);
+    await userEvent.type(await screen.findByLabelText('New password'), 'amber valley kite 19');
+    expect(window.location.hash).toBe('');
+    await userEvent.click(screen.getByRole('button', { name: 'Set new password' }));
+    expect(await screen.findByText(/Your password was changed/)).toBeInTheDocument();
+    const reset = calls.find((c) => c.key === 'POST /seller/auth/password-resets');
+    expect(JSON.parse(String(reset?.init.body))).toEqual({
+      token: 'a'.repeat(43),
+      newPassword: 'amber valley kite 19',
+    });
+  });
+
+  it('keeps the dashboard shell: navigation, planned areas and language switch', async () => {
+    const { fetchImpl } = backend({ 'GET /seller/auth/session': () => json(ACTIVE) });
+    await renderAt('/', fetchImpl);
+    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
-  });
-
-  it('navigates to a planned area and shows an empty state', async () => {
-    await renderAt('/', ok());
     await userEvent.click(screen.getByRole('link', { name: 'Orders' }));
-    expect(screen.getByRole('heading', { name: 'Orders' })).toBeInTheDocument();
     expect(screen.getByText(/planned for a later milestone/)).toBeInTheDocument();
-  });
-
-  it('shows a problem from the backend as an error state', async () => {
-    await renderAt(
-      '/',
-      vi.fn(
-        async () =>
-          new Response(
-            JSON.stringify({
-              type: 'urn:x',
-              title: 'x',
-              status: 503,
-              code: 'SERVICE_UNAVAILABLE',
-              correlationId: 'corr-x1',
-            }),
-            { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
-          ),
-      ),
-    );
-    expect(await screen.findByRole('alert')).toHaveTextContent('Reference: corr-x1');
-  });
-
-  it('switches language to Khmer', async () => {
-    await renderAt('/', ok());
-    await userEvent.click(screen.getByRole('button', { name: 'ខ្មែរ' }));
-    expect(await screen.findByRole('heading', { name: 'ទិដ្ឋភាពទូទៅ' })).toBeInTheDocument();
-  });
-
-  it('menu toggle exposes its expanded state', async () => {
-    await renderAt('/', ok());
     const toggle = screen.getByRole('button', { name: 'Menu' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'ខ្មែរ' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'ការបញ្ជាទិញ' })).toBeInTheDocument());
+  });
+
+  it('offers a retry when the service cannot be reached', async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new TypeError('offline');
+    });
+    await renderAt('/', fetchImpl as unknown as typeof fetch);
+    expect(await screen.findByText('The TeleCart service cannot be reached right now.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });

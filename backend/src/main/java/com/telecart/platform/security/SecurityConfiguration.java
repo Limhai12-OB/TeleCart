@@ -3,6 +3,7 @@ package com.telecart.platform.security;
 import com.telecart.platform.config.TeleCartProperties;
 import com.telecart.platform.web.ApiProblems;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -13,6 +14,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
+import org.springframework.web.filter.CorsFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -21,30 +24,42 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Security foundation (TD-018). Deny by default: only the public read-only API and health
- * probes are reachable anonymously. No authentication mechanism exists before IM1, so every
- * other request is rejected with 401. CSRF protection stays enabled (TD-016 §5); unsafe
- * methods without a token are rejected with 403. Sessions are not created until IM1 defines
- * the session architecture.
+ * probes are reachable anonymously unless a module's {@link ApiSecurityCustomizer} (identity,
+ * IM1) adds narrower rules; everything else requires authentication. CSRF protection stays
+ * enabled (TD-016 §5); unsafe methods without a token are rejected with 403. The servlet
+ * container session is never used: authentication state lives in PostgreSQL (ADR-011).
  */
 @Configuration(proxyBeanMethods = false)
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class SecurityConfiguration {
 
     private static final String API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, JsonMapper jsonMapper) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, JsonMapper jsonMapper, TeleCartProperties properties,
+                                    List<ApiSecurityCustomizer> customizers) throws Exception {
+        http.csrf(Customizer.withDefaults());
+        for (ApiSecurityCustomizer customizer : customizers) {
+            customizer.customize(http);
+        }
         http
+            .addFilterBefore(new OriginVerificationFilter(Set.copyOf(properties.cors().allowedOrigins()), jsonMapper),
+                CorsFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())
             .cors(Customizer.withDefaults())
-            .csrf(Customizer.withDefaults())
-            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            // No servlet sessions: authentication state is resolved from PostgreSQL on every request
+            // (ADR-011), so the servlet-session authentication strategy (which would also discard the
+            // CSRF token on every authenticated request) is replaced by a no-op.
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy()))
             .httpBasic(b -> b.disable())
             .formLogin(f -> f.disable())
             .logout(l -> l.disable())
@@ -56,8 +71,10 @@ public class SecurityConfiguration {
                 .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
             .exceptionHandling(e -> e
                 .authenticationEntryPoint((request, response, ex) -> write(response, jsonMapper,
-                    ApiProblems.problem(HttpStatus.UNAUTHORIZED, "AUTHENTICATION_REQUIRED",
-                        "Authentication required", "Sign in to access this resource.")))
+                    request.getAttribute(AuthenticationFailure.ATTRIBUTE) instanceof AuthenticationFailure failure
+                        ? ApiProblems.problem(HttpStatus.UNAUTHORIZED, failure.code(), "Authentication required", failure.detail())
+                        : ApiProblems.problem(HttpStatus.UNAUTHORIZED, "AUTHENTICATION_REQUIRED",
+                            "Authentication required", "Sign in to access this resource.")))
                 .accessDeniedHandler((request, response, ex) -> write(response, jsonMapper,
                     ex instanceof CsrfException
                         ? ApiProblems.problem(HttpStatus.FORBIDDEN, "CSRF_TOKEN_INVALID",

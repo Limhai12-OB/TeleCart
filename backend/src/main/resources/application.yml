@@ -37,6 +37,15 @@ spring:
     properties:
       hibernate.jdbc.time_zone: UTC
       hibernate.default_schema: telecart
+  mail:
+    host: ${TELECART_SMTP_HOST:127.0.0.1}
+    port: ${TELECART_SMTP_PORT:1025}
+    username: ${TELECART_SMTP_USERNAME:}
+    password: ${TELECART_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
   mvc:
     problemdetails:
       enabled: false
@@ -69,6 +78,9 @@ management:
       probes:
         enabled: true
   health:
+    # Email delivery problems must not make the application unready (delivery is retried from the outbox).
+    mail:
+      enabled: false
     livenessstate:
       enabled: true
     readinessstate:
@@ -81,6 +93,74 @@ telecart:
   environment: ${TELECART_ENVIRONMENT:local}
   cors:
     allowed-origins: ${TELECART_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:3002}
+  security:
+    # Proxies whose X-Forwarded-For is trusted (exact peer addresses). Empty: header ignored.
+    trusted-proxies: ${TELECART_TRUSTED_PROXIES:}
+  crypto:
+    # comma-separated keyId:base64(32 bytes); generate with: openssl rand -base64 32
+    keys: ${TELECART_ENCRYPTION_KEYS}
+    active-key-id: ${TELECART_ENCRYPTION_ACTIVE_KEY_ID:k1}
+  mail:
+    enabled: ${TELECART_MAIL_ENABLED:false}
+    from: ${TELECART_MAIL_FROM:TeleCart <no-reply@telecart.invalid>}
+    poll-interval: 5s
+  # Security parameters: OI-036 reconciliation, Checkpoint I5 (see SECURITY_ARCHITECTURE §3).
+  identity:
+    current-terms-version: ${TELECART_TERMS_VERSION:provisional-2026-12}
+    password:
+      min-length: 15
+      max-length: 128
+      # Argon2id, benchmarked in IM1 (OWASP minimum m=19 MiB, t=2, p=1)
+      argon2-memory-kib: ${TELECART_ARGON2_MEMORY_KIB:19456}
+      argon2-iterations: ${TELECART_ARGON2_ITERATIONS:2}
+      argon2-parallelism: 1
+    seller:
+      idle-timeout: ${TELECART_SELLER_IDLE_TIMEOUT:30m}
+      absolute-timeout: 24h
+      remembered-device: 30d
+    admin:
+      idle-timeout: 15m
+      absolute-timeout: 8h
+      challenge-timeout: 5m
+      enrolment-timeout: 10m
+      step-up: 5m
+      max-challenge-failures: 5
+    recent-authentication: 10m
+    password-reset-token: 15m
+    email-verification-token: 24h
+    totp:
+      digits: 6
+      period: 30s
+      allowed-past-steps: 1
+    recovery-codes: 10
+    telegram:
+      bot-token: ${TELECART_TELEGRAM_BOT_TOKEN:}
+      max-init-data-age: 5m
+      allowed-future-skew: 30s
+      customer-session: 24h
+      max-init-data-bytes: 4096
+    cookies:
+      secure: ${TELECART_COOKIE_SECURE:false}
+      seller-session-name: ${TELECART_SELLER_COOKIE_NAME:tc_sid}
+      seller-session-path: ${TELECART_SELLER_COOKIE_PATH:/api/v1/seller}
+      admin-session-name: ${TELECART_ADMIN_COOKIE_NAME:tc_asid}
+      admin-session-path: ${TELECART_ADMIN_COOKIE_PATH:/api/v1/admin}
+      device-name: ${TELECART_DEVICE_COOKIE_NAME:tc_rd}
+      device-path: ${TELECART_DEVICE_COOKIE_PATH:/api/v1/seller/auth}
+      csrf-name: ${TELECART_CSRF_COOKIE_NAME:tc_csrf}
+    urls:
+      seller-app: ${TELECART_SELLER_APP_URL:http://localhost:3001}
+      admin-app: ${TELECART_ADMIN_APP_URL:http://localhost:3002}
+    throttle:
+      login-account: { max-attempts: 5, window: 15m, block: 15m, max-block: 4h }
+      login-ip: { max-attempts: 50, window: 15m, block: 15m, max-block: 4h }
+      registration-ip: { max-attempts: 10, window: 1h, block: 1h, max-block: 24h }
+      password-reset-identifier: { max-attempts: 3, window: 1h, block: 1h, max-block: 24h }
+      password-reset-ip: { max-attempts: 20, window: 1h, block: 1h, max-block: 24h }
+      verification-resend: { max-attempts: 3, window: 1h, block: 1h, max-block: 24h }
+      mfa-account: { max-attempts: 5, window: 15m, block: 15m, max-block: 4h }
+      telegram-ip: { max-attempts: 60, window: 1m, block: 5m, max-block: 1h }
+      token-ip: { max-attempts: 20, window: 15m, block: 15m, max-block: 4h }
 
 logging:
   level:
