@@ -24,6 +24,8 @@ public abstract class PostgresTestSupport {
             .withDatabaseName("telecart")
             .withUsername("postgres")
             .withPassword("test-only-superuser-password")
+            // Several cached Spring test contexts share this container.
+            .withCommand("postgres", "-c", "max_connections=300")
             .withEnv("TELECART_DB_OWNER_PASSWORD", OWNER_PASSWORD)
             .withEnv("TELECART_DB_APP_PASSWORD", APP_PASSWORD)
             .withCopyFileToContainer(
@@ -43,6 +45,26 @@ public abstract class PostgresTestSupport {
         registry.add("spring.flyway.password", () -> OWNER_PASSWORD);
         registry.add("telecart.crypto.keys", () -> TEST_ENCRYPTION_KEYS);
         registry.add("telecart.identity.telegram.bot-token", () -> TEST_BOT_TOKEN);
+        registry.add("telecart.storage.local-root", () -> TEST_STORAGE_ROOT);
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> 20);
+        registry.add("telecart.telegram.bot-username", () -> "telecart_test_bot");
+        registry.add("telecart.telegram.webhook-secret", () -> TEST_WEBHOOK_SECRET);
+    }
+
+    /** Per-JVM temporary storage root; never inside the repository or the developer's storage. */
+    public static final String TEST_STORAGE_ROOT = createStorageRoot();
+
+    /** Synthetic webhook secret (tests only). */
+    public static final String TEST_WEBHOOK_SECRET = "test-only-webhook-secret-0123456789";
+
+    private static String createStorageRoot() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("telecart-test-storage-");
+            dir.toFile().deleteOnExit();
+            return dir.toString();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     /** Random per test JVM; never a real key. */

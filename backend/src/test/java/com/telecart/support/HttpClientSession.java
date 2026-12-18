@@ -96,9 +96,25 @@ public class HttpClientSession {
     }
 
     public Response send(HttpMethod method, String path, Object body) {
+        return send(method, path, body, Map.of());
+    }
+
+    public Response send(HttpMethod method, String path, Object body, Map<String, String> headers) {
+        return execute(MockMvcRequestBuilders.request(method, path), method, body, headers);
+    }
+
+    /** multipart/form-data upload with one file part named "file" plus text parts. */
+    public Response multipart(String path, Map<String, String> parts, String fileName, String contentType, byte[] content) {
+        var request = MockMvcRequestBuilders.multipart(path)
+                .file(new org.springframework.mock.web.MockMultipartFile("file", fileName, contentType, content));
+        parts.forEach(request::param);
+        return execute(request, HttpMethod.POST, null, Map.of());
+    }
+
+    private Response execute(org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder<?> request, HttpMethod method, Object body, Map<String, String> headers) {
         try {
-            MockHttpServletRequestBuilder request = MockMvcRequestBuilders.request(method, path)
-                    .accept(MediaType.APPLICATION_JSON).header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0");
+            request.accept(MediaType.APPLICATION_JSON).header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0");
+            headers.forEach(request::header);
             if (origin != null && method != HttpMethod.GET) {
                 request.header("Origin", origin);
             }
@@ -126,7 +142,8 @@ public class HttpClientSession {
                     cookies.put(name, value);
                 }
             }
-            String content = response.getContentAsString();
+            String type = response.getContentType();
+            String content = type != null && !type.contains("json") ? "" : response.getContentAsString();
             return new Response(response.getStatus(), content.isBlank() ? null : json.readTree(content), response);
         } catch (Exception e) {
             throw new IllegalStateException(e);

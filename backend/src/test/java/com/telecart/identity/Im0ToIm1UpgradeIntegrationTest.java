@@ -64,6 +64,7 @@ class Im0ToIm1UpgradeIntegrationTest {
         registry.add("spring.flyway.password", () -> OWNER);
         registry.add("telecart.crypto.keys", () -> "k1:" + java.util.Base64.getEncoder()
                 .encodeToString(new java.security.SecureRandom().generateSeed(32)));
+        registry.add("telecart.storage.local-root", () -> com.telecart.support.PostgresTestSupport.TEST_STORAGE_ROOT);
     }
 
     @Autowired
@@ -124,7 +125,7 @@ class Im0ToIm1UpgradeIntegrationTest {
         assertThat(before.values()).allSatisfy(rows -> assertThat(rows).isNotEmpty());
 
         // Apply IM1
-        Flyway.configure().configuration(flyway.getConfiguration()).target(MigrationVersion.LATEST).load().migrate();
+        Flyway.configure().configuration(flyway.getConfiguration()).target(MigrationVersion.fromVersion("202612180001")).load().migrate();
         assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("202612180001");
 
         // Same rows, same values; audit chain still intact

@@ -33,7 +33,7 @@ class ArchitectureRulesTest {
     @Test
     void platformKernelDoesNotDependOnBusinessModules() {
         noClasses().that().resideInAPackage("com.telecart.platform..")
-                .should().dependOnClassesThat().resideOutsideOfPackages("com.telecart.platform..", "java..", "javax.crypto..",
+                .should().dependOnClassesThat().resideOutsideOfPackages("com.telecart.platform..", "java..", "javax.crypto..", "javax.imageio..",
                         "jakarta..", "org.springframework..", "org.slf4j..", "tools.jackson..", "com.fasterxml.jackson..")
                 .check(CLASSES);
     }
