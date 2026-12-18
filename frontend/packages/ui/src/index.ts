@@ -31,3 +31,5 @@ export {
 } from './components';
 export type { StatusTone } from './components';
 export { toneFor } from './status';
+export { DataTable, Dialog, Pagination } from './data';
+export type { DataColumn } from './data';

@@ -67,6 +67,51 @@ export type AdminStorePage = Schemas['AdminStorePage'];
 export type PaymentConfigReview = Schemas['PaymentConfigReview'];
 export type PaymentConfigReviewPage = Schemas['PaymentConfigReviewPage'];
 export type LimitOverride = Schemas['LimitOverride'];
+// IM3 — business profile, disclosures, catalog and inventory
+export type BusinessProfile = Schemas['BusinessProfile'];
+export type BusinessProfileWrite = Schemas['BusinessProfileWrite'];
+export type StoreDisclosures = Schemas['StoreDisclosures'];
+export type StoreDisclosuresWrite = Schemas['StoreDisclosuresWrite'];
+export type LocalizedLongText = Schemas['LocalizedLongText'];
+export type Money = Schemas['Money'];
+export type Category = Schemas['Category'];
+export type CategoryList = Schemas['CategoryList'];
+export type CategoryWrite = Schemas['CategoryWrite'];
+export type AttributeTemplate = Schemas['AttributeTemplate'];
+export type ProductAttribute = Schemas['ProductAttribute'];
+export type ProductWrite = Schemas['ProductWrite'];
+export type SellerProduct = Schemas['SellerProduct'];
+export type SellerProductPage = Schemas['SellerProductPage'];
+export type ProductStatus = Schemas['ProductStatus'];
+export type AvailabilityState = Schemas['AvailabilityState'];
+export type Variant = Schemas['Variant'];
+export type VariantWrite = Schemas['VariantWrite'];
+export type ProductImageUpdate = Schemas['ProductImageUpdate'];
+export type InventoryBalance = Schemas['InventoryBalance'];
+export type InventoryPage = Schemas['InventoryPage'];
+export type InventoryMovement = Schemas['InventoryMovement'];
+export type InventoryMovementPage = Schemas['InventoryMovementPage'];
+export type StockAdjustmentCreate = Schemas['StockAdjustmentCreate'];
+export type BulkAdjustmentResult = Schemas['BulkAdjustmentResult'];
+export type LowStockSettings = Schemas['LowStockSettings'];
+
+export interface ProductQuery {
+  q?: string;
+  categoryId?: string;
+  status?: string;
+  availability?: string;
+  sort?: string;
+  cursor?: string;
+  limit?: number;
+}
+
+export interface InventoryQuery {
+  q?: string;
+  availability?: string;
+  productId?: string;
+  cursor?: string;
+  limit?: number;
+}
 
 export interface ApiClientOptions {
   /** Base URL of the API, e.g. '/api/v1' (same-origin via proxy) or 'http://localhost:8080/api/v1'. */
@@ -309,6 +354,114 @@ export function createApiClient(options: ApiClientOptions) {
             'POST',
             `${store(storeId)}/payment-settings/methods/${id(method)}/ownership-evidence`,
             file(blob),
+          ),
+        ),
+      // IM3 — business profile and disclosures
+      businessProfile: () => data(call<BusinessProfile>('GET', '/seller/business-profile')),
+      updateBusinessProfile: (version: number, body: BusinessProfileWrite) =>
+        data(call<BusinessProfile>('PUT', '/seller/business-profile', body, ifMatch(version))),
+      disclosures: (storeId: string) => data(call<StoreDisclosures>('GET', `${store(storeId)}/disclosures`)),
+      updateDisclosures: (storeId: string, version: number, body: StoreDisclosuresWrite) =>
+        data(call<StoreDisclosures>('PUT', `${store(storeId)}/disclosures`, body, ifMatch(version))),
+      // IM3 — catalog
+      attributeTemplates: () =>
+        data(call<{ items: AttributeTemplate[] }>('GET', '/seller/attribute-templates')),
+      categories: (storeId: string) => data(call<CategoryList>('GET', `${store(storeId)}/categories`)),
+      createCategory: (storeId: string, body: CategoryWrite) =>
+        data(call<Category>('POST', `${store(storeId)}/categories`, body)),
+      updateCategory: (storeId: string, categoryId: string, version: number, body: CategoryWrite) =>
+        data(
+          call<Category>('PATCH', `${store(storeId)}/categories/${id(categoryId)}`, body, ifMatch(version)),
+        ),
+      deleteCategory: (storeId: string, categoryId: string) =>
+        data(call<undefined>('DELETE', `${store(storeId)}/categories/${id(categoryId)}`)),
+      products: (storeId: string, q: ProductQuery = {}) =>
+        data(call<SellerProductPage>('GET', `${store(storeId)}/products${query({ ...q })}`)),
+      createProduct: (storeId: string, body: ProductWrite) =>
+        data(call<SellerProduct>('POST', `${store(storeId)}/products`, body, idem())),
+      product: (storeId: string, productId: string) =>
+        data(call<SellerProduct>('GET', `${store(storeId)}/products/${id(productId)}`)),
+      updateProduct: (storeId: string, productId: string, version: number, body: ProductWrite) =>
+        data(
+          call<SellerProduct>('PATCH', `${store(storeId)}/products/${id(productId)}`, body, ifMatch(version)),
+        ),
+      deleteProduct: (storeId: string, productId: string) =>
+        data(call<undefined>('DELETE', `${store(storeId)}/products/${id(productId)}`)),
+      transitionProduct: (
+        storeId: string,
+        productId: string,
+        action: 'ACTIVATE' | 'HIDE' | 'UNHIDE' | 'ARCHIVE',
+      ) =>
+        data(
+          call<SellerProduct>('POST', `${store(storeId)}/products/${id(productId)}/status-transitions`, {
+            action,
+          }),
+        ),
+      createVariant: (storeId: string, productId: string, body: VariantWrite) =>
+        data(call<Variant>('POST', `${store(storeId)}/products/${id(productId)}/variants`, body)),
+      updateVariant: (
+        storeId: string,
+        productId: string,
+        variantId: string,
+        version: number,
+        body: VariantWrite,
+      ) =>
+        data(
+          call<Variant>(
+            'PATCH',
+            `${store(storeId)}/products/${id(productId)}/variants/${id(variantId)}`,
+            body,
+            ifMatch(version),
+          ),
+        ),
+      uploadProductImage: (storeId: string, productId: string, blob: Blob, altTextEn?: string) =>
+        data(
+          call<MediaAsset>(
+            'POST',
+            `${store(storeId)}/products/${id(productId)}/images`,
+            file(blob, altTextEn ? { altTextEn } : {}),
+          ),
+        ),
+      updateProductImage: (storeId: string, productId: string, mediaId: string, body: ProductImageUpdate) =>
+        data(
+          call<MediaAsset>(
+            'PATCH',
+            `${store(storeId)}/products/${id(productId)}/images/${id(mediaId)}`,
+            body,
+          ),
+        ),
+      deleteProductImage: (storeId: string, productId: string, mediaId: string) =>
+        data(call<undefined>('DELETE', `${store(storeId)}/products/${id(productId)}/images/${id(mediaId)}`)),
+      // IM3 — inventory
+      inventory: (storeId: string, q: InventoryQuery = {}) =>
+        data(call<InventoryPage>('GET', `${store(storeId)}/inventory${query({ ...q })}`)),
+      adjustStock: (storeId: string, body: StockAdjustmentCreate) =>
+        data(call<InventoryBalance>('POST', `${store(storeId)}/inventory/adjustments`, body, idem())),
+      bulkAdjustStock: (storeId: string, adjustments: StockAdjustmentCreate[]) =>
+        data(
+          call<BulkAdjustmentResult>(
+            'POST',
+            `${store(storeId)}/inventory/bulk-adjustments`,
+            { adjustments },
+            idem(),
+          ),
+        ),
+      movements: (storeId: string, skuId?: string, cursor?: string) =>
+        data(
+          call<InventoryMovementPage>(
+            'GET',
+            `${store(storeId)}/inventory/movements${query({ skuId, cursor })}`,
+          ),
+        ),
+      lowStockSettings: (storeId: string) =>
+        data(call<LowStockSettings>('GET', `${store(storeId)}/inventory/low-stock-settings`)),
+      updateLowStockSettings: (storeId: string, version: number, body: LowStockSettings) =>
+        data(
+          call<LowStockSettings>(
+            'PUT',
+            `${store(storeId)}/inventory/low-stock-settings`,
+            body,
+            ifMatch(version),
           ),
         ),
       fulfillment: (storeId: string) =>
