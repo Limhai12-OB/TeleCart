@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
@@ -1782,6 +1782,14 @@ These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-
 |---|---|---|---|---|
 | RD-K01 | Seller phone verification uses **Telegram contact sharing** for the pilot: the seller enters a number in the dashboard, opens a one-time bot link (10 minutes) and shares the contact with the bot's request-contact button. The server accepts it only from the seller's verified Telegram account in a private chat, when the contact's `user_id` equals the sender, the message is not forwarded, the number equals the entered number and the challenge is open (five attempts). Recorded limitation: Telegram does not formally guarantee that the shared number is the user's own current number; it is the number registered to the Telegram account. SMS OTP may be added later. Not proof of legal identity (B3). | Product owner answer in the PROMPT-008.1 session, 2026-12-18 | FR-ONB-001, IR-VER-001, OI-004, OI-061, TOD-09 | Resolves the method part of OI-004/OI-061; no SMS provider selected |
 | RD-K02 | Seller business profile: **proposal only** for owner review (no new personal or business data collected in IM2). | Product owner answer in the PROMPT-008.1 session, 2026-12-18 | AC-T008-025 to AC-T008-028 | See IMP-008 §5 |
+| RD-K03 | (Owner K1) Seller business profile: private seller identity is separate from public store information; seller types INDIVIDUAL and BUSINESS; legal name or business name; registration number and business address are conditional and stay behind explicit policy gates (platform settings, off by default) because the legal conditions are uncertain; verified phone and Telegram identity are reused, never duplicated; individuals are never required to register a company. Existing approved sellers are not downgraded: the profile is not a verification prerequisite in IM3 (transition policy recorded in IMP-009). Supersedes RD-K02 (proposal only). | Product owner, PROMPT-009 §5 K1, 2026-12-18 | FR-ONB, AC-T008-025 to 028 | IMP-009 §4 |
+| RD-K04 | (Owner K2) Required store disclosures: standardized structure (seller identity, support contact, delivery and pickup, payment methods and currency, returns and refunds, privacy notice, terms, registration where legally applicable) reusing existing store, fulfillment, payment and policy data; bilingual; versioned. Completeness is separate from legal approval; the legal approval gate (OI-019) stays enforced for publication and for real paid orders; no seller-controlled approval toggle; synthetic content is never presented as legally approved. | Product owner, PROMPT-009 §5 K2 | FR-STORE-009, OI-019 | IMP-009 §5 |
+| RD-K05 | (Owner K3) Production malware scanner selection deferred to staging preparation; fail-closed evidence quarantine retained (OI-064). | Product owner, PROMPT-009 §5 K3 | NFR-SEC-007 | — |
+| RD-K06 | (Owner K4) Remaining suspicious payment-change triggers are completed when their data sources exist (orders, device recognition); no fabricated signals; real payment processing stays disabled. | Product owner, PROMPT-009 §5 K4 | TD-018 §3.1, OI-063 | — |
+| RD-K07 | (Owner K5) English and Khmer continue; native-speaker review is mandatory before the pilot; machine translations are never presented as reviewed. | Product owner, PROMPT-009 §5 K5 | TOD-16 | — |
+| RD-K08 | (Owner K6) At least two active, independently accessible administrator accounts before pilot operation; administrator lifecycle stays in IM8. | Product owner, PROMPT-009 §5 K6 | RD-J06 | — |
+| RD-K09 | (Owner K7) Temporary Cloudflare Quick Tunnels remain the local development ingress; named tunnel deferred; procedures documented (gateway, tunnel, readiness checks, menu, webhook, BotFather Main Mini App, removal, hostname changes). | Product owner, PROMPT-009 §5 K7 | OI-060 | TD-020 §10 |
+| RD-K10 | (Owner K8) Remaining IM2 closure work is combined with IM3 catalog and inventory; all security, legal and release blockers remain. | Product owner, PROMPT-009 §5 K8 | Roadmap IM3 | IMP-009 |
 
 ## Revision history
 
@@ -1792,3 +1800,4 @@ These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions RD-G01 to RD-G10 (78 review decisions). |
 | 1.3.0 | 2026-12-18 | TASK-008 | Checkpoint J decisions RD-J01 to RD-J10 (88 review decisions). |
 | 1.4.0 | 2026-12-18 | TASK-008.1 | Checkpoint K: RD-K01 (Telegram contact phone verification) and RD-K02 (business profile proposal only). |
+| 1.5.0 | 2026-12-18 | TASK-009 | Owner Checkpoint K items K1 to K8 recorded as RD-K03 to RD-K10. |

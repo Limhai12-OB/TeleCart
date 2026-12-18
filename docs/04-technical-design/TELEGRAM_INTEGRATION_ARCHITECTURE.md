@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-020 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-18 |
 | Purpose | Record Telegram platform verification (OI-029) and design the central bot and Mini App integration. |
@@ -208,6 +208,8 @@ Automated checks: `frontend/e2e/gateway.spec.ts` (allowlist, private routes, met
 | `scripts/dev.sh telegram-menu` | Sets the bot menu button "Open TeleCart" to the current tunnel URL (Bot API `setChatMenuButton`) |
 | `scripts/dev.sh telegram-status` | Gateway/tunnel state, tunnel URL, bot username and menu-button URL (`getMe`, `getChatMenuButton`); the token is never printed |
 | `scripts/dev.sh telegram-down` | Stops tunnel and gateway; the old URL stops working (verified: Cloudflare 530) |
+| `scripts/dev.sh telegram-webhook` | Registers `<tunnel URL>/api/v1/integrations/telegram/webhook` with the secret token from `.env` after readiness checks (§10.5); pending updates are kept |
+| `scripts/dev.sh telegram-webhook-off` | Deletes the webhook (Bot API `deleteWebhook`); pending updates are kept |
 
 After changing the Mini App, run `telegram-up` again (rebuild); the tunnel can stay up. Each new tunnel has a new URL: run `telegram-menu` (or update BotFather) again.
 
@@ -241,6 +243,37 @@ Reopening a Mini App gives fresh `initData`. A **reload inside the same launch**
 
 Evidence is the product owner's confirmation on their own Telegram client; client platform and version were not recorded. No token or tunnel URL is stored in Git. Security behaviour was not changed for this test.
 
+### 10.5 Webhook registration, hostname changes and the Main Mini App (IM2 closure A8, RD-K09)
+
+The development environment keeps Cloudflare Quick Tunnels (RD-K09). Each tunnel has a new random hostname, so every new tunnel needs the menu button (or Main Mini App URL) and the webhook registered again.
+
+| Step | What `scripts/dev.sh` does |
+|---|---|
+| URL validation | The tunnel URL must be an `https://` origin (host, optional port, no path); anything else stops with exit code 2 |
+| Readiness | Before calling the Bot API, the script waits until the hostname resolves locally **and** the gateway answers through the tunnel with HTTP 200: up to `TELECART_TUNNEL_READY_ATTEMPTS` (default 12) checks, 5 s apart; failure stops with exit code 1 |
+| Bounded retries | `setWebhook`, `setChatMenuButton` and `deleteWebhook` are attempted up to `TELECART_BOT_API_ATTEMPTS` (default 4) times; only "failed to resolve host" is retried (20 s apart). Any other refusal stops at once with a nonzero exit |
+| Secrets | The bot token and webhook secret are read from `.env` and never printed; error output contains only Telegram's description |
+| Updates | `drop_pending_updates` is false: registering or removing the webhook does not discard updates waiting at Telegram |
+| No automation beyond the Bot API | The script never restarts a tunnel on its own and does not automate BotFather |
+
+**"Failed to resolve host" from `setWebhook`.** Observed during IM2 live testing right after a new tunnel was created, while the hostname already resolved locally. Working hypothesis (not verified): Telegram's resolvers cached the brand-new hostname as non-existent. Mitigation: wait for readiness (above), retry a few times, and if it persists, start a fresh tunnel (`telegram-down`, `telegram-up`, `telegram-tunnel`), wait about 60 s, then register again.
+
+**Main Mini App (owner action in BotFather; no API exists for it).** For the deep link `https://t.me/<bot>?startapp=<slug>` the bot needs a Main Mini App: BotFather → `/mybots` → the bot → **Bot Settings → Configure Mini App → Enable Mini App** → enter the current tunnel URL. After every new tunnel, edit that URL again (BotFather → the bot → **Bot Settings → Configure Mini App → Edit Mini App URL**). The menu button can be updated with `scripts/dev.sh telegram-menu`. Both point only at the customer gateway; the seller and administrator dashboards are never exposed through the tunnel.
+
+**After a hostname change, in order:** `telegram-tunnel` (new URL) → BotFather Main Mini App URL → `telegram-menu` → `telegram-webhook` → `telegram-status` shows the new URL for menu and webhook.
+
+### 10.6 IM2 live verification record (owner-reported, 2026-12-18)
+
+| Check | Result |
+|---|---|
+| Gateway, tunnel, menu button and webhook | PASS (owner) |
+| Telegram account verification by deep link | PASS (owner) |
+| Phone verification by Telegram contact sharing (RD-K01) | PASS (owner); the recorded number is the one Telegram holds for the account, not proof of SIM possession |
+| Submission, administrator approval with a fresh TOTP, "Verified seller" shown, duplicate submission disabled | PASS (owner) |
+| Unpublished store opened through the Main Mini App deep link | PASS (owner): unavailable screen without private information. A screenshot is not proof of backend authorization; automated tests cover the server refusal |
+
+Evidence is the product owner's report; client platform and version were not recorded. No token, secret, tunnel URL or phone number is stored in Git.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -248,3 +281,4 @@ Evidence is the product owner's confirmation on their own Telegram client; clien
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft; OI-029 verification record. |
 | 1.1.0 | 2026-12-18 | TASK-007.1 | §10 development bot, customer-only gateway, temporary tunnel and live-verification procedure. |
 | 1.2.0 | 2026-12-18 | TASK-007.1 | §10.4 owner-confirmed live verification record. |
+| 1.3.0 | 2026-12-18 | TASK-009 | §10.1 webhook commands; §10.5 webhook readiness, bounded retries, hostname changes and the BotFather Main Mini App (A8, RD-K09); §10.6 IM2 live verification record (owner-reported). |
