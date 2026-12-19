@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-012 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-19 |
 | Task | TASK-009.1 (PROMPT-009.1) |
 | Related documents | [Testing Strategy](../04-technical-design/TESTING_STRATEGY.md) §IM3.1, [Acceptance Test Coverage Matrix](ACCEPTANCE_TEST_COVERAGE_MATRIX.md), [IM3 Automated Verification Report](IM3_AUTOMATED_VERIFICATION_REPORT.md), [Manual Verification Requirements](MANUAL_VERIFICATION_REQUIREMENTS.md), [CI/CD Design](CI_CD_DESIGN.md) |
 
@@ -23,6 +23,8 @@ Run from the repository root. Prerequisites: Docker Desktop running, Java 21, No
 | Visual and responsive (layout, focus, accessibility, nine viewports; screenshot comparison on Linux only) | `scripts/dev.sh qa visual` |
 | Accessibility (axe-core) and keyboard focus | `scripts/dev.sh qa a11y` |
 | Backend unit, integration, database and architecture tests | `scripts/dev.sh qa backend` |
+| UX audit capture: journeys J01–J14 with interaction counts, 33 routes × 15 variants, axe (≈ 16 min; not part of `all`; output in `qa-reports/audit/`) | `scripts/dev.sh qa audit` |
+| Photo-input feasibility harness (browser engines; no servers) | `cd frontend && TELECART_FEASIBILITY=1 pnpm exec playwright test --config e2e/feasibility/playwright.feasibility.config.ts` |
 | Open the latest browser report | `scripts/dev.sh qa report` |
 | Frontend unit tests, lint, types | `cd frontend && pnpm test && pnpm lint && pnpm typecheck` |
 | API contract | `scripts/dev.sh contract` |
@@ -70,3 +72,4 @@ The runner clears every inherited `TELECART_*` variable before loading its own e
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-18 | TASK-009.1 | Initial guide. |
+| 1.1.0 | 2026-12-19 | TASK-011 | UX audit capture suite and photo-input feasibility harness (test-only). |

@@ -8,7 +8,7 @@
 #   - only test-owned resources are removed afterwards (the telecart-qa project and .qa/storage)
 # The owner's development database, Mailpit, storage directory and .env are never used.
 #
-# Usage: scripts/qa.sh <suite>   suites: all, seller, admin, customer, catalog, visual, a11y, backend
+# Usage: scripts/qa.sh <suite>   suites: all, seller, admin, customer, catalog, visual, a11y, audit, backend
 #        scripts/qa.sh report    open the latest Playwright HTML report
 # Environment: QA_KEEP=1 keeps the stack running afterwards; QA_SKIP_BUILD=1 reuses the backend jar.
 set -euo pipefail
@@ -35,6 +35,8 @@ case "$suite" in
   catalog) specs=(e2e/catalog.spec.ts e2e/acceptance/catalog.acceptance.spec.ts) ;;
   visual) specs=(e2e/visual/visual.spec.ts) ;;
   a11y) specs=(e2e/visual/visual.spec.ts --grep "a11y:|focus:") ;;
+  # UX audit capture (test-only harness, PROMPT-011): journeys, screenshots and axe results in qa-reports/audit
+  audit) specs=(e2e/audit/audit.spec.ts --project=desktop) ;;
   backend)
     # Backend unit, integration, architecture and database tests: Testcontainers creates and
     # removes its own PostgreSQL containers; nothing else is touched.
@@ -42,7 +44,7 @@ case "$suite" in
     node "$ROOT/frontend/scripts/qa-summary.mjs" "$REPORTS" "$ROOT/backend/target/surefire-reports" || true
     exit 0
     ;;
-  *) echo "Unknown suite '$suite'. Use: all, seller, admin, customer, catalog, visual, a11y, backend, report" >&2; exit 2 ;;
+  *) echo "Unknown suite '$suite'. Use: all, seller, admin, customer, catalog, visual, a11y, audit, backend, report" >&2; exit 2 ;;
 esac
 
 mkdir -p "$QA/storage" "$REPORTS"
@@ -118,6 +120,7 @@ status=0
     TELECART_E2E_SELLER_PORT=$SELLER_PORT TELECART_E2E_ADMIN_PORT=$ADMIN_PORT \
     TELECART_E2E_MAILPIT_URL="http://127.0.0.1:$MAIL_UI_PORT" TELECART_E2E_GATEWAY_URL="http://127.0.0.1:$GATEWAY_PORT" \
     TELECART_E2E_BOT_TOKEN="$TELECART_TELEGRAM_BOT_TOKEN" TELECART_QA_REPORTS=1
+  [[ "$suite" == "audit" ]] && export TELECART_UX_AUDIT=1 TELECART_E2E_WEBHOOK_SECRET="$TELECART_TELEGRAM_WEBHOOK_SECRET"
   if [[ "$suite" == "visual" || "$suite" == "all" ]]; then
     # Screenshot baselines are Linux images (CI and the Playwright container): compare them only on
     # Linux; elsewhere the layout, focus, accessibility and nine-viewport checks still run.

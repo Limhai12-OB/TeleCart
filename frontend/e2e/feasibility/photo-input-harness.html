@@ -1,0 +1,160 @@
+<!doctype html>
+<!--
+  TeleCart OI-076 feasibility harness (PROMPT-011 Batch J) — TEST-ONLY, disposable.
+  Checks photo selection, multiple selection, camera capture, cancel detection and upload failure
+  recovery, and reports the Telegram Mini App environment. No backend: "upload" is simulated in the
+  page. For a real Telegram client test the page must be served over HTTPS and opened as a Mini App
+  from a TEST bot (see docs/06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md); it never uses the
+  owner's production bot configuration and sends nothing anywhere.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TeleCart photo input feasibility</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      body {
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        margin: 0;
+        padding: 16px;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      }
+      section {
+        border-top: 1px solid #ccc;
+        padding: 12px 0;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 8px 0 4px;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 16px;
+        margin: 4px 4px 4px 0;
+      }
+      #previews img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        margin: 4px;
+      }
+      #log {
+        white-space: pre-wrap;
+        font:
+          12px/1.4 ui-monospace,
+          monospace;
+        background: #f4f4f4;
+        padding: 8px;
+        max-height: 40vh;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Photo input feasibility</h1>
+    <section>
+      <label for="single">One photo from the gallery</label>
+      <input id="single" type="file" accept="image/jpeg,image/png" />
+      <label for="multiple">Several photos</label>
+      <input id="multiple" type="file" accept="image/jpeg,image/png" multiple />
+      <label for="camera">Take a photo (camera)</label>
+      <input id="camera" type="file" accept="image/*" capture="environment" />
+    </section>
+    <section>
+      <div id="previews" aria-live="polite"></div>
+      <label><input id="fail" type="checkbox" /> Make the next upload fail (simulated)</label>
+      <button id="upload" type="button" disabled>Upload</button>
+      <button id="retry" type="button" hidden>Retry upload</button>
+      <p id="status" role="status"></p>
+    </section>
+    <section>
+      <h2>Telegram environment</h2>
+      <pre id="env"></pre>
+    </section>
+    <section>
+      <h2>Event log</h2>
+      <div id="log" data-testid="log"></div>
+    </section>
+    <script>
+      const log = (m) => {
+        document.getElementById('log').textContent += new Date().toISOString().slice(11, 19) + ' ' + m + '\n';
+      };
+      let chosen = [];
+      const show = (files, source) => {
+        chosen = [...files];
+        const box = document.getElementById('previews');
+        box.textContent = '';
+        for (const f of chosen) {
+          const img = document.createElement('img');
+          img.alt = f.name;
+          img.src = URL.createObjectURL(f);
+          box.append(img);
+        }
+        log(
+          `${source}: change with ${chosen.length} file(s): ` +
+            chosen.map((f) => `${f.name} ${f.type || '?'} ${f.size}B`).join(', '),
+        );
+        document.getElementById('upload').disabled = chosen.length === 0;
+      };
+      for (const id of ['single', 'multiple', 'camera']) {
+        const input = document.getElementById(id);
+        input.addEventListener('click', () => log(`${id}: chooser opened`));
+        input.addEventListener('change', () => show(input.files, id));
+        // 'cancel' fires when the chooser is dismissed without a selection (supporting browsers only).
+        input.addEventListener('cancel', () => log(`${id}: cancel (no selection)`));
+      }
+      const status = (t) => {
+        document.getElementById('status').textContent = t;
+        log('status: ' + t);
+      };
+      const upload = async () => {
+        status(`Uploading ${chosen.length} file(s)…`);
+        await new Promise((r) => setTimeout(r, 300));
+        if (document.getElementById('fail').checked) {
+          document.getElementById('fail').checked = false;
+          document.getElementById('retry').hidden = false;
+          status('Upload failed. Your photos are kept; try again.');
+          return;
+        }
+        document.getElementById('retry').hidden = true;
+        status(`Uploaded ${chosen.length} file(s).`);
+      };
+      document.getElementById('upload').addEventListener('click', upload);
+      document.getElementById('retry').addEventListener('click', upload);
+      const tg = window.Telegram && window.Telegram.WebApp;
+      const env = tg
+        ? {
+            inTelegram: Boolean(tg.initData),
+            platform: tg.platform,
+            version: tg.version,
+            colorScheme: tg.colorScheme,
+            viewportHeight: tg.viewportHeight,
+            viewportStableHeight: tg.viewportStableHeight,
+            isExpanded: tg.isExpanded,
+            safeAreaInset: tg.safeAreaInset,
+            contentSafeAreaInset: tg.contentSafeAreaInset,
+            shareMessage: typeof tg.shareMessage,
+            switchInlineQuery: typeof tg.switchInlineQuery,
+            openTelegramLink: typeof tg.openTelegramLink,
+            requestContact: typeof tg.requestContact,
+            downloadFile: typeof tg.downloadFile,
+            secureStorage: typeof tg.SecureStorage,
+          }
+        : { inTelegram: false, note: 'telegram-web-app.js not loaded (outside Telegram or blocked)' };
+      document.getElementById('env').textContent = JSON.stringify(env, null, 2);
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (e) {
+          log('ready/expand failed: ' + e.message);
+        }
+      }
+      log('loaded; userAgent: ' + navigator.userAgent);
+    </script>
+  </body>
+</html>
