@@ -18,7 +18,7 @@
     "unexpected": "An unexpected error occurred. Please reload the page."
   },
   "foundation": {
-    "notice": "Early build (IM1). Sign-in and account security are available; shop and order features are not available yet."
+    "notice": "Early build. Orders and payments arrive in a later release."
   },
   "format": {
     "exampleDate": "Example date",

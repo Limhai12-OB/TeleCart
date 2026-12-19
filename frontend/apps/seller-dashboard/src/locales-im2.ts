@@ -260,7 +260,8 @@ export const im2En = {
     notYetAvailable: 'Not available yet',
     publish: 'Publish store',
     resume: 'Resume store',
-    notReady: 'Products arrive in the next release, so stores cannot be published yet.',
+    notReady:
+      'Complete the items marked To do to publish your store. Items waiting for TeleCart need nothing from you.',
     pauseTitle: 'Pause store',
     pauseReason: 'Reason',
     pause: 'Pause store',
@@ -475,7 +476,7 @@ export const im2Km = {
     notYetAvailable: 'មិនទាន់មាន',
     publish: 'បោះផ្សាយហាង',
     resume: 'បន្តហាង',
-    notReady: 'ផលិតផលនឹងមកដល់ក្នុងការចេញផ្សាយបន្ទាប់ ដូច្នេះមិនទាន់អាចបោះផ្សាយហាងបានទេ។',
+    notReady: 'សូមបំពេញធាតុដែលសម្គាល់ថា ត្រូវធ្វើ ដើម្បីបោះផ្សាយហាងរបស់អ្នក។ ធាតុដែលកំពុងរង់ចាំ TeleCart មិនត្រូវការអ្វីពីអ្នកទេ។',
     pauseTitle: 'ផ្អាកហាង',
     pauseReason: 'មូលហេតុ',
     pause: 'ផ្អាកហាង',

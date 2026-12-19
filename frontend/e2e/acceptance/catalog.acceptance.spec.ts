@@ -193,5 +193,14 @@ test.describe('@catalog IM3 publication readiness', () => {
       .filter({ hasText: 'Legal approval of disclosures (by TeleCart)' });
     await expect(legal.getByText('Waiting for TeleCart (OI-019); nothing to do on your side')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Publish store' })).toBeDisabled();
+    // QA-D07: no obsolete "products arrive in the next release" message.
+    await expect(page.getByText(/arrive in the next release/)).toHaveCount(0);
+    await expect(page.getByText(/Complete the items marked To do/)).toBeVisible();
+    // QA-D08: the overview no longer claims shop features are unavailable.
+    await app.open(`/`);
+    await expect(
+      page.getByText('Early build. Orders and payments arrive in a later release.', { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText(/shop and order features are not available/)).toHaveCount(0);
   });
 });
