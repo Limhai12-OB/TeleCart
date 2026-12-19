@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.14.0 |
+| Version | 1.15.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-19 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,11 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.15.0] — 2026-12-19 — Safe project pause (TASK-011.1)
+
+- Added `PROJECT_RESUME.md` (TC-GOV-004): state, decisions, test results, blockers, preserved environment and exact resume commands. Project status and index reference it.
+- Local services stopped; database volume, uploads, `.env` and bot configuration preserved. No requirement or code changed.
 
 ## [1.14.0] — 2026-12-19 — Product revision finalization, UX audit and IA V2 (TASK-011)
 

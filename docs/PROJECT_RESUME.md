@@ -1,0 +1,155 @@
+# TeleCart — Project Resume and Handover
+
+| Attribute | Value |
+|---|---|
+| Document ID | TC-GOV-004 |
+| Version | 1.0.0 |
+| Status | Current — project **paused** |
+| Last updated | 2026-12-19 |
+| Task | TASK-011.1 (PROMPT-011.1, safe pause) |
+| Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md), [AGENTS.md](../AGENTS.md), [README](../README.md) |
+
+This document lets a person or AI coding agent resume TeleCart without the earlier conversation history. Read [AGENTS.md](../AGENTS.md) first: its rules are mandatory.
+
+## 1. Project
+
+| Item | Value |
+|---|---|
+| Name | TeleCart — Telegram-first commerce SaaS, starting in Cambodia (proprietary; no license granted) |
+| Repository | https://github.com/Limhai12-OB/TeleCart (public under amendment E5.2-A1; never change visibility) |
+| Branch | `main` |
+| Paused on | 2026-12-19, by owner direction (PROMPT-011.1) |
+| Last task completed | TASK-011 (PROMPT-011) — product revision finalization, UI/UX audit, IA V2. **Delivered; not yet reviewed or approved by the owner.** |
+| Last commit before this handover | `8fa262a` (the handover commit follows it; see `git log`) |
+
+## 2. Status vocabulary used below
+
+**Approved** = owner approved in writing · **Implemented** = code exists locally · **Verified** = automated tests pass with evidence · **Delivered** = documentation produced, awaiting owner review · **Partial** · **Blocked** (external dependency) · **Pending** (not started).
+
+## 3. Product vision (approved, RD-L01 to RD-L08)
+
+"Create your store. Add your products. Share your link. Start selling. All inside Telegram." One central bot; separate **Seller Mini App** and **Customer Mini App**; optional seller website; private administrator website; shared backend. Details: [Product Vision V2](06-product-revision/PRODUCT_VISION_V2.md).
+
+## 4. Owner decisions PR-01 to PR-08 (approved with conditions, 2026-12-19)
+
+| ID | Decision (register) | Essentials |
+|---|---|---|
+| PR-01 | Telegram-first seller authentication (RD-L01, B1-A2) | Sellers start inside Telegram; explicit one-to-one seller–Telegram link; recovery email before publication; password for website and sensitive operations; extra authentication for payment details; existing accounts keep working |
+| PR-02 | Application structure (RD-L02) | One bot; separate Seller and Customer Mini Apps; optional seller website; private admin; separated authorization contexts; no admin through a Mini App gateway |
+| PR-03 | Publication intent (RD-L03) | Explicit "Add to store" and "Save as draft"; never auto-publish on price entry |
+| PR-04 | Release scope (RD-L04) | R1.0 essentials incl. basic sales summary and minimum admin; R1.1 low-stock alerts, bulk stock, per-SKU thresholds, image–variant linking, simple promotions; R2 analytics, customer directory, reorder, CSV, currency conversion (deferred); R3 ownership transfer, staff, billing, branded bots, automatic KHQR; Excel import and redundant analytics export removed (CSV kept); no code removed |
+| PR-05 | Product lifecycle (RD-L05) | Show in store / Hide from store / Show again / Archive permanently (confirmed); OI-069 resolved |
+| PR-06 | Payments and fulfillment (RD-L06) | COD, manual KHQR and bank verification, seller delivery, pickup, cancellation/refund essentials, no custody; existing rules unchanged — escalate conflicts |
+| PR-07 | Minimum administration (RD-L07) | Verification, store and product moderation, privacy-protected business profile, suspension, payment issues, legal approval records (MFA + legal reference + dual approval), audit |
+| PR-08 | Roadmap and metrics (RD-L08) | 15-stage roadmap approved; numeric targets are design targets until measured |
+
+## 5. Implementation status
+
+| Milestone | Status |
+|---|---|
+| IM0 foundation, IM1 identity and security | Implemented, verified by automated tests; owner manual verification recorded for IM1/IM2 in TASK-008.1/009 |
+| IM2 seller onboarding, stores, store configuration | Implemented, verified; **not declared accepted** |
+| IM3 catalog, SKUs, inventory | Implemented, verified; **not declared accepted**. One acceptance criterion FAIL (admin moderation and business-profile screens never built, OI-070); two BLOCKED |
+| Storefront products, cart, checkout, orders, payments, notifications | **Pending** (roadmap stages 8–12) |
+| Seller Mini App | **Pending** (approved direction, ADR-033/034; stage 7) |
+| IM4 / PROMPT-012 | **Not started** |
+
+Requirement documents: 354 FRs (18 added in TASK-011, release labels on all), 86 NFRs, 87 use cases, 172 acceptance criteria, 96 E2E scenarios, 34 ADRs — all *Draft — pending owner documentation review*.
+
+## 6. Latest automated test results
+
+| Run | Result |
+|---|---|
+| Local, 2026-12-19 (TASK-011) | Frontend lint, typecheck, format: pass · unit tests 82 passed · catalog acceptance suite 14 passed, 0 failed · UX audit capture 3 passed · photo feasibility 8 passed |
+| Local, 2026-12-18 (TASK-009.1, last full run) | Backend 177 passed · browser 222 passed, 0 failed, 270 skipped by design · screenshots 25/25 match |
+| CI run 50420873592 on `8fa262a` | Backend, frontend, API contract, security: **success**. End-to-end: **failed before tests** — Maven Central answered 429 Too Many Requests while resolving `spring-boot-maven-plugin`. **Action: rerun that job** |
+| CI scheduled run 50410119450 on `7514452` | Backend: 1 failure in `InventoryAcceptanceIntegrationTest.theLedgerRecords…NewestFirst…`; passed in the push run and on `8fa262a`. Intermittent; **cause not determined** (assertion message not visible in public annotations) — investigate on resume |
+
+## 7. PROMPT-011 deliverables (delivered, awaiting owner review)
+
+All in [docs/06-product-revision/](06-product-revision/README.md): traceability report (PRV-011), IA V2 + four navigation specs (PRV-012, 012A–D), journey specification (PRV-013), terminology guide (PRV-014, Khmer provisional), Design System V2 requirements (PRV-015), Telegram feasibility report (PRV-016), **Figma design brief for PROMPT-012 (PRV-017)**, screen inventory (PRV-018), UI/UX audit (PRV-019), evidence index (PRV-020) with curated screenshots, UX issue register 1.0 (41 issues, 0 Critical). Defects QA-D07 and QA-D08 fixed.
+
+## 8. Outstanding owner reviews and decisions
+
+1. Review TASK-011 deliverables (not approved yet).
+2. Review Phase 0/1 documentation, IM2 and IM3 for acceptance.
+3. Confirm numeric success targets after prototype sessions (RD-L08).
+4. Approve a **separate test bot** for the real-device photo-upload checklist (OI-076, PRV-016 §5).
+5. Decide when to fix AUD-01 (card header overlap at 320 px), AUD-06 (Khmer underline), AUD-13 (admin status tone), AUD-22 (Khmer date format) — before or with roadmap stage 6.
+6. Arrange native Khmer review (RD-K07).
+7. Technical decisions TOD-01 to TOD-20 and OD-025 ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md)).
+
+## 9. Unresolved issues and blockers
+
+| Item | Type | Effect |
+|---|---|---|
+| OI-019 legal review of disclosures | **Legal blocker** | Blocks publication with real paid orders; never mark resolved without genuine legal evidence |
+| OI-070 admin moderation and business-profile screens | Scope gap | IM3 acceptance criterion FAIL; required for R1.0 (FR-ADMIN-020/021) |
+| OI-072 legal approval records | Decided, not built | FR-ADMIN-022 (dual approval) |
+| OI-076 photo upload inside Telegram clients | Unverified external capability | Needs owner device checklist |
+| Payment, legal inputs OI-017, OI-021, OI-046 | Legal/payment | Needed before the payment milestone |
+| No real payment processing, no cloud deployment | By owner direction | Local only |
+| Full list | — | [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md) |
+
+## 10. Architecture (current)
+
+Modular monolith: Spring Boot 4.2 / Java 21, JdbcClient, Flyway, PostgreSQL 18 with row-level security, Testcontainers. Frontend pnpm monorepo (React 19, Vite, TypeScript): `apps/seller-dashboard`, `apps/admin-dashboard`, `apps/customer-miniapp`, packages `ui`, `i18n`, `api-client`, `telegram`. Playwright and Vitest tests; isolated QA runner `scripts/qa.sh`. Telegram: development bot with webhook, customer-only Caddy gateway and a temporary Cloudflare Quick Tunnel. See [Technical design](04-technical-design/) and [ADRs](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md).
+
+## 11. Where things are
+
+| Need | Location |
+|---|---|
+| Rules for agents | [AGENTS.md](../AGENTS.md) |
+| Status and history | [PROJECT_STATUS.md](PROJECT_STATUS.md), [CHANGELOG.md](CHANGELOG.md) |
+| All documents | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) |
+| Decisions | [Business Decisions](00-discovery/BUSINESS_DECISIONS.md), [Requirements Decision Register](01-requirements/REQUIREMENTS_DECISION_REGISTER.md) |
+| Requirements | [docs/01-requirements/](01-requirements/) |
+| Roadmap | [Implementation Roadmap](05-implementation-planning/IMPLEMENTATION_ROADMAP.md), [Revised roadmap](06-product-revision/REVISED_IMPLEMENTATION_ROADMAP.md) |
+| Testing | [Automated Test Execution Guide](05-implementation-planning/AUTOMATED_TEST_EXECUTION_GUIDE.md), [QA Defect Register](05-implementation-planning/QA_DEFECT_REGISTER.md) |
+| Telegram dev setup | [Telegram Integration Architecture §10](04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md) |
+
+## 12. Local environment (preserved at pause)
+
+| Item | State on 2026-12-19 |
+|---|---|
+| `.env` (repository root, git-ignored) | Present and unchanged; holds database credentials, encryption keys, bot token, webhook secret, bot username, ports. **Never commit or print it** |
+| PostgreSQL data | Docker volume `telecart_telecart-pgdata` — preserved; container `telecart-postgres-1` stopped cleanly (exit 0), not removed |
+| Mailpit | Container `telecart-mailpit-1` stopped, not removed (it has no volume; `down` would discard stored test emails) |
+| Uploaded files | `~/.telecart/storage` (default `TELECART_STORAGE_DIR`) — preserved (6 files at pause) |
+| Telegram bot | `@TeleCartDevBot`; token unchanged; no webhook registered; menu button still points to an expired Quick Tunnel URL (left unchanged) |
+| Backup | **No local development backup procedure is defined** (the backup document covers production only). No backup was taken; data is preserved in place in the Docker volume |
+| Ports (from `.env`/defaults) | Customer 3000, seller 3001, admin 3002, Telegram gateway 3100, backend 8080, management 8081, PostgreSQL 5432, Mailpit 8025 (SMTP 1025). QA stack uses separate ports (55440, 18180/18181, 14100–14102, 13110, 11030/18030) |
+
+## 13. How to resume
+
+1. Start Docker Desktop.
+2. `cd /path/to/TeleCart` (owner's machine: `~/Documents/TeleCart`).
+3. `git status` (expect clean) and `git pull --ff-only origin main`.
+4. Check `.env` exists (`test -f .env && echo present`) — do **not** run `scripts/dev.sh setup` again unless `.env` is missing; never run `scripts/dev.sh reset-db`.
+5. `scripts/dev.sh up` — starts PostgreSQL and Mailpit with the preserved volume.
+6. `scripts/dev.sh backend` (own terminal) — Flyway applies only new migrations.
+7. `scripts/dev.sh frontend` (own terminal) — customer :3000, seller :3001, admin :3002.
+8. `scripts/dev.sh status` — expects health `UP` and platform status JSON.
+9. Telegram (only when needed):
+   1. `scripts/dev.sh telegram-up` (customer gateway on 127.0.0.1:3100).
+   2. `scripts/dev.sh telegram-tunnel` — prints a **new** `https://…trycloudflare.com` URL (it changes every time).
+   3. `scripts/dev.sh telegram-menu` — points the bot's menu button to the new URL.
+   4. In BotFather, update the Main Mini App URL to the new tunnel URL (configured manually, TD-020 §10).
+   5. `scripts/dev.sh telegram-webhook` — registers the webhook with the secret from `.env`; restart the backend if `.env` changed.
+   6. `scripts/dev.sh telegram-status` to check; `scripts/dev.sh telegram-down` (and optionally `telegram-webhook-off`) when finished.
+10. Smoke tests: `scripts/dev.sh qa catalog` (isolated stack, ≈ 5 minutes), optionally `scripts/dev.sh qa all`; `scripts/dev.sh test` for backend + unit tests.
+11. Rerun the failed CI end-to-end job of run 50420873592 (Maven 429) and look into the intermittent inventory ledger test (§6).
+12. Review the TASK-011 report and deliverables (§7, §8).
+13. Continue only with the next owner-approved task.
+
+To pause again: stop `frontend` and `backend` with Ctrl-C, `scripts/dev.sh telegram-down` if used, then `docker compose stop postgres mailpit` (or `scripts/dev.sh down`, which removes the containers but keeps the volume). Never use `docker compose down -v`, `docker volume rm` or prune commands.
+
+## 14. Recommended next task: PROMPT-012 (after owner review)
+
+PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma brief](06-product-revision/FIGMA_DESIGN_BRIEF.md), [IA V2](06-product-revision/INFORMATION_ARCHITECTURE_V2.md), the four navigation specs, [journey specification](06-product-revision/SIMPLIFIED_USER_JOURNEY_SPECIFICATION.md), [terminology guide](06-product-revision/CONTENT_AND_TERMINOLOGY_GUIDE.md), [Design System V2 requirements](06-product-revision/DESIGN_SYSTEM_V2_REQUIREMENTS.md), [UX issue register](06-product-revision/UX_ISSUE_REGISTER.md). Constraints: keep the brand, Telegram-native chrome, no P2 features, Khmer-first layouts, design the photo flow with a fallback until OI-076 is closed. Do not implement code in PROMPT-012 unless the prompt says so; do not start IM4 or the Seller Mini App build without explicit owner approval.
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-19 | TASK-011.1 | Initial resume document at the project pause. |

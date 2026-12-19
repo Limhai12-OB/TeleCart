@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.14.0 |
+| Version | 1.15.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-19 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -16,9 +16,10 @@
 |---|---|---|---|---|
 | TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.8.0 | Draft — Pending Product Owner Review |
 | TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.2 | Draft — Pending Product Owner Review |
-| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.14.0 | Draft — Pending Product Owner Review |
-| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.14.0 | Draft — Pending Product Owner Review |
-| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.14.0 | Draft — Pending Product Owner Review |
+| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.15.0 | Draft — Pending Product Owner Review |
+| TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.0 | Current — project paused |
+| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.15.0 | Draft — Pending Product Owner Review |
+| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.15.0 | Draft — Pending Product Owner Review |
 | TC-DISC-008 | Business Decisions Register | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | TC-DISC-003 | Business Model | [BUSINESS_MODEL.md](00-discovery/BUSINESS_MODEL.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-002 | Business Overview | [BUSINESS_OVERVIEW.md](00-discovery/BUSINESS_OVERVIEW.md) | 1.2.0 | Draft — Pending Product Owner Review |
@@ -355,3 +356,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.12.0 | 2026-12-18 | TASK-009.1 | IMP-010 to IMP-014 added (automated verification, coverage, execution guide, defect register, manual verification); testing strategy 1.3.0, development standards 1.3.0, CI/CD design 1.1.0. |
 | 1.13.0 | 2026-12-18 | TASK-010 | Product revision package PRV-001, PRV-003 to PRV-010 (proposed) added in docs/06-product-revision; risks 1.10.0; IMP-010 1.0.1. |
 | 1.14.0 | 2026-12-19 | TASK-011 | TASK-011: PRV-011 to PRV-020 added; PRV statuses updated after approval (RD-L01 to RD-L08). |
+| 1.15.0 | 2026-12-19 | TASK-011.1 | TC-GOV-004 Project Resume and Handover added (TASK-011.1). |

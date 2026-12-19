@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.14.0 |
+| Version | 1.15.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-19 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -16,6 +16,7 @@
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
 | Current task | TASK-011 (PROMPT-011) — product revision **approved with conditions** (RD-L01 to RD-L08) and applied to the authoritative requirements; comprehensive UI/UX audit, IA V2 and the Figma brief delivered; awaiting owner review. IM2 and IM3 not declared accepted. IM4 not started. Next: PROMPT-012 (Figma design and prototype) after review |
+| Project state | **Paused 2026-12-19** by owner direction (TASK-011.1). All local services stopped; data preserved. To resume read [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
 
@@ -138,3 +139,4 @@ Recommended: **PROMPT-012 — Figma design and prototype** from the [Figma desig
 | 1.12.0 | 2026-12-18 | TASK-009.1 | Automated acceptance testing and QA status. |
 | 1.13.0 | 2026-12-18 | TASK-010 | Product revision proposal status. |
 | 1.14.0 | 2026-12-19 | TASK-011 | TASK-011: product revision approved (RD-L01 to RD-L08) and applied to the requirements; UI/UX audit, IA V2, journeys, terminology, Telegram feasibility, Design System V2 requirements, Figma brief; QA-D07, QA-D08 fixed. |
+| 1.15.0 | 2026-12-19 | TASK-011.1 | TASK-011.1: project paused; services stopped, data preserved; resume document added. |
