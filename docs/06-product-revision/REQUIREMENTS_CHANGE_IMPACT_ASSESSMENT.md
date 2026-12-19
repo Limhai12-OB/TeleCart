@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-008 |
-| Version | 0.1.0 |
-| Status | **Proposed — assessment only; no requirement is changed until the owner approves.** |
-| Last updated | 2026-12-18 |
+| Version | 1.0.0 |
+| Status | **Applied** — approved changes were written to the authoritative documents in TASK-011 ([traceability report](REQUIREMENTS_REVISION_AND_TRACEABILITY_REPORT.md)). |
+| Last updated | 2026-12-19 |
 | Task | TASK-010 (PROMPT-010) |
 | Related documents | [Feature Disposition Matrix](FEATURE_DISPOSITION_MATRIX.md), [Decision Register](PRODUCT_REVISION_DECISION_REGISTER.md), [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Requirements Decision Register](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md) |
 
@@ -56,3 +56,4 @@ All 336 functional requirements keep their IDs and history; no table, API operat
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 0.1.0 | 2026-12-18 | TASK-010 | Initial assessment. |
+| 1.0.0 | 2026-12-19 | TASK-011 | Changes applied in TASK-011 (see the traceability report). |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | BRD-001 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Purpose | State the business requirements that the TeleCart MVP must satisfy and how business success will be judged. |
 | Scope | TeleCart MVP (P0 core pilot and P1 complete MVP), with P2 recorded as out of scope. |
 | Related documents | [Product Vision](../00-discovery/PRODUCT_VISION.md), [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Product Scope](../00-discovery/PRODUCT_SCOPE.md), [Success Metrics](../00-discovery/SUCCESS_METRICS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md) |
@@ -538,6 +538,10 @@ These conditions define how the delivered product will be judged. **None has bee
 | BAC-11 | 0 online-payment orders dispatched or collected without verified payment | Order and payment records | BREQ-018, BREQ-020 |
 | BAC-12 | All P0 functional requirements accepted before pilot; all P1 before commercial launch | Acceptance test reports | MVP Roadmap §6, §8 |
 
+## Revision under Checkpoint L (2026-12-19)
+
+Business requirements are unchanged in intent. Their realization changes: sellers operate inside Telegram (RD-L01, RD-L02), with new functional requirements FR-AUTH-020 to FR-AUTH-026, FR-ONB-011, FR-STORE-023 to FR-STORE-026, FR-CAT-020, FR-CAT-021, FR-ADMIN-020 to FR-ADMIN-022 and FR-GOV-010 tracing to the same business requirements as the requirements they extend (see the traceability report).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -545,3 +549,4 @@ These conditions define how the delivered product will be judged. **None has bee
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
 | 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |
+| 1.3.0 | 2026-12-19 | TASK-011 | Checkpoint L note: Telegram-first seller operation and release labels. |

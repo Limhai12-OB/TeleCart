@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-001 |
-| Version | 0.1.0 |
-| Status | **Proposed — not approved.** The approved [Product Vision](../00-discovery/PRODUCT_VISION.md) remains the baseline until the owner decides ([decision register](PRODUCT_REVISION_DECISION_REGISTER.md)). |
-| Last updated | 2026-12-18 |
+| Version | 1.0.0 |
+| Status | **Approved** (RD-L01 to RD-L08, 2026-12-19). Success-metric targets remain under review (RD-L08). |
+| Last updated | 2026-12-19 |
 | Task | TASK-010 (PROMPT-010) |
 | Related documents | [Product Scope Revision](PRODUCT_SCOPE_REVISION.md), [Feature Disposition Matrix](FEATURE_DISPOSITION_MATRIX.md), [Telegram Seller Architecture Proposal](TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Simplified Journeys](SIMPLIFIED_JOURNEYS.md), [Revised Roadmap](REVISED_IMPLEMENTATION_ROADMAP.md) |
 
@@ -58,11 +58,11 @@ Active time excludes waiting for verification review, legal approval and payment
 | ID | Metric | Definition | Proposed pilot target |
 |---|---|---|---|
 | PM-01 | Time to a basic store | Active time from opening the seller Mini App to a store with name, link and logo | ≤ 5 minutes (median) |
-| PM-02 | Time to add a simple product | Photo, name, price and stock | ≤ 2 minutes (median), ≤ 90 seconds after the first product |
-| PM-03 | Actions to publish an eligible store | Taps from the setup checklist to "Published" once all requirements are met | ≤ 3 |
+| PM-02 | Time to add a simple product | Photo, name, price and stock | Owner-suggested design target: < 30 seconds after the first product (NFR-USE-008); evaluated in the UX audit |
+| PM-03 | Actions to publish an eligible store | Taps from the setup checklist to "Published" once all requirements are met | ≤ 3; sharing 2–3 taps (NFR-USE-010) |
 | PM-04 | Setup inside Telegram | Share of sellers who complete store setup without the web dashboard | ≥ 80 % |
 | PM-05 | Onboarding completion | Sellers who start onboarding and publish within 7 days (excluding review time) | ≥ 60 % |
-| PM-06 | Checkout completion | Customers who open checkout and submit an order | ≥ 70 % |
+| PM-06 | Checkout completion | Customers who open checkout and submit an order | ≥ 70 %; checkout < 2 minutes active (NFR-USE-011) |
 | PM-07 | Time to process an order | Active seller time from notification to "accepted", and to "ready/dispatched" | ≤ 1 minute to accept; ≤ 3 minutes of screen time per order |
 | PM-08 | Seller satisfaction | Post-task ease rating (1–5) and monthly CSAT | ≥ 4.0 / 5 |
 | PM-09 | Customer satisfaction | Rating after order completion | ≥ 4.2 / 5 |
@@ -76,3 +76,4 @@ The existing KPIs in [Success Metrics](../00-discovery/SUCCESS_METRICS.md) (for 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 0.1.0 | 2026-12-18 | TASK-010 | Initial proposal. |
+| 1.0.0 | 2026-12-19 | TASK-011 | Approved (RD-L01 to RD-L08); PR-03 condition and suggested design targets reflected. |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RRC-001 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Purpose | Define the evidence and approvals required at each release gate. |
 | Scope | Gates 1 to 4. Commercial launch does not require P2 features (RD-E14). |
 | Related documents | [Product Scope](../00-discovery/PRODUCT_SCOPE.md), [MVP Roadmap](../00-discovery/MVP_ROADMAP.md), [Acceptance Criteria](../02-workflows/ACCEPTANCE_CRITERIA.md), [Risks and Assumptions](../00-discovery/RISKS_AND_ASSUMPTIONS.md) |
@@ -86,6 +86,17 @@
 | RG4-06 | Approved pricing if monetization is enabled | OI-045 | Not applicable unless monetization is enabled |
 | RG4-07 | Explicit product owner release approval | Approval record | Not passed |
 
+## Release 1.0 additions (Checkpoint L, 2026-12-19)
+
+| ID | Criterion | Evidence |
+|---|---|---|
+| RR-L01 | Telegram seller sessions pass NFR-SEC-021 security tests | Automated test report |
+| RR-L02 | Every ordinary seller operation is available in the Seller Mini App (FR-STORE-025) | Acceptance suite and manual walk-through on Telegram Android, iOS, Desktop |
+| RR-L03 | Product moderation, business profile review and dual-approval legal records implemented and verified (OI-070, FR-ADMIN-020 to 022) | Acceptance tests |
+| RR-L04 | Legal approval of disclosures recorded from an actual legal review (OI-019); never from technical structure alone | Legal record and dual approval audit |
+| RR-L05 | Usability design targets NFR-USE-007 to NFR-USE-011 measured with pilot sellers; results reported as measured | Usability study report |
+| RR-L06 | Native Khmer review completed (RD-K07) | Review record |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -93,3 +104,4 @@
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial gate definitions. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | RG1-07 technical design review added; RG1-02 and RG1-04 evidence updated for TASK-005. No gate passed. |
+| 1.3.0 | 2026-12-19 | TASK-011 | Release 1.0 readiness additions (Checkpoint L). |

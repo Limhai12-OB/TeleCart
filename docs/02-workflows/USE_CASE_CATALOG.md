@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-UC |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Purpose | Specify use cases for all approved P0 and P1 capabilities. |
 | Scope | 80 use cases; P2 capabilities only as a deferred placeholder. |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [Acceptance Criteria](ACCEPTANCE_CRITERIA.md) |
@@ -2020,6 +2020,174 @@
 | Related requirements | FR-PAY-025, FR-PAY-026, FR-FUL-014, FR-FUL-015, FR-NOTIF-021, FR-NOTIF-022, FR-PLAN-007, FR-PLAN-008 |
 | Related acceptance criteria | — (see requirement acceptance conditions) |
 
+### UC-AUTH-008 — Start selling inside Telegram
+
+| Field | Value |
+|---|---|
+| Objective | Create a seller account from the Seller Mini App |
+| Primary actor | Prospective store owner |
+| Supporting actors | Telegram |
+| Trigger | Person opens the Seller Mini App from the central bot |
+| Preconditions | Telegram user not linked to a seller account |
+| Main success scenario | 1. System validates initData<br>2. person accepts the seller terms<br>3. system creates the seller account and the link<br>4. Telegram verification recorded<br>5. person continues to store setup |
+| Alternative scenarios | Telegram user already linked: signed in (UC-AUTH-009) |
+| Exception scenarios | Invalid, stale or replayed initData: refused |
+| Success postconditions | Seller account linked one-to-one; verification partly complete |
+| Failure postconditions | No account |
+| Business rules | BR-L01, BR-L02 |
+| Authorization | Seller Mini App, rate-limited |
+| Data | DR-002 |
+| State transitions | SM-01 → Not submitted |
+| Audit | Account creation, link |
+| Notifications | Welcome message from the bot when permitted |
+| Release priority | P0 (R1.0) |
+| Related requirements | FR-AUTH-020, FR-AUTH-022, FR-ONB-011 |
+| Related acceptance criteria | PAC-AUTH-014, PAC-AUTH-015 |
+
+### UC-AUTH-009 — Sign in to the Seller Mini App
+
+| Field | Value |
+|---|---|
+| Objective | Reach the seller workspace inside Telegram |
+| Primary actor | Store owner |
+| Supporting actors | Telegram |
+| Trigger | Seller opens the Seller Mini App |
+| Preconditions | Active seller–Telegram link |
+| Main success scenario | 1. System validates initData<br>2. link found<br>3. Seller Mini App session created |
+| Alternative scenarios | No link: UC-AUTH-008 or UC-AUTH-010 |
+| Exception scenarios | Restricted account: restricted mode per FR-AUTH-010 |
+| Success postconditions | Seller session scoped to the Seller Mini App |
+| Failure postconditions | No session |
+| Business rules | BR-L01 |
+| Authorization | Seller Mini App |
+| Data | — |
+| State transitions | — |
+| Audit | Sign-in |
+| Notifications | — |
+| Release priority | P0 (R1.0) |
+| Related requirements | FR-AUTH-021, FR-AUTH-026, NFR-SEC-021 |
+| Related acceptance criteria | PAC-AUTH-014, PAC-AUTH-016 |
+
+### UC-AUTH-010 — Link an existing seller account to Telegram
+
+| Field | Value |
+|---|---|
+| Objective | Use an existing website account in Telegram |
+| Primary actor | Store owner |
+| Supporting actors | Telegram |
+| Trigger | Seller chooses "Link my existing account" in the Seller Mini App |
+| Preconditions | Existing seller account; Telegram user not linked |
+| Main success scenario | 1. Seller signs in with username and password (or confirms a deep link from the website)<br>2. system creates the link<br>3. alert sent to the seller |
+| Alternative scenarios | — |
+| Exception scenarios | Telegram user linked to another account: refused |
+| Success postconditions | One-to-one link |
+| Failure postconditions | No link |
+| Business rules | BR-L01, BR-L02 |
+| Authorization | Owner of the seller account |
+| Data | — |
+| State transitions | — |
+| Audit | Link created |
+| Notifications | New link alert |
+| Release priority | P0 (R1.0) |
+| Related requirements | FR-AUTH-022 |
+| Related acceptance criteria | PAC-AUTH-015 |
+
+### UC-STORE-010 — Set up a store with guidance
+
+| Field | Value |
+|---|---|
+| Objective | Prepare a store for publication in one guided flow |
+| Primary actor | Store owner |
+| Supporting actors | — |
+| Trigger | Seller creates a store or opens "Get your store ready" |
+| Preconditions | Store in setup |
+| Main success scenario | 1. Name and link<br>2. logo<br>3. payment methods<br>4. delivery or pickup<br>5. return policy<br>6. disclosures<br>7. recovery email if missing<br>8. publish when eligible |
+| Alternative scenarios | Any step skipped and resumed later |
+| Exception scenarios | Item waiting for TeleCart (verification review, legal approval): shown as waiting, no seller action |
+| Success postconditions | Checklist complete or remaining items listed |
+| Failure postconditions | Entered data kept |
+| Business rules | BR-B001, BR-L03 |
+| Authorization | Owner |
+| Data | — |
+| State transitions | SM-02 Draft → Published (when eligible) |
+| Audit | Per setting |
+| Notifications | — |
+| Release priority | P0 (R1.0) |
+| Related requirements | FR-STORE-023, FR-STORE-009, FR-AUTH-023 |
+| Related acceptance criteria | PAC-STORE-012 |
+
+### UC-STORE-011 — Share a store
+
+| Field | Value |
+|---|---|
+| Objective | Bring customers to the store |
+| Primary actor | Store owner |
+| Supporting actors | Telegram |
+| Trigger | Seller chooses Share store |
+| Preconditions | Store published |
+| Main success scenario | 1. Seller picks Share to Telegram, Copy link or QR code<br>2. public link shared |
+| Alternative scenarios | Store not yet published: warning that customers see an unavailable notice |
+| Exception scenarios | Share unavailable in the client: copy and QR |
+| Success postconditions | — |
+| Failure postconditions | — |
+| Business rules | — |
+| Authorization | Owner |
+| Data | — |
+| State transitions | — |
+| Audit | — |
+| Notifications | — |
+| Release priority | P0 (R1.0) |
+| Related requirements | FR-STORE-024, FR-STORE-011 |
+| Related acceptance criteria | PAC-STORE-013 |
+
+### UC-CAT-007 — Add a product quickly
+
+| Field | Value |
+|---|---|
+| Objective | Add a product with minimal effort and explicit intent |
+| Primary actor | Store owner |
+| Supporting actors | — |
+| Trigger | Seller chooses Add product |
+| Preconditions | Store mutable |
+| Main success scenario | 1. Photo<br>2. name<br>3. price<br>4. stock<br>5. Add to store (or Save as draft) |
+| Alternative scenarios | More details: description, category, images, cost, SKU, variants, second language |
+| Exception scenarios | Ineligible with Add to store: saved as draft with missing items listed |
+| Success postconditions | Product active or draft as chosen |
+| Failure postconditions | Entered data kept |
+| Business rules | BR-L05, BR-C (catalog rules) |
+| Authorization | Owner |
+| Data | — |
+| State transitions | SM-03 → Draft or Active |
+| Audit | Product created |
+| Notifications | — |
+| Release priority | P0 (R1.0) |
+| Related requirements | FR-CAT-020, FR-CAT-021 |
+| Related acceptance criteria | PAC-CAT-008, PAC-CAT-009 |
+
+### UC-ADMIN-011 — Record legal approval of disclosures
+
+| Field | Value |
+|---|---|
+| Objective | Open the legal gate on the basis of an actual legal review |
+| Primary actor | Platform administrator |
+| Supporting actors | Second administrator, legal advisor |
+| Trigger | Legal review completed |
+| Preconditions | Legal review reference exists |
+| Main success scenario | 1. Administrator A records approval with MFA and the legal reference<br>2. administrator B confirms with MFA<br>3. gate opens; audit records both |
+| Alternative scenarios | Withdrawal by the same control |
+| Exception scenarios | Same administrator twice: refused |
+| Success postconditions | Legal gate open with a traceable record |
+| Failure postconditions | Gate closed |
+| Business rules | BR-L07 |
+| Authorization | Two administrators with MFA step-up |
+| Data | — |
+| State transitions | — |
+| Audit | Both actions |
+| Notifications | — |
+| Release priority | P0 (R1.0) |
+| Related requirements | FR-ADMIN-022, FR-CHK-014 |
+| Related acceptance criteria | PAC-ADMIN-010 |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2027,3 +2195,4 @@
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial use case catalog. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: UC-ORD-001, UC-FUL-001, UC-FUL-004, UC-STORE-005. |
+| 1.3.0 | 2026-12-19 | TASK-011 | UC-AUTH-008 to UC-AUTH-010, UC-STORE-010, UC-STORE-011, UC-CAT-007, UC-ADMIN-011 (Checkpoint L). |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-004 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-19 |
 | Purpose | Record architecture decisions, their alternatives and consequences, and the consolidated register of unresolved technical and owner decisions. |
 | Related documents | [System Architecture](SYSTEM_ARCHITECTURE.md), [Technology Stack](TECHNOLOGY_STACK.md), [Technical Design Validation](TECHNICAL_DESIGN_VALIDATION.md) |
 | Source references | PROMPT-005 §11, §48 |
@@ -586,6 +586,26 @@
 | Consequences | Online methods need administrator work before use; cash methods do not |
 | Dependencies | TD-018 §3.1, TD-021, RD-J01 to RD-J03 |
 
+## ADR-033 — Separate Seller and Customer Mini Apps on one central bot
+
+| Field | Value |
+|---|---|
+| Status | Approved direction (RD-L02, 2026-12-19); not implemented |
+| Context | Telegram-first selling needs a seller workspace inside Telegram; Telegram supports a main Mini App and named direct-link Mini Apps per bot (TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL). |
+| Decision | One bot; the customer storefront stays the main Mini App; the seller workspace is a named direct-link Mini App with its own application shell and gateway route set; shared frontend packages; the seller website stays optional; the administrator website stays private. |
+| Consequences | Seller code never ships to customers; one bot chat per user for notifications; new gateway route set and BotFather registration |
+| Dependencies | TD-020, ADR-034, OI-076 |
+
+## ADR-034 — Telegram seller sessions through explicit account linking
+
+| Field | Value |
+|---|---|
+| Status | Approved direction (RD-L01, 2026-12-19); not implemented |
+| Context | RD-B01 limited seller login to username and password; RD-L01 allows Telegram sign-in without weakening safeguards. |
+| Decision | Seller sessions are created from server-validated, fresh, non-replayed initData only when an active one-to-one seller–Telegram link exists; links are created through account creation in the Seller Mini App or by proving ownership of an existing account; recovery email before publication; password plus re-authentication for payment details. |
+| Consequences | New session type and endpoints; security tests (NFR-SEC-021); recovery procedures documented |
+| Dependencies | FR-AUTH-020 to FR-AUTH-026, ADR-033 |
+
 ## 2. Consolidated register of unresolved technical and owner decisions
 
 Identifiers `TOD-nn` are local to this register; each links to the governing open item. None is decided by this document. Unaffected implementation may proceed; blocking milestones refer to the [Implementation Roadmap](../05-implementation-planning/IMPLEMENTATION_ROADMAP.md).
@@ -621,3 +641,4 @@ Identifiers `TOD-nn` are local to this register; each links to the governing ope
 | 1.1.0 | 2026-12-18 | TASK-006 | ADR-001 to ADR-010 adopted for implementation (product owner direction, PROMPT-006) and implemented in IM0; others unchanged. |
 | 1.2.0 | 2026-12-18 | TASK-007 | ADR-011 to ADR-014 adopted for implementation (Checkpoint I) with IM1 implementation notes; ADR-028 reviewed, remains Proposed; others unchanged. |
 | 1.3.0 | 2026-12-18 | TASK-008 | ADR-031 (anonymous store resolution) and ADR-032 (manual payment ownership review) added for IM2. |
+| 1.4.0 | 2026-12-19 | TASK-011 | ADR-033 (Seller and Customer Mini Apps on one bot) and ADR-034 (Telegram seller sessions with explicit linking), approved direction (RD-L01, RD-L02). |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
 | Scope | All four interfaces: Customer Mini App, Seller Web Dashboard, TeleCart Bot, Platform Administration Dashboard. Implementation-independent. |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Stakeholders and Actors](STAKEHOLDERS_AND_ACTORS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [Business Policies](../00-discovery/BUSINESS_POLICIES.md) |
@@ -81,6 +81,8 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | A4, A6, B1, RD-B01 | BREQ-001 | BR-B002 | FR-AUTH-013, FR-AUTH-014 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
+- **Revision (RD-L01):** username and password registration remains available for the optional seller website and recovery; it is not a prerequisite — sellers can start in Telegram (FR-AUTH-020).
 - **Requirement:** The system SHALL allow a person to register a seller account with a unique username and a password.
 - **Preconditions:** The person does not have a seller account.
 - **Expected behavior:** A seller account is created with verification status Not submitted. Registration also requires a recovery email address (FR-AUTH-002). Telegram identity is verified separately during seller verification (FR-ONB-002) and is not a login method.
@@ -95,6 +97,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B1, RD-B01, RD-D13 | BREQ-001 | BR-B002 | IR-VER-002 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require each seller account to register a recovery email address and SHALL verify control of it before it is used for recovery.
 - **Preconditions:** A seller account exists.
 - **Expected behavior:** A verification message is sent to the address; the address is marked verified when the seller completes it. The recovery email is used only for password reset and security notifications (RD-D13), never as a login identifier.
@@ -109,6 +112,8 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B1, RD-B01 | BREQ-001 | — | FR-AUTH-007, NFR-SEC-010 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
+- **Revision (RD-L01):** applies to the optional seller website and to re-authentication; ordinary Seller Mini App sign-in follows FR-AUTH-021.
 - **Requirement:** The system SHALL authenticate sellers to the web dashboard only by username and password.
 - **Preconditions:** The seller account exists and is not in security lockdown.
 - **Expected behavior:** A successful login creates a seller session (FR-AUTH-007). No Telegram login, email one-time code or magic-link login is offered to sellers.
@@ -123,6 +128,8 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | — | Superseded | Store owner | B1, RD-B01 | BREQ-001 | — | IR-TG-005 |
 
+- **Release (RD-L04):** — — disposition SUPERSEDED
+- **Replaced by:** FR-AUTH-021 (RD-L01, 2026-12-19).
 - **Requirement (superseded — historical wording, not to be implemented):** The system SHALL allow a seller to sign in to the web dashboard using Telegram authentication.
 - **Preconditions:** The seller account is linked to a Telegram user ID.
 - **Expected behavior:** Superseded by RD-B01: seller dashboard authentication is username and password only. Telegram identity remains required for seller verification (FR-ONB-002) and for customers (FR-AUTH-005).
@@ -137,6 +144,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | B2, B15, RD-B02, RD-B11 | BREQ-012 | — | IR-TG-001, IR-TG-004 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL identify customers automatically from their Telegram identity in the Mini App, without a separate sign-up.
 - **Preconditions:** The customer opens a TeleCart storefront in the Telegram Mini App.
 - **Expected behavior:** On first validated use, the system creates one platform-wide customer identity for the Telegram user ID (B15). Store-specific customer records are created only when the customer interacts with a store (DR-003).
@@ -151,6 +159,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B2, RD-B11 | BREQ-001, BREQ-012, BREQ-028 | — | IR-TG-004, OI-029 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL validate all Telegram identity data on the server before trusting it, and SHALL NOT trust identity fields supplied by the client without validation.
 - **Preconditions:** Any request carrying Telegram identity data.
 - **Expected behavior:** Validation follows Telegram's current published method for Mini App init data and Telegram login data (IR-TG-004). The validated Telegram user ID is the only identity key used.
@@ -165,6 +174,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B1, RD-B03, RD-G08 | BREQ-001, BREQ-028 | BR-B017 | NFR-SEC-005 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL expire seller sessions after 30 minutes of inactivity and remembered logins after at most 30 days, and SHALL provide current-session logout.
 - **Preconditions:** The seller has signed in.
 - **Expected behavior:** Remembered login SHALL NOT bypass the idle lock or the re-authentication required for sensitive operations (FR-AUTH-017). After 30 minutes of inactivity the session is locked even within the remembered period, and unlocking requires the password to be re-entered (RD-G08); a remembered-device credential only identifies the device and never unlocks a session by itself. Logout invalidates the session on the server.
@@ -179,6 +189,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B14, B1, RD-B03, RD-B04, RD-B06 | BREQ-028 | BR-B010 | OD-003 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL revoke the seller's other active sessions when the password or recovery email changes or payment configuration changes, and SHALL revoke ordinary sessions when the account is suspended or locked down.
 - **Preconditions:** The seller changes password, recovery email or payment configuration, or an administrator suspends or locks down the account.
 - **Expected behavior:** The current session remains valid after a seller-initiated change; all other sessions are revoked.
@@ -193,6 +204,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B1, RD-B01, RD-D13 | BREQ-001 | — | FR-AUTH-002, OI-036 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let a seller reset a forgotten password through a single-use, time-limited reset link sent to the verified recovery email.
 - **Preconditions:** The seller cannot sign in.
 - **Expected behavior:** Completing a reset revokes all sessions and sends a security notification. Sellers without a verified recovery email recover through platform support with manual identity checks recorded in the audit log.
@@ -207,6 +219,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B13, B14, B3, RD-B06, RD-G06 | BREQ-027 | BR-B008 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow a platform administrator to place a seller account under restriction or security lockdown, and to reinstate it, each with a recorded reason.
 - **Preconditions:** An administrator decides to suspend a seller account.
 - **Expected behavior:** Restriction (ordinary suspension or verification loss): new orders, new publication and payment configuration changes are blocked; the seller keeps restricted access to resolve existing orders, cancellations, returns and refunds; a restricted seller may reject pending orders but cannot accept them (RD-G06). Security lockdown (suspected compromise, fraud or serious incident): all sessions are revoked, sign-in is refused and the account is resolved only by an administrator (FR-ADMIN-019).
@@ -221,6 +234,8 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | — | Superseded | Store owner | B1, RD-B01 | BREQ-001 | — | OI-018 |
 
+- **Release (RD-L04):** — — disposition SUPERSEDED
+- **Replaced by:** FR-AUTH-022 (RD-L01, 2026-12-19).
 - **Requirement (superseded — historical wording, not to be implemented):** The system SHALL allow a seller to link a Telegram identity and a confirmed email address to the same seller account.
 - **Preconditions:** The seller is signed in.
 - **Expected behavior:** Superseded by RD-B01: Telegram and email are no longer seller login identities. Telegram verification is FR-ONB-002; bot linking is FR-NOTIF-002; recovery email is FR-AUTH-002.
@@ -235,6 +250,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B5, B6, B15, E3.5, RD-D04, RD-E06 | BREQ-003, BREQ-026, BREQ-028 | BR-B006, BR-D006, BR-D018, BR-E007 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL authorize every request on the server against the acting identity's role and the target store or customer record.
 - **Preconditions:** Any authenticated request.
 - **Expected behavior:** Store owners access only stores they own; customers access only their own identity, carts and orders; platform administrators access according to FR-ADMIN-011. Authorization does not rely on identifiers being hidden or unguessable.
@@ -249,6 +265,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B1, RD-B01 | BREQ-001 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL normalize usernames before comparison and SHALL keep normalized usernames unique across seller accounts.
 - **Preconditions:** A username is submitted at registration.
 - **Expected behavior:** The normalization rule (for example case folding and allowed characters) is finalized in security architecture (OI-036).
@@ -263,6 +280,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B1, RD-B01 | BREQ-028 | — | NFR-SEC-001, OI-036 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL store seller passwords only as salted hashes produced by a slow, memory-hard or adaptive password hashing algorithm, and SHALL never store, log or transmit them in plain text.
 - **Preconditions:** A password is set or changed.
 - **Expected behavior:** Algorithm and parameters are finalized in security architecture (OI-036).
@@ -277,6 +295,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B1, RD-B01, RD-B03 | BREQ-001 | — | FR-AUTH-008 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require the current password and recent re-authentication to change a password, and SHALL then revoke other sessions and send a security notification.
 - **Preconditions:** The seller is signed in.
 - **Expected behavior:** The current session remains valid.
@@ -291,6 +310,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | RD-B03 | BREQ-028 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let a seller revoke all of their active sessions at once.
 - **Preconditions:** The seller is signed in.
 - **Expected behavior:** All sessions including the current one are invalidated.
@@ -305,6 +325,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | RD-B03, RD-B04, RD-F05, RD-G10 | BREQ-028 | BR-B010 | OI-036 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require recent re-authentication before password changes, recovery email changes, payment account changes, store ownership changes and other high-risk security changes.
 - **Preconditions:** The seller attempts a sensitive operation.
 - **Expected behavior:** Approved list per RD-F05. Store closure requires recent re-authentication, explicit confirmation and an audit event (RD-G10). The recent window is finalized in security architecture (OI-036); administrator MFA requirements are unchanged.
@@ -319,6 +340,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | RD-B01, RD-D08 | BREQ-028 | — | NFR-SEC-010 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL protect seller authentication against credential stuffing, brute force and account enumeration using layered rate limits and uniform responses.
 - **Preconditions:** Any login, reset or registration attempt.
 - **Expected behavior:** Limits apply per account and per network origin, with allowance for shared mobile-network addresses (NFR-SEC-010).
@@ -333,6 +355,7 @@ Seller, customer and administrator identity, sessions, recovery and authorizatio
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | RD-D13, RD-B03, RD-B04 | BREQ-028 | — | IR-VER-002 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL send a security notification to the verified recovery email when the password, recovery email or payment configuration changes, when a password reset completes, and when the account is locked down.
 - **Preconditions:** A security-relevant event occurs on a seller account.
 - **Expected behavior:** Telegram bot notification is also sent where linked.
@@ -347,12 +370,118 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 
 **Domain defaults.** Authorization: The seller acts only on their own verification record; platform administrators review. Verification data is never public (BR-B011). Exceptions: —
 
+#### FR-AUTH-020 — Seller account creation inside Telegram
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Prospective store owner | RD-L01 (PR-01) | BREQ-001 | BR-L01, BR-L02 | FR-AUTH-006, FR-AUTH-022 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL let a person create a seller account from the Seller Mini App using server-validated Telegram identity, without website registration.
+- **Preconditions:** Valid Telegram initData from the Seller Mini App; the Telegram user is not linked to any seller account.
+- **Expected behavior:** After terms acceptance the system creates a seller account, links it to the Telegram user ID (FR-AUTH-022) and records the Telegram account as verified (FR-ONB-011). Username, password and recovery email are optional at this point.
+- **Validation rules:** initData signature and freshness (NFR-SEC-004); terms version; one seller account per Telegram user.
+- **Exception behavior:** Invalid, stale or replayed initData: refused; Telegram user already linked: the person is signed in instead (FR-AUTH-021).
+- **Authorization:** Public within the Seller Mini App; rate-limited; audited.
+- **Acceptance conditions:** Given a Telegram user without a seller account, when they accept the terms in the Seller Mini App, then exactly one seller account linked to that Telegram user exists.
+
+#### FR-AUTH-021 — Seller sign-in from validated Telegram identity
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L01 (PR-01); replaces FR-AUTH-004 | BREQ-001 | BR-L01 | FR-AUTH-006, FR-AUTH-022 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL sign a seller in to the Seller Mini App from server-validated Telegram identity only when an active, explicitly established link to a seller account exists.
+- **Preconditions:** Valid initData; an active seller–Telegram link.
+- **Expected behavior:** A Seller Mini App session scoped to that seller is created; ordinary seller operations are allowed; sensitive operations follow FR-AUTH-017, FR-AUTH-025.
+- **Validation rules:** Signature, freshness and replay protection as for customers (FR-AUTH-006); account restriction state (FR-AUTH-010).
+- **Exception behavior:** No active link: offer account creation (FR-AUTH-020) or linking of an existing account (FR-AUTH-022); never grant seller rights from Telegram identity alone.
+- **Authorization:** Seller Mini App only; never valid for administrator operations.
+- **Acceptance conditions:** Given a Telegram user without a link, when the Seller Mini App opens, then no seller session is created.
+
+#### FR-AUTH-022 — Seller–Telegram account linking and unlinking
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L01 (PR-01); replaces FR-AUTH-011 | BREQ-001 | BR-L01, BR-L02 | RD-B12, FR-NOTIF-002 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL link a seller account to exactly one Telegram user through an explicit action and SHALL allow unlinking.
+- **Preconditions:** Linking an existing account: the seller proves account ownership (password sign-in in the Mini App or a confirmed deep link from the website).
+- **Expected behavior:** Link created and audited; one Telegram user can be linked to at most one seller account and one seller account to at most one Telegram user; unlinking ends Seller Mini App sessions immediately.
+- **Validation rules:** Duplicate link attempts are refused; linking a restricted account follows FR-AUTH-010.
+- **Exception behavior:** Telegram user already linked elsewhere: refused with guidance to unlink first; alert to the seller on every new link.
+- **Authorization:** Owner of the seller account; recent re-authentication for unlinking from the website.
+- **Acceptance conditions:** Given a Telegram user linked to seller A, when seller B tries to link the same Telegram user, then the link is refused and seller A is unaffected.
+
+#### FR-AUTH-023 — Recovery email required before publication
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L01 (PR-01) | BREQ-001 | BR-L03 | FR-STORE-009 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL require a verified recovery email before a seller can publish a store.
+- **Preconditions:** A seller account created in Telegram without a verified recovery email.
+- **Expected behavior:** The publication checklist shows the recovery email as a seller task; publication is refused until it is verified.
+- **Validation rules:** Email verification per FR-AUTH-002.
+- **Exception behavior:** Unverified email: publication refused with a plain explanation.
+- **Authorization:** Owner.
+- **Acceptance conditions:** Given a store meeting every other requirement but no verified recovery email, when the seller publishes, then publication is refused.
+
+#### FR-AUTH-024 — Optional password for the website and sensitive operations
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L01 (PR-01) | BREQ-001 | BR-L01 | FR-AUTH-014, FR-AUTH-015 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL let a seller who started in Telegram set a username and password to use the optional seller website and to re-authenticate sensitive operations.
+- **Preconditions:** Signed-in seller without a password.
+- **Expected behavior:** Password rules and storage as FR-AUTH-013, FR-AUTH-014; existing website accounts keep working unchanged.
+- **Validation rules:** As FR-AUTH-013, FR-AUTH-014.
+- **Exception behavior:** Weak or reused password refused.
+- **Authorization:** Owner with a fresh Telegram session; audited.
+- **Acceptance conditions:** Given a seller created in Telegram, when they set a password, then they can sign in to the website with it.
+
+#### FR-AUTH-025 — Additional authentication for payment-detail changes in Telegram sessions
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L01 (PR-01), RD-B04 | BREQ-017, BREQ-028 | BR-L04 | FR-PAY-005, FR-AUTH-017 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL require additional authentication beyond the Telegram session for payment-detail changes.
+- **Preconditions:** Seller Mini App session.
+- **Expected behavior:** Payment-detail changes require the account password (or another approved second factor) within the recent re-authentication window; the existing ownership review (RD-J08) still applies.
+- **Validation rules:** Re-authentication window as FR-AUTH-017.
+- **Exception behavior:** No password set: the seller is asked to set one first (FR-AUTH-024).
+- **Authorization:** Owner.
+- **Acceptance conditions:** Given a Telegram-only session, when the seller changes KHQR details, then the change is refused until additional authentication succeeds.
+
+#### FR-AUTH-026 — Separate seller, customer and administrator authorization contexts
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | System | RD-L02 (PR-02) | BREQ-003, BREQ-026, BREQ-028 | BR-L01 | FR-AUTH-012 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL keep seller, customer and administrator sessions and permissions separate, even when one Telegram user is both a seller and a customer.
+- **Preconditions:** —
+- **Expected behavior:** Separate session types, origins and route sets; a customer session never grants seller operations and no Mini App session grants administrator operations; administrator functions are never exposed through a Mini App gateway.
+- **Validation rules:** Server-side authorization on every request (NFR-SEC-002).
+- **Exception behavior:** Wrong context: request refused without revealing data.
+- **Authorization:** —
+- **Acceptance conditions:** Given a Telegram user who is a customer and a seller, when the customer Mini App calls a seller operation, then it is refused.
+
 #### FR-ONB-001 — Phone number verification
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-004 | Store owner | B3, RD-B05 | BREQ-002 | — | OI-004, IR-VER-001 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL verify that the seller controls the phone number they submit.
 - **Preconditions:** The seller is signed in and has not completed phone verification.
 - **Expected behavior:** The verification method and provider are evaluated during architecture (OI-004). The verified number and the verification time are stored. Verification code requests are limited (provisional: 3 per 15 minutes).
@@ -367,6 +496,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B3, RD-B05 | BREQ-002 | — | IR-TG-004 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL verify that the seller controls a Telegram account through server-validated Telegram identity data obtained by starting the TeleCart Bot from the dashboard; this verification SHALL NOT be usable as a login method.
 - **Preconditions:** The seller is signed in.
 - **Expected behavior:** The verified Telegram user ID is recorded on the seller's verification record.
@@ -381,6 +511,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B3, B4 | BREQ-002 | BR-B001 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL track each seller's verification status as one of: Not submitted, Pending review, Approved, Rejected.
 - **Preconditions:** A seller account exists.
 - **Expected behavior:** Submission moves the status to Pending review only when phone and Telegram verification are both complete. The seller sees the current status and, if rejected, the reason.
@@ -395,6 +526,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B4 | BREQ-002, BREQ-027 | BR-B007 | OI-004 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let a platform administrator approve or reject a pending verification submission.
 - **Preconditions:** A submission is Pending review.
 - **Expected behavior:** Approval sets status Approved; rejection sets Rejected and requires a reason. The seller is notified by bot where linked and in the dashboard.
@@ -409,6 +541,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B4 | BREQ-002 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow a rejected seller to correct their verification details and resubmit.
 - **Preconditions:** Status is Rejected.
 - **Expected behavior:** Resubmission returns the status to Pending review and keeps the history of earlier decisions.
@@ -423,6 +556,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | A6 | BREQ-002 | BR-B002 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow an unverified seller to create stores, configure them and prepare catalogs.
 - **Preconditions:** The seller is registered but not approved.
 - **Expected behavior:** All such content remains unpublished and invisible to customers until the store is published (FR-STORE-010).
@@ -437,6 +571,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B3, B9, RD-B06 | BREQ-002 | BR-B001 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL prevent a seller whose verification is not Approved from publishing a store or accepting orders.
 - **Preconditions:** The seller's status is not Approved.
 - **Expected behavior:** Publish actions are refused with an explanation. If an approved seller's verification is revoked, the account is restricted per FR-AUTH-010: stores stop accepting new orders while existing orders continue.
@@ -451,6 +586,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B4, RD-B05 | BREQ-002 | BR-B014 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT describe seller verification to customers or sellers as proof of legal identity, business registration or legitimacy.
 - **Preconditions:** Any display of verification status.
 - **Expected behavior:** Approved wording describes only what was checked (phone and Telegram account). Customer-facing badges, if any, use this wording (copy approved in design phase).
@@ -465,6 +601,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B3 | BREQ-002, BREQ-028 | BR-B011 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL restrict access to verification data to the seller concerned and authorized platform administrators.
 - **Preconditions:** Verification data exists.
 - **Expected behavior:** Verification data is never shown in storefronts, exports to other parties or customer interfaces. Administrator access is audited.
@@ -479,6 +616,7 @@ Phone and Telegram verification, manual review and the publishing gate. Verifica
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B4, RD-B05 | BREQ-002 | BR-B014 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL state wherever verification is shown that phone and Telegram verification do not establish legal business identity.
 - **Preconditions:** Verification status is displayed anywhere.
 - **Expected behavior:** —
@@ -493,12 +631,28 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 
 **Domain defaults.** Authorization: Only the owner of the target store may change it (BR-B006). Platform administrators may view stores and perform the administrative actions in §3.17. All denials are logged. Exceptions: Changes that fail validation are rejected as a whole with field-level errors.
 
+#### FR-ONB-011 — Telegram account verified when the seller starts in Telegram
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L01 (PR-01) | BREQ-002 | BR-L01 | FR-AUTH-020 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL record the seller's Telegram account as verified when the seller account is created or linked from server-validated Telegram identity, without a separate deep-link step.
+- **Preconditions:** FR-AUTH-020 or FR-AUTH-022 completed in the Seller Mini App.
+- **Expected behavior:** Telegram verification satisfied; phone verification by contact sharing (RD-K01) and administrator review (FR-ONB-004) unchanged.
+- **Validation rules:** As FR-ONB-002.
+- **Exception behavior:** —
+- **Authorization:** System.
+- **Acceptance conditions:** Given a seller created in the Seller Mini App, then the Telegram verification requirement is met.
+
 #### FR-STORE-001 — Create store
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B5 | BREQ-003 | BR-B004, BR-B005 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow a seller to create a store, making that seller its single primary owner.
 - **Preconditions:** The seller is signed in.
 - **Expected behavior:** The store starts Unpublished, with a generated store identifier (FR-STORE-003) and a proposed slug the seller can change.
@@ -513,6 +667,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E2.1, RD-E02, RD-G07 | BREQ-003, BREQ-029 | BR-B005, BR-E003, BR-E013 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL limit the number of stores a seller may own to a platform-configured value, default 3.
 - **Preconditions:** A seller attempts to create a store.
 - **Expected behavior:** Closed stores do not count toward the limit (RD-G07). The count is authoritative on the server and serialized per seller so that concurrent creations cannot exceed the limit; any path that would return a store to a counted state rechecks the limit first. The limit is read from configuration (FR-ADMIN-008); audited exceptions per FR-ADMIN-017; reducing the limit never closes or deletes stores.
@@ -527,6 +682,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B9 | BREQ-004 | BR-B003 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL assign every store a unique, immutable identifier.
 - **Preconditions:** Store creation.
 - **Expected behavior:** The identifier is used for all internal references and never reused.
@@ -541,6 +697,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B9, RD-C02 | BREQ-004 | BR-B003 | FR-STORE-020 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require each store to have a storefront slug that is unique across the platform.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Proposed format (technical detail): 3–32 characters, lowercase Latin letters, digits and hyphens. The internal store identifier never changes. A slug change keeps the previous slug as a redirect (FR-STORE-020).
@@ -555,6 +712,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B8 | BREQ-004 | — | OI-014 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL allow the seller to upload one logo and one banner image per store.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Images are validated and compressed under the file upload policy (NFR-SEC-007, OI-014) and stored for public display.
@@ -569,6 +727,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B8, C1.5 | BREQ-004, BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the seller to enter a store description in Khmer, English or both.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Display language fallback follows FR-LOC-004.
@@ -583,6 +742,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B8 | BREQ-004 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL allow the seller to choose store theme colors from which the storefront is styled.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** The storefront keeps text contrast at or above the accessibility target (NFR-USE-004); colors that fail contrast are adjusted or refused with an explanation.
@@ -597,6 +757,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B8, D5.4 | BREQ-004, BREQ-031 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require the seller to provide store contact details including at least one Telegram contact, and SHALL display them to customers.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Contact details support direct Telegram communication (D5.4) and the commercial safety gate item G-09.
@@ -611,6 +772,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B9, RD-B08 | BREQ-004 | — | OI-019 |
 
+- **Release (RD-L04):** R1.0 — disposition REDESIGN
 - **Requirement:** The system SHALL show the seller a store setup checklist and SHALL determine whether required setup is complete.
 - **Preconditions:** The seller prepares a store.
 - **Expected behavior:** Required items: approved seller verification, valid store name, unique identifier and slug, valid contact information, at least one active valid product, at least one enabled payment method, at least one configured fulfillment method, and applicable policies and disclosures (content pending OI-019). Logo, banner and custom colors are optional.
@@ -625,6 +787,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B9, B3, RD-B08 | BREQ-004 | BR-B001 | FR-ONB-007, FR-STORE-009 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to publish a Draft store only when all publication requirements in FR-STORE-009 are met, and SHALL record the transition Draft → Published.
 - **Preconditions:** Seller verification is Approved and required setup is complete.
 - **Expected behavior:** Publishing makes the storefront visible through its link and able to accept orders.
@@ -639,6 +802,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B9 | BREQ-004, BREQ-012 | BR-B003 | IR-TG-003 |
 
+- **Release (RD-L04):** R1.0 — disposition REDESIGN
 - **Requirement:** The system SHALL provide each store a unique Telegram link that opens that store in the Mini App.
 - **Preconditions:** The store has a slug.
 - **Expected behavior:** The link encodes the store slug or identifier as the Mini App start parameter (IR-TG-003). The seller can copy and share it.
@@ -653,6 +817,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B13, RD-B07 | BREQ-005 | BR-B013 | OI-016 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to pause and resume a published store.
 - **Preconditions:** The store is published.
 - **Expected behavior:** A Paused store remains publicly readable with a paused notice and accepts no new orders; existing orders continue to be processed by the owner.
@@ -667,6 +832,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B13, RD-B07, RD-B06 | BREQ-005, BREQ-027 | BR-B008 | OI-016 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL prevent a suspended store from receiving new orders and from being resumed by its owner.
 - **Preconditions:** An administrator suspended the store (FR-ADMIN-005).
 - **Expected behavior:** A Suspended store accepts no new orders and its storefront shows an unavailable notice without the reason. Existing orders, cancellations, returns and refunds continue through restricted owner access (FR-AUTH-010).
@@ -681,6 +847,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B13, RD-B07, RD-F06, RD-G10 | BREQ-005 | BR-B009, BR-B018 | FR-STORE-019 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to start closing a store, moving it to Closing, and SHALL move it to Closed only when no order, payment, return, dispute or refund obligation remains unresolved.
 - **Preconditions:** The store has no open orders (proposed precondition, OI-016).
 - **Expected behavior:** A Closing store accepts no new orders. The owner may cancel closure subject to eligibility (FR-STORE-021); Draft stores can be closed directly under controlled closure (FR-STORE-022). Historical records are kept according to the retention policy (OI-008). The slug of a closed store is never reassigned (FR-STORE-020).
@@ -695,6 +862,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P1 | Derived — pending OI-005 | Store owner | B12, RD-B09 | BREQ-005 | BR-B012 | OI-005 |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** The system SHALL allow a store owner to request transfer of a store to another verified seller account.
 - **Preconditions:** The requester owns the store; the recipient has a verified seller account.
 - **Expected behavior:** The request records the recipient. Both parties must be verified sellers and outstanding financial obligations must be resolved before approval. Identity evidence requirements are pending OI-005.
@@ -709,6 +877,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P1 | Derived | Platform administrator | B12, RD-B09 | BREQ-005, BREQ-027 | BR-B004, BR-B012 | OI-005 |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** The system SHALL change a store's owner only when a platform administrator approves the transfer request.
 - **Preconditions:** A transfer request passed the additional identity verification.
 - **Expected behavior:** On approval, the store's single owner becomes the recipient atomically; the previous owner's access, payment configuration and store-specific bot linkage are removed; the store accepts no new orders until the new owner's payment configuration is verified; authorized history is preserved; both parties are notified and the transition is audited.
@@ -723,6 +892,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B5, B6 | BREQ-003 | BR-B004, BR-B015 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL ensure every store has exactly one primary owner at all times and SHALL NOT support additional seller-side users in the MVP.
 - **Preconditions:** Always.
 - **Expected behavior:** No employee, manager or staff role exists (B6, B7). Employee management is deferred (FR-PLAN-008).
@@ -737,6 +907,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C3.2, D1.5, D2.4, D2.5, C2.5, C2.6, D3.1 | BREQ-004 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to configure store-level settings: primary currency, confirmation deadline, online payment deadline, out-of-stock visibility, quantity visibility, default low-stock threshold, enabled payment methods and enabled fulfillment methods.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Defaults: confirmation deadline 24 hours, payment deadline 30 minutes, low-stock threshold per FR-INV-014. Changes apply to orders submitted after the change; existing orders keep their deadlines.
@@ -751,6 +922,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B13, RD-B07 | BREQ-005 | BR-B008, BR-B009, BR-B013 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL give each store exactly one state of Draft, Published, Paused, Suspended, Closing or Closed, and SHALL accept new orders only in Published.
 - **Preconditions:** Any store.
 - **Expected behavior:** Allowed transitions are defined in STATE_MACHINES SM-02.
@@ -765,6 +937,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B9, RD-C02 | BREQ-004 | BR-B003 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL redirect a previous slug to the store for 90 days after a change and SHALL never assign a previously published slug to another store.
 - **Preconditions:** A store slug has been changed.
 - **Expected behavior:** After 90 days, the previous slug shows a neutral 'link no longer active' notice and still cannot be reassigned. Order and store references use the immutable internal identifier.
@@ -779,6 +952,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Conditional | Store owner | B13, RD-F06 | BREQ-005 | BR-B009 | OI-047 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner cancel a store closure and return the store to Published only when the closure-cancellation eligibility policy is satisfied.
 - **Preconditions:** The store is Closing.
 - **Expected behavior:** Eligibility conditions are an unresolved policy dependency (OI-047); until defined, the guard is: seller Approved and Active and publication requirements met (existing RD-B07/RD-B08 rules). The transition is audited.
@@ -793,6 +967,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B13, RD-F06 | BREQ-005 | BR-B009 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner close a Draft store, moving it to Closed through Closing, and SHALL record the action.
 - **Preconditions:** The store is Draft.
 - **Expected behavior:** A Draft store has never accepted orders, so no order obligations exist; the transition is audited and its slug is never reassigned.
@@ -807,12 +982,73 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 
 **Domain defaults.** Authorization: Only the owner of the store may change its catalog (BR-B006). Customers see only active products of published stores (BR-C014). Exceptions: Invalid input is rejected with field-level errors; nothing is partially saved.
 
+#### FR-STORE-023 — Guided store setup
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L04 (PR-04) | BREQ-004 | — | FR-STORE-009 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL provide one guided setup that collects only essential store information first, saves progress per step and shows the next steps.
+- **Preconditions:** Seller with a store in setup.
+- **Expected behavior:** Steps: name and link, logo, payment methods, delivery or pickup, return policy, disclosures; each step can be skipped and resumed; items waiting for TeleCart are shown without internal identifiers.
+- **Validation rules:** Each step validates as the underlying requirement.
+- **Exception behavior:** Step failure keeps entered data.
+- **Authorization:** Owner.
+- **Acceptance conditions:** Given a new store, when the seller completes the guided steps, then the publication checklist reflects each completed step.
+
+#### FR-STORE-024 — Store sharing
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L04 (PR-04) | BREQ-004, BREQ-012 | — | FR-STORE-011 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL let the seller share the public store link to Telegram chats, copy it and show it as a QR code, and SHALL keep public store links distinct from private management links.
+- **Preconditions:** Published store (sharing of an unpublished store shows that customers will see an unavailable notice).
+- **Expected behavior:** Share actions use Telegram client capabilities where available; only the public storefront link is shared.
+- **Validation rules:** —
+- **Exception behavior:** Sharing unavailable in the client: copy and QR remain.
+- **Authorization:** Owner.
+- **Acceptance conditions:** Given a published store, when the seller shares it, then the shared content contains only the public store link.
+
+#### FR-STORE-025 — Seller Mini App and optional seller website
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L02, RD-L08 (PR-02, PR-08) | BREQ-004 | — | FR-AUTH-021 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL make every ordinary seller operation available in the Seller Mini App and SHALL keep the seller website optional.
+- **Preconditions:** —
+- **Expected behavior:** Ordinary operations: onboarding, store setup, products, categories, variants, images, stock, payments, delivery and pickup, publication, sharing, orders, notifications, sales summary.
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Owner.
+- **Acceptance conditions:** Given a seller who never uses the website, then each ordinary operation above can be completed in the Seller Mini App.
+
+#### FR-STORE-026 — Seller home
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L04 (PR-04) | BREQ-004 | — | FR-ANLY-001 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL provide a seller home showing next setup steps, orders needing action and a basic sales summary for the selected store.
+- **Preconditions:** Signed-in seller.
+- **Expected behavior:** Store-scoped content; store switching for sellers with several stores.
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** Owner.
+- **Acceptance conditions:** Given a store with an order needing action, then the seller home shows it.
+
 #### FR-CAT-001 — Categories and subcategories
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.1 | BREQ-006 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to create, rename, reorder and delete categories and subcategories within a store.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Proposed maximum depth: two levels (category and subcategory). Products may belong to one or more categories (proposed).
@@ -827,6 +1063,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.2 | BREQ-006 | BR-C001 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to create a simple physical product, which the system backs with exactly one default sellable SKU.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** The default SKU carries the product's price and inventory.
@@ -841,6 +1078,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.2, C1.3 | BREQ-006 | BR-C001 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to create a variable product whose variants are combinations of attribute values, each variant being a sellable SKU.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** The owner may enable or disable individual combinations.
@@ -855,6 +1093,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.3 | BREQ-006 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL allow the owner to define custom product attributes and their values, in Khmer, English or both.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Attributes are store-specific.
@@ -869,6 +1108,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.3, RD-C01 | BREQ-006 | — | OD-008 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL offer predefined attribute templates that the owner can apply and edit.
 - **Preconditions:** The seller creates a product.
 - **Expected behavior:** Templates in P0: Fashion, Footwear, Electronics, Beauty, Groceries. Applying a template never restricts custom attributes or seller-defined categories.
@@ -883,6 +1123,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E2.3 | BREQ-006, BREQ-029 | BR-E003 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL limit variants per product to a platform-configured value, default 100.
 - **Preconditions:** Variant creation.
 - **Expected behavior:** —
@@ -897,6 +1138,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E2.2, RD-E02, RD-G07 | BREQ-006, BREQ-029 | BR-E003 | OD-005 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL limit products per store to a platform-configured value, default 500.
 - **Preconditions:** Product creation.
 - **Expected behavior:** Default 500 products per store, configurable. Archived products do not count toward the limit (RD-G07). The count is serialized per store; any path that would reactivate a product rechecks the limit first. Reducing the limit never deletes products.
@@ -911,6 +1153,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.2 | BREQ-007 | BR-C002 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL generate a SKU code automatically for every new sellable SKU.
 - **Preconditions:** A SKU is created.
 - **Expected behavior:** The generated code is unique within the store (format defined in design).
@@ -925,6 +1168,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C2.2 | BREQ-007 | BR-C002 | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL allow the owner to replace a generated SKU code with a custom code that is unique within the store.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Order snapshots keep the SKU code that applied at submission.
@@ -939,6 +1183,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.4, E2.4, RD-C09 | BREQ-006 | — | OI-033 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to attach multiple images to a product, up to a platform-configured limit, default 10, and to set their order.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Images are validated and compressed (FR-CAT-012).
@@ -953,6 +1198,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.4 | BREQ-006 | — | — |
 
+- **Release (RD-L04):** R1.1 — disposition DEFER
 - **Requirement:** The system SHALL allow the owner to associate product images with specific variants.
 - **Preconditions:** The product is variable.
 - **Expected behavior:** When a customer selects a variant, its images are shown first (FR-SHOP-008). Variant images count toward the product image limit (proposed).
@@ -967,6 +1213,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C1.4, E2.4, RD-C09 | BREQ-029 | — | OI-014, IR-FILE-001 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL compress and resize uploaded product and store images before storing them for display.
 - **Preconditions:** An image is uploaded.
 - **Expected behavior:** Configurable defaults: accepted formats JPEG, PNG and WebP; at most 10 MB per original upload; optimized longest dimension 1600 px; thumbnails generated; unnecessary EXIF metadata removed; content validated. Payment evidence uses a separate private policy (FR-PAY-024).
@@ -981,6 +1228,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.5 | BREQ-006, BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow product names, descriptions, attribute names and values to be entered in Khmer, English or both, with translation optional.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** At least one language is required for each text field.
@@ -995,6 +1243,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C1.2, C3.6, RD-A07 | BREQ-006 | BR-C014 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL give each product one lifecycle state of Draft, Active, Hidden or Archived, and SHALL make only Active products visible and purchasable by customers.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Availability (in stock or out of stock) is derived from inventory and visibility settings and is not a lifecycle state. Transitions are defined in the product state machine (STATE_MACHINES SM-03).
@@ -1009,6 +1258,8 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C3.6, RD-A07 | BREQ-006 | BR-C009, BR-C018 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
+- **Revision (RD-L05):** presented as "Archive permanently", an advanced action with explicit confirmation; everyday reversible hiding per FR-CAT-021; OI-069 resolved.
 - **Requirement:** The system SHALL allow the owner to archive a product, after which it cannot be newly purchased and its transaction history is preserved.
 - **Preconditions:** The product exists.
 - **Expected behavior:** Archived products cannot be added to carts or ordered. Orders already submitted, their snapshots and active reservations are preserved, and existing fulfillment obligations remain valid.
@@ -1023,6 +1274,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C3.6 | BREQ-006 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to permanently delete a draft product that has no transaction history, and SHALL refuse deletion of any product with transaction history.
 - **Preconditions:** The product is Draft and has never appeared in an order or inventory movement other than initial stock.
 - **Expected behavior:** —
@@ -1037,6 +1289,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-011 | System | C3.7, RD-E09 | BREQ-027 | — | OI-011 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow products to be hidden from all storefronts by platform administrator action under the prohibited and restricted product policy.
 - **Preconditions:** Products exist.
 - **Expected behavior:** Hidden products cannot be purchased; the owner sees the reason. The policy content is defined in OI-011. Sellers accept the policy at registration (proposed).
@@ -1051,6 +1304,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C1.2, A5 | BREQ-006 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL support only physical products in the MVP.
 - **Preconditions:** Product creation.
 - **Expected behavior:** Digital products, subscriptions, bundles, pre-orders, made-to-order products and services are not offered (P2).
@@ -1065,6 +1319,7 @@ Categories, simple and variable physical products, attributes, SKUs, images and 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C3.6, RD-A07 | BREQ-006 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner hide an Active product, making it invisible and unpurchasable without archiving it, and SHALL let administrators hide listings for moderation with a recorded reason.
 - **Preconditions:** The product is Active.
 - **Expected behavior:** Existing orders and reservations are unaffected. A hidden product can return to Active.
@@ -1079,12 +1334,43 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 
 **Domain defaults.** Authorization: Only the owner of the store may adjust its inventory (BR-B006, BR-C011). Reservation, release and deduction are performed by the system as a result of authorized order actions. Exceptions: Any inventory operation that would break the invariant is refused as a whole; no partial update is stored.
 
+#### FR-CAT-020 — Quick product creation with explicit publication intent
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L03 (PR-03) | BREQ-006 | BR-L05 | FR-CAT-014 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL let a seller create a product from photo, name, price and stock with two explicit actions: Add to store and Save as draft.
+- **Preconditions:** Store in a mutable state.
+- **Expected behavior:** Add to store activates the product only if it is eligible (FR-CAT-014); Save as draft never shows it; entering a price alone never publishes a product. Public visibility still requires store publication, product eligibility and moderation.
+- **Validation rules:** As FR-CAT-002 and FR-PRICE-001; image rules FR-CAT-010.
+- **Exception behavior:** Ineligible product with Add to store: saved as draft with the missing items listed.
+- **Authorization:** Owner.
+- **Acceptance conditions:** Given a new product with photo, name, price and stock, when the seller chooses Save as draft, then the product is not shown in the store.
+
+#### FR-CAT-021 — Product visibility actions
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Store owner | RD-L05 (PR-05); resolves OI-069 | BREQ-006 | BR-L06 | FR-CAT-015, FR-CAT-019 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL present product visibility as Show in store, Hide from store, Show again and Archive permanently.
+- **Preconditions:** —
+- **Expected behavior:** Hiding is the normal, reversible action; Archive permanently is an advanced action with explicit confirmation and cannot be undone; history, inventory and quota rules are preserved (archived products do not count towards the quota).
+- **Validation rules:** State transitions per SM-03.
+- **Exception behavior:** Moderation-hidden products cannot be shown again by the seller.
+- **Authorization:** Owner; moderation by administrators only.
+- **Acceptance conditions:** Given an active product, when the seller hides it and shows it again, then it is active with its history unchanged.
+
 #### FR-INV-001 — SKU inventory balances
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.1, C2.9 | BREQ-007 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL maintain, for every SKU, an on-hand quantity, a reserved quantity and an available quantity equal to on-hand minus reserved.
 - **Preconditions:** A SKU exists.
 - **Expected behavior:** Quantities are whole numbers. One logical location per store (C2.9).
@@ -1099,6 +1385,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.1, C2.3 | BREQ-007 | BR-C003 | OI-023 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL refuse any inventory change that would make available quantity negative.
 - **Preconditions:** Any inventory change.
 - **Expected behavior:** This applies to reservations, adjustments, external sales and corrections.
@@ -1113,6 +1400,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.3 | BREQ-007, BREQ-014 | BR-C004, BR-D003 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL reserve the ordered quantity of each SKU in the same atomic operation that creates the order.
 - **Preconditions:** A checkout is submitted (FR-CHK-011).
 - **Expected behavior:** Either the order and all its reservations are stored, or nothing is stored.
@@ -1127,6 +1415,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.3 | BREQ-007 | BR-C004 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL guarantee that concurrent order submissions never reserve more than the available quantity of a SKU.
 - **Preconditions:** Concurrent checkouts for the same SKU.
 - **Expected behavior:** Concurrency control technique is an architecture decision (NFR-REL-003).
@@ -1141,6 +1430,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.3 | BREQ-007 | BR-D004 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL hold at most one active reservation per order line.
 - **Preconditions:** An order line exists.
 - **Expected behavior:** Retried or repeated submissions do not create additional reservations (FR-CHK-012).
@@ -1155,6 +1445,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.3, RD-A01, RD-A04 | BREQ-007, BREQ-021 | BR-C006, BR-D011 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL release an order's active reservations exactly once when the order is rejected, expires, or is cancelled before dispatch or collection (including cancellation for missing stock).
 - **Preconditions:** An order is rejected, cancelled, or expires before confirmation.
 - **Expected behavior:** Release reduces reserved quantity and records a reservation-release movement.
@@ -1169,6 +1460,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.3, D2.5, RD-A02 | BREQ-007, BREQ-018, BREQ-031 | BR-C007, BR-D010 | OI-003 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL place an order's reservations on reconciliation hold when its online payment deadline passes and SHALL release them only when reconciliation ends the order without verified payment.
 - **Preconditions:** The online payment deadline passed without verified payment.
 - **Expected behavior:** Held reservations still count as reserved. They are kept for the 24-hour reconciliation window and, if payment evidence remains unresolved, until the escalated case is resolved (FR-PAY-027).
@@ -1183,6 +1475,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.4 | BREQ-007, BREQ-020 | BR-C016 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL, exactly once per order line, reduce on-hand quantity and consume the line's reservation when the order is recorded as dispatched or collected.
 - **Preconditions:** The seller records Dispatched (delivery) or Collected (pickup).
 - **Expected behavior:** Available quantity does not change at deduction. A dispatch or collection movement is recorded.
@@ -1197,6 +1490,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.8, B14 | BREQ-007, BREQ-028 | BR-C005, BR-C015 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL record every inventory change as an immutable movement with type, quantity change, resulting balances, reason, actor, time and related order where applicable.
 - **Preconditions:** Any inventory change.
 - **Expected behavior:** Movement types: initial stock, restock, order reservation, reservation release, dispatch, customer collection, external sale, damaged, lost, approved sellable return, manual correction.
@@ -1211,6 +1505,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C2.8 | BREQ-009 | BR-C005 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to adjust on-hand quantity with a required movement type and reason.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Allowed types: restock, damaged, lost, manual correction (external sale: FR-INV-013).
@@ -1225,6 +1520,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.1, C2.8, RD-A06 | BREQ-007 | BR-C017 | OI-023 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL reject an ordinary inventory adjustment that would reduce on-hand quantity below reserved quantity.
 - **Preconditions:** An adjustment would reduce on-hand below reserved.
 - **Expected behavior:** The owner is shown the affected open orders, which must be resolved (rejected, cancelled or cancelled for missing stock under FR-ORDER-017) before the correction is applied.
@@ -1239,6 +1535,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C2.8 | BREQ-007 | BR-C005 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to set initial stock for a new SKU and to record restocks.
 - **Preconditions:** A SKU exists.
 - **Expected behavior:** Each creates a movement of type initial stock or restock.
@@ -1253,6 +1550,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C2.8 | BREQ-009 | BR-C005 | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL allow the owner to record sales made outside TeleCart, reducing on-hand quantity.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Recorded as external-sale movements, optionally with a note. External sales do not create TeleCart orders.
@@ -1267,6 +1565,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C2.7, RD-C03 | BREQ-008 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL allow the owner to set a low-stock threshold per SKU, falling back to a store-level default.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Default store threshold 5 available units, with a configurable store default and SKU override.
@@ -1281,6 +1580,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | C2.7, RD-C03 | BREQ-008, BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.1 — disposition DEFER
 - **Requirement:** The system SHALL notify the store owner when a SKU's available quantity first falls to or below its low-stock threshold.
 - **Preconditions:** Available quantity falls to or below the threshold.
 - **Expected behavior:** One alert per crossing; a new alert only after availability rises above the threshold and falls again. Delivered by bot with dashboard fallback (FR-NOTIF-009).
@@ -1295,6 +1595,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C2.5 | BREQ-008 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to choose whether products with no available stock are shown as sold out or hidden from the storefront.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Sold-out products cannot be added to carts.
@@ -1309,6 +1610,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C2.6 | BREQ-008 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to choose whether customers see exact available quantities or only an availability state (in stock, low stock, sold out).
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** —
@@ -1323,6 +1625,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C2.8, B14 | BREQ-007 | BR-C015 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner view the movement history of each SKU, filterable by date range and movement type.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** —
@@ -1337,6 +1640,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C2.10 | BREQ-010 | BR-C013 | FR-DATA-003 |
 
+- **Release (RD-L04):** R1.1 — disposition DEFER
 - **Requirement:** The system SHALL allow the owner to update stock for multiple SKUs in one operation, through the dashboard or a spreadsheet import.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Each change is recorded as its own movement with a shared batch reference. Validation follows FR-DATA-003.
@@ -1351,6 +1655,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.9, B5 | BREQ-007, BREQ-028 | BR-C011 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL keep every store's inventory separate and SHALL NOT allow any operation to read or change another store's inventory.
 - **Preconditions:** Always.
 - **Expected behavior:** —
@@ -1365,6 +1670,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.6, RD-A03 | BREQ-022, BREQ-031 | BR-C012, BR-D014 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL increase sellable on-hand quantity for returned or undelivered goods only when the owner records the item as inspected and sellable.
 - **Preconditions:** A returned item has been inspected (FR-RET-011).
 - **Expected behavior:** Creates an approved-sellable-return movement. Items recorded as not sellable do not change sellable stock.
@@ -1379,6 +1685,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Technical recommendation | System | C2.1 | BREQ-007 | BR-C015 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL periodically verify that every SKU balance equals the result of its movement history and SHALL raise an operational alert on any mismatch.
 - **Preconditions:** Scheduled.
 - **Expected behavior:** Proposed frequency: daily.
@@ -1393,6 +1700,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C2.8, RD-A04 | BREQ-007 | BR-C005 | FR-ORDER-017 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL record a missing-stock correction movement with reason and actor only after the affected orders are cancelled and their reservations released.
 - **Preconditions:** Physical stock is found missing after orders were accepted.
 - **Expected behavior:** The correction reduces on-hand quantity; it never leaves on-hand below remaining reserved quantity.
@@ -1407,6 +1715,7 @@ SKU-level inventory with on-hand, reserved and available quantities. **Invariant
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.6, RD-A03 | BREQ-022 | BR-C012 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL record goods inspected as damaged or not sellable with a reason, without increasing sellable on-hand quantity.
 - **Preconditions:** Returned or undelivered goods are inspected as not sellable.
 - **Expected behavior:** The record is kept for audit and analytics.
@@ -1427,6 +1736,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C3.1 | BREQ-011 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require a base selling price for every product, in the store's primary currency.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** —
@@ -1441,6 +1751,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C3.1 | BREQ-011 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to set a price for an individual variant that overrides the product base price.
 - **Preconditions:** The product is variable.
 - **Expected behavior:** Variants without an override use the base price.
@@ -1455,6 +1766,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C3.2 | BREQ-011 | BR-E011 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require each store to have exactly one primary currency, USD or KHR, in which all its prices, orders and payments are expressed.
 - **Preconditions:** Store setup.
 - **Expected behavior:** —
@@ -1469,6 +1781,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | C3.2, RD-C04 | BREQ-011 | BR-E011 | OD-010 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow a change of primary currency only when the store has no outstanding orders, payments or refund obligations, and SHALL then require review and reconfirmation of product prices, variant prices, discounts, delivery fees and payment configurations.
 - **Preconditions:** The store has products or orders.
 - **Expected behavior:** Historical transaction currencies and amounts are preserved.
@@ -1483,6 +1796,8 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P1 | Conditional | Store owner | C3.2, RD-C05 | BREQ-011 | BR-E011 | OI-030 |
 
+- **Release (RD-L04):** R2 — disposition DEFER
+- **Revision (RD-L04):** deferred to Release 2, not removed; subject to reliable exchange-rate requirements (OI-006, OI-030).
 - **Requirement:** The system SHALL allow the owner to show approximate prices in the other supported currency, clearly labeled as approximate, and SHALL NOT use converted values for settlement.
 - **Preconditions:** A rate source and rounding policy are approved (OI-006).
 - **Expected behavior:** Conditional P1: built only when a reliable exchange-rate source is approved (OI-030); disabled automatically when no reliable rate is available. Checkout always uses the store's primary currency.
@@ -1497,6 +1812,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C3.2 | BREQ-011, BREQ-017 | BR-E011 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL express every order total, payment instruction, payment record and refund record in the store's primary currency at the time of order submission.
 - **Preconditions:** Always.
 - **Expected behavior:** —
@@ -1511,6 +1827,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C3.2, RD-C05 | BREQ-011 | — | OI-006 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL apply one documented rounding rule per currency to every calculated amount (discounts, totals, conversions), applied identically in display and in stored order totals.
 - **Preconditions:** Any monetary calculation.
 - **Expected behavior:** USD amounts use two decimal places; KHR amounts use whole riel. Rounding of converted display values is validated technically (OI-030).
@@ -1525,6 +1842,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C3.3 | BREQ-011, BREQ-025 | BR-C010 | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL allow the owner to record an optional cost price per SKU, visible only to the owner.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Used only for estimated gross profit (FR-ANLY-005). Never shown in storefronts, customer data or other stores.
@@ -1539,6 +1857,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C3.4, RD-E03 | BREQ-011 | — | OI-020 |
 
+- **Release (RD-L04):** R1.1 — disposition DEFER
 - **Requirement:** The system SHALL allow the owner to apply a percentage or fixed-amount discount to a product or variant and to activate or deactivate it manually.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Scheduled promotions, coupon codes, stacked discounts, buy-one-get-one and loyalty points are P2 or later. Discounted prices are validated (never below zero) and captured in order snapshots.
@@ -1553,6 +1872,7 @@ Prices, currency, cost prices, discounts and price snapshots. No exchange-rate p
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C3.1, D1.7 | BREQ-015 | BR-C008, BR-D005 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL store, with each order line, the product name, variant, SKU code, unit price, discount, currency and line total that applied at submission, and SHALL NOT change them afterwards.
 - **Preconditions:** Order submission.
 - **Expected behavior:** Delivery fee and order totals are stored the same way (FR-ORDER-003).
@@ -1573,6 +1893,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | B9, B2 | BREQ-012 | — | IR-TG-001, IR-TG-003 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL open the linked store's storefront in the Telegram Mini App.
 - **Preconditions:** The customer opens a store link in Telegram.
 - **Expected behavior:** —
@@ -1587,6 +1908,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | B8, E2.6 | BREQ-004, BREQ-012 | BR-E006 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL display the store's logo, banner, name, description, colors and contact information, and the 'Powered by TeleCart' attribution.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** —
@@ -1601,6 +1923,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C1.1 | BREQ-012 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer browse the store's categories and subcategories and list the products in each.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** Empty categories are hidden (proposed).
@@ -1615,6 +1938,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C1.2 | BREQ-012 | BR-C014 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL list a store's active products in pages or incremental loads.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** Proposed page size: 20 products (NFR-PERF-005).
@@ -1629,6 +1953,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C1.1, RD-C06 | BREQ-012 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer search the current store's active products by name and description, in Khmer and English text.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** Search is limited to the current store.
@@ -1643,6 +1968,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C1.1, C2.5, RD-C06 | BREQ-012 | — | OD-011 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL let the customer filter the product list by category and by availability (in stock only).
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** Price-range filters, attribute filters and advanced sorting are P1 (FR-SHOP-018). AI search is outside the MVP.
@@ -1657,6 +1983,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C1.2, C1.4 | BREQ-012 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show the product's images, name, description, price, attributes, variants and availability.
 - **Preconditions:** A product is selected.
 - **Expected behavior:** —
@@ -1671,6 +1998,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C1.2, C1.4, C3.1 | BREQ-012 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer choose attribute values and SHALL then show the selected variant's price, images and availability.
 - **Preconditions:** The product is variable.
 - **Expected behavior:** Unavailable combinations are shown as unavailable and cannot be added to the cart.
@@ -1685,6 +2013,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C2.5, C2.6 | BREQ-008, BREQ-012 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL display availability according to the store's out-of-stock and quantity visibility settings.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** Availability shown is informational; the authoritative check happens at checkout (FR-CHK-010).
@@ -1699,6 +2028,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C3.1, C3.2, C3.4 | BREQ-011, BREQ-012 | BR-E011 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL display prices in the store's primary currency, including any active sale price and, where enabled, an approximate converted price labeled as such.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** —
@@ -1713,6 +2043,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | C1.4 | BREQ-012 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer view all product images, enlarged, in the configured order.
 - **Preconditions:** Product details are open.
 - **Expected behavior:** —
@@ -1727,6 +2058,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | E4.5 | BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL present the storefront interface in Khmer or English according to FR-LOC-002.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** —
@@ -1741,6 +2073,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | B13, RD-B07 | BREQ-005, BREQ-012 | BR-B013 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show an unavailable notice for a store that is unpublished, paused or closed, and SHALL NOT allow checkout.
 - **Preconditions:** The store is unpublished, paused or closed.
 - **Expected behavior:** Paused stores show their catalog read-only with a notice. Draft, Suspended, Closing and Closed stores show an unavailable notice.
@@ -1755,6 +2088,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | B13 | BREQ-005, BREQ-012 | BR-B008 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show a neutral unavailable notice for a suspended store, SHALL hide its catalog and SHALL NOT allow checkout.
 - **Preconditions:** The store is suspended.
 - **Expected behavior:** The suspension reason is not shown to customers.
@@ -1769,6 +2103,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B9, C3.6, C3.7 | BREQ-012 | BR-C014 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow only active, non-hidden products of published, active stores to be added to carts or ordered.
 - **Preconditions:** Any add-to-cart or checkout.
 - **Expected behavior:** —
@@ -1783,6 +2118,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D5.4 | BREQ-012, BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer open a direct Telegram conversation with the store using its configured contact.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** TeleCart does not provide internal messaging (P2).
@@ -1797,6 +2133,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | B2, RD-B02 | BREQ-012 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow read-only browsing of published and paused storefronts without validated Telegram identity, and SHALL require validated identity for persistent carts, checkout, order history, returns and other customer-specific operations.
 - **Preconditions:** A published storefront link is opened, with or without validated identity.
 - **Expected behavior:** —
@@ -1811,6 +2148,7 @@ Customer-facing browsing in the Telegram Mini App.
 |---|---|---|---|---|---|---|
 | P1 | Derived | Customer | C1.1, RD-C06 | BREQ-012 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the customer filter by price range and by attribute values and sort products by price and by newest.
 - **Preconditions:** Storefront is open.
 - **Expected behavior:** —
@@ -1831,6 +2169,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.1 | BREQ-013 | BR-D001 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL keep a separate cart for each customer in each store.
 - **Preconditions:** Customer identified.
 - **Expected behavior:** —
@@ -1845,6 +2184,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-008 | Customer | D1.2 | BREQ-013 | — | OI-008 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL preserve a customer's cart across sessions and devices until it is emptied, converted into an order or removed by the retention policy.
 - **Preconditions:** Customer identified.
 - **Expected behavior:** Proposed retention for inactive carts: 90 days (OI-008).
@@ -1859,6 +2199,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.1 | BREQ-013 | BR-C014 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer add a selected SKU with a quantity to the store's cart.
 - **Preconditions:** The SKU is purchasable (FR-SHOP-015).
 - **Expected behavior:** Adding an SKU already in the cart increases its quantity.
@@ -1873,6 +2214,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.1 | BREQ-013 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer remove a line from the cart.
 - **Preconditions:** The cart has the item.
 - **Expected behavior:** —
@@ -1887,6 +2229,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.1 | BREQ-013 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer change a line's quantity, warning when it exceeds currently displayed availability.
 - **Preconditions:** The cart has the item.
 - **Expected behavior:** Quantity 0 removes the line.
@@ -1901,6 +2244,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.3, D1.1 | BREQ-007, BREQ-013 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT reserve or deduct inventory as a result of any cart operation.
 - **Preconditions:** Any cart operation.
 - **Expected behavior:** Reservation happens only at successful order submission (FR-INV-003).
@@ -1915,6 +2259,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.3 | BREQ-013 | BR-D002 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL recheck each cart line's availability whenever the cart is displayed and mark lines that are no longer available.
 - **Preconditions:** The cart is viewed.
 - **Expected behavior:** —
@@ -1929,6 +2274,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.3 | BREQ-013 | BR-D002 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL display current prices in the cart and indicate lines whose price changed since they were added.
 - **Preconditions:** The cart is viewed.
 - **Expected behavior:** —
@@ -1943,6 +2289,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.3 | BREQ-013 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL display the cart subtotal in the store's primary currency, excluding fees that depend on checkout choices.
 - **Preconditions:** The cart has items.
 - **Expected behavior:** Delivery fee is shown at checkout (FR-CHK-006).
@@ -1957,6 +2304,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C3.6 | BREQ-013 | BR-C009, BR-C014 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL mark such lines as unavailable, exclude them from checkout and let the customer remove them.
 - **Preconditions:** A cart line's product is archived, hidden or its store unavailable.
 - **Expected behavior:** —
@@ -1971,6 +2319,7 @@ One persistent cart per customer per store. **Cart operations never reserve inve
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.1, A3 | BREQ-013 | BR-D001 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL refuse adding a SKU of one store to another store's cart.
 - **Preconditions:** Any cart operation.
 - **Expected behavior:** Multi-store carts are P2.
@@ -1991,6 +2340,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.3, B2 | BREQ-014 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require a server-validated Telegram identity to submit an order.
 - **Preconditions:** Checkout starts.
 - **Expected behavior:** —
@@ -2005,6 +2355,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.3 | BREQ-014 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require a contact phone number for every order.
 - **Preconditions:** Checkout.
 - **Expected behavior:** The customer may reuse a phone number saved from an earlier order (proposed).
@@ -2019,6 +2370,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D3.1 | BREQ-014, BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer choose delivery or pickup, offering only methods the store has enabled.
 - **Preconditions:** Checkout.
 - **Expected behavior:** —
@@ -2033,6 +2385,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.3, D3.3 | BREQ-014, BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require a text delivery address for delivery orders.
 - **Preconditions:** Delivery chosen.
 - **Expected behavior:** —
@@ -2047,6 +2400,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D3.3 | BREQ-020 | — | IR-MAP-001 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL let the customer optionally add a map pin and delivery instructions.
 - **Preconditions:** Delivery chosen.
 - **Expected behavior:** —
@@ -2061,6 +2415,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D3.2 | BREQ-014, BREQ-020 | BR-D020 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require the customer to select one of the store's delivery zones and SHALL apply that zone's fee to the order.
 - **Preconditions:** Delivery chosen.
 - **Expected behavior:** —
@@ -2075,6 +2430,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D2.1, D2.4 | BREQ-014, BREQ-017 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer choose among the store's enabled payment methods applicable to the chosen fulfillment method.
 - **Preconditions:** Checkout.
 - **Expected behavior:** Cash on delivery is offered only for delivery; cash on pickup only for pickup.
@@ -2089,6 +2445,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D3.2, C3.4 | BREQ-014 | BR-D020 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show, before submission, an order summary with every line, discount, delivery fee and the total in the primary currency.
 - **Preconditions:** Checkout.
 - **Expected behavior:** The summary also states that online payment is requested only after seller confirmation and shows the store's return policy link and contact (G-07, G-09).
@@ -2103,6 +2460,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.3 | BREQ-014 | BR-D002 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL recalculate all prices, discounts and fees at submission and SHALL refuse submission if the total differs from the one shown to the customer.
 - **Preconditions:** Submission.
 - **Expected behavior:** The customer is shown the new total and asked to confirm again.
@@ -2117,6 +2475,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.3 | BREQ-014 | BR-D002 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL verify availability of every line at submission as part of the reservation (FR-INV-003).
 - **Preconditions:** Submission.
 - **Expected behavior:** —
@@ -2131,6 +2490,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C2.3 | BREQ-014 | BR-D003 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL create the order, its line snapshots and all reservations in one atomic operation.
 - **Preconditions:** Validation passed.
 - **Expected behavior:** The order starts with order status Pending confirmation.
@@ -2145,6 +2505,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.3 | BREQ-014 | BR-D004 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL ensure that repeated or retried submissions of the same checkout create at most one order.
 - **Preconditions:** Submission.
 - **Expected behavior:** Each checkout attempt carries an idempotency key; a repeat returns the original result.
@@ -2159,6 +2520,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B9, B13 | BREQ-014 | BR-B008, BR-B013 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL refuse submission if the store is not published or is paused, suspended or closed at that moment.
 - **Preconditions:** Submission.
 - **Expected behavior:** —
@@ -2173,6 +2535,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-019 | System | D4.4 | BREQ-014, BREQ-031 | — | OI-019 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL present the legally required customer disclosures, as defined after legal review, before order submission.
 - **Preconditions:** Checkout.
 - **Expected behavior:** Content is pending OI-019; this is a commercial safety gate item (G-07).
@@ -2193,6 +2556,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | A3, D1.1 | BREQ-015 | BR-D001 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL assign every order to exactly one store.
 - **Preconditions:** Order creation.
 - **Expected behavior:** —
@@ -2207,6 +2571,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.7 | BREQ-015 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL give every order a unique, human-readable reference shown to the customer and seller.
 - **Preconditions:** Order creation.
 - **Expected behavior:** Format defined in design (proposed: short store prefix plus sequence).
@@ -2221,6 +2586,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.6, D1.7 | BREQ-015 | BR-D005, BR-C008 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL store the order's lines (FR-PRICE-010), fulfillment method, address, zone and fee, payment method, currency and totals as submitted and SHALL NOT modify them.
 - **Preconditions:** Order creation.
 - **Expected behavior:** —
@@ -2235,6 +2601,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.1 | BREQ-015, BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL notify the store owner of each new order (FR-NOTIF-005) and show it in the dashboard.
 - **Preconditions:** Order created.
 - **Expected behavior:** —
@@ -2249,6 +2616,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D1.4, RD-G06 | BREQ-015 | BR-B016 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the store owner accept a pending order from the dashboard or the bot.
 - **Preconditions:** Order status Pending confirmation, before the deadline.
 - **Expected behavior:** Status becomes Confirmed; for online payment, payment instructions and deadline are issued (FR-PAY-006); for cash, fulfillment can start.
@@ -2263,6 +2631,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D1.4 | BREQ-015 | BR-D011 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the store owner reject a pending order with a reason.
 - **Preconditions:** Order status Pending confirmation.
 - **Expected behavior:** Status becomes Rejected; reservations are released (FR-INV-006); the customer is informed.
@@ -2277,6 +2646,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.5 | BREQ-015 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL set each order's confirmation deadline from the store's configured value, default 24 hours, and SHALL show it to the seller.
 - **Preconditions:** Order created.
 - **Expected behavior:** —
@@ -2291,6 +2661,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.5, RD-A01 | BREQ-015 | BR-D025 | OI-002 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL expire an order that is still Pending confirmation when its confirmation deadline passes, releasing its reservations atomically and notifying both parties where messaging permissions allow.
 - **Preconditions:** The deadline passes with the order still Pending confirmation.
 - **Expected behavior:** Default deadline 24 hours, configurable within administrator-approved bounds (FR-ADMIN-009).
@@ -2305,6 +2676,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.6 | BREQ-015 | BR-D023 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT allow customers or sellers to edit the contents of a submitted order.
 - **Preconditions:** Order submitted.
 - **Expected behavior:** The customer may cancel (FR-RET-001, FR-RET-002) and place a new order.
@@ -2319,6 +2691,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.6, RD-A02 | BREQ-015 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL track order status, payment status, fulfillment status, cancellation request status, return request status and refund records separately.
 - **Preconditions:** Always.
 - **Expected behavior:** State models are defined in STATE_MACHINES (SM-04 to SM-10) and their valid combinations in the cross-state compatibility matrix.
@@ -2333,6 +2706,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B14 | BREQ-015, BREQ-028 | BR-D015 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow only defined status transitions and SHALL record each transition with previous state, new state, actor, channel (dashboard, bot, system) and time.
 - **Preconditions:** Any status change.
 - **Expected behavior:** —
@@ -2347,6 +2721,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D1.7 | BREQ-015 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the store owner list orders for a selected store, filter them by status dimensions and date, search by order reference or customer phone, and open full order details.
 - **Preconditions:** Signed in.
 - **Expected behavior:** Proposed page size 25.
@@ -2361,6 +2736,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D1.7, D5.2 | BREQ-016 | BR-D018 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer see their orders for the current store, each with its current order, payment and fulfillment status and status history.
 - **Preconditions:** Customer identified.
 - **Expected behavior:** —
@@ -2375,6 +2751,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P1 | Derived | Customer | D1.8 | BREQ-016 | BR-C014 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the customer add the still-available items of a previous order to the store's current cart at current prices.
 - **Preconditions:** A previous order exists.
 - **Expected behavior:** Unavailable items are listed and skipped.
@@ -2389,6 +2766,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D1.6, D2.1, RD-A05 | BREQ-015 | BR-D012 | OI-022 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL mark an order Completed only when fulfillment is Delivered or Collected and payment is Verified or Cash collected.
 - **Preconditions:** Fulfillment Delivered or Collected.
 - **Expected behavior:** —
@@ -2403,6 +2781,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-008 | System | D1.7, E3.4 | BREQ-016, BREQ-028 | BR-E009 | OI-008 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL retain order records for the approved retention period and SHALL make them available to the store owner and customer for that period.
 - **Preconditions:** Always.
 - **Expected behavior:** Period pending OI-008 and legal review.
@@ -2417,6 +2796,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D1.6, RD-A04 | BREQ-015 | — | FR-INV-023 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner cancel an accepted, not yet dispatched or collected order for missing stock with a recorded reason, releasing its reservations, creating a refund obligation if payment was verified, and notifying the customer.
 - **Preconditions:** An accepted order cannot be fulfilled because physical stock is missing.
 - **Expected behavior:** Partial fulfillment is not offered in the MVP.
@@ -2431,6 +2811,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | RD-A02 | BREQ-018 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT return an Expired, Rejected or Cancelled order to an active state for any reason, including late payment.
 - **Preconditions:** An order is Expired, Rejected or Cancelled.
 - **Expected behavior:** Late payments for such orders create a refund obligation (FR-PAY-028); the customer may place a new order.
@@ -2445,6 +2826,7 @@ Order creation, acceptance, deadlines, history and tracking. Order, payment, ful
 |---|---|---|---|---|---|---|
 | P0 | Conditional | Store owner | RD-F04 | BREQ-032 | — | OI-048 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL label test orders as test in every seller, customer-facing preview and administrator view, and SHALL never send them to the real order notification channels of customers.
 - **Preconditions:** A test order exists.
 - **Expected behavior:** Mechanism per PROMPT-005 (OI-048).
@@ -2465,6 +2847,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.4, D2.1 | BREQ-017 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner enable any combination of KHQR, bank transfer, cash on delivery and cash on pickup.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** Cash on delivery requires delivery enabled; cash on pickup requires pickup enabled.
@@ -2479,6 +2862,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.1, A10 | BREQ-017 | BR-B010 | ASM-009 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner provide the store's own KHQR code image and the account name it pays to, for display to customers.
 - **Preconditions:** KHQR enabled.
 - **Expected behavior:** TeleCart displays the seller-provided code as given; it does not generate, alter or validate payments against it (dynamic KHQR is P2).
@@ -2493,6 +2877,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.1 | BREQ-017 | BR-B010 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner provide bank name, account name and account number for bank transfer payments.
 - **Preconditions:** Bank transfer enabled.
 - **Expected behavior:** Only information needed by customers to pay is collected; no banking credentials (FR-PAY-023).
@@ -2507,6 +2892,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.1 | BREQ-017 | BR-D024 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner enable cash on delivery and cash on pickup independently.
 - **Preconditions:** Matching fulfillment method enabled.
 - **Expected behavior:** —
@@ -2521,6 +2907,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B14, D2.4, RD-B04, RD-F02 | BREQ-017, BREQ-028 | BR-B010 | OI-028 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL apply a payment configuration change only after recent re-authentication and applicable ownership verification, and SHALL then audit it, notify the seller, revoke other sessions and flag suspicious changes for administrator review.
 - **Preconditions:** The owner edits payment details.
 - **Expected behavior:** Existing orders keep their payment instruction snapshots (FR-PAY-029). Ownership verification capability is an external dependency (OI-028).
@@ -2535,6 +2922,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.2, D2.5 | BREQ-017 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show the customer the exact amount, currency, recipient details, order reference and payment deadline when an online-payment order is confirmed.
 - **Preconditions:** An online-payment order is Confirmed.
 - **Expected behavior:** Payment status becomes Awaiting payment. The recipient details shown are recorded on the order (snapshot).
@@ -2549,6 +2937,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.5, RD-A02 | BREQ-018 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL set the payment deadline from the store's configured value, default 30 minutes after confirmation.
 - **Preconditions:** Online-payment order confirmed.
 - **Expected behavior:** —
@@ -2563,6 +2952,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.2 | BREQ-017 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT show online payment instructions or accept payment evidence for an order that has not been confirmed.
 - **Preconditions:** Order Pending confirmation.
 - **Expected behavior:** —
@@ -2577,6 +2967,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D2.6 | BREQ-018 | — | IR-FILE-002 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer submit payment evidence consisting of an image and an optional transaction reference.
 - **Preconditions:** Payment status Awaiting payment or Verification failed.
 - **Expected behavior:** Payment status becomes Pending verification; the owner is notified (FR-NOTIF-006).
@@ -2591,6 +2982,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.6 | BREQ-018 | BR-D009 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT mark a payment as received, paid or verified on the basis of submitted evidence alone.
 - **Preconditions:** Evidence submitted.
 - **Expected behavior:** Customer and seller interfaces label the state 'Pending verification — awaiting seller verification'.
@@ -2605,6 +2997,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.3, D2.6 | BREQ-018 | BR-D007, BR-D008 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner mark a payment Verified only after confirming a checklist: funds received in the store's own account, amount, currency, recipient, and transaction reference where available.
 - **Preconditions:** Payment status Pending verification or Reconciliation required.
 - **Expected behavior:** The verification decision, checklist answers, actor and time are recorded.
@@ -2619,6 +3012,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.6 | BREQ-018 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner mark submitted evidence as Verification failed with a reason, after which the customer may submit new evidence before the deadline.
 - **Preconditions:** Payment status Pending verification.
 - **Expected behavior:** —
@@ -2633,6 +3027,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.6 | BREQ-018 | BR-D019 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL warn the owner when a transaction reference has already been used for another payment in the same store.
 - **Preconditions:** A transaction reference is entered.
 - **Expected behavior:** The owner must explicitly confirm before verifying a payment with a reused reference; the confirmation is audited.
@@ -2647,6 +3042,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.6 | BREQ-018 | BR-D019 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL process a payment verification for an order at most once, ignoring repeated or replayed verification actions.
 - **Preconditions:** Verification action.
 - **Expected behavior:** —
@@ -2661,6 +3057,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.5, RD-A02 | BREQ-018 | BR-D010 | OI-003 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL move the payment status to Reconciliation required when the online payment deadline passes, and SHALL NOT assume that no payment occurred.
 - **Preconditions:** The deadline passes without verified payment.
 - **Expected behavior:** Payment status becomes Reconciliation required, normal fulfillment is blocked, reservations move to reconciliation hold (FR-INV-007) and the owner and customer are informed.
@@ -2675,6 +3072,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.5, D2.6, RD-A02 | BREQ-018, BREQ-031 | BR-D010 | FR-PAY-027 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner resolve reconciliation cases by recording one outcome: late payment verified (order continues), no payment received (order cancelled, reservations released), underpayment, overpayment, payment to wrong recipient, or payment after cancellation; outcomes that leave money owed to the customer SHALL create a refund obligation (FR-RET-005).
 - **Preconditions:** Payment status Reconciliation required, or a payment arrives for a cancelled or expired order.
 - **Expected behavior:** The reconciliation window is 24 hours from the payment deadline. Outcomes: verified (order continues), confirmed not received (order expires and reservations are released), or wrong amount, currency or recipient (handled per the payment workflows). Screenshots never verify a payment automatically.
@@ -2689,6 +3087,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.8 | BREQ-017 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require full payment of the order total and SHALL NOT offer deposits or installments.
 - **Preconditions:** Always.
 - **Expected behavior:** An underpayment is handled through reconciliation (FR-PAY-016); the order is not fulfilled until fully paid.
@@ -2703,6 +3102,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.1, RD-A05 | BREQ-017 | BR-D024 | OI-022 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner record cash collection for a cash order with actor, amount, currency, timestamp and order reference.
 - **Preconditions:** Cash order delivered or collected.
 - **Expected behavior:** Payment status becomes Cash collected. If the amount differs from the order total, the difference is recorded and the order cannot complete until resolved.
@@ -2717,6 +3117,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D1.7 | BREQ-018 | BR-D015 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show, for each order, the full history of payment events: instructions issued, evidence submitted, verification decisions, expiry, reconciliation outcomes and refunds.
 - **Preconditions:** Order exists.
 - **Expected behavior:** Customers see the events relevant to them (proposed: not internal notes).
@@ -2731,6 +3132,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.7, RD-A09 | BREQ-019 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL provide the customer with a digital order summary showing store, order reference, lines, fees, total, currency and status.
 - **Preconditions:** Order submitted.
 - **Expected behavior:** P0 essential order and payment information. It SHALL NOT be presented as a tax invoice.
@@ -2745,6 +3147,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | D2.7, RD-A09 | BREQ-019 | — | OI-032 |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL provide a digital payment receipt for each verified or cash-collected payment, stating that it records the seller's confirmation of receipt.
 - **Preconditions:** Payment Verified or Cash collected.
 - **Expected behavior:** Receipts SHALL NOT be labeled as tax invoices unless legal review approves (RISK-035).
@@ -2759,6 +3162,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | A10, E1.3, D4.5 | BREQ-017 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT receive, hold, pool, escrow, settle, transfer or deduct commission from customer funds.
 - **Preconditions:** Always.
 - **Expected behavior:** All payment features are informational records of payments made directly between customer and seller.
@@ -2773,6 +3177,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | A10 | BREQ-017, BREQ-028 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT request or store bank passwords, PINs, banking one-time codes or other banking credentials.
 - **Preconditions:** Always.
 - **Expected behavior:** —
@@ -2787,6 +3192,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.6, RD-C09 | BREQ-018, BREQ-028 | — | IR-FILE-002 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL store payment evidence privately and make it accessible only to the submitting customer, the store owner and platform administrators handling a related complaint.
 - **Preconditions:** Evidence exists.
 - **Expected behavior:** Access by administrators is audited.
@@ -2801,6 +3207,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P2 | Deferred | System | D2.3, RD-E15 | BREQ-018 | — | RISK-021, RISK-022 |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** Automated payment verification through Bakong/KHQR or bank interfaces is deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** Provider access and authority confirmed.
 - **Expected behavior:** —
@@ -2815,6 +3222,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P2 | Deferred | System | D2.3 | BREQ-017 | — | RISK-021 |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** Dynamic per-order KHQR generation and other payment integrations are deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -2829,6 +3237,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.5, RD-A02 | BREQ-018 | BR-D010 | FR-PAY-016 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL, when the reconciliation window ends, expire the order and release reservations if no payment evidence was submitted, and SHALL escalate the case for controlled resolution, keeping reservations on hold, if payment evidence remains unresolved.
 - **Preconditions:** The 24-hour reconciliation window ends.
 - **Expected behavior:** Escalated cases appear in a seller queue and administrator monitoring; evidence is never discarded. Unresolved mismatch reconciliation cases are escalated in the same way and are never expired by the system (RD-G09).
@@ -2843,6 +3252,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.5, RD-A02 | BREQ-018 | — | FR-ORDER-018 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner record a late payment received for an ended order and SHALL then create a refund obligation, without reactivating the order.
 - **Preconditions:** A payment is reported for an order that is Expired or Cancelled.
 - **Expected behavior:** —
@@ -2857,6 +3267,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D2.4, RD-B04 | BREQ-017 | BR-B010 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL capture the payment instructions shown to the customer at confirmation and SHALL NOT replace them when payment configuration later changes.
 - **Preconditions:** An order is confirmed with an online payment method.
 - **Expected behavior:** —
@@ -2871,6 +3282,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D2.6, D2.8, RD-A02, RD-F01, RD-G09 | BREQ-018 | BR-D009, BR-D029 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner record that a payment was received with an incorrect amount, incorrect currency or to an incorrect recipient, SHALL hold the order for manual reconciliation, and SHALL NOT accept the mismatched payment automatically.
 - **Preconditions:** Payment evidence is reviewed.
 - **Expected behavior:** Payment status becomes Mismatch reconciliation (SM-05). Original evidence and the payment instruction snapshot are preserved and every reconciliation decision is recorded. Resolution: a verified balance payment (then Verified) or cancellation with a refund obligation for the amount actually received by the seller. Incorrect recipient: TeleCart records that the store account did not receive the money and does not act on funds it does not control. No exchange-rate, tolerance or automatic refund rule applies. The ordinary payment deadline does not expire a payment in Mismatch reconciliation; the approved 24-hour reconciliation window applies from the payment deadline, after which the case is escalated to the seller and administrators with reservations held (RD-G09). Reservations are never released automatically while received funds are unresolved.
@@ -2885,6 +3297,7 @@ Direct-to-seller payments with manual seller verification. **TeleCart never hold
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B14, RD-B04, RD-F02 | BREQ-027 | BR-B010 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL temporarily disable the affected online payment methods of a store when a payment configuration change is flagged as suspicious, until the change is verified, while keeping cash on delivery and cash on pickup available if otherwise eligible.
 - **Preconditions:** A payment configuration change is flagged as suspicious.
 - **Expected behavior:** Only the affected methods are disabled unless a separately approved security restriction requires more. Existing orders keep their instruction snapshots; unverified replacement instructions are never shown. Sellers see why the method is disabled; customers see that the method is temporarily unavailable. Administrators verify, keep disabled or revert the change with a recorded reason. Flag rules are finalized in security architecture (OI-036).
@@ -2905,6 +3318,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.1 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner enable delivery, pickup or both.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** At least one SHALL be enabled before publication.
@@ -2919,6 +3333,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.2 | BREQ-020 | BR-D020 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner define named delivery zones, each with a fee in the primary currency and an estimated delivery period.
 - **Preconditions:** Delivery enabled.
 - **Expected behavior:** Changes apply to orders submitted afterwards.
@@ -2933,6 +3348,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.5, C2.9 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner define exactly one pickup location per store with address, optional map pin and opening hours text.
 - **Preconditions:** Pickup enabled.
 - **Expected behavior:** Multiple locations are P2.
@@ -2947,6 +3363,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.7 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner provide pickup instructions shown to customers after confirmation.
 - **Preconditions:** Pickup enabled.
 - **Expected behavior:** —
@@ -2961,6 +3378,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D3.7 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show the selected zone's estimated delivery period at checkout and on the order.
 - **Preconditions:** Delivery chosen.
 - **Expected behavior:** Estimates are informational, not guarantees.
@@ -2975,6 +3393,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner mark a confirmed order as Preparing.
 - **Preconditions:** Order Confirmed.
 - **Expected behavior:** —
@@ -2989,6 +3408,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.4, D2.2, RD-A02, RD-G02 | BREQ-020 | BR-D007, BR-C016, BR-D027 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to mark a delivery order Dispatched only if its payment is Verified or its method is cash on delivery, and SHALL then deduct stock (FR-INV-008).
 - **Preconditions:** Delivery order Confirmed or Preparing.
 - **Expected behavior:** Repeated dispatch actions have no further effect. Dispatch is refused while a cancellation request is Submitted; the seller must decide the request first. The rule is enforced on the server and serialized with cancellation decisions (RD-G02).
@@ -3003,6 +3423,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.4, RD-G01 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner mark a pickup order Ready for pickup, regardless of payment status, and SHALL inform the customer.
 - **Preconditions:** Pickup order Confirmed or Preparing.
 - **Expected behavior:** For online-payment orders the customer is reminded that payment must be verified before handover. The time the order became ready and, where the store has a collection period, the order's collection deadline are recorded and shown to the customer (FR-FUL-019).
@@ -3017,6 +3438,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.6, D2.6, C2.4 | BREQ-020 | BR-D007, BR-D024, BR-C016 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow the owner to mark a pickup order Collected only if its payment is Verified, or its method is cash on pickup and cash collection is recorded at the same time, and SHALL then deduct stock (FR-INV-008).
 - **Preconditions:** Pickup order Ready for pickup.
 - **Expected behavior:** —
@@ -3031,6 +3453,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.6 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner mark a dispatched order Delivered.
 - **Preconditions:** Order Dispatched.
 - **Expected behavior:** For cash on delivery, the owner records cash at the same time or later (FR-PAY-018).
@@ -3045,6 +3468,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D3.6 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL record the collection time and the acting owner for every collected order.
 - **Preconditions:** FR-FUL-009 succeeded.
 - **Expected behavior:** —
@@ -3059,6 +3483,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | — | FR-FUL-017, FR-FUL-018 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner record that a dispatched order could not be delivered, with a reason of failed delivery or customer refusal.
 - **Preconditions:** Order Dispatched.
 - **Expected behavior:** Fulfillment becomes Delivery failed. The owner then records the goods as returned to seller (FR-FUL-018) or arranges another delivery attempt (FR-FUL-017). Physical stock is not restored until inspection (FR-INV-021).
@@ -3073,6 +3498,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D5.2 | BREQ-016, BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show the customer the current fulfillment status, estimated period or pickup instructions for their order.
 - **Preconditions:** Order exists.
 - **Expected behavior:** —
@@ -3087,6 +3513,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P2 | Deferred | System | D3.6 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** One-time-code confirmation of delivery is deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -3101,6 +3528,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P2 | Deferred | System | D3.4 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** Third-party courier integrations and advanced delivery scheduling are deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -3115,6 +3543,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL let the owner optionally mark a dispatched order Out for delivery.
 - **Preconditions:** The order is Dispatched.
 - **Expected behavior:** —
@@ -3129,6 +3558,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.4, RD-A03, RD-F03 | BREQ-020 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner arrange a redelivery after a failed delivery only after recording the customer's agreement, and SHALL record every delivery attempt.
 - **Preconditions:** Delivery failed or the customer refused the goods.
 - **Expected behavior:** Attempt history (time, outcome, reason, agreement) is preserved. Stock deducted at the first dispatch is not deducted again; cash is collected at most once; failed-delivery and inspection rules (FR-FUL-012, FR-FUL-018) still apply. No maximum attempts, fee or time limit is defined.
@@ -3143,6 +3573,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.4, RD-A03 | BREQ-020 | BR-C012 | FR-INV-021, FR-INV-024 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner record undelivered goods as returned to seller, SHALL then cancel the order with a refund obligation if payment was verified, and SHALL require inspection before sellable restock.
 - **Preconditions:** Delivery failed and the goods are back with the seller.
 - **Expected behavior:** —
@@ -3157,6 +3588,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.5, D3.7, RD-G01 | BREQ-020 | BR-D026 | FR-FUL-008, FR-RET-005, FR-INV-006, OI-050 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner configure and disclose a pickup collection period, and SHALL let the owner cancel a Ready-for-pickup order that was not collected by its collection deadline, with customer notification, reservation release and a refund obligation if payment was received.
 - **Preconditions:** Pickup order Ready for pickup; the order's collection deadline has passed; the order is not Collected.
 - **Expected behavior:** The collection deadline of each order is fixed when the order becomes Ready for pickup using the period in force at that time; later setting changes do not alter existing deadlines. Cancellation is a seller action — the system does not cancel automatically. Reservations are released exactly once; a received payment creates a refund obligation; repeated requests have no further effect.
@@ -3177,6 +3609,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D4.1 | BREQ-021, BREQ-031 | BR-D021, BR-C006 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer cancel an order immediately while it is pending confirmation.
 - **Preconditions:** Order Pending confirmation.
 - **Expected behavior:** Order becomes Cancelled; reservations are released once; the owner is notified.
@@ -3191,6 +3624,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D4.2 | BREQ-021, BREQ-031 | BR-D022 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer submit a cancellation request with a reason for a confirmed order that has not been dispatched or collected.
 - **Preconditions:** Order Confirmed and not Dispatched or Collected.
 - **Expected behavior:** Cancellation request status becomes Submitted; the owner is notified (FR-NOTIF-007).
@@ -3205,6 +3639,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.2, RD-A08 | BREQ-021 | BR-D022 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner approve or decline a cancellation request, declining with a reason.
 - **Preconditions:** Cancellation request Submitted.
 - **Expected behavior:** Approval cancels the order (FR-RET-004, FR-RET-005). Decline leaves the order unchanged and informs the customer.
@@ -3219,6 +3654,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D4.2, C2.3 | BREQ-021, BREQ-031 | BR-C006 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL release the order's reservations exactly once when a cancellation is approved.
 - **Preconditions:** Cancellation approved.
 - **Expected behavior:** —
@@ -3233,6 +3669,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D4.2, D4.5, RD-A10 | BREQ-022, BREQ-031 | BR-D013 | FR-RET-019, OI-017 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL create a refund obligation for the verified amount owed to the customer and SHALL show it to the owner and customer until a refund is recorded.
 - **Preconditions:** An order with Verified payment is cancelled, or reconciliation records money owed.
 - **Expected behavior:** Provisional seller targets (subject to legal review, OI-017): acknowledge within 24 hours, initiate within three business days (FR-RET-019).
@@ -3247,6 +3684,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D4.2, RD-A08 | BREQ-021 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL refuse cancellation requests after dispatch or collection and SHALL direct the customer to the return process.
 - **Preconditions:** Order Dispatched or Collected.
 - **Expected behavior:** —
@@ -3261,6 +3699,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D4.3 | BREQ-022, BREQ-031 | — | OI-021 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL let the customer submit a return request for one or more items with quantities, a reason and optional photos.
 - **Preconditions:** Order Delivered or Collected and within the store's return window.
 - **Expected behavior:** Return request status Submitted; owner notified (FR-NOTIF-008).
@@ -3275,6 +3714,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-021 | System | D4.4, RD-E11 | BREQ-022 | — | OI-021 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL evaluate return requests against the store's return window and any platform minimum standards.
 - **Preconditions:** Return request submission.
 - **Expected behavior:** Platform minimums pending OI-021 and legal review.
@@ -3289,6 +3729,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.4, RD-G03 | BREQ-022, BREQ-031 | BR-D028 | OI-021 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL let the owner define a return policy (window in days, conditions text) and SHALL display it in the storefront and at checkout.
 - **Preconditions:** The seller owns the store.
 - **Expected behavior:** The policy cannot set conditions below platform minimums (OI-021). The policy states how delivery fees are treated in refunds (RD-G03). Policies are versioned; the version in force when the order is placed is snapshotted with the order and governs its refunds, subject to applicable legal requirements.
@@ -3303,6 +3744,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.3 | BREQ-022 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL let the owner approve or decline a return request, declining with a reason, and record when goods are received.
 - **Preconditions:** Return request Submitted.
 - **Expected behavior:** —
@@ -3317,6 +3759,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.6 | BREQ-022 | BR-C012, BR-D014 | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL require the owner to record an inspection outcome for each returned item: sellable or not sellable.
 - **Preconditions:** Returned goods received.
 - **Expected behavior:** Sellable items restock through FR-INV-021; not sellable items do not change sellable stock.
@@ -3331,6 +3774,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.5 | BREQ-022, BREQ-031 | BR-D013 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner record a refund made outside TeleCart with amount, method, date and optional reference.
 - **Preconditions:** A refund obligation or approved return exists.
 - **Expected behavior:** TeleCart does not transfer money (FR-PAY-022). The customer sees the refund record.
@@ -3345,6 +3789,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D4.5 | BREQ-022 | BR-D013 | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL refuse a refund record that would make total refunds for an order exceed the verified or cash-collected amount for that order.
 - **Preconditions:** Refund recording.
 - **Expected behavior:** Refunds may be broken down into merchandise and delivery fee where the order's policy snapshot permits; the delivery-fee part never exceeds the fee charged and the total never exceeds the received amount (RD-G03).
@@ -3359,6 +3804,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D4.5, RD-A10, RD-F08 | BREQ-022 | BR-D019 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL track each refund obligation through Required, Acknowledged, Initiated, Completed, Failed, Disputed, Escalated and Closed, SHALL keep refund completion separate from dispute closure, and SHALL prevent duplicate recording of the same refund.
 - **Preconditions:** Refund obligation exists.
 - **Expected behavior:** —
@@ -3373,6 +3819,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | D4.2, D4.3 | BREQ-021, BREQ-022 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL provide the owner a dedicated view listing all cancellation and return requests with filters by status and date.
 - **Preconditions:** Signed in.
 - **Expected behavior:** Before P1, requests are handled from the order detail view (P0).
@@ -3387,6 +3834,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | D4.5 | BREQ-022 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL provide the owner a dedicated view of refund obligations and refund records with totals by status.
 - **Preconditions:** Signed in.
 - **Expected behavior:** —
@@ -3401,6 +3849,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D4.7, E4.4, RD-E10 | BREQ-023, BREQ-031 | — | OI-013 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL give customers and sellers a visible way to contact TeleCart support and report a complaint, including about a store or listing.
 - **Preconditions:** Always.
 - **Expected behavior:** In P0 this may be a Telegram support contact with a documented handling procedure (G-06).
@@ -3415,6 +3864,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P1 | Derived | Customer | D4.7 | BREQ-023 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let customers submit a structured complaint about an order, store or listing from the Mini App, and track its status.
 - **Preconditions:** Customer identified.
 - **Expected behavior:** Complaints are handled in FR-ADMIN-007.
@@ -3429,6 +3879,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.5, RD-A10 | BREQ-022 | BR-D013 | OI-017 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL track the provisional targets of acknowledging a refund obligation within 24 hours and initiating it within three business days, and SHALL show overdue obligations to the owner and administrators.
 - **Preconditions:** A refund obligation exists.
 - **Expected behavior:** Targets are subject to legal review (OI-017). TeleCart records; the seller transfers funds.
@@ -3443,6 +3894,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.5, RD-A10 | BREQ-022 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL let the owner record a failed refund with a reason and SHALL let the customer dispute a refund, escalating unresolved cases to complaint handling (FR-ADMIN-007).
 - **Preconditions:** A seller-initiated refund failed or the customer disputes it.
 - **Expected behavior:** —
@@ -3457,6 +3909,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Conditional | System | D4.2, RD-F07, RD-G04 | BREQ-021 | — | OD-025 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL withdraw a submitted cancellation request only when an approved invalidation condition occurs, recording the reason, creating an audit event, notifying the customer and preserving the request history.
 - **Preconditions:** A cancellation request is Submitted. Automatic withdrawal stays disabled until the owner approves the conditions (RD-G04); until then the seller declines such a request with a reason.
 - **Expected behavior:** Candidate invalidation conditions (require owner confirmation, OD-025): (1) the order is Expired after reconciliation; (2) the order is Cancelled through another approved path (for example missing stock or returned undelivered goods); (3) the store's final closure process cancels the order under an approved rule.
@@ -3471,6 +3924,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Conditional | Platform administrator | D4.5, D4.7, RD-F08 | BREQ-022 | BR-D013 | OI-046 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL record refund completion and dispute closure as separate events, and SHALL NOT treat a completed refund as automatically resolving a dispute.
 - **Preconditions:** A refund is Completed or Disputed.
 - **Expected behavior:** A customer may dispute a completed refund within a configurable dispute window whose duration is an unresolved policy dependency (OI-046); no default duration is approved. Disputes close only with a recorded resolution.
@@ -3491,6 +3945,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B10 | BREQ-024 | — | IR-TG-002 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL use a single TeleCart Bot for all stores in the MVP.
 - **Preconditions:** —
 - **Expected behavior:** Branded per-store bots are P2 (FR-NOTIF-022).
@@ -3505,6 +3960,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B10, B11, RD-B12 | BREQ-024 | — | IR-TG-002 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let a signed-in seller link the seller account to a Telegram chat with the bot through a single-use linking code, separately from authentication.
 - **Preconditions:** The seller is signed in to the dashboard.
 - **Expected behavior:** Proposed code lifetime: 10 minutes. Linking a chat already linked to another seller account is refused.
@@ -3519,6 +3975,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | B10, RD-B12 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the seller unlink and relink the bot notification destination, with ownership validation and audit logging.
 - **Preconditions:** The chat is linked.
 - **Expected behavior:** Unlinking stops notifications and bot actions for that chat but does not delete orders, disconnect the storefront or remove dashboard access.
@@ -3533,6 +3990,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B5, B11 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL identify the store name in every seller notification and action.
 - **Preconditions:** Seller owns multiple stores.
 - **Expected behavior:** —
@@ -3547,6 +4005,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.1 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL notify the store owner of each new order with reference, items summary, total, fulfillment method and accept/reject actions.
 - **Preconditions:** Order created.
 - **Expected behavior:** Only the order's contact phone, delivery address, map pin and delivery instructions are included.
@@ -3561,6 +4020,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.1 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL notify the store owner when payment evidence is submitted, with a link to verify in the dashboard.
 - **Preconditions:** Evidence submitted.
 - **Expected behavior:** Payment verification is not offered as a bot action in the MVP (D5.3 lists accept, reject and fulfillment actions only).
@@ -3575,6 +4035,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.1 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL notify the store owner of customer cancellations and cancellation requests.
 - **Preconditions:** Customer cancels or requests cancellation.
 - **Expected behavior:** —
@@ -3589,6 +4050,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.1 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL notify the store owner of new return requests.
 - **Preconditions:** Return requested.
 - **Expected behavior:** —
@@ -3603,6 +4065,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | D5.1, C2.7 | BREQ-008, BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.1 — disposition DEFER
 - **Requirement:** The system SHALL deliver low-stock alerts to the store owner by bot, with dashboard fallback.
 - **Preconditions:** FR-INV-015 triggered.
 - **Expected behavior:** —
@@ -3617,6 +4080,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D5.3 | BREQ-024 | BR-D016 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the store owner accept a pending order through a bot action, with the same rules as FR-ORDER-005.
 - **Preconditions:** Order Pending confirmation.
 - **Expected behavior:** The bot message is updated to show the result.
@@ -3631,6 +4095,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D5.3 | BREQ-024 | BR-D016 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the store owner reject a pending order through a bot action, choosing a reason, with the same rules as FR-ORDER-006.
 - **Preconditions:** Order Pending confirmation.
 - **Expected behavior:** —
@@ -3645,6 +4110,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D5.3 | BREQ-024 | BR-D007, BR-D016 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the store owner update fulfillment status (Preparing, Dispatched, Ready for pickup, Delivered, Collected) through bot actions, enforcing the same payment gates as FR-FUL-007 and FR-FUL-009.
 - **Preconditions:** Order Confirmed.
 - **Expected behavior:** Recording cash amounts may require the dashboard (proposed).
@@ -3659,6 +4125,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.3 | BREQ-024, BREQ-028 | BR-D016 | IR-TG-006 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL authorize every bot action by confirming the request genuinely came from Telegram, the Telegram user is linked to a seller account, and that seller owns the order's store.
 - **Preconditions:** A bot action is received.
 - **Expected behavior:** Authorization does not rely on data embedded in the button alone.
@@ -3673,6 +4140,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.3 | BREQ-024 | BR-D019 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL apply each bot action at most once and SHALL ignore repeated or replayed deliveries of the same action.
 - **Preconditions:** A bot action is received.
 - **Expected behavior:** —
@@ -3687,6 +4155,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-007 | System | D5.2, RD-D07 | BREQ-016, BREQ-024 | — | OI-007 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL send order updates to a customer through the bot only when Telegram permits the bot to message that customer, and SHALL otherwise rely on the Mini App order view.
 - **Preconditions:** Order events (confirmation, payment, fulfillment).
 - **Expected behavior:** The customer may be invited to allow bot messages (method per OI-007).
@@ -3701,6 +4170,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.5, RD-D07 | BREQ-024 | BR-D017 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL retry failed notifications automatically with increasing delays, up to a configured maximum.
 - **Preconditions:** Delivery failed with a retryable error.
 - **Expected behavior:** Notifications are created through a transactional outbox or equivalent in the same transaction as the business event, and retried with controlled backoff.
@@ -3715,6 +4185,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | D5.5 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL log each notification's recipient type, store, event, attempts, final outcome and error class, without message content beyond what is needed.
 - **Preconditions:** Any notification.
 - **Expected behavior:** Store owners can see delivery outcomes for their own store's notifications (proposed).
@@ -3729,6 +4200,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D5.5 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show all seller notifications in a dashboard notification list, whether or not bot delivery succeeded.
 - **Preconditions:** Always.
 - **Expected behavior:** Unread items are highlighted.
@@ -3743,6 +4215,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.5 | BREQ-024 | BR-D017 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL commit business transactions independently of notification delivery, so that a notification failure never causes order, payment or inventory data to be lost or rolled back.
 - **Preconditions:** Any transaction emitting a notification.
 - **Expected behavior:** —
@@ -3757,6 +4230,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E4.5 | BREQ-024, BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL send each notification in the recipient's selected language (Khmer or English).
 - **Preconditions:** Any notification.
 - **Expected behavior:** —
@@ -3771,6 +4245,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P2 | Deferred | System | B11 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** Notifications to private staff Telegram groups are deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -3785,6 +4260,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P2 | Deferred | System | B10 | BREQ-024 | — | — |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** Optional branded per-store bots are deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -3799,6 +4275,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.5, RD-D07 | BREQ-024 | BR-D017 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL create notification events durably in the same transaction as the business change (transactional outbox or equivalent) so that committed events are not lost.
 - **Preconditions:** A business event requiring notification commits.
 - **Expected behavior:** Success means provider acceptance; it is not proof of delivery or reading.
@@ -3819,6 +4296,8 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.1, RD-E04, RD-F04 | BREQ-025 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition ADD
+- **Revision (RD-L04):** promoted to Release 1.0 as the basic sales summary (orders and revenue for today, 7 and 30 days); FR-ANLY-002 merged.
 - **Requirement:** The system SHALL show, for a selected store and period, gross sales, net sales, number of completed orders and average order value in the store's primary currency.
 - **Preconditions:** Signed in.
 - **Expected behavior:** Gross sales: completed merchandise sales after discounts, before refunds. Net sales: gross sales minus merchandise refunds recorded in the period. Average order value: gross sales divided by completed orders. Delivery fees and other charges are shown separately.
@@ -3833,6 +4312,7 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.1 | BREQ-025 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL show counts of orders by order status for a selected store and period, including rejected, cancelled and expired orders.
 - **Preconditions:** Signed in.
 - **Expected behavior:** —
@@ -3847,6 +4327,7 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.1 | BREQ-025 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL list products and SKUs by units sold and sales value for a selected store and period.
 - **Preconditions:** Signed in.
 - **Expected behavior:** —
@@ -3861,6 +4342,7 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.1 | BREQ-025 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL show, for a selected store, SKUs that are out of stock, low stock and the total on-hand units.
 - **Preconditions:** Signed in.
 - **Expected behavior:** Stock value at cost is shown only where cost prices exist.
@@ -3875,6 +4357,7 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.1, RD-E04 | BREQ-025 | BR-E010 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL show estimated gross profit as net sales minus adjusted cost of goods sold, labeled as an operational estimate, and SHALL show sales without cost data separately instead of treating missing cost as zero.
 - **Preconditions:** Cost prices are recorded for at least one SKU of the store and missing for at least one other SKU.
 - **Expected behavior:** Excludes delivery fees, refunds handled per OD-013, and all other costs; the label explains this.
@@ -3889,6 +4372,7 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.1 | BREQ-025 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner select preset periods (today, last 7 days, last 30 days, this month) and a custom date range, using Cambodia time (ICT).
 - **Preconditions:** Analytics open.
 - **Expected behavior:** —
@@ -3903,6 +4387,7 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | E3.1, B5, RD-E05 | BREQ-025 | BR-E007 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL compute analytics per store, SHALL let an owner switch between owned stores, and SHALL NOT combine stores or currencies.
 - **Preconditions:** Always.
 - **Expected behavior:** Combined multi-store reporting is P2 or later and requires an approved conversion policy.
@@ -3917,6 +4402,8 @@ Basic store-level analytics (P1). Estimated gross profit is **not** accounting p
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.3 | BREQ-010, BREQ-025 | BR-E008 | — |
 
+- **Release (RD-L04):** — — disposition SUPERSEDED
+- **Superseded (RD-L04, 2026-12-19):** removed from the planned scope as redundant; alternative: FR-DATA-017 (Release 2).
 - **Requirement:** The system SHALL let the owner export the displayed analytics as CSV or Excel under FR-DATA-011.
 - **Preconditions:** Analytics open.
 - **Expected behavior:** —
@@ -3937,6 +4424,7 @@ Store-specific customer records built from orders. A customer has one TeleCart i
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.2, B15 | BREQ-026 | BR-E007 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL list, for a selected store, the customers who have submitted orders to that store, with name as provided by Telegram, contact phone used, order count, total completed value and last order date.
 - **Preconditions:** Signed in.
 - **Expected behavior:** —
@@ -3951,6 +4439,7 @@ Store-specific customer records built from orders. A customer has one TeleCart i
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.2 | BREQ-026 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL show, for a customer in a store's directory, that customer's orders with that store only.
 - **Preconditions:** Signed in.
 - **Expected behavior:** —
@@ -3965,6 +4454,7 @@ Store-specific customer records built from orders. A customer has one TeleCart i
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | E3.5, RD-E06 | BREQ-026, BREQ-028 | BR-E007 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL limit store-visible customer data to what the customer provided to that store in orders plus the Telegram display name, and SHALL NOT expose the customer's Telegram user ID, other stores, or platform-wide activity.
 - **Preconditions:** Always.
 - **Expected behavior:** —
@@ -3979,6 +4469,7 @@ Store-specific customer records built from orders. A customer has one TeleCart i
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B15, E3.5 | BREQ-026, BREQ-028 | BR-E007 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT provide any store, export or analytic with customer information derived from the customer's activity in other stores.
 - **Preconditions:** Always.
 - **Expected behavior:** —
@@ -3993,6 +4484,7 @@ Store-specific customer records built from orders. A customer has one TeleCart i
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | B15, E3.4 | BREQ-026, BREQ-028 | BR-D018 | OI-008 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let customers view their own saved contact details and orders, and request deletion of their data under the approved retention and deletion policy.
 - **Preconditions:** Customer identified.
 - **Expected behavior:** Deletion handling pending OI-008.
@@ -4013,6 +4505,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B4 | BREQ-027 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL list pending seller verification submissions oldest first, with the submitted verification elements.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** —
@@ -4027,6 +4520,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B4, B13 | BREQ-027 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL let administrators search seller accounts and view status, verification history, owned stores and suspension history.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** Suspension: FR-AUTH-010.
@@ -4041,6 +4535,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B13 | BREQ-027 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL let administrators search stores and view status, owner, publication and suspension history.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** —
@@ -4055,6 +4550,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | D4.7, RD-B10, RD-E06 | BREQ-023, BREQ-027 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL let administrators look up an order by reference to handle a complaint or support case, recording the case reference.
 - **Preconditions:** A support case exists.
 - **Expected behavior:** —
@@ -4069,6 +4565,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B13, RD-B06, RD-B07, RD-F06 | BREQ-005, BREQ-027 | BR-B008 | OI-016 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL let administrators suspend a store and restore it to Published or, under RD-F06, to Paused, each with a recorded reason, and SHALL notify the owner.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** Effects per FR-STORE-013.
@@ -4083,6 +4580,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | C3.7, RD-E09 | BREQ-027 | — | OI-011 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let administrators hide and unhide products under the prohibited and restricted product policy, with a reason (FR-CAT-017).
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** —
@@ -4097,6 +4595,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | D4.7, RD-E10 | BREQ-023, BREQ-027 | — | OI-041 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL let administrators record complaints received through any channel, link them to a store, order or listing, assign a status (Open, In progress, Resolved, Rejected) and record actions taken.
 - **Preconditions:** A complaint exists.
 - **Expected behavior:** In P0 this may be a minimal case log; the structured customer interface is P1 (FR-RET-018).
@@ -4111,6 +4610,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | E2.1, E2.2, E2.3, E2.4, RD-E02 | BREQ-029 | BR-E003, BR-E005 | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL let administrators view and change platform limits (stores per seller, products per store, variants per product, images per product) and technical rate limits without a code change.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** Defaults: 3 stores per seller, 500 products per store, 100 variants per product, 10 images per product, no commercial monthly order quota during the pilot. Reducing a limit never deletes existing resources or blocks resolution of outstanding orders; it only blocks new creation above the limit. Per-seller exceptions are audited (FR-ADMIN-017).
@@ -4125,6 +4625,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | D1.5, D2.5, RD-B10 | BREQ-029 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let administrators set the allowed bounds for store-configurable deadlines (FR-STORE-018).
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** —
@@ -4139,6 +4640,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B14 | BREQ-028 | BR-B007 | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL let administrators search audit events by actor, store, event type and date.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** —
@@ -4153,6 +4655,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | E3.5, RD-E06, RD-B10 | BREQ-027, BREQ-028 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL limit administrator access to store-private and customer data to what each administrative function needs, and SHALL audit every such access.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** Administrators cannot act as a store owner (no impersonation) in the MVP (proposed).
@@ -4167,6 +4670,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | D5.5, B4 | BREQ-027 | — | NFR-OBS-006 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL show administrators operational indicators: pending verifications, open complaints, notification failure rate, orders awaiting reconciliation, and inventory integrity alerts.
 - **Preconditions:** Signed in as administrator.
 - **Expected behavior:** —
@@ -4181,6 +4685,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | B14, RD-B10 | BREQ-027, BREQ-028 | — | OD-015 |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL provide no public administrator registration, SHALL create administrator accounts only through controlled provisioning by an existing administrator (or a controlled first-administrator procedure), and SHALL require mandatory multi-factor authentication with authenticator application support for every administrator account.
 - **Preconditions:** —
 - **Expected behavior:** Accounts are individual; shared administrator accounts are prohibited.
@@ -4195,6 +4700,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P1 | Derived | Platform administrator | B12 | BREQ-005, BREQ-027 | BR-B012 | OI-005 |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** The system SHALL list pending ownership transfer requests with the identity verification evidence for administrator approval (FR-STORE-016).
 - **Preconditions:** Transfer request pending.
 - **Expected behavior:** —
@@ -4209,6 +4715,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | RD-B10 | BREQ-027 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL require recent MFA re-authentication before sensitive administrator actions (suspension, lockdown, reinstatement, limit exceptions, data access for support, administrator provisioning).
 - **Preconditions:** An administrator attempts a sensitive action.
 - **Expected behavior:** —
@@ -4223,6 +4730,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | RD-B10, RD-E06 | BREQ-027 | BR-E007 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL allow administrator access to customer information only with a recorded case reference and purpose, and SHALL audit every access.
 - **Preconditions:** An administrator handles a support or complaint case.
 - **Expected behavior:** —
@@ -4237,6 +4745,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | RD-E02 | BREQ-029 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL let administrators grant per-seller limit exceptions with a reason, recorded in the audit log.
 - **Preconditions:** A seller requests a higher limit.
 - **Expected behavior:** —
@@ -4251,6 +4760,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | C3.7, RD-E09 | BREQ-027 | — | OI-011 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let administrators remove a listing from sale, restrict a seller, record the moderation reason and investigate the related complaint, with full audit history.
 - **Preconditions:** A listing is reported or detected as prohibited.
 - **Expected behavior:** —
@@ -4265,6 +4775,7 @@ Platform administrator functions in the Platform Administration Dashboard.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | RD-B06 | BREQ-027 | — | — |
 
+- **Release (RD-L04):** R1.0 (minimal) — disposition KEEP
 - **Requirement:** The system SHALL let administrators resolve a security lockdown only through a recorded procedure (identity confirmation, credential reset, review of recent changes) before reinstatement.
 - **Preconditions:** An account is in security lockdown.
 - **Expected behavior:** —
@@ -4279,12 +4790,58 @@ Audit, retention, safety-gate readiness and measurement.
 
 **Domain defaults.** Authorization: Platform administrators; sellers see audit records of their own stores where stated. Exceptions: —
 
+#### FR-ADMIN-020 — Product moderation screen
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Platform administrator | RD-L07 (PR-07); OI-070 | BREQ-027 | — | FR-ADMIN-018 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The administrator website SHALL provide a screen to find products by store and hide or unhide them with a recorded reason.
+- **Preconditions:** Administrator with recent MFA.
+- **Expected behavior:** Actions use the existing moderation operation; audit records actor, reason and outcome.
+- **Validation rules:** Reason required.
+- **Exception behavior:** —
+- **Authorization:** Administrator with MFA step-up.
+- **Acceptance conditions:** Given a reported product, when an administrator hides it with a reason, then the seller cannot show it again and the audit records the action.
+
+#### FR-ADMIN-021 — Privacy-protected business profile review
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Platform administrator | RD-L07 (PR-07); OI-070 | BREQ-027, BREQ-028 | — | RD-K03 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The administrator website SHALL show a seller's business profile with sensitive fields (registration number, address) masked unless a support reason is recorded.
+- **Preconditions:** Administrator with recent MFA.
+- **Expected behavior:** Revealing a masked field records the reason in the audit.
+- **Validation rules:** Reason required to reveal.
+- **Exception behavior:** —
+- **Authorization:** Administrator with MFA step-up.
+- **Acceptance conditions:** Given an administrator viewing a business profile, then the address is masked until a reason is recorded.
+
+#### FR-ADMIN-022 — Legal approval records
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P0 | Approved revision (TASK-011) | Platform administrator | RD-L07 (PR-07); OI-019, OI-072 | BREQ-031 | BR-L07 | FR-CHK-014 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL record legal approval of disclosures only through an administrator action with MFA, a legal review reference and approval by a second administrator.
+- **Preconditions:** An actual legal review exists.
+- **Expected behavior:** The legal gate changes only after dual approval; the record keeps both administrators, the legal reference and the time; withdrawal follows the same control.
+- **Validation rules:** Legal reference required; the two administrators must differ.
+- **Exception behavior:** Missing second approval: the gate stays closed.
+- **Authorization:** Two administrators with MFA step-up.
+- **Acceptance conditions:** Given one administrator's approval only, then publication and real paid orders stay blocked.
+
 #### FR-GOV-001 — Audit event recording
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B14 | BREQ-028 | BR-B007 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL record an audit event for each sensitive operation listed in Business Policies §18, with actor, role, store, action, target, previous and new values where relevant, time and channel.
 - **Preconditions:** A sensitive operation occurs.
 - **Expected behavior:** —
@@ -4299,6 +4856,7 @@ Audit, retention, safety-gate readiness and measurement.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B14 | BREQ-028 | BR-B007 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT allow audit events to be edited or deleted through any product function.
 - **Preconditions:** Always.
 - **Expected behavior:** Removal only by the approved retention process (OI-008).
@@ -4313,6 +4871,7 @@ Audit, retention, safety-gate readiness and measurement.
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-008 | System | E3.4, RD-E07 | BREQ-028, BREQ-031 | BR-E009 | OI-008 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL apply the approved retention periods to each data category and remove or anonymize data when its period ends.
 - **Preconditions:** Retention periods approved.
 - **Expected behavior:** Provisional periods (not final legal periods, OI-008): abandoned carts 90 days of inactivity; application logs 30 days; notification delivery logs 90 days; security and audit records 12 months; backups 30 days; payment evidence and order and financial records per legal review.
@@ -4327,6 +4886,7 @@ Audit, retention, safety-gate readiness and measurement.
 |---|---|---|---|---|---|---|
 | P0 | Derived — pending OI-008 | Platform administrator | E3.4, RD-E07 | BREQ-028, BREQ-031 | BR-E009 | OI-008 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL support handling deletion requests under the approved policy, retaining data that must be kept for legal or transaction-integrity reasons.
 - **Preconditions:** A seller or customer requests deletion.
 - **Expected behavior:** Deletion and anonymization never erase records required for unresolved transactions, refunds, disputes, legal holds or legal obligations.
@@ -4341,6 +4901,7 @@ Audit, retention, safety-gate readiness and measurement.
 |---|---|---|---|---|---|---|
 | P0 | Conditional | Store owner | E4.7, RD-F04 | BREQ-032 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL let a store owner create test orders only for stores they own, SHALL mark them visibly as test orders, and SHALL exclude them from real sales, analytics and KPIs.
 - **Preconditions:** Order creation in pilot.
 - **Expected behavior:** Test orders never trigger real payment collection, real fulfillment or customer notifications, and never change real inventory or commercial reports. Administrators can audit them. The simulation and inventory-isolation mechanism is a proposed technical design for PROMPT-005 (OI-048).
@@ -4355,6 +4916,7 @@ Audit, retention, safety-gate readiness and measurement.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E4.7, RD-E13 | BREQ-032 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL record the timestamped events needed to compute the KPIs in Success Metrics §5.
 - **Preconditions:** Always.
 - **Expected behavior:** —
@@ -4369,6 +4931,7 @@ Audit, retention, safety-gate readiness and measurement.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | E4.1, RD-E14, RD-E11 | BREQ-031 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL provide a platform setting that blocks real (non-test) orders until an administrator records that every commercial safety gate item G-01 to G-10 has passed, with evidence references.
 - **Preconditions:** Before real paid orders.
 - **Expected behavior:** The checklist covers commercial safety items G-01 to G-10 and the gate criteria in RELEASE_READINESS_CRITERIA, each with evidence and explicit product owner approval.
@@ -4383,6 +4946,7 @@ Audit, retention, safety-gate readiness and measurement.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | E3.4, RD-E07 | BREQ-028 | BR-E009 | OI-008 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let administrators place and lift legal holds on records, and SHALL exclude held records from retention deletion and anonymization.
 - **Preconditions:** A dispute, complaint or legal request requires preservation.
 - **Expected behavior:** —
@@ -4397,6 +4961,7 @@ Audit, retention, safety-gate readiness and measurement.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Platform administrator | E4.1, RD-E14 | BREQ-031 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system documentation process SHALL record, for each release gate, the evidence for every criterion and the product owner's explicit approval decision.
 - **Preconditions:** A release gate is evaluated.
 - **Expected behavior:** Gates are defined in RELEASE_READINESS_CRITERIA.
@@ -4411,12 +4976,28 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 
 **Domain defaults.** Authorization: Platform administrators manage plan and limit configuration. Exceptions: —
 
+#### FR-GOV-010 — Usability KPI instrumentation
+
+| Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
+|---|---|---|---|---|---|---|
+| P1 | Approved revision (TASK-011) | System | RD-L08 (PR-08) | BREQ-032 | — | FR-GOV-006 |
+
+- **Release (RD-L04):** R1.0
+- **Requirement:** The system SHALL record privacy-minimal events to measure active setup time, product creation time, stock update time, sharing steps and checkout time, excluding external waiting time.
+- **Preconditions:** —
+- **Expected behavior:** Events carry no personal data beyond pseudonymous identifiers; used for the success metrics (Product Vision V2).
+- **Validation rules:** —
+- **Exception behavior:** —
+- **Authorization:** System.
+- **Acceptance conditions:** Given a completed product creation, then one timing event exists without personal data.
+
 #### FR-PLAN-001 — Entitlement model
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | E1.4 | BREQ-029 | BR-E012 | — |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL determine feature availability and resource limits through a central entitlement lookup per seller, rather than through fixed values scattered in the product.
 - **Preconditions:** —
 - **Expected behavior:** In the MVP, every seller resolves to the single free entitlement set (FR-PLAN-002).
@@ -4431,6 +5012,7 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | E1.5, RD-E01 | BREQ-029 | — | OI-027 |
 
+- **Release (RD-L04):** R1.0 — disposition SIMPLIFY
 - **Requirement:** The system SHALL provide one free entitlement set that grants all MVP features within the configured platform limits.
 - **Preconditions:** —
 - **Expected behavior:** The permanent basic free plan grants all MVP features within configured platform limits. Plan prices are P2 and are not defined.
@@ -4445,6 +5027,7 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | A8, E1.1, E1.4 | BREQ-029 | BR-E001, BR-E012 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT charge sellers, collect seller payment details for subscriptions, or enforce the illustrative prices in Business Model §7.1.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4459,6 +5042,7 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E1.3 | BREQ-029 | BR-E002 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT calculate or charge any TeleCart commission on orders.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4473,6 +5057,7 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E2.6 | BREQ-029 | BR-E006 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL display 'Powered by TeleCart' attribution on every storefront and SHALL NOT let sellers remove it.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4487,6 +5072,7 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E2.5 | BREQ-029 | BR-E004, BR-E005 | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL NOT limit the number of legitimate orders per seller during the pilot, while applying technical abuse protection (NFR-SEC-010).
 - **Preconditions:** Pilot.
 - **Expected behavior:** —
@@ -4501,6 +5087,7 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 |---|---|---|---|---|---|---|
 | P2 | Deferred | System | E1.2, RD-E01 | BREQ-029 | — | — |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** Monthly and annual subscription billing is deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4515,6 +5102,7 @@ Free launch with entitlement readiness and no billing (E1.1–E1.5).
 |---|---|---|---|---|---|---|
 | P2 | Deferred | System | B6, B7 | BREQ-003 | BR-B015 | — |
 
+- **Release (RD-L04):** R3 — disposition DEFER
 - **Requirement:** Employee invitations, staff accounts, custom roles and permission management are deferred to P2 and SHALL NOT be implemented in the MVP.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4535,6 +5123,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E4.5 | BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL provide every customer, seller and administrator interface, notification and system message in Khmer and English.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4549,6 +5138,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E4.5, RD-C10 | BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let each user choose Khmer or English and SHALL remember the choice.
 - **Preconditions:** —
 - **Expected behavior:** Initial language order: saved preference, then supported Telegram or browser language, then Khmer. Users can switch manually at any time.
@@ -4563,6 +5153,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C1.5, E4.5 | BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL accept, store, search and display Khmer script correctly in all text fields, exports and notifications.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4577,6 +5168,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C1.5 | BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL display seller-provided content in the user's language when available, and otherwise in the other available language.
 - **Preconditions:** Seller content exists in one language only.
 - **Expected behavior:** —
@@ -4591,6 +5183,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E4.5 | BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show validation and error messages in the user's language, stating what went wrong and what to do next.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4605,6 +5198,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | A2, RD-C10 | BREQ-030 | — | — |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL store timestamps in UTC and display them in Cambodia local time using the Asia/Phnom_Penh time zone identifier.
 - **Preconditions:** —
 - **Expected behavior:** Display formats per language are defined in the design phase.
@@ -4619,6 +5213,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | C3.2 | BREQ-030 | — | OI-006 |
 
+- **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL format USD and KHR amounts with the correct symbol or code and precision for each currency.
 - **Preconditions:** —
 - **Expected behavior:** Precision rules per DR-031.
@@ -4633,6 +5228,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | E4.5, RD-D09 | BREQ-030 | — | NFR-USE-004 |
 
+- **Release (RD-L04):** R1.0 — disposition REDESIGN
 - **Requirement:** The system SHALL meet the accessibility target in NFR-USE-004 for storefront, checkout and dashboard core flows.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4647,6 +5243,7 @@ Khmer and English from launch (E4.5), mobile-first storefront.
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | B2, RD-D10 | BREQ-012 | — | NFR-USE-002 |
 
+- **Release (RD-L04):** R1.0 — disposition REDESIGN
 - **Requirement:** The system SHALL make every storefront, cart, checkout and order view fully usable on mobile screens within the Telegram Mini App viewport.
 - **Preconditions:** —
 - **Expected behavior:** —
@@ -4667,6 +5264,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C2.10 | BREQ-010 | BR-C013 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner create and update products, variants and stock from a CSV file using a published template.
 - **Preconditions:** Signed in.
 - **Expected behavior:** —
@@ -4681,6 +5279,8 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C2.10 | BREQ-010 | BR-C013 | — |
 
+- **Release (RD-L04):** — — disposition SUPERSEDED
+- **Superseded (RD-L04, 2026-12-19):** removed from the planned scope; alternative: CSV import FR-DATA-001 (Release 2).
 - **Requirement:** The system SHALL accept the same import template in Excel (.xlsx) format.
 - **Preconditions:** Signed in.
 - **Expected behavior:** Only the first worksheet is read (proposed).
@@ -4695,6 +5295,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | C2.10 | BREQ-010 | BR-C013 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL validate every row of an import (required fields, formats, limits, SKU uniqueness, inventory rules) before applying any change.
 - **Preconditions:** An import is uploaded.
 - **Expected behavior:** The owner sees a preview of creates, updates and errors.
@@ -4709,6 +5310,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | C2.10, RD-C07 | BREQ-010 | BR-C013 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL report every validation error with its row and field and SHALL provide the error report as a downloadable file.
 - **Preconditions:** Validation found errors.
 - **Expected behavior:** —
@@ -4723,6 +5325,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | C2.10, RD-C07 | BREQ-010 | BR-C019 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL apply an import only after explicit owner confirmation of the validation preview, and only if every row is valid, applying all rows atomically.
 - **Preconditions:** The owner confirms an import.
 - **Expected behavior:** If validation or atomic application fails, no change is applied.
@@ -4737,6 +5340,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | C2.10, C2.2, RD-C08 | BREQ-010 | BR-C002 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL treat a row whose SKU code matches an existing SKU in the store as an update to that SKU, and SHALL reject files containing the same SKU code twice.
 - **Preconditions:** Import rows.
 - **Expected behavior:** A new SKU code creates a SKU; a matching SKU code in the same store updates it; a matching code in another store has no effect. Stock changes from imports create inventory movements and never reduce on-hand below reserved.
@@ -4751,6 +5355,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C2.10, E3.3 | BREQ-010 | BR-E008 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner export products and variants in the import template format (CSV or Excel).
 - **Preconditions:** Signed in.
 - **Expected behavior:** Cost prices are included only in owner exports and marked private.
@@ -4765,6 +5370,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.3, RD-E08 | BREQ-010 | BR-E008 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner export inventory balances and inventory movements for one store.
 - **Preconditions:** Signed in.
 - **Expected behavior:** —
@@ -4779,6 +5385,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.3 | BREQ-010 | BR-E008 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner export orders with lines, statuses, payments and refunds for a date range.
 - **Preconditions:** Signed in.
 - **Expected behavior:** Customer fields limited per FR-CUST-003.
@@ -4793,6 +5400,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Conditional | Store owner | E3.3, E3.5, RD-E08 | BREQ-010, BREQ-026 | BR-E008 | OI-042 |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner export the store customer directory with the same minimized fields as FR-CUST-001.
 - **Preconditions:** Signed in.
 - **Expected behavior:** Conditional: built and enabled only after the privacy and legal review (OI-042).
@@ -4807,6 +5415,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | E3.3 | BREQ-010, BREQ-028 | BR-E008 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL allow exports only to the store owner and SHALL audit each export with type, scope and row count.
 - **Preconditions:** Any export.
 - **Expected behavior:** —
@@ -4821,6 +5430,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | E3.3, RD-E08 | BREQ-010, BREQ-028 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL neutralize exported cell values that a spreadsheet would interpret as formulas (values beginning with =, +, −, @, tab or carriage return).
 - **Preconditions:** Any export containing user-provided text.
 - **Expected behavior:** —
@@ -4835,6 +5445,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | E3.5, B5 | BREQ-010, BREQ-028 | BR-C011, BR-E007 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL scope every import and export to exactly one store owned by the requester.
 - **Preconditions:** Any import or export.
 - **Expected behavior:** Imports cannot reference another store's SKUs.
@@ -4849,6 +5460,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | C2.10 | BREQ-010 | — | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner change status, category or price for multiple selected products in one dashboard action.
 - **Preconditions:** Signed in.
 - **Expected behavior:** Each change is audited where sensitive.
@@ -4863,6 +5475,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | System | E2.2, E2.3, E2.4 | BREQ-010, BREQ-029 | BR-E003 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL reject imports that would exceed product, variant or image limits.
 - **Preconditions:** Import validation.
 - **Expected behavior:** —
@@ -4877,6 +5490,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.3, RD-E08 | BREQ-010 | BR-E008 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner export payment verification and refund records for one store.
 - **Preconditions:** The owner requests an export.
 - **Expected behavior:** —
@@ -4891,6 +5505,7 @@ CSV and Excel operations for authorized store owners (P1).
 |---|---|---|---|---|---|---|
 | P1 | Derived | Store owner | E3.3, RD-E08 | BREQ-010 | BR-E008 | — |
 
+- **Release (RD-L04):** R2 — disposition DEFER
 - **Requirement:** The system SHALL let the owner export the sales report for a selected store and period using the RD-E04 definitions.
 - **Preconditions:** The owner requests an export.
 - **Expected behavior:** —
@@ -4907,3 +5522,4 @@ CSV and Excel operations for authorized store owners (P1).
 | 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
 | 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |
 | 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G (RD-G01 to RD-G10): FR-FUL-019 added; FR-AUTH-007, FR-AUTH-010, FR-AUTH-017, FR-STORE-002, FR-STORE-014, FR-CAT-007, FR-ORDER-005, FR-FUL-007, FR-FUL-008, FR-RET-009, FR-RET-013, FR-RET-021, FR-PAY-027 and FR-PAY-030 reconciled; 336 functional requirements. |
+| 1.4.0 | 2026-12-19 | TASK-011 | Checkpoint L: release labels (RD-L04) on all 336 requirements; FR-AUTH-020 to FR-AUTH-026, FR-ONB-011, FR-STORE-023 to FR-STORE-026, FR-CAT-020, FR-CAT-021, FR-ADMIN-020 to FR-ADMIN-022, FR-GOV-010 added; FR-AUTH-004/011 replaced; FR-DATA-002 and FR-ANLY-008 superseded; FR-PRICE-005 deferred to R2; FR-CAT-015 revised (OI-069 resolved). |

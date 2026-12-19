@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-PAC |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Purpose | Define product-level acceptance criteria. These are distinct from TASK-003 documentation criteria (AC-T003-*). |
 | Scope | 162 criteria. Verification status of every criterion: **Not Executed**. |
 | Related documents | [Use Case Catalog](USE_CASE_CATALOG.md), [End-to-End Scenarios](END_TO_END_SCENARIOS.md), [Release Readiness](../01-requirements/RELEASE_READINESS_CRITERIA.md) |
@@ -203,6 +203,16 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-CAT-007 | Functional success | FR-CAT-007 | BR-E013 | — | Store with 499 counted products and 20 Archived | Owner creates one product, then another | First succeeds; second refused at 500; archived products not counted | Synthetic catalog | P0 | Automated test | Not Executed |
 | PAC-AUTH-013 | Security | FR-AUTH-007 | BR-B017 | UC-AUTH-006 | Remembered login (within 30 days); 31 minutes without activity | Seller makes a request; then submits the correct password to unlock | Request refused with SESSION_LOCKED; remembered-device cookie alone does not unlock; password unlock rotates the session identifier | Synthetic seller | P0 | Automated test | Not Executed |
 | PAC-PAY-022 | Timeout | FR-PAY-030, FR-PAY-027 | BR-D029 | UC-PAY-003 | KHQR order in Mismatch reconciliation | Payment deadline passes; then the 24-hour window ends | Payment never Expired; reservations on hold; at window end the case is escalated and seller and administrator alerted | Synthetic order | P0 | Automated test | Not Executed |
+| PAC-AUTH-014 | Security | FR-AUTH-020, FR-AUTH-021, NFR-SEC-021 | BR-L01 | UC-AUTH-008, UC-AUTH-009 | Telegram user without a seller link | Seller Mini App opened with valid, stale, replayed and forged initData | Valid: account creation offered, no seller session until terms accepted; stale, replayed, forged: refused | Synthetic Telegram data | P0 (R1.0) | Automated test | Not Executed |
+| PAC-AUTH-015 | Security | FR-AUTH-022 | BR-L02 | UC-AUTH-010 | Telegram user linked to seller A | Seller B attempts to link the same Telegram user | Refused; A's link unchanged; audit records the refusal | Synthetic sellers | P0 (R1.0) | Automated test | Not Executed |
+| PAC-AUTH-016 | Security | FR-AUTH-026 | BR-L01 | UC-AUTH-009 | One Telegram user who is customer and seller | Customer Mini App session calls seller and administrator operations | Both refused without data | Synthetic user | P0 (R1.0) | Automated test | Not Executed |
+| PAC-AUTH-017 | Security | FR-AUTH-025 | BR-L04 | — | Telegram-only seller session | Seller changes KHQR details | Refused until additional authentication; ownership review still required | Synthetic seller | P0 (R1.0) | Automated test | Not Executed |
+| PAC-STORE-012 | Functional success | FR-STORE-023, FR-AUTH-023 | BR-L03 | UC-STORE-010 | Store meets every requirement except a verified recovery email | Seller publishes | Refused with a plain explanation; after verification publication succeeds (legal gate permitting) | Synthetic store | P0 (R1.0) | Automated test | Not Executed |
+| PAC-STORE-013 | Functional success | FR-STORE-024 | — | UC-STORE-011 | Published store | Seller shares the store | Shared content contains only the public storefront link | Synthetic store | P0 (R1.0) | Automated test | Not Executed |
+| PAC-CAT-008 | Functional success | FR-CAT-020 | BR-L05 | UC-CAT-007 | New product with photo, name, price, stock | Save as draft; then Add to store | Draft not visible; after Add to store active (store and moderation permitting) | Synthetic product | P0 (R1.0) | Automated test | Not Executed |
+| PAC-CAT-009 | Functional success | FR-CAT-021, FR-CAT-015 | BR-L06 | UC-CAT-007 | Active product with history | Hide, Show again, Archive permanently (confirmed) | Hide and show reversible with history unchanged; archive permanent, confirmed, not counted towards the quota | Synthetic product | P0 (R1.0) | Automated test | Not Executed |
+| PAC-ADMIN-010 | Security | FR-ADMIN-022 | BR-L07 | UC-ADMIN-011 | Legal review reference | One administrator records approval; the same administrator tries to confirm; a second administrator confirms | Gate closed until a different administrator confirms; audit records both | Synthetic administrators | P0 (R1.0) | Automated test | Not Executed |
+| PAC-ADMIN-011 | Privacy | FR-ADMIN-021 | — | — | Business profile with address | Administrator opens the profile; reveals the address with a reason | Masked until revealed; reason audited | Synthetic profile | P0 (R1.0) | Automated test | Not Executed |
 
 ## Revision history
 
@@ -211,3 +221,4 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial product acceptance criteria. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: PAC-ORD-003 and PAC-RET-011 updated; 9 criteria added (162). |
+| 1.3.0 | 2026-12-19 | TASK-011 | PAC-AUTH-014 to 017, PAC-STORE-012/013, PAC-CAT-008/009, PAC-ADMIN-010/011 (Checkpoint L). |

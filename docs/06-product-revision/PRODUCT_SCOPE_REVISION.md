@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-003 |
-| Version | 0.1.0 |
-| Status | **Proposed — not approved.** [Product Scope](../00-discovery/PRODUCT_SCOPE.md) (P0/P1/P2) remains the approved baseline. |
-| Last updated | 2026-12-18 |
+| Version | 1.0.0 |
+| Status | **Approved with revisions** (RD-L04 to RD-L07, 2026-12-19). Authoritative release plan: [Product Scope](../00-discovery/PRODUCT_SCOPE.md) §Release plan. |
+| Last updated | 2026-12-19 |
 | Task | TASK-010 (PROMPT-010) |
 | Related documents | [Feature Disposition Matrix](FEATURE_DISPOSITION_MATRIX.md), [Decision Register](PRODUCT_REVISION_DECISION_REGISTER.md), [Revised Roadmap](REVISED_IMPLEMENTATION_ROADMAP.md) |
 
@@ -38,7 +38,7 @@ Manual SKU codes; custom attributes beyond suggestions; per-SKU low-stock thresh
 | R1.1 | Low-stock Telegram alerts (OI-071); per-SKU thresholds and bulk stock screens; image-to-variant linking screen; simple sale price |
 | R2 | Analytics beyond the basic summary; customer directory; reorder; CSV import and exports; advanced filters; verified receipts; complaint reporting interface; platform settings UI (OI-068) |
 | R3 (P2 and rare) | Ownership transfer; subscription billing; staff and employee management; branded bots; automated KHQR; courier integrations; delivery OTP |
-| Proposed removal (owner approval) | Converted price display (FR-PRICE-005, OI-006/030); Excel import (FR-DATA-002, CSV kept); analytics export (FR-ANLY-008, duplicate of FR-DATA-017) |
+| Removed from planned scope (RD-L04) | Excel import (FR-DATA-002, CSV FR-DATA-001 kept); analytics export (FR-ANLY-008, FR-DATA-017 kept). Converted price display (FR-PRICE-005) is **deferred to R2, not removed** |
 
 These are proposals; approved obligations stay in force until the owner decides.
 
@@ -88,3 +88,4 @@ Preserved as a mandatory release gate for real paid orders and publication. Noth
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 0.1.0 | 2026-12-18 | TASK-010 | Initial proposal. |
+| 1.0.0 | 2026-12-19 | TASK-011 | Approved with RD-L04 revisions (currency conversion deferred, Excel import and analytics export removed, simple promotions R1.1); OI-069 resolved by RD-L05. |

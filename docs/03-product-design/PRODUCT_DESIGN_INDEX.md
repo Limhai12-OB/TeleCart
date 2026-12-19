@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-001 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Purpose | List the product design documents and how they relate. |
 | Related documents | [Product Design Index](PRODUCT_DESIGN_INDEX.md), [SRS](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md), [State Machines](../02-workflows/STATE_MACHINES.md) |
 | Source references | PROMPT-004 §10 |
@@ -66,8 +66,13 @@
 | Deferred feature | P2 |
 | Unexecuted validation | Usability, accessibility or performance test not run |
 
+## Revision under Checkpoint L (2026-12-19)
+
+The seller experience moves to the Seller Mini App (RD-L02). [Information Architecture V2](../06-product-revision/INFORMATION_ARCHITECTURE_V2.md), the [UI/UX audit](../06-product-revision/UI_UX_AUDIT_REPORT.md) and the [Figma design brief](../06-product-revision/FIGMA_DESIGN_BRIEF.md) govern the next design phase; the existing product design documents remain the historical baseline until the Figma designs are approved.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
+| 1.1.0 | 2026-12-19 | TASK-011 | Checkpoint L: IA V2 and the UX audit supersede the navigation of the seller dashboard pending Figma approval. |

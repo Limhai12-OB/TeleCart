@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-006 |
-| Version | 0.1.0 |
-| Status | **Proposed — architecture direction for owner review; no implementation.** |
-| Last updated | 2026-12-18 |
+| Version | 1.0.0 |
+| Status | **Approved direction** (RD-L01, RD-L02, 2026-12-19; ADR-033, ADR-034). Not implemented. |
+| Last updated | 2026-12-19 |
 | Task | TASK-010 (PROMPT-010) |
 | Related documents | [Telegram Integration Architecture](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md) (TD-020), [Authentication Architecture](../04-technical-design/AUTHENTICATION_ARCHITECTURE.md), [Authorization and Tenant Isolation](../04-technical-design/AUTHORIZATION_AND_TENANT_ISOLATION.md), [Decision Register](PRODUCT_REVISION_DECISION_REGISTER.md) PR-01, PR-02 |
 
@@ -92,3 +92,4 @@ Authorization is unchanged: every seller API call checks store ownership and RLS
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 0.1.0 | 2026-12-18 | TASK-010 | Initial proposal. |
+| 1.0.0 | 2026-12-19 | TASK-011 | Approved direction (RD-L01, RD-L02; ADR-033, ADR-034). |

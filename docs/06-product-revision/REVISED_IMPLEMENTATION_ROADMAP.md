@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-009 |
-| Version | 0.1.0 |
-| Status | **Proposed — the approved [Implementation Roadmap](../05-implementation-planning/IMPLEMENTATION_ROADMAP.md) (IM0–IM10) stays in force until the owner approves.** |
-| Last updated | 2026-12-18 |
+| Version | 1.0.0 |
+| Status | **Approved direction** (RD-L08, 2026-12-19). Authoritative copy: [Implementation Roadmap](../05-implementation-planning/IMPLEMENTATION_ROADMAP.md) §Revised roadmap. |
+| Last updated | 2026-12-19 |
 | Task | TASK-010 (PROMPT-010) |
 | Related documents | [Product Scope Revision](PRODUCT_SCOPE_REVISION.md), [Decision Register](PRODUCT_REVISION_DECISION_REGISTER.md), [Development Standards](../05-implementation-planning/DEVELOPMENT_STANDARDS.md) (milestone quality standard) |
 
@@ -15,9 +15,9 @@ Shortest safe path to a complete seller-to-customer sale inside Telegram. Every 
 
 | # | Stage | Content | Depends on | Combine with | Type |
 |---|---|---|---|---|---|
-| 1 | Product vision and scope revision | This package; owner decisions PR-01 to PR-08 | — | — | Docs (done, awaiting review) |
-| 2 | Comprehensive UI/UX audit | Audit per [UX Issue Register](UX_ISSUE_REGISTER.md) scope; spike S-1 (photo upload in Mini Apps on all clients) | 1 | 3 | Research |
-| 3 | Information architecture and simplified workflows | Seller Mini App IA, journeys S1–S14 and C1–C10 refined, requirement updates for approved decisions | 1, 2 | 2 | Docs |
+| 1 | Product vision and scope revision | This package; owner decisions PR-01 to PR-08 | — | — | Docs — **done; approved 2026-12-19** |
+| 2 | Comprehensive UI/UX audit | Audit per [UX Issue Register](UX_ISSUE_REGISTER.md) scope; spike S-1 (photo upload in Mini Apps on all clients) | 1 | 3 | Research — **TASK-011 (done; awaiting review)** |
+| 3 | Information architecture and simplified workflows | Seller Mini App IA, journeys S1–S14 and C1–C10 refined, requirement updates for approved decisions | 1, 2 | 2 | Docs — **TASK-011 (done; awaiting review)** |
 | 4 | Design System V2 | Tokens, mobile-first patterns (lists, sheets, bottom buttons), Telegram theme integration, Khmer typography | 2, 3 | 5 | Design + shared packages |
 | 5 | Figma design and prototype approval | Seller Mini App, customer storefront, checkout, order handling; clickable prototype; usability check with sellers | 3, 4 | 4 | Design (owner approval gate) |
 | 6 | Existing frontend refactoring | Apply Design System V2 to the shared packages and seller web screens; keep tests green; refresh baselines with review | 5 | 7 | Build |
@@ -54,3 +54,4 @@ Recommended combinations: run 2 and 3 as one task; 4 and 5 as one design task; 8
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 0.1.0 | 2026-12-18 | TASK-010 | Initial proposal. |
+| 1.0.0 | 2026-12-19 | TASK-011 | Roadmap direction approved (RD-L08); authoritative copy in the Implementation Roadmap. |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | SRS-001 |
-| Version | 1.2.0 (requirements baseline 1.3.0) |
+| Version | 1.3.0 (requirements baseline 1.3.0) |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Integration Requirements](INTEGRATION_REQUIREMENTS.md), [Requirements Decision Register](REQUIREMENTS_DECISION_REGISTER.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md) |
 | Source references | Business Decisions A1–E5.5; review decisions RD-A01 to RD-G10 |
 
@@ -808,6 +808,10 @@ OD-022 to OD-024 were resolved by RD-G01 to RD-G03 (TASK-005). The remaining ope
 
 Forward and backward traceability from original decisions through review decisions, requirements, workflows, use cases, acceptance criteria and scenarios is in the [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md).
 
+## Revision under Checkpoint L (2026-12-19)
+
+The owner approved the Telegram-first product revision (RD-L01 to RD-L08). Effects on this specification: sellers can create accounts and sign in inside Telegram through explicit linking (FR-AUTH-020 to FR-AUTH-026, NFR-SEC-021; FR-AUTH-004 and FR-AUTH-011 replaced); the Seller Mini App carries every ordinary seller operation (FR-STORE-025); products are published only through Add to store (FR-CAT-020); visibility actions follow FR-CAT-021; minimum administration includes product moderation, business profile review and dual-approval legal records (FR-ADMIN-020 to FR-ADMIN-022); release labels R1.0, R1.1, R2 and R3 are recorded on every functional requirement. Traceability: [Requirements Revision and Traceability Report](../06-product-revision/REQUIREMENTS_REVISION_AND_TRACEABILITY_REPORT.md).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -815,3 +819,4 @@ Forward and backward traceability from original decisions through review decisio
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial SRS. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions; payment mismatch, suspicious payment changes, redelivery, test orders, store lifecycle additions, dispute separation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions; FR-FUL-019; counts; OI-048 design proposal; OI-049 to OI-051. |
+| 1.3.0 | 2026-12-19 | TASK-011 | Checkpoint L revision summary (RD-L01 to RD-L08). |

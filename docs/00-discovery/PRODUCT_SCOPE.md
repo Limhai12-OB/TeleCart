@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-006 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [MVP Roadmap](MVP_ROADMAP.md), [Business Policies](BUSINESS_POLICIES.md), [AGENTS.md](../../AGENTS.md) |
 
 ---
@@ -183,6 +183,18 @@ The consolidated P0/P1/P2 boundary is in [SRS §33](../01-requirements/SOFTWARE_
 3. Approved changes update this document, [Business Decisions](BUSINESS_DECISIONS.md) if a decision changes, [MVP Roadmap](MVP_ROADMAP.md) and [CHANGELOG](../CHANGELOG.md).
 4. Pilot feedback may create change requests but never changes scope automatically.
 
+## Release plan (RD-L04, 2026-12-19)
+
+The P0/P1/P2 classes remain; delivery is organized in releases. Release labels are recorded on every functional requirement.
+
+| Release | Scope |
+|---|---|
+| R1.0 | Telegram-first seller onboarding; store creation and customization; products, images, categories, variants; basic inventory; store sharing; customer storefront, search and product details; cart and checkout; essential payment methods (manual verification); delivery and pickup; order management; essential cancellation and refunds; essential notifications; basic sales summary; minimum administration; security and legal safeguards |
+| R1.1 | Low-stock Telegram alerts; bulk stock adjustments; per-SKU thresholds; image-to-variant linking; simple promotions |
+| R2 | Advanced analytics; customer directory; reorder; CSV import and export; automatic currency conversion (deferred, subject to reliable exchange rates) |
+| R3 | Store ownership transfer; staff accounts; subscription billing; branded bots; automatic KHQR verification (may be brought forward if justified and approved) |
+| Removed from planned scope | Excel import (CSV retained); redundant analytics export (FR-DATA-017 retained) |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -190,3 +202,4 @@ The consolidated P0/P1/P2 boundary is in [SRS §33](../01-requirements/SOFTWARE_
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial scope. |
 | 1.0.1 | 2026-12-17 | TASK-002 | §9.1 proposed release assignments added (audit L-3). |
 | 1.1.0 | 2026-12-17 | TASK-003 | Seller authentication wording (RD-B01); §9.2 release assignments approved by review decisions. |
+| 1.2.0 | 2026-12-19 | TASK-011 | Release plan under RD-L04 (R1.0, R1.1, R2, R3). |

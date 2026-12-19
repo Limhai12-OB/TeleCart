@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | NFRD-001 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Purpose | Define measurable quality requirements for TeleCart. |
 | Scope | Security, performance, reliability, availability, scalability, privacy, maintainability, usability, backup and recovery, observability. |
 | Related documents | [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Integration Requirements](INTEGRATION_REQUIREMENTS.md), [Success Metrics](../00-discovery/SUCCESS_METRICS.md), [Product Vision §13](../00-discovery/PRODUCT_VISION.md#13-security-privacy-and-trust-principles-mandatory) |
@@ -166,6 +166,17 @@ Detailed values written by the requirements author and not approved by the produ
 | NFR-OBS-007 | **Operational alerts.** Alerts SHALL notify the operations role for downtime, error spikes, backlog growth, backup failure and integrity mismatches. | Alerts fire in tests for downtime, error spikes, database health, inventory consistency mismatches, payment reconciliation backlog, notification backlog and backup failure. | Alert tests. | P0 | SP-19, RD-D12 | IR-OPS-002 | Derived |
 | NFR-OBS-008 | **Health endpoints and correlation.** Each deployable component SHALL expose health endpoints and propagate correlation IDs across requests and background jobs. | Health checks and correlation IDs visible in staging. | Review. | P0 | RD-D12 | — | Derived |
 
+## Product revision additions (Checkpoint L, 2026-12-19)
+
+| ID | Requirement | Acceptance measure | Verification | Priority | Source | Open items | Classification |
+|---|---|---|---|---|---|---|---|
+| NFR-USE-007 | **Store setup effort.** A basic store (name, link, logo, one payment method, delivery or pickup) SHALL be set up with under 5 minutes of active interaction. | Median active time in moderated sessions; external review and legal waiting excluded | Usability test with pilot sellers | P0 | RD-L08 | Target to be confirmed | Design target (not measured) |
+| NFR-USE-008 | **Simple product effort.** A simple product (photo, name, price, stock) SHALL be added in under 30 seconds of active interaction after the first product. | Median active time | Usability test; KPI events (FR-GOV-010) | P0 | RD-L08 | Target to be confirmed | Design target (not measured) |
+| NFR-USE-009 | **Stock update effort.** A stock change SHALL take under 15 seconds of active interaction. | Median active time | Usability test | P0 | RD-L08 | Target to be confirmed | Design target (not measured) |
+| NFR-USE-010 | **Sharing effort.** Sharing the store SHALL take 2–3 taps from the seller home or store screen. | Tap count | Design review and usability test | P0 | RD-L08 | — | Design target |
+| NFR-USE-011 | **Checkout effort.** A returning customer SHALL complete checkout in under 2 minutes of active interaction. | Median active time | Usability test; KPI events | P0 | RD-L08 | Target to be confirmed | Design target (not measured) |
+| NFR-SEC-021 | **Telegram seller sessions.** Seller Mini App sessions SHALL be created only from server-validated, fresh, non-replayed initData with an active seller link, SHALL be scoped to the Seller Mini App and SHALL never authorize administrator operations. | Automated tests for forged, stale, replayed, unlinked, revoked and cross-context requests | Automated security tests | P0 | RD-L01, RD-L02 | OI-029 | Derived |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -173,3 +184,4 @@ Detailed values written by the requirements author and not approved by the produ
 | 1.0.0 | 2026-12-17 | TASK-002 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
 | 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |
+| 1.3.0 | 2026-12-19 | TASK-011 | NFR-USE-007 to NFR-USE-011 (design targets) and NFR-SEC-021 (Telegram seller sessions), Checkpoint L. |

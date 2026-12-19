@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-005 |
-| Version | 0.1.0 |
-| Status | **Proposed conceptual workflows — input to the UX audit and information architecture; not final designs.** The approved workflows in `docs/02-workflows/` remain the baseline. |
-| Last updated | 2026-12-18 |
+| Version | 1.1.0 |
+| Status | **Superseded** by [Simplified User Journey Specification](SIMPLIFIED_USER_JOURNEY_SPECIFICATION.md) (TASK-011). Kept for history. |
+| Last updated | 2026-12-19 |
 | Task | TASK-010 (PROMPT-010) |
 | Related documents | [Seller Onboarding Workflow](../02-workflows/SELLER_ONBOARDING_WORKFLOW.md), [Customer Shopping Workflow](../02-workflows/CUSTOMER_SHOPPING_WORKFLOW.md), [Order Management Workflow](../02-workflows/ORDER_MANAGEMENT_WORKFLOW.md), [Architecture Proposal](TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md) |
 
@@ -38,7 +38,7 @@
 ### S4. Add the first product / S5. Add a simple product
 - **Existing:** Products tab → "Add product" → form with type, two-language name and description, category, price, cost → save → editor with status, details, SKU and images cards → activate.
 - **Complexity:** medium-high; SKU, "draft", "activate" and two-language fields up front.
-- **Proposed:** "Add product" → take or choose a photo → name → price → stock (optional) → "Save and show in store". Description, category, second language, cost price and SKU under "More details". A newly saved product with a price is shown in the store directly (activation becomes the default for complete products; drafts only when information is missing).
+- **Proposed (as approved by RD-L03):** "Add product" → take or choose a photo → name → price → stock (optional) → **Add to store** or **Save as draft**. Description, category, second language, cost price and SKU under "More details". A product is never shown merely because a price was entered.
 - **Actions:** 4 inputs, 1 confirmation.
 - **Backend:** `createProduct`, `uploadProductImage`, `createStockAdjustment` (initial stock), `transitionProductStatus` (existing; may be combined server-side in a new "quick create" operation).
 - **Validation:** price precision per currency; image type/size/content; quota.
@@ -107,3 +107,4 @@
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 0.1.0 | 2026-12-18 | TASK-010 | Initial proposal. |
+| 1.1.0 | 2026-12-19 | TASK-011 | Superseded by the Simplified User Journey Specification (TASK-011); PR-03 condition applied to S4/S5. |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-007 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Overview](BUSINESS_OVERVIEW.md), [Product Scope](PRODUCT_SCOPE.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md) |
 
 ---
@@ -328,6 +328,18 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | BR-E012 | No plan enforcement in MVP | Illustrative subscription prices and plan-specific limits are not enforced. | E1.4 | Platform administrator | MVP | Only platform-wide configurable limits apply | — | P1 | Approved — RD-E01 (TASK-003) |
 | BR-E013 | Quota counting | Closed stores and archived products are excluded from active quotas; quotas are rechecked before restoration or reactivation. | RD-G07 | System | Store or product creation, restoration or reactivation | Counted items only; refused at the limit | — | P0 | Approved — RD-G07 (TASK-005) |
 
+## 20.5 Product revision rules (BR-L, Checkpoint L, 2026-12-19)
+
+| ID | Rule name | Rule | Source | Actors | Condition | Outcome | Open items | Priority | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| BR-L01 | No seller rights from Telegram identity alone | A validated Telegram identity grants seller permissions only through an active, explicitly established link to a seller account. | RD-L01 | Store owner, System | Seller Mini App opened | Without a link: account creation or linking offered; no seller session | — | P0 | Approved — decision |
+| BR-L02 | One-to-one seller–Telegram link | A seller account is linked to at most one Telegram user and a Telegram user to at most one seller account. | RD-L01 | Store owner | Link requested | Duplicate link refused; existing link unaffected | — | P0 | Approved — decision |
+| BR-L03 | Recovery email before publication | A store cannot be published until the owner's recovery email is verified. | RD-L01 | Store owner | Publication requested | Refused until verified | — | P0 | Approved — decision |
+| BR-L04 | Extra authentication for payment details | Payment-detail changes need authentication beyond the Telegram session. | RD-L01, RD-B04 | Store owner | Payment detail change in a Telegram session | Refused until additional authentication succeeds | — | P0 | Approved — decision |
+| BR-L05 | Explicit product publication intent | A product becomes visible only through the explicit Add to store action and only when eligible; Save as draft never shows it. | RD-L03 | Store owner | Product saved | Draft or active as chosen; ineligible products stay drafts | — | P0 | Approved — decision |
+| BR-L06 | Reversible hiding, permanent archive | Hiding is reversible; archiving is permanent, explicitly confirmed and preserves history; archived products do not count towards the quota. | RD-L05, SM-03 | Store owner | Hide or archive | As stated | — | P0 | Approved — decision |
+| BR-L07 | Legal approval control | Legal approval of disclosures is recorded only from an actual legal review, by an administrator with MFA and a legal reference, confirmed by a second administrator. | RD-L07, OI-019 | Platform administrators | Legal approval recorded | Gate opens only after dual approval | OI-019, OI-072 | P0 | Approved — decision |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -337,3 +349,4 @@ Release priorities: **P0** core pilot, **P0-G** P0 commercial safety gate, **P1*
 | 1.1.0 | 2026-12-17 | TASK-003 | Seller sign-in changed to username and password (RD-B01). Proposed rules BR-B013, BR-C018, BR-C019, BR-D025 and BR-E012 approved by RD-B07, RD-A07, RD-C07, RD-A01 and RD-E01. |
 | 1.2.0 | 2026-12-17 | TASK-004 | BR-D009 uses the canonical payment state Pending verification (audit L1). |
 | 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G: approved rules BR-B016 to BR-B018, BR-D026 to BR-D029 and BR-E013 restate RD-G01 to RD-G03 and RD-G06 to RD-G10; policy sections 11, 13 and 16 updated. |
+| 1.4.0 | 2026-12-19 | TASK-011 | Section 20.5 rules BR-L01 to BR-L07 (Checkpoint L). |

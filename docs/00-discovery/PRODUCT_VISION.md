@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-001 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-19 |
 | Related documents | [Business Overview](BUSINESS_OVERVIEW.md), [Business Model](BUSINESS_MODEL.md), [Product Scope](PRODUCT_SCOPE.md), [Success Metrics](SUCCESS_METRICS.md) |
 
 ---
@@ -162,9 +162,14 @@ These principles apply to every phase and every feature. They are mandatory prod
 | SP-22 | Do not assume Telegram permits unsolicited bot messages to every customer. |
 | SP-23 | Provide Mini App and dashboard fallback when Telegram messaging is unavailable or unauthorized. |
 
+## Approved revision (Checkpoint L, 2026-12-19)
+
+The owner approved the Telegram-first direction: **Create your store. Add your products. Share your link. Start selling. All inside Telegram.** The current product vision is [Product Vision V2](../06-product-revision/PRODUCT_VISION_V2.md) (version 1.0, approved with RD-L01 to RD-L08). This document remains the historical Phase 0 vision.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial document. |
 | 1.1.0 | 2026-12-17 | TASK-003 | SP-05 aligned with username and password seller login (RD-B01). |
+| 1.2.0 | 2026-12-19 | TASK-011 | Approved Telegram-first revision (RD-L01 to RD-L08) referenced. |

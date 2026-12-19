@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-008 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-19 |
 | Source | Product owner decisions confirmed at Checkpoints A–E (PROMPT-001, TASK-001) |
 | Related documents | [Product Scope](PRODUCT_SCOPE.md), [Business Policies](BUSINESS_POLICIES.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md), [Documentation Index](../DOCUMENTATION_INDEX.md) |
 
@@ -298,6 +298,7 @@ Amendments are recorded here; the original decision text stays in the register.
 |---|---|---|---|---|---|
 | E5.2-A1 | E5.2 — Private repository initially | 2026-12-17 | Product owner resolution D-01 (PROMPT-002), responding to audit finding C-1 (PROMPT-001.1) | TeleCart may remain **temporarily public** during development. | (1) TeleCart remains proprietary software; public visibility grants no license and no open-source license may be added without explicit approval. (2) Never commit credentials, API keys, access tokens or secrets; production customer or seller data; confidential operational information; or private banking information. (3) Repository visibility must be reassessed before commercial deployment. (4) Content that has been public may remain in third-party copies even if visibility later changes. (5) Agents must not change GitHub repository visibility. Risks are recorded as RISK-056. |
 | B1-A1 | B1 — Seller authentication | 2026-12-17 | Product owner review decision RD-B01 (PROMPT-003) | Seller dashboard authentication uses **username and password only**. Telegram login, email one-time code and magic-link login are not seller login methods. | Customers keep validated Telegram identity; administrators use controlled provisioning and mandatory MFA (RD-B10); sellers still verify Telegram identity (RD-B05); email is for recovery and security notices (RD-D13). |
+| B1-A2 | B1 — Seller authentication | 2026-12-19 | Product owner decision PR-01 (RD-L01, PROMPT-011) | Sellers can create an account and sign in inside Telegram through an explicit, verified link between their Telegram user and a seller account; a recovery email is required before publication; username and password remain for the optional seller website and for sensitive operations; payment-detail changes require additional authentication. B1-A1 remains in force for the website login. | Telegram-first selling without weakening recovery or payment safeguards. |
 
 ## 11. Product owner resolutions referenced
 
@@ -331,3 +332,4 @@ On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15 (
 | 1.1.0 | 2026-12-17 | TASK-003 | B1 amended by B1-A1 (RD-B01); §12 links the 60 review decisions; all 111 records preserved. |
 | 1.2.0 | 2026-12-17 | TASK-004 | §12 links Checkpoint F decisions RD-F01 to RD-F08; all 111 records preserved. |
 | 1.3.0 | 2026-12-17 | TASK-005 | §12 links Checkpoint G decisions RD-G01 to RD-G10; all 111 records preserved. |
+| 1.4.0 | 2026-12-19 | TASK-011 | Amendment B1-A2 (Telegram-first seller authentication, RD-L01). |
