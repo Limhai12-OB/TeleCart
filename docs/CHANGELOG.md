@@ -3,14 +3,23 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.13.0 |
+| Version | 1.14.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-19 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
 
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.14.0] — 2026-12-19 — Product revision finalization, UX audit and IA V2 (TASK-011)
+
+- Owner decisions PR-01 to PR-08 approved with conditions and recorded as RD-L01 to RD-L08 (Checkpoint L) and amendment B1-A2; RD-B01 superseded in part.
+- Requirements: 18 new FRs (FR-AUTH-020 to 026, FR-ONB-011, FR-STORE-023 to 026, FR-CAT-020, FR-CAT-021, FR-ADMIN-020 to 022, FR-GOV-010); release labels on all 336 FRs; FR-DATA-002 and FR-ANLY-008 superseded; FR-PRICE-005 deferred to R2; BR-L01 to BR-L07; NFR-USE-007 to 011 (design targets) and NFR-SEC-021; UC-AUTH-008 to 010, UC-STORE-010/011, UC-CAT-007, UC-ADMIN-011; PAC-AUTH-014 to 017, PAC-STORE-012/013, PAC-CAT-008/009, PAC-ADMIN-010/011; E2E-093 to 096; ADR-033, ADR-034; Product Scope release plan; RR-L01 to RR-L06.
+- Risks 1.11.0: OI-069 and OI-075 resolved; OI-072 decided (not implemented); OI-070 and OI-019 open; OI-076 partly investigated.
+- New in `docs/06-product-revision/`: traceability report (PRV-011), IA V2 and four navigation specifications (PRV-012, 012A–D), journey specification (PRV-013), content and terminology guide (PRV-014), Design System V2 requirements (PRV-015), Telegram feasibility report (PRV-016), Figma brief (PRV-017), screen inventory (PRV-018), UI/UX audit (PRV-019), evidence index (PRV-020) with curated screenshots; UX issue register 1.0.0; PRV-001, 003, 004, 006, 008, 009, 010 marked approved; PRV-005 superseded.
+- QA defect register 1.1.0: QA-D07 and QA-D08 (obsolete texts) fixed with regression assertions.
+- Test-only additions: UX audit capture (`scripts/dev.sh qa audit`) and the photo-input feasibility harness.
 
 ## [1.13.0] — 2026-12-18 — Product vision, scope and roadmap revision (TASK-010, proposed)
 

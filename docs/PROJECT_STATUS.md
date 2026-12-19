@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.13.0 |
+| Version | 1.14.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-19 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
 
 ---
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | TASK-010 (PROMPT-010) — product vision, scope and roadmap revision delivered as a **proposal**; awaiting owner decisions PR-01 to PR-08. IM2 and IM3 not declared accepted. IM4 not started; next proposed task: comprehensive UI/UX audit |
+| Current task | TASK-011 (PROMPT-011) — product revision **approved with conditions** (RD-L01 to RD-L08) and applied to the authoritative requirements; comprehensive UI/UX audit, IA V2 and the Figma brief delivered; awaiting owner review. IM2 and IM3 not declared accepted. IM4 not started. Next: PROMPT-012 (Figma design and prototype) after review |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
 
@@ -43,6 +43,7 @@
 | TASK-009 — IM2 closure and IM3 catalog, SKU and inventory | 2026-12-18: owner-reported IM2 verification recorded (OI-061 resolved for the pilot method); Checkpoint K (RD-K03 to RD-K10); IM2 closure A1–A8; business profile, disclosures with a separate legal gate (OI-019 legally open), catalog, SKUs, images, inventory ledger and seller screens; publication checks a real active product. Acceptance criteria: 42 — 36 PASS, 1 FAIL, 2 BLOCKED, 3 OWNER VERIFICATION REQUIRED. Remote CI green (run 50263685853). Record: [IMP-009](05-implementation-planning/IM3_IMPLEMENTATION_RECORD.md) |
 | TASK-009.1 — Automated acceptance testing and QA | 2026-12-18: isolated one-command runner (`scripts/dev.sh qa <suite>`), acceptance fixtures and suites for seller, administrator, customer and catalog/inventory, axe checks on every screen, CI reports and nightly sweep; 6 defects fixed (QA-D01 to QA-D06). Executed: backend 177 passed; frontend 82 passed; browser 222 passed, 0 failed, 270 skipped by design; screenshots 25/25 match. Report: [IMP-010](05-implementation-planning/IM3_AUTOMATED_VERIFICATION_REPORT.md) |
 | TASK-010 — Product vision, scope and roadmap revision | 2026-12-18: proposed Telegram-first revision in `docs/06-product-revision/` (vision, scope, disposition of all 336 FRs, journeys, seller Mini App architecture, UX issues, impact assessment, 15-stage roadmap); owner checkpoint PR-01 to PR-08; OI-075, OI-076. No requirement changed; no code changed |
+| TASK-011 — Product revision finalization, UX audit, IA V2 | 2026-12-19: owner approved PR-01 to PR-08 with conditions (RD-L01 to RD-L08, B1-A2); requirements updated (18 new FRs, release labels on all 336, BR-L01 to BR-L07, NFR-USE-007 to 011, NFR-SEC-021, 7 use cases, 10 acceptance criteria, 4 E2E scenarios, ADR-033/034, release plan, R1.0 readiness additions); OI-069 and OI-075 resolved, OI-072 decided, OI-076 partly investigated; audit of 33 routes × 15 variants with synthetic data; 14 journeys counted (92 interactions); 41 UX issues (no Critical); QA-D07 and QA-D08 fixed; deliverables in `docs/06-product-revision/` (PRV-011 to PRV-020) |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
 
@@ -53,8 +54,8 @@
 | Business decision planning (Checkpoints A–E) | **Confirmed** — 111 decisions (D-02) |
 | Phase 0 documentation | **Revision 1.0.1 — pending product owner review** |
 | Business decision planning — review decisions | **Approved** — 78 decisions (RD-A01 to RD-G10; RD-G04 conditional); B1 amended by B1-A1 |
-| Business and system requirements (Phase 1) | **Draft 1.3.0 — pending product owner documentation review.** 508 requirements (BREQ 32, FR 336, NFR 80, DR 36, IR 24); 3 superseded; 0 proposed; 111 of 111 original decisions traced |
-| SRS, workflows, state machines, use cases, acceptance criteria | **Draft — pending product owner documentation review.** 15 workflows, 12 state machines, 80 use cases, 162 acceptance criteria and 92 scenarios, 48 invariants, 79 business rules, none executed |
+| Business and system requirements (Phase 1) | **Draft 1.4.0 (FR), revised under Checkpoint L — pending product owner documentation review.** 532 requirements (BREQ 32, FR 354, NFR 86, DR 36, IR 24); FR-AUTH-004 and FR-AUTH-011 replaced, FR-DATA-002 and FR-ANLY-008 superseded; release labels R1.0/R1.1/R2/R3 on every FR |
+| SRS, workflows, state machines, use cases, acceptance criteria | **Draft — pending product owner documentation review.** Checkpoint L added 7 use cases (UC-AUTH-008 to 010, UC-STORE-010/011, UC-CAT-007, UC-ADMIN-011), 10 acceptance criteria (Not Executed) and E2E-093 to E2E-096; earlier counts in the documents' revision histories |
 | Product design and UI/UX | **Draft 1.0.0 — pending product owner design review.** 95 screens, 53 journeys, 60 components, proposed design tokens; textual wireframes only; no usability, accessibility or performance test executed |
 | Release gates | Defined in [Release Readiness Criteria](01-requirements/RELEASE_READINESS_CRITERIA.md); **no gate passed** |
 | Architecture | **Draft 1.0.0 — pending technical and product owner review.** Modular monolith (16 modules), 72 proposed tables, 195 API operations, 30 proposed ADRs, test-order isolation design (OI-048), Telegram verification record (OI-029 partially verified) |
@@ -111,7 +112,7 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 
 ## 8. Next planned task
 
-Recommended: **IM2 — seller onboarding and store management**, after owner review of IM1, the remaining OI-036 values (TD-018 §3) and OI-054 (administrator lifecycle). Not started. Before any Telegram pilot: live client test (OI-052).
+Recommended: **PROMPT-012 — Figma design and prototype** from the [Figma design brief](06-product-revision/FIGMA_DESIGN_BRIEF.md), after owner review of TASK-011. Before the photo flow is designed in detail: the owner's real-device Telegram checklist (OI-076). Not started.
 
 ## 9. Revision history
 
@@ -136,3 +137,4 @@ Recommended: **IM2 — seller onboarding and store management**, after owner rev
 | 1.11.0 | 2026-12-18 | TASK-009 | IM2 closure and IM3 status. |
 | 1.12.0 | 2026-12-18 | TASK-009.1 | Automated acceptance testing and QA status. |
 | 1.13.0 | 2026-12-18 | TASK-010 | Product revision proposal status. |
+| 1.14.0 | 2026-12-19 | TASK-011 | TASK-011: product revision approved (RD-L01 to RD-L08) and applied to the requirements; UI/UX audit, IA V2, journeys, terminology, Telegram feasibility, Design System V2 requirements, Figma brief; QA-D07, QA-D08 fixed. |
