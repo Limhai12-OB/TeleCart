@@ -1,48 +1,74 @@
-# TeleCart — Preliminary UX Issue Register
+# TeleCart — UX Issue Register
 
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-007 |
-| Version | 0.1.0 |
-| Status | **Preliminary — input to the comprehensive UX audit; no redesign implemented.** |
-| Last updated | 2026-12-18 |
-| Task | TASK-010 (PROMPT-010) |
-| Related documents | [Design System](../03-product-design/DESIGN_SYSTEM.md), [Seller Dashboard UX Specification](../03-product-design/SELLER_DASHBOARD_UX_SPECIFICATION.md), [Simplified Journeys](SIMPLIFIED_JOURNEYS.md) |
+| Version | 1.0.0 |
+| Status | Draft — Pending Product Owner Review. **No redesign implemented** (defect fixes QA-D07 and QA-D08 only). |
+| Last updated | 2026-12-19 |
+| Task | TASK-011 (PROMPT-011, Batch F); preliminary version 0.1.0 from TASK-010 |
+| Related | [UI/UX audit](UI_UX_AUDIT_REPORT.md), [Evidence index](SCREENSHOT_EVIDENCE_INDEX.md), [Design System V2 requirements](DESIGN_SYSTEM_V2_REQUIREMENTS.md), [IA V2](INFORMATION_ARCHITECTURE_V2.md) |
 
-Evidence levels: **Confirmed** — observed in the Linux screenshot baselines and viewport captures reviewed during IM3 (2026-12-18); **Owner-reported** — raised by the product owner, not yet located on a specific screen; **Hypothesis** — plausible from the structure, needs inspection in the audit. Automated layout checks (overflow, controls outside the viewport, focus, axe) pass; they do not measure clarity, hierarchy or effort.
+## 1. Classification
 
-| ID | Problem | Where | Evidence | Severity | Direction for the redesign |
-|---|---|---|---|---|---|
-| UX-01 | Store workspace has 9 tabs that wrap to 2 rows on desktop and 4 rows on phones | Store pages | Confirmed | High | Replace tabs with a store home + guided setup + a short settings list |
-| UX-02 | Product editor is one very long page of 5 stacked cards (about 3,000 px desktop, 4,800 px mobile) | Product editor | Confirmed | High | Quick-add flow; details on demand |
-| UX-03 | Two-language inputs for every text field side by side double the form length | All forms with text | Confirmed | High | One language at a time with a "translate / add Khmer" toggle |
-| UX-04 | Variants need a separate attribute card, a save, then a generation dialog | Product editor | Confirmed | High | Options and combinations in one step |
-| UX-05 | Technical terms in the main UI: SKU code, "Draft", link name rules, "Low at 5", movement types, "OI-019" on the checklist | Products, inventory, publication | Confirmed | High | Plain language; technical identifiers in "More" only; never show internal issue IDs to sellers |
-| UX-06 | Five filter selects stack above the content on phones, pushing products below the fold | Products list | Confirmed | Medium | Search + one filter button with a sheet |
-| UX-07 | Tables become long label/value cards on phones | Inventory, variants, history | Confirmed | Medium | Mobile list rows designed for the task (name, stock, one action) |
-| UX-08 | Card-in-card nesting and borders everywhere (attribute boxes, gallery items, list rows inside cards) | Editor, categories, disclosures | Confirmed | Medium | Flatter surfaces; spacing and type for grouping |
-| UX-09 | Mobile header uses 2–3 rows (menu, brand, language switch, account, sign-out, store selector) | Seller app on phones | Confirmed | Medium | Telegram-native header in the Mini App; account and language in settings |
-| UX-10 | Navigation shows unbuilt areas ("Orders — Soon", "Settings — Soon") | Seller navigation | Confirmed | Low | Show only usable destinations |
-| UX-11 | Select options truncate long labels | Inventory settings and others | Confirmed | Low | Shorter labels or radio lists |
-| UX-12 | Weak visual hierarchy: eyebrow, page title, status line, tab bar and card titles compete | Store pages | Hypothesis (partly visible) | Medium | One primary action per screen; clear headings |
-| UX-13 | Overlapping icons | Not located | Owner-reported | Unknown | Locate in the audit on all clients and themes |
-| UX-14 | Inconsistent forms and labels across pages | Several | Owner-reported (partly addressed in IM2 remediation) | Medium | Audit against Design System; V2 form patterns |
-| UX-15 | Inefficient use of screen space on desktop (narrow centred content, wide margins) and on phones (padding, cards) | All | Owner-reported, partly confirmed | Medium | Responsive layout grid in Design System V2 |
-| UX-16 | Desktop-oriented interactions (dialogs, hover-only affordances, tables) | Seller app | Owner-reported, partly confirmed (dialogs, tables) | High | Bottom sheets, Telegram bottom buttons, list-first design |
-| UX-17 | Too many steps and pages for setup and product creation | Onboarding, store, products | Confirmed (journey analysis) | High | Simplified journeys S1–S10 |
-| UX-18 | Exposure of system concepts: verification states, status dimensions, idempotency or version conflicts as messages | Several | Confirmed (messages exist) | Medium | Task-oriented states and friendly recovery messages |
-| UX-19 | Khmer strings are provisional and may be long, causing wrapping | All | Confirmed (provisional) | Medium | Native review (RD-K07) and Khmer-first layout testing |
+- **Evidence:** Confirmed (seen in the TASK-011 screenshots; evidence path given) · Owner-reported · Hypothesis · Unverified · Future (concerns screens not built yet).
+- **Severity:** Critical (blocks a core task or exposes data) · High (core task much slower or error-prone; visible defect on a supported viewport) · Medium (friction, inconsistency) · Low (polish).
+- **Resolution path:** V2 = solved by the Seller Mini App / IA V2 / Design System V2 design; Fix = defect to correct in the current code (stage 6 or earlier); Done = fixed in TASK-011.
+- Evidence paths are relative to `frontend/qa-reports/audit/screens/` (generated, not committed); curated copies are listed in the [evidence index](SCREENSHOT_EVIDENCE_INDEX.md).
 
-## Scope of the comprehensive UX audit (next task)
+No **Critical** issue was found: no screen blocks a core task and no data exposure was observed.
 
-1. Every implemented screen of the seller web dashboard, the customer Mini App and the administrator dashboard, in light and dark, English and Khmer, on a phone (inside Telegram on Android and iOS where possible) and on a laptop.
-2. Every journey in [Simplified Journeys](SIMPLIFIED_JOURNEYS.md): count screens, inputs, taps and technical terms; record where users hesitate (moderated sessions with 3–5 sellers recommended).
-3. Heuristic review (Nielsen), Telegram Mini App guidelines, WCAG 2.1 AA (manual checks beyond axe), and the Design System and Development Standards UI definition of done.
-4. Component inventory: duplicates, inconsistent variants, misuse of cards, tables and dialogs on phones.
-5. Output: prioritized findings with screenshots, an information architecture for the seller Mini App, and the brief for Design System V2 and Figma — whole journeys, not component styling only.
+## 2. Register
+
+| ID | Title | Description | App / screen | Viewport · theme · language | Evidence | Severity | Journeys | Root cause | Recommendation | Ref | Path |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| UX-01 | Nine store tabs | Store workspace tabs wrap to 2 rows (desktop) and 4–5 rows (phones), pushing content down by ~250 px at 320 | Seller / all store pages | All · both · both | Confirmed — `seller/320x568-light-en/09-products.png`, `seller/1440x900-light-en/05-store-profile.png` | High | J03–J12 | Data-structure navigation (one tab per settings table) | Store settings list + bottom tabs (IA V2 §3) | NAV_SELLER_MINI_APP | V2 |
+| UX-02 | Very long product editor | Product page stacks 5 cards: 3,107 px (simple) and 5,956 px (variable) at 320; 3,083 px at 1440 | Seller / product | All | Confirmed — `seller/320x568-light-en/11-product-variable.png` | High | J05–J07 | One page per object | Quick add + "More details" (F3) | DS2-08 | V2 |
+| UX-03 | Two-language fields side by side | Name and description in Khmer and English shown together, doubling forms | Seller / product, store profile | All | Confirmed — `…/10-product-new.png`, `…/1440x900-light-en/05-store-profile.png` | High | J04, J05 | Data model exposed directly | Language-pair field (DS2-09) | DS2-09 | V2 |
+| UX-04 | Variants in three steps | Attributes card → Save attributes → Generate variants dialog → stock per SKU on another page | Seller / product, inventory | All | Confirmed (J06: 21 interactions) | High | J06 | Mirrors SKU generation API | Options with chips and inline stock grid (F4) | FR-CAT-005 (SIMPLIFY) | V2 |
+| UX-05 | Technical terms and internal IDs | "SKU code", "Values (comma-separated)", "Low at 5", "Available = on hand − reserved", "OI-019" in the checklist | Seller / product, inventory, publication | All · both · both | Confirmed — `seller/390x844-dark-en/18-publication.png`, `…/14-inventory.png` | High | J04–J12 | Developer wording | Terminology guide; remove IDs | PRV-014 | Fix (IDs) + V2 |
+| UX-06 | Filters stacked on phones | Search + 4 selects (status, category, availability, sort) before the first product (~1,000 px at 320) | Seller / products | ≤ 430 | Confirmed — `seller/320x568-light-en/09-products.png` | Medium | J07–J11 | Desktop toolbar reflowed | Search + filter sheet + chips (DS2-04/05) | DS2-04 | V2 |
+| UX-07 | Tables become tall cards | Each row becomes a label/value card (~350 px per SKU at 320) | Seller / inventory, variants, history | ≤ 430 | Confirmed — `seller/320x568-light-en/14-inventory.png` | Medium | J06, J08 | DataTable responsive fallback | List rows (DS2-03) | DS2-03 | V2 |
+| UX-08 | Card nesting | Attribute boxes, checklist items and gallery items are cards inside cards | Seller / product, publication | All | Confirmed — `…/11-product-variable.png`, `…/18-publication.png` | Medium | — | Card used as the only grouping device | Flat sections (DS2-01, DS2-14) | DS2-14 | V2 |
+| UX-09 | Three-row mobile header | Menu + brand; language + account + sign-out; store selector | Seller / all | ≤ 430 | Confirmed — `seller/320x568-light-en/01-overview.png` | Medium | All | Web header on phones | Telegram header; settings button (DS2-02) | DS2-02 | V2 |
+| UX-10 | "Soon" navigation items | Orders and Settings marked "Soon" | Seller / navigation; admin "Audit" planned | ≥ 1024 | Confirmed — `seller/1440x900-light-en/05-store-profile.png` | Low | — | Placeholder navigation | Show only built destinations | IA V2 §1.6 | V2 |
+| UX-11 | Truncated select labels | "Simple product (one SK…" | Seller / new product | 320–390 | Confirmed — `seller/320x568-light-en/10-product-new.png` | Low | J05, J06 | Long option labels in narrow select | Yes/No question or segmented control | DS2-05 | V2 |
+| UX-12 | Competing hierarchy | Eyebrow, page title, status line, tab bar and card titles compete | Seller / store pages | All | Confirmed — `…/05-store-profile.png` | Medium | — | No single page-level primary action | One primary action per screen | DS2-02 | V2 |
+| UX-13 | Overlapping elements | Owner report located: card header action overlaps the title at 320 (AUD-01). No overlapping icons found elsewhere in the sample | Seller / variable product | 320 | Confirmed — see AUD-01 | High | J06 | See AUD-01 | See AUD-01 | DS2-10 | Fix |
+| UX-14 | Inconsistent forms and labels | Mostly consistent after IM2 remediation; remaining: "(optional)" marker vs required asterisk mix, save buttons per card vs per page | Seller / several | All | Confirmed (partly) | Medium | J04 | Card-level forms | One save per screen; bottom button | DS2-02 | V2 |
+| UX-15 | Screen space | At 1920 the content column is left-aligned and about 40 % of the width stays empty on the right; filters form an uneven 3 + 2 grid. On phones, nested card padding narrows inputs (inner boxes at 320) | All | 320, 1920 | Confirmed — `seller/1920x1080-light-en/09-products.png`, `seller/320x568-light-en/11-product-variable.png` | Medium | — | Fixed max width; nested padding | Layout modes (DS2-01) | DS2-01 | V2 |
+| UX-16 | Desktop interactions | Dialogs for stock and variants; tables; drag-and-drop upload hint on phones | Seller | ≤ 430 | Confirmed — `…/15-inventory-adjust-dialog.png` | High | J06, J08 | Desktop-first components | Bottom sheets (DS2-04) | DS2-04 | V2 |
+| UX-17 | Too many steps | 92 interactions for J01–J14; 25 for store setup | Seller | — | Confirmed — journey counts | High | All | See UX-01–04 | Journeys F1–F7 (≈ −35 %) | PRV-013 | V2 |
+| UX-18 | System concepts exposed | Verification and publication states, policy versions, conflict messages | Seller | All | Confirmed | Medium | J02, J04 | Domain states shown directly | Task-oriented states | PRV-014 | V2 |
+| UX-19 | Provisional Khmer | All Khmer text provisional; longer strings wrap more | All | km | Confirmed — `seller/390x844-light-km/*` | Medium | All | No native review yet | Native review (RD-K07); Khmer-first layouts | RR-L06 | V2 |
+| AUD-01 | Card header overlap at 320 px | "Generate variants" button covers the "Variants (SKUs)" title; description wraps one word per line. At 390 the heading is squeezed but not covered | Seller / variable product | 320 (overlap), 360–430 (squeeze) · light · en | Confirmed — `seller/320x568-light-en/11-product-variable.png` | High | J06 | `.tc-card__heading { flex: 1; min-width: 0 }` lets the heading shrink to ~0 instead of wrapping the action below | Give the heading a flex basis (≈ 12 rem) so actions wrap (DS2-10). Not fixed in TASK-011: shared component change alters reviewed visual baselines; schedule with stage 6 or as a separate approved fix | DS2-10 | Fix |
+| AUD-02 | Product created without photo and stock | New product form has no image or stock fields; they appear only after saving (images) or on the inventory page (stock) | Seller / new product | All | Confirmed — `…/10-product-new.png`; J05 needs 4 screens | High | J05, J06 | Creation follows API order | Quick add with photo and stock (F3; FR-CAT-020) | FR-CAT-020 | V2 |
+| AUD-03 | Duplicate navigation | "Products" in the sidebar and as a store tab; "Stores" in the sidebar and breadcrumb; store selector in the header | Seller | ≥ 1024 | Confirmed — `seller/1440x900-light-en/05-store-profile.png` | Medium | — | Global and store navigation mixed | One navigation model (IA V2) | IA V2 | V2 |
+| AUD-04 | Theme colour as hex text | "Theme colour (optional) — Hex colour, for example #1E5AA8" | Seller / store profile | All | Confirmed — `…/05-store-profile.png` | Low | J04 | Raw data field | Colour swatches; or remove from R1.0 setup | FR-STORE (SIMPLIFY) | V2 |
+| AUD-05 | Destructive actions beside the checklist | Pause store and Close store (type the link to confirm) are on the publication page below the checklist | Seller / publication | All | Confirmed — `seller/390x844-dark-en/18-publication.png` | Medium | J12 | Page groups by state machine | Move to Store settings → "Pause or close store" | NAV_SELLER_MINI_APP §3.4 | V2 |
+| AUD-06 | Khmer underline crosses subscripts | Link underlines cut through Khmer subscript consonants | Seller / overview links (all underlined links) | All · both · km | Confirmed — `seller/390x844-light-km/01-overview.png` | Medium | All | Default `text-decoration` offset | `text-underline-offset` ≥ 0.25em and `text-decoration-skip-ink: auto`, or no underline with another link affordance | DS2-13 | Fix |
+| AUD-07 | Obsolete notice with milestone name | "Early build (IM1) … shop and order features are not available yet" | Seller overview, admin overview | All | Confirmed — `seller/320x568-light-en/01-overview.png` | Low | — | Text not updated after IM2/IM3 | Fixed (QA-D08) | QA-D08 | Done |
+| AUD-08 | Obsolete publication text | "Products arrive in the next release, so stores cannot be published yet." | Seller / publication | All | Confirmed (before the fix) | Low | J12 | Text not updated after IM3 | Fixed (QA-D07) | QA-D07 | Done |
+| AUD-09 | No sharing beyond copy | Only "Copy link" on the store profile; no Telegram share or QR | Seller / store profile | All | Confirmed — J13 | High | J13 | Not specified before RD-L04 | Share sheet (FR-STORE-024) | FR-STORE-024 | V2 |
+| AUD-10 | Recovery email optional for publication | A store was published with an unverified recovery email | Seller / publication | — | Confirmed (audit run) | Medium | J12 | Rule added by RD-L01 after implementation | Implement FR-AUTH-023 | FR-AUTH-023 | V2 |
+| AUD-11 | Checkout, orders, payments not built | Customer and seller order screens do not exist | Customer, seller | — | Future | — | — | Order milestone | Design in Figma (F6) | Roadmap 9–11 | V2 |
+| AUD-12 | Telegram clients unverified | No audit inside Telegram Android, iOS, Desktop | All Mini App screens | — | Unverified | — | — | No test bot approved for this audit | Owner checklist | OI-076 | — |
+| AUD-13 | Admin status badges without tone | Stores: "Published" and "Draft" both grey with an empty circle (only Suspended coloured); sellers: verification "Approved" grey — differs from the seller app (Published green) | Admin / stores, sellers | All | Confirmed — `admin/1440x900-light-en/04-stores.png`, `admin/1440x900-dark-km/03-sellers.png` | Low | — | `StoresAdminPage.tsx` sets `neutral` for every status except SUSPENDED instead of the shared `toneFor` | Use `toneFor(status)` | DS2-12 | Fix |
+| AUD-14 | Admin overview without work queues | Overview is a static welcome with two links; no counts of applications, payment issues or stores to review | Admin / overview | All | Confirmed — `admin/1440x900-light-en/01-overview.png` | Medium | Admin review | Built before queues existed | Queue counts per IA V2 §6 | NAV_ADMIN_WEBSITE | V2 |
+| AUD-15 | Admin mobile header two rows | Language, account and sign-out wrap to a second header row at 390 | Admin / all | ≤ 430 | Confirmed — `admin/390x844-light-en/02-verification-queue.png` | Low | — | Same header as the seller web app | Desktop-first admin; compact header acceptable; account menu on phones | NAV_ADMIN_WEBSITE | V2 |
+| AUD-16 | Missing admin R1.0 screens | Product moderation, business profile review, legal approval records, audit log ("Soon") not built | Admin | — | Confirmed (navigation) — OI-070 | High | Admin review | Scope gap (OI-070, OI-072) | Build in stage 13 (FR-ADMIN-020 to 022) | RD-L07 | V2 |
+| AUD-17 | Customer identity card on every screen | Custom header (logo, language switch, avatar) plus a "Hi, Dara · Verified with Telegram" card take the first ~280 px of each screen at 390 | Customer / home, store, unknown store | All · both · both | Confirmed — `customer/390x844-light-en/02-store-published.png` | Medium | Customer browse | IM1 identity demonstration kept as layout | Telegram header only; identity in My orders/settings (NAV_CUSTOMER_MINI_APP) | NAV_CUSTOMER_MINI_APP | V2 |
+| AUD-18 | Language switch duplicates Telegram | In-app language toggle in the header although Telegram supplies the user's language | Customer | All | Confirmed — same | Low | — | Web pattern | Default from Telegram `language_code`; switch in settings | DS2-02 | V2 |
+| AUD-19 | Storefront without products | Published store shows store information and "Ordering is coming soon"; products are not listed (text accurate for the current scope) | Customer / store | All | Confirmed — same; Future for the catalog | — (scope) | Customer browse | Storefront milestone not built | Roadmap stage 8 | Roadmap | V2 |
+| AUD-20 | Signed-out pages: content outside landmarks | axe best-practice `region` (moderate) on sign-in, register, forgot and reset password, light and dark | Seller (signed out) | 390, 1440 | Confirmed — `qa-reports/audit/axe.json` | Low | J01 | Auth layout without `main`/`header` landmarks for some content | Wrap content in landmarks | DS2-15 | Fix |
+| AUD-21 | No level-1 heading | axe best-practice `page-has-heading-one` on the planned Orders page and the unknown-store page | Seller, customer | 390, 1440 | Confirmed — `qa-reports/audit/axe.json` | Low | — | Placeholder and empty states use h2 | Use one h1 per page | DS2-15 | Fix |
+| AUD-22 | US date format in Khmer | Dates appear as "12/19/2026" (month/day/year) in the Khmer interface | Admin / sellers (and other lists using the same formatter) | All · both · km | Confirmed — `admin/1440x900-dark-km/03-sellers.png` | Medium | — | `SellersAdminPage.tsx:103` formats with `toLocaleDateString(i18n.language)` instead of the shared `@telecart/i18n` date formatter; the browser's `km` result is month/day/year | Day-month-year per the terminology guide §4; native review of the Khmer date format | PRV-014 §4 | Fix |
+
+Totals (computed from the table): 41 issues — 0 Critical, 12 High, 16 Medium, 10 Low, 3 not rated (AUD-11 future scope, AUD-12 unverified, AUD-19 scope). Evidence: 39 confirmed in this audit (including the owner-reported UX-13 to UX-16, now located; AUD-19 confirmed for its current state); 1 future (AUD-11); 1 unverified (AUD-12). Resolution path: 30 V2, 7 Fix, 1 Fix + V2 (UX-05), 2 Done (QA-D07, QA-D08), 1 owner checklist (AUD-12).
 
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 0.1.0 | 2026-12-18 | TASK-010 | Initial register. |
+| 1.0.0 | 2026-12-19 | TASK-011 | Audit evidence for UX-01 to UX-19; AUD-01 to AUD-12 added; full fields; severity and resolution path. |
