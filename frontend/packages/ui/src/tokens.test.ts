@@ -134,6 +134,11 @@ describe('riel sign (PROMPT-013.2 B1)', () => {
     expect(faces).toHaveLength(riel.length);
   });
 
+  it('uses lighter files, because the enlarged strokes would look bold and close up', () => {
+    const files = riel.map((f) => f.match(/noto-sans-khmer-khmer-(\d+)-normal\.woff2/)?.[1]);
+    expect(files).toEqual(['300', '300', '400']);
+  });
+
   it('is used before Noto Sans Khmer, which also has the small sign', () => {
     const order = light['--tc-font-sans']?.split(',').map((f) => f.trim());
     expect(order?.slice(0, 3)).toEqual(["'Inter Variable'", "'TeleCart Riel'", "'Noto Sans Khmer'"]);
