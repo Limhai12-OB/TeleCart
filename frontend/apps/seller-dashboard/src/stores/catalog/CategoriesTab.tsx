@@ -20,6 +20,7 @@ import { fieldError } from '../../auth/errors';
 import { localized, useAction } from '../actions';
 import { LoadError } from '../LoadError';
 import { useRetry } from '../useRetry';
+import { useFormGuard } from '../unsaved';
 import { CatalogFeedback, LocalizedInputs } from './common';
 import { catalogError, compact, type Text } from './format';
 
@@ -32,6 +33,7 @@ export function CategoriesTab({ store }: { store: Store }) {
   const [error, setError] = useState<unknown>(null);
   const { attempt, retry } = useRetry(setError);
   const [form, setForm] = useState<{ name: Text; parentId: string }>({ name: {}, parentId: '' });
+  useFormGuard(form);
   const [renaming, setRenaming] = useState<Category | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
 
@@ -115,12 +117,14 @@ export function CategoriesTab({ store }: { store: Store }) {
               label={t('catalog.categoryName')}
               value={form.name}
               maxLength={80}
+              disabled={action.locked}
               error={fieldError(t, action.error, 'name')}
               onChange={(name) => setForm({ ...form, name })}
             />
             <Select
               label={t('catalog.parent')}
               value={form.parentId}
+              disabled={action.locked}
               onChange={(e) => setForm({ ...form, parentId: e.target.value })}
               options={[
                 { value: '', label: t('catalog.topLevel') },
@@ -199,6 +203,7 @@ function RenameDialog({
   const { t } = useTranslation();
   const action = useAction();
   const [name, setName] = useState<Text>(category.name);
+  useFormGuard(name);
   return (
     <Dialog
       title={t('catalog.renameTitle')}

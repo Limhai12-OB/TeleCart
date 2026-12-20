@@ -54,6 +54,7 @@ import { CategoriesTab } from './catalog/CategoriesTab';
 import { HistoryTab, InventoryTab } from './inventory/InventoryTab';
 import { DisclosuresTab } from './DisclosuresTab';
 import { checklistLink } from './checklist';
+import { SELLING } from './format';
 import { LoadError } from './LoadError';
 import { UnsavedChangesProvider } from './UnsavedChanges';
 import { useFormGuard } from './unsaved';
@@ -189,7 +190,7 @@ function StoreWorkspace({ storeId }: { storeId: string }) {
     ) : null;
   // One main action per page, beside its title (SW-02, SW-04).
   const actions =
-    sub === 'products' && !detail && store.status !== 'CLOSED' ? (
+    sub === 'products' && !detail && SELLING.includes(store.status) ? (
       <Link className="tc-button tc-button--primary" to={`${base}/products/new`}>
         <Plus size={18} aria-hidden="true" />
         {t('catalog.newProduct')}
@@ -767,116 +768,119 @@ function DeliveryTab({ store }: { store: Store }) {
   const setZone = (i: number, z: Partial<ZoneDraft>) =>
     setZones(zones.map((x, j) => (j === i ? { ...x, ...z } : x)));
   return (
-    <form className="tc-stack tc-stack--lg" onSubmit={(e) => void save(e)} noValidate>
+    <div className="tc-stack tc-stack--lg">
+      {/* Outside the form: the password prompt is a form itself and must not submit this one. */}
       <ActionFeedback action={action} />
-      <Card
-        title={t('delivery.title')}
-        icon={Truck}
-        subtitle={t('delivery.text', { currency: store.primaryCurrency })}
-      >
-        <Checkbox
-          label={t('delivery.enabled')}
-          checked={settings.deliveryEnabled}
-          onChange={(e) => setSettings({ ...settings, deliveryEnabled: e.target.checked })}
-          disabled={readOnly}
-        />
-        {zonesError ? <Alert tone="danger" title={zonesError} /> : null}
-        {zones.map((z, i) => (
-          <fieldset key={z.zoneId ?? `new-${i}`} className="dash-zone">
-            <legend className="tc-field__label">{t('delivery.zone', { number: i + 1 })}</legend>
-            <LocalizedFields
-              label={t('delivery.zoneName')}
-              value={z.name}
-              onChange={(name) => setZone(i, { name })}
-              disabled={readOnly}
-            />
-            <FormGrid>
-              <TextField
-                label={t('delivery.fee', { currency: store.primaryCurrency })}
-                hint={store.primaryCurrency === 'KHR' ? t('delivery.khrHint') : t('delivery.usdHint')}
-                inputMode="decimal"
-                value={z.fee}
-                error={fieldError(t, action.error, `zones[${i}].fee`)}
-                onChange={(e) => setZone(i, { fee: e.target.value })}
+      <form className="tc-stack tc-stack--lg" onSubmit={(e) => void save(e)} noValidate>
+        <Card
+          title={t('delivery.title')}
+          icon={Truck}
+          subtitle={t('delivery.text', { currency: store.primaryCurrency })}
+        >
+          <Checkbox
+            label={t('delivery.enabled')}
+            checked={settings.deliveryEnabled}
+            onChange={(e) => setSettings({ ...settings, deliveryEnabled: e.target.checked })}
+            disabled={readOnly}
+          />
+          {zonesError ? <Alert tone="danger" title={zonesError} /> : null}
+          {zones.map((z, i) => (
+            <fieldset key={z.zoneId ?? `new-${i}`} className="dash-zone">
+              <legend className="tc-field__label">{t('delivery.zone', { number: i + 1 })}</legend>
+              <LocalizedFields
+                label={t('delivery.zoneName')}
+                value={z.name}
+                onChange={(name) => setZone(i, { name })}
                 disabled={readOnly}
               />
-            </FormGrid>
-            <LocalizedFields
-              label={t('delivery.estimate')}
-              value={z.estimatedPeriod}
-              onChange={(estimatedPeriod) => setZone(i, { estimatedPeriod })}
-              disabled={readOnly}
-            />
-            <FormActions>
-              <Checkbox
-                label={t('delivery.zoneActive')}
-                checked={z.active}
-                onChange={(e) => setZone(i, { active: e.target.checked })}
+              <FormGrid>
+                <TextField
+                  label={t('delivery.fee', { currency: store.primaryCurrency })}
+                  hint={store.primaryCurrency === 'KHR' ? t('delivery.khrHint') : t('delivery.usdHint')}
+                  inputMode="decimal"
+                  value={z.fee}
+                  error={fieldError(t, action.error, `zones[${i}].fee`)}
+                  onChange={(e) => setZone(i, { fee: e.target.value })}
+                  disabled={readOnly}
+                />
+              </FormGrid>
+              <LocalizedFields
+                label={t('delivery.estimate')}
+                value={z.estimatedPeriod}
+                onChange={(estimatedPeriod) => setZone(i, { estimatedPeriod })}
                 disabled={readOnly}
               />
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={Trash2}
-                disabled={readOnly}
-                onClick={() => setZones(zones.filter((_, j) => j !== i))}
-              >
-                {t('delivery.removeZone')}
-              </Button>
-            </FormActions>
-          </fieldset>
-        ))}
+              <FormActions>
+                <Checkbox
+                  label={t('delivery.zoneActive')}
+                  checked={z.active}
+                  onChange={(e) => setZone(i, { active: e.target.checked })}
+                  disabled={readOnly}
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={Trash2}
+                  disabled={readOnly}
+                  onClick={() => setZones(zones.filter((_, j) => j !== i))}
+                >
+                  {t('delivery.removeZone')}
+                </Button>
+              </FormActions>
+            </fieldset>
+          ))}
+          <FormActions>
+            <Button
+              variant="secondary"
+              icon={Plus}
+              disabled={readOnly || zones.length >= 100}
+              onClick={() => setZones([...zones, { name: {}, fee: '', estimatedPeriod: {}, active: true }])}
+            >
+              {t('delivery.addZone')}
+            </Button>
+          </FormActions>
+        </Card>
+        <Card title={t('delivery.pickupTitle')} icon={Truck}>
+          <Checkbox
+            label={t('delivery.pickupEnabled')}
+            checked={settings.pickupEnabled}
+            onChange={(e) => setSettings({ ...settings, pickupEnabled: e.target.checked })}
+            disabled={readOnly}
+          />
+          <FormGrid>
+            <TextField
+              label={t('delivery.pickupLocation')}
+              value={pickup.location ?? ''}
+              error={fieldError(t, action.error, 'pickup.location')}
+              onChange={(e) => setPickup({ location: e.target.value })}
+              disabled={readOnly}
+            />
+            <TextField
+              label={t('delivery.collectionHours')}
+              inputMode="numeric"
+              value={pickup.collectionPeriodHours?.toString() ?? ''}
+              error={fieldError(t, action.error, 'pickup.collectionPeriodHours')}
+              onChange={(e) =>
+                setPickup({ collectionPeriodHours: e.target.value ? Number(e.target.value) : undefined })
+              }
+              disabled={readOnly}
+            />
+          </FormGrid>
+          <LocalizedFields
+            label={t('delivery.instructions')}
+            value={pickup.instructions ?? {}}
+            onChange={(instructions) => setPickup({ instructions })}
+            multiline
+            disabled={readOnly}
+          />
+        </Card>
         <FormActions>
-          <Button
-            variant="secondary"
-            icon={Plus}
-            disabled={readOnly || zones.length >= 100}
-            onClick={() => setZones([...zones, { name: {}, fee: '', estimatedPeriod: {}, active: true }])}
-          >
-            {t('delivery.addZone')}
+          <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
+            {t('delivery.save')}
           </Button>
         </FormActions>
-      </Card>
-      <Card title={t('delivery.pickupTitle')} icon={Truck}>
-        <Checkbox
-          label={t('delivery.pickupEnabled')}
-          checked={settings.pickupEnabled}
-          onChange={(e) => setSettings({ ...settings, pickupEnabled: e.target.checked })}
-          disabled={readOnly}
-        />
-        <FormGrid>
-          <TextField
-            label={t('delivery.pickupLocation')}
-            value={pickup.location ?? ''}
-            error={fieldError(t, action.error, 'pickup.location')}
-            onChange={(e) => setPickup({ location: e.target.value })}
-            disabled={readOnly}
-          />
-          <TextField
-            label={t('delivery.collectionHours')}
-            inputMode="numeric"
-            value={pickup.collectionPeriodHours?.toString() ?? ''}
-            error={fieldError(t, action.error, 'pickup.collectionPeriodHours')}
-            onChange={(e) =>
-              setPickup({ collectionPeriodHours: e.target.value ? Number(e.target.value) : undefined })
-            }
-            disabled={readOnly}
-          />
-        </FormGrid>
-        <LocalizedFields
-          label={t('delivery.instructions')}
-          value={pickup.instructions ?? {}}
-          onChange={(instructions) => setPickup({ instructions })}
-          multiline
-          disabled={readOnly}
-        />
-      </Card>
-      <FormActions>
-        <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
-          {t('delivery.save')}
-        </Button>
-      </FormActions>
-    </form>
+      </form>
+    </div>
   );
 }
 
@@ -1144,6 +1148,7 @@ function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Stor
           <TextField
             label={t('publish.pauseReason')}
             value={pauseReason}
+            disabled={action.locked}
             onChange={(e) => setPauseReason(e.target.value)}
             required
           />
@@ -1202,12 +1207,14 @@ function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Stor
             <TextField
               label={t('publish.confirmSlug', { slug: store.slug })}
               value={confirmSlug}
+              disabled={action.locked}
               autoComplete="off"
               onChange={(e) => setConfirmSlug(e.target.value)}
             />
             <Checkbox
               label={t('publish.understand')}
               checked={understood}
+              disabled={action.locked}
               onChange={(e) => setUnderstood(e.target.checked)}
             />
             <FormActions>

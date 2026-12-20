@@ -4,6 +4,7 @@ import { Package, Plus } from 'lucide-react';
 import type { CategoryList, SellerProduct, SellerProductPage, Store } from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
 import {
+  Alert,
   Button,
   ChipGroup,
   DataTable,
@@ -22,6 +23,7 @@ import { api } from '../../api';
 import { useAuth } from '../../auth/useAuth';
 import { localized } from '../actions';
 import { LoadError } from '../LoadError';
+import { SELLING } from '../format';
 import { catalogError, moneyText } from './format';
 
 /** SCR-SEL-018 product list (FR-CAT-014): server-side search, filters, stable sort and cursor pages. */
@@ -81,7 +83,7 @@ export function ProductsTab({ store }: { store: Store }) {
   const set = (key: keyof typeof query) => (e: { target: { value: string } }) => choose(key, e.target.value);
   const base = `/stores/${store.storeId}`;
   const filtered = !!(query.q || query.categoryId || query.status || query.availability);
-  const readOnly = store.status === 'CLOSED';
+  const selling = SELLING.includes(store.status);
   const name = (p: SellerProduct) => localized(p.name, i18n.language);
   const columns: DataColumn<SellerProduct>[] = [
     {
@@ -141,6 +143,12 @@ export function ProductsTab({ store }: { store: Store }) {
 
   return (
     <div className="tc-stack tc-stack--lg">
+      {!selling ? (
+        <Alert
+          tone={store.status === 'CLOSED' ? 'info' : 'warning'}
+          title={t('catalog.notSelling', { context: store.status })}
+        />
+      ) : null}
       <div className="seller-filters">
         <SearchField
           label={t('catalog.search')}
@@ -229,7 +237,7 @@ export function ProductsTab({ store }: { store: Store }) {
                   >
                     {t('catalog.clearFilters')}
                   </Button>
-                ) : readOnly ? undefined : (
+                ) : !selling ? undefined : (
                   <Link className="tc-button tc-button--secondary" to={`${base}/products/new`}>
                     <Plus size={18} aria-hidden="true" />
                     {t('catalog.addFirst')}
@@ -237,7 +245,7 @@ export function ProductsTab({ store }: { store: Store }) {
                 )
               }
             >
-              {!filtered ? <p className="app-muted">{t('catalog.emptyText')}</p> : null}
+              {!filtered && selling ? <p className="app-muted">{t('catalog.emptyText')}</p> : null}
             </EmptyState>
           }
         />

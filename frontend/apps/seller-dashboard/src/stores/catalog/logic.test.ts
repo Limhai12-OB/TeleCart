@@ -32,6 +32,20 @@ describe('variant generation (IM3)', () => {
   it('parses comma-separated values without duplicates or blanks', () => {
     expect(parseValues(' S, M ,, s ,L')).toEqual([{ en: 'S' }, { en: 'M' }, { en: 'L' }]);
   });
+
+  it('keeps both languages of a known value and stores a new one in its own (FR-CAT-004)', () => {
+    const known = [{ km: 'ក្រហម', en: 'Red' }, { km: 'ខៀវ' }];
+    expect(parseValues('red, ខៀវ, ស, Green', known)).toEqual([
+      { km: 'ក្រហម', en: 'red' },
+      { km: 'ខៀវ' },
+      { km: 'ស' },
+      { en: 'Green' },
+    ]);
+  });
+
+  it('leaves codes automatic when a value has no letters for one', () => {
+    expect(skuFor('TEE', [{ km: 'ក្រហម' }])).toBeUndefined();
+  });
 });
 
 describe('prices (FR-PRICE-001, -003)', () => {

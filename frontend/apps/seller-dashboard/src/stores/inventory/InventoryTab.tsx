@@ -35,9 +35,11 @@ import { useAuth } from '../../auth/useAuth';
 import { fieldError } from '../../auth/errors';
 import { useAction } from '../actions';
 import { LoadError } from '../LoadError';
+import { useRetry } from '../useRetry';
 import { useFormGuard, useUnsavedChanges } from '../unsaved';
 import { CatalogFeedback } from '../catalog/common';
 import { catalogError, skuName } from '../catalog/format';
+import { SELLING } from '../format';
 
 const TYPES = [
   'INITIAL_STOCK',
@@ -276,7 +278,11 @@ export function InventoryTab({ store }: { store: Store }) {
                 title={query.q || query.availability ? t('inventory.noMatch') : t('inventory.empty')}
               >
                 {!query.q && !query.availability ? (
-                  <p className="app-muted">{t('inventory.emptyText')}</p>
+                  <p className="app-muted">
+                    {SELLING.includes(store.status)
+                      ? t('inventory.emptyText')
+                      : t('catalog.notSelling', { context: store.status })}
+                  </p>
                 ) : null}
               </EmptyState>
             }
@@ -418,6 +424,7 @@ function AdjustDialog({
   );
   const [quantity, setQuantity] = useState(change === 0 ? '' : String(change));
   const [reason, setReason] = useState('');
+  useFormGuard({ type, quantity, reason });
   const rule = RULES[type];
   const raw = quantity.trim();
   const valid = /^[+-]?[0-9]{1,7}$/.test(raw) && Number(raw) !== 0 && !(rule.sign > 0 && Number(raw) < 0);
@@ -542,11 +549,16 @@ function SettingsCard({ store }: { store: Store }) {
     soldOutDisplay: 'SHOW',
   });
   const saved = useFormGuard(form);
+  const { handleAuthError } = useAuth();
+  const [error, setError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setError);
 
   useEffect(() => {
+    let active = true;
     api.seller
       .lowStockSettings(store.storeId)
       .then((s) => {
+        if (!active) return;
         setSettings(s);
         const loaded = {
           defaultThreshold: String(s.defaultThreshold),
@@ -556,9 +568,20 @@ function SettingsCard({ store }: { store: Store }) {
         setForm(loaded);
         saved(loaded);
       })
-      .catch(() => setSettings(null));
-  }, [store.storeId, saved]);
+      .catch((e: unknown) => {
+        if (active && !handleAuthError(e)) setError(e);
+      });
+    return () => {
+      active = false;
+    };
+  }, [store.storeId, saved, handleAuthError, attempt]);
 
+  if (error)
+    return (
+      <Card title={t('inventory.settingsTitle')} icon={SlidersHorizontal}>
+        <LoadError message={catalogError(t, error)} onRetry={retry} />
+      </Card>
+    );
   if (!settings) return null;
   const thresholdInvalid = !/^[0-9]{1,6}$/.test(form.defaultThreshold.trim());
 

@@ -108,6 +108,57 @@ describe('a password confirms only the command that is shown', () => {
     expect(count(REAUTH)).toBe(0);
   });
 
+  it('locks the close-store confirmation while the password is asked for (S-4)', async () => {
+    backend({ [`POST ${BASE}/closure`]: refused });
+    await renderAt(`/stores/${SID}/pause-or-close`);
+    const slug = await screen.findByLabelText('Type dara-shop to confirm');
+    const understood = screen.getByLabelText('I understand that this cannot be undone.');
+    await userEvent.type(slug, 'dara-shop');
+    await userEvent.click(understood);
+    await userEvent.click(screen.getByRole('button', { name: 'Close store' }));
+    const prompt = await screen.findByRole('dialog', { name: 'Confirm it is you' });
+    for (const field of [slug, understood]) expect(field).toBeDisabled();
+    await userEvent.click(within(prompt).getByRole('button', { name: 'Cancel' }));
+    for (const field of [slug, understood]) expect(field).toBeEnabled();
+  });
+
+  it.each([
+    [
+      'delivery settings',
+      `/stores/${SID}/delivery`,
+      `${BASE}/fulfillment-settings`,
+      'Save delivery settings',
+    ],
+    ['business profile', '/verification', '/seller/business-profile', 'Save business profile'],
+  ])('the password prompt of the %s does not send the form again (S-8)', async (_n, path, url, save) => {
+    const check = later();
+    const { calls, count } = backend({
+      [`GET ${url}`]: () => json({ version: 1, deliveryEnabled: false, pickupEnabled: false, zones: [] }),
+      [`PUT ${url}`]: refused,
+      [`PATCH ${url}`]: refused,
+      [REAUTH]: () => check.answer,
+    });
+    await renderAt(path);
+    await userEvent.click(await screen.findByRole('button', { name: save }));
+    const prompt = await typePassword();
+    await waitFor(() => expect(count(REAUTH)).toBe(1));
+    await settle();
+    expect(prompt.closest('form')).toBeNull();
+    expect(calls.filter((c) => c.key.endsWith(url) && c.init.method !== 'GET' && c.init.method)).toHaveLength(
+      1,
+    );
+  });
+
+  it('gives keyboard focus back to the button after cancelling the prompt (R-2)', async () => {
+    backend({ [`PATCH ${BASE}`]: refused });
+    await renderAt(`/stores/${SID}`);
+    const save = await screen.findByRole('button', { name: 'Save profile' });
+    await userEvent.click(save);
+    const prompt = await screen.findByRole('dialog', { name: 'Confirm it is you' });
+    await userEvent.click(within(prompt).getByRole('button', { name: 'Cancel' }));
+    expect(save).toHaveFocus();
+  });
+
   it('a new command drops a prompt that still waits', async () => {
     const { calls, count } = backend({
       [`PATCH ${BASE}`]: refused,
@@ -178,5 +229,45 @@ describe('security page', () => {
     await userEvent.click(button);
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong. Please try again.');
     expect(button).toBeEnabled();
+  });
+
+  it('clears a failed reload once the page loads again (S-7)', async () => {
+    let failing = false;
+    backend({
+      'GET /seller/auth/sessions': () => (failing ? problem(500, 'INTERNAL_ERROR') : json({ items: [] })),
+      'PUT /seller/account/recovery-email': () =>
+        json({ username: 'dara.shop', recoveryEmailVerified: true }),
+    });
+    await renderAt('/settings/security');
+    const email = await screen.findByLabelText(/new recovery email/i);
+    const change = async () => {
+      await userEvent.type(email, 'new@example.test');
+      await userEvent.click(screen.getByRole('button', { name: 'Change recovery email' }));
+    };
+    failing = true;
+    await change();
+    expect(await screen.findByText('Something went wrong. Please try again.')).toBeInTheDocument();
+    failing = false;
+    await change();
+    await waitFor(() =>
+      expect(screen.queryByText('Something went wrong. Please try again.')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('logging out everywhere forgets the remembered store (S-8)', async () => {
+    localStorage.setItem('telecart.seller.activeStore', SID);
+    let out = false;
+    backend({
+      'GET /seller/auth/sessions': () => json({ items: [] }),
+      'POST /seller/auth/sessions/revocation': () => {
+        out = true;
+        return new Response(null, { status: 204 });
+      },
+      'GET /seller/auth/session': () => json(out ? { state: 'ANONYMOUS', csrfToken: 'a' } : SESSION),
+    });
+    await renderAt('/settings/security');
+    await userEvent.click(await screen.findByRole('button', { name: /everywhere/i }));
+    await screen.findByRole('heading', { name: 'Sign in to your seller account' });
+    expect(localStorage.getItem('telecart.seller.activeStore')).toBeNull();
   });
 });

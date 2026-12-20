@@ -43,19 +43,31 @@ export function skuFor(prefix: string, values: Text[]): string | undefined {
       .replace(/^-+|-+$/g, '');
   const head = clean(prefix);
   if (!head) return undefined;
-  const parts = values.map((v) => clean(v.en ?? v.km ?? '')).filter(Boolean);
+  const parts = values.map((v) => clean(v.en ?? v.km ?? ''));
+  // Khmer-only values have no letters for a code: without them, two options would share one.
+  if (parts.some((p) => !p)) return undefined;
   return [head, ...parts].join('-').slice(0, 64).replace(/-+$/, '');
 }
 
-/** "S, M , L" → three values (duplicates ignored, empty parts dropped). */
-export function parseValues(input: string): Text[] {
+const KHMER = /[\u1780-\u17FF]/;
+
+/**
+ * "S, M , L" → three values (duplicates ignored, empty parts dropped). A value that is already
+ * `known` keeps its text in the other language; a new one is stored in the language it is written in.
+ */
+export function parseValues(input: string, known: Text[] = []): Text[] {
   const seen = new Set<string>();
   const out: Text[] = [];
   for (const part of input.split(',')) {
-    const en = part.trim();
-    if (!en || seen.has(en.toLowerCase())) continue;
-    seen.add(en.toLowerCase());
-    out.push({ en });
+    const text = part.trim();
+    if (!text) continue;
+    const same = (other?: string) => other?.trim().toLowerCase() === text.toLowerCase();
+    const match = known.find((k) => same(k.en) || same(k.km));
+    const language = match ? (same(match.en) ? 'en' : 'km') : KHMER.test(text) ? 'km' : 'en';
+    const value: Text = { ...match, [language]: text };
+    if (seen.has(valueKey(value))) continue;
+    seen.add(valueKey(value));
+    out.push(value);
   }
   return out;
 }
