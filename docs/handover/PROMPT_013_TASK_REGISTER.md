@@ -17,7 +17,7 @@ Only agents that were actually launched are listed as running or done.
 | T-03 | D QA | Re-run the 3 baseline failures in isolation; regression plan; independent review of the existing seller and UI commits | — | none (report only) | Done: all 3 pass in isolation (A-1 closed); 10 UI and 16 seller findings routed | Isolated QA at `22852de` | — | — |
 | T-04 | B Seller | D-02, remaining Batch E, seller e2e selectors | Existing stable API; merges T-01 before finishing | `apps/seller-dashboard/**`, seller e2e specs | Done: stopped once by the owner, resumed by the owner, reviewed and merged (`50cb6a9`); round 2 merged | Unit, stubbed visual and layout checks | `46f9298` `e96a613` `490c8b1` `0576881` `b7f84ab` `2b982d1` `6b7476a` `237974a` `c5d4bc3` `ecdeb52` `e3137b9` `b47cceb` | — |
 | T-05 | Lead | Integrate, resolve conflicts, full isolated QA, contract, CI | T-01, T-02, T-04 | Shared config, docs, e2e fixtures | Running: A, B and C merged without conflicts; 266 unit tests pass; real-backend suites running | Full suites | — | — |
-| T-06 | D QA | Independent review of the integrated result: accessibility, responsive, security, visual | T-05 | none (report only) | First pass done on `50cb6a9`: 2 high, 9 medium, 6 low. Second pass running | Findings report | — | — |
+| T-06 | D QA | Independent review of the integrated result: accessibility, responsive, security, visual | T-05 | none (report only) | Done: three passes (`50cb6a9`, `d0fd6a7`, `74bf7bc`); results in PDV2-020 §9.1 | Findings report | — | — |
 | T-07 | Lead | Visual baselines (inspected), §20 documents, final report | T-06 | `docs/**`, `e2e/visual/__screenshots__` | Waiting | Linux container comparison | — | — |
 
 

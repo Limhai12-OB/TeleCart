@@ -161,14 +161,15 @@ The bot configuration was not changed. No seller or administrator route is expos
 
 ### 9.1 Independent review
 
-Agent D, who wrote no product code, reviewed the integrated result twice.
+Agent D, who wrote no product code, reviewed the integrated result twice and the last fixes once.
 
 | Pass | Findings | Outcome |
 |---|---|---|
 | 1 (`50cb6a9`) | 2 high, 9 medium, 6 low | All high and medium closed, confirmed in pass 2. M-8 is closed for products; options depend on the backend |
-| 2 (`d0fd6a7`) | 2 medium, 5 low | N-1 to N-7 fixed in `9bfaaac` by the lead with regression tests. These last fixes were not reviewed a third time |
+| 2 (`d0fd6a7`) | 2 medium, 5 low | N-1 to N-7 fixed in `9bfaaac` by the lead with regression tests; closure confirmed in pass 3 |
+| 3 (`74bf7bc`, only the last fixes) | 1 medium (R-1), 1 low (R-2) | R-1 fixed by the lead as the reviewer proposed, with a test that fails without the fix; this last fix was not reviewed again. R-2 is a known limit (§11) |
 
-The most important ones existed before the redesign: a step-up code could confirm a decision about another item (H-1, H-2), the same for the seller's password prompt (M-9), and a corrected bank account number could be dropped while the password was asked for (N-2).
+The most important ones existed before the redesign: a step-up code could confirm a decision about another item (H-1, H-2), the same for the seller's password prompt (M-9), and a corrected bank account number, recovery email or new password could be dropped while the password was asked for (N-2, R-1).
 
 ## 10. Manual verification checklist (owner)
 
@@ -187,6 +188,8 @@ The most important ones existed before the redesign: a step-up code could confir
 - The Products page still offers "Add product" for suspended and closing stores (existing).
 - Category forms, the business profile and text in open dialogs do not ask before leaving.
 - The option form sends only English names (existing).
+- Pressing Enter in a payment, delivery or security field locks the form, so keyboard focus can leave the field (R-2; read in the code, not checked in a browser).
+- Seller forms whose commands do not ask for a password today are not locked while a request runs.
 - A locked session discards unsaved typing.
 
 ## Revision history
