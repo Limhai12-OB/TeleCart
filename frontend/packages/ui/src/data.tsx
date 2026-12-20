@@ -71,6 +71,20 @@ export function DataTable<T>({
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** The page does not scroll while any dialog is open, whichever of two open dialogs closes first. */
+let openDialogs = 0;
+let pageOverflow = '';
+function lockPageScroll() {
+  const { style } = document.documentElement;
+  if (openDialogs++ === 0) {
+    pageOverflow = style.overflow;
+    style.overflow = 'hidden';
+  }
+  return () => {
+    if (--openDialogs === 0) style.overflow = pageOverflow;
+  };
+}
+
 /**
  * Modal dialog (IM3): labelled by its title, focus moves inside on open, Tab stays inside, Escape
  * and the close button cancel, and focus returns to the opener on close.
@@ -105,10 +119,7 @@ export function Dialog({
       'input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
     );
     (first ?? element)?.focus();
-    // The page behind a modal does not scroll.
-    const root = document.documentElement;
-    const overflow = root.style.overflow;
-    root.style.overflow = 'hidden';
+    const unlockPageScroll = lockPageScroll();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -135,7 +146,7 @@ export function Dialog({
     element?.addEventListener('keydown', onKey);
     return () => {
       element?.removeEventListener('keydown', onKey);
-      root.style.overflow = overflow;
+      unlockPageScroll();
       opener?.focus?.();
     };
   }, []);

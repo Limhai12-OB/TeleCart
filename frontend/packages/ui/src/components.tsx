@@ -24,6 +24,12 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+/**
+ * A disabled field ignores every change, also one that a script writes into it: the value on screen
+ * stays the value that is being sent or confirmed.
+ */
+const whileEnabled = <T,>(disabled: boolean | undefined, onChange: T) => (disabled ? undefined : onChange);
+
 /** `danger` opens a risky step (outline); `destructive` is the final confirmation (filled, RD-L05). */
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive';
 
@@ -182,6 +188,7 @@ export function TextField({
         ) : null}
         <input
           {...rest}
+          onChange={whileEnabled(rest.disabled, rest.onChange)}
           id={id}
           className={inputClass}
           aria-invalid={error ? true : undefined}
@@ -219,6 +226,7 @@ export function Select({
       <div className="tc-input-wrap">
         <select
           {...rest}
+          onChange={whileEnabled(rest.disabled, rest.onChange)}
           id={id}
           className={['tc-input', 'tc-input--select', className ?? ''].filter(Boolean).join(' ')}
           aria-invalid={error ? true : undefined}
@@ -261,6 +269,7 @@ export function TextArea({
       <FieldLabel htmlFor={id} label={label} required={rest.required} optionalLabel={optionalLabel} />
       <textarea
         {...rest}
+        onChange={whileEnabled(rest.disabled, rest.onChange)}
         id={id}
         className={['tc-input', 'tc-input--textarea', className ?? ''].filter(Boolean).join(' ')}
         aria-invalid={error ? true : undefined}
@@ -526,7 +535,7 @@ export function Checkbox({
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { label: ReactNode }) {
   return (
     <label className="tc-checkbox">
-      <input type="checkbox" {...rest} />
+      <input type="checkbox" {...rest} onChange={whileEnabled(rest.disabled, rest.onChange)} />
       <span>{label}</span>
     </label>
   );
