@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
 | Related documents | [Technical Design Index](../04-technical-design/TECHNICAL_DESIGN_INDEX.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md), [MVP Roadmap](../00-discovery/MVP_ROADMAP.md), [Release Readiness Criteria](../01-requirements/RELEASE_READINESS_CRITERIA.md), [Development Standards](DEVELOPMENT_STANDARDS.md) |
 | Source references | PROMPT-005 §45 |
@@ -250,6 +250,8 @@ TASK-009.1 added automated acceptance testing for IM0–IM3 (`scripts/dev.sh qa`
 
 The owner approved the revised direction. From IM4 on, work follows the 15 stages of the [Revised Implementation Roadmap](../06-product-revision/REVISED_IMPLEMENTATION_ROADMAP.md): 1 vision and scope (done), 2 UI/UX audit (TASK-011, done), 3 information architecture and journeys (TASK-011, done), 4 Design System V2 (requirements done; design in Figma), 5 Figma design and prototype approval (PROMPT-012), 6 refactoring of existing frontend, 7 secure Telegram seller experience, 8 customer storefront, 9 cart and checkout, 10 order management, 11 essential payment and fulfillment, 12 Telegram notifications, 13 minimum administration (OI-070), 14 pilot readiness, 15 deferred enhancements (R1.1, R2, R3). The IM-numbered milestones in §2 remain the historical plan; their content is redistributed into the stages as listed in the revised roadmap. Numerical success targets remain design targets until measured (NFR-USE-007 to 011).
 
+**Stage 6 (refactoring of the existing frontend, TASK-013, 2026-12-20):** implemented and verified by automation for the seller, administrator and existing customer screens; awaiting owner acceptance. See [PDV2-020](../07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md). Stage 7 (secure Telegram seller experience) is not started and needs an explicit owner instruction.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -260,3 +262,4 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 | 1.3.0 | 2026-12-18 | TASK-008.1 | IM2 status note and UI definition of done reference. |
 | 1.4.0 | 2026-12-18 | TASK-009 | IM3 status note. |
 | 1.5.0 | 2026-12-19 | TASK-011 | Revised roadmap approved (RD-L08): 15 stages replace the milestone sequence from IM4 on. |
+| 1.6.0 | 2026-12-20 | TASK-013 | Stage 6 status recorded. |

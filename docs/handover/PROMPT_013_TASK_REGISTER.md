@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-006 |
-| Version | 0.1.0 |
+| Version | 1.0.0 |
 | Status | Working register — updated by the lead agent |
 | Last updated | 2026-12-20 |
 | Related documents | [Checkpoint](PROMPT_013_CHECKPOINT.md), [Project Status](../PROJECT_STATUS.md) |
@@ -33,3 +33,16 @@ Only agents that were actually launched are listed as running or done.
 | LD-6 | "In stock" meant a quantity, a state and a filter | State and filter: "Enough stock". Quantity column: "In stock" |
 | LD-7 | Light control border 2.97:1 on the muted surface (DD-10) | `#86868F`, 3.13:1 there and 3.33:1 on the page |
 | LD-8 | A product could be created twice after a lost answer (M-8, existing defect) | The client reuses the idempotency key. `createVariant` has no key in the API: recorded as a backend dependency |
+| LD-9 | A bank number corrected while the password was asked for could be dropped (N-2, existing defect) | Forms are locked while a command runs or a prompt is open (`9bfaaac`) |
+| LD-10 | Text lost contrast while toasts and buttons faded | The product was changed (no fade), not the tests (`e7ee310`, `e11e7e6`) |
+
+## Execution record
+
+| Wave | Executed |
+|---|---|
+| 1 Foundations | A (UI), C (admin, customer, Telegram) and D (baseline checks) in parallel |
+| 2 Applications | B (seller) with C finishing. The owner stopped B once and resumed it |
+| 3 Integration and review | Lead merged all branches; D reviewed; B and the lead fixed; D reviewed again |
+| 4 Final verification | Lead: suites, inspected screenshots, documents, push, CI. D: third, narrow review |
+
+Four agents were launched, never more than three at once. Each writing agent had its own worktree and branch. No merge conflict occurred. One heavy job (backend build, Docker stack or browser run) ran at a time, guarded by a lock. D changed no product code and approved only work by others.

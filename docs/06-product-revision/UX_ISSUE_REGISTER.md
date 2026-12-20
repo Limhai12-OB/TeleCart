@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-007 |
-| Version | 1.0.0 |
-| Status | Draft — Pending Product Owner Review. **No redesign implemented** (defect fixes QA-D07 and QA-D08 only). |
-| Last updated | 2026-12-19 |
+| Version | 1.1.0 |
+| Status | Draft — Pending Product Owner Review. Issues were addressed in TASK-013; the result per issue is in [PDV2-020 §4](../07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md#4-ux-issue-resolution-matrix). Severity and evidence below describe the state before the redesign |
+| Last updated | 2026-12-20 |
 | Task | TASK-011 (PROMPT-011, Batch F); preliminary version 0.1.0 from TASK-010 |
 | Related | [UI/UX audit](UI_UX_AUDIT_REPORT.md), [Evidence index](SCREENSHOT_EVIDENCE_INDEX.md), [Design System V2 requirements](DESIGN_SYSTEM_V2_REQUIREMENTS.md), [IA V2](INFORMATION_ARCHITECTURE_V2.md) |
 
@@ -72,3 +72,4 @@ Totals (computed from the table): 41 issues — 0 Critical, 12 High, 16 Medium, 
 |---|---|---|---|
 | 0.1.0 | 2026-12-18 | TASK-010 | Initial register. |
 | 1.0.0 | 2026-12-19 | TASK-011 | Audit evidence for UX-01 to UX-19; AUD-01 to AUD-12 added; full fields; severity and resolution path. |
+| 1.1.0 | 2026-12-20 | TASK-013 | Link to the resolution matrix (PDV2-020 §4). |

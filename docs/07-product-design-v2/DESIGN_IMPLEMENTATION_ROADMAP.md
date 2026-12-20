@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-019 |
-| Version | 1.0.0 |
-| Status | **Proposal** — nothing starts before Checkpoint B approval and an explicit PROMPT-013 instruction |
+| Version | 1.1.0 |
+| Status | Steps 1, 2 and 4 implemented under PROMPT-013 and **awaiting owner acceptance**; step 3 partial; steps 5 to 11 not started |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 |
 | Aligned with | [Implementation roadmap stages 6–13](../06-product-revision/REVISED_IMPLEMENTATION_ROADMAP.md) (RD-L08) |
@@ -27,6 +27,16 @@
 
 Steps 1–4 use only existing backend functionality. Steps 5 onwards need the backend work listed in PDV2-018 §7.2.
 
+### Progress (TASK-013, 2026-12-20)
+
+| Step | State |
+|---|---|
+| 1 Tokens | Implemented and verified |
+| 2 Core components | Implemented for every screen that exists. Commerce components wait for the screens that use them |
+| 3 Telegram bindings | Implemented and unit-tested. Contact and share not started; the device checklist (OI-076) was **not executed** |
+| 4 Seller website | Implemented and verified. Partial against SW-03 (see [PDV2-020](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) §3) |
+| 5 to 11 | Not started; each needs an explicit owner instruction |
+
 ## 2. Optional visual enhancements (not blockers)
 
 These can be done after implementation and real use, unless usability testing shows they affect usability, accessibility or security:
@@ -43,3 +53,4 @@ These can be done after implementation and real use, unless usability testing sh
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial proposal. |
+| 1.1.0 | 2026-12-20 | TASK-013 | Progress of steps 1 to 4 recorded. |

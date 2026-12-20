@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.19.0 |
+| Version | 1.20.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | TASK-013 (PROMPT-013) — Design System V2 implementation **paused by the owner on 2026-12-20, not complete**. Checkpoint B approved (B-01, DD-02, DD-04, DD-06, DD-07, DD-10; OI-077 resolved). Work so far is on the local branch `feat/prompt-013-design-system-v2`: V2 tokens, AppShell and components, seller dashboard migrated to IA V2 and the approved terminology. Admin and customer migration, Telegram foundations, browser, visual and accessibility verification, and the §20 documents are outstanding. Known defects D-01 (admin shell unstyled on the working branch) and D-02 (seller CSS gaps). Continuation point and sub-agent plan: [PROMPT_013_CHECKPOINT.md](handover/PROMPT_013_CHECKPOINT.md). TASK-011 deliverables still awaiting owner review; IM2 and IM3 not declared accepted; IM4 not started |
+| Current task | TASK-013 (PROMPT-013, PROMPT-013.1) — Design System V2 implemented for every existing seller, administrator and customer screen, verified by automation, **awaiting owner acceptance**. Results, open choices and the manual checklist: [PDV2-020](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md). TASK-011 deliverables still awaiting owner review; IM2 and IM3 not declared accepted; the next milestone (PROMPT-014) is **not started** |
 | Project state | **Resumed 2026-12-20** after the TASK-011.1 pause. Local environment restored with the documented procedure; database volume, uploads and `.env` preserved and verified. See [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
@@ -47,7 +47,7 @@
 | TASK-011 — Product revision finalization, UX audit, IA V2 | 2026-12-19: owner approved PR-01 to PR-08 with conditions (RD-L01 to RD-L08, B1-A2); requirements updated (18 new FRs, release labels on all 336, BR-L01 to BR-L07, NFR-USE-007 to 011, NFR-SEC-021, 7 use cases, 10 acceptance criteria, 4 E2E scenarios, ADR-033/034, release plan, R1.0 readiness additions); OI-069 and OI-075 resolved, OI-072 decided, OI-076 partly investigated; audit of 33 routes × 15 variants with synthetic data; 14 journeys counted (92 interactions); 41 UX issues (no Critical); QA-D07 and QA-D08 fixed; deliverables in `docs/06-product-revision/` (PRV-011 to PRV-020) |
 | TASK-012 — Design System V2 and Figma prototypes (Batch A) | 2026-12-20: project resumed (environment restored, data verified, CI green on `84f114d`); Figma integration verified as unavailable (OI-077); two design concepts on four representative screens plus Khmer/dark samples, contrast measurements, recommendation (Concept A with TeleCart-blue primary actions); design decision register DD-01 to DD-06. **Stopped at Checkpoint A.** No code changed. Documents: [docs/07-product-design-v2/](07-product-design-v2/README.md) |
 | TASK-012.1 — Concept C, modern premium commerce | 2026-12-20: owner feedback recorded (A and B not approved: dated, overly simple); Concept C on 11 screens (seller home, add product, product list, storefront, product details, seller website, administrator verification, dark and Khmer samples) plus preliminary foundations and an interactive micro-interaction artboard; original synthetic product imagery; 2× previews; three-way comparison; proposals DD-07 to DD-09. **Stopped at Checkpoint A.** No code changed. [PDV2-004](07-product-design-v2/CONCEPT_C_MODERN_PREMIUM.md) |
-| TASK-013 — Design System V2 implementation (PROMPT-013) | 2026-12-20: Checkpoint B approval recorded (DD register 1.3.0, OI-077 resolved). Baseline: 82 unit tests, backend 177/0, browser QA 219 passed / 3 failed (trace-file collisions, not yet re-run) / 284 skipped. Partially implemented on branch `feat/prompt-013-design-system-v2`, then **paused by the owner** for multi-agent continuation. Not complete. [Checkpoint](handover/PROMPT_013_CHECKPOINT.md) |
+| TASK-013 — Design System V2 implementation (PROMPT-013, PROMPT-013.1) | 2026-12-20: Checkpoint B recorded; paused once by the owner, then finished with four sub-agents ([Task Register](handover/PROMPT_013_TASK_REGISTER.md)). 43 shared components, 47 checked screen states, light and dark, English and Khmer. No backend, contract or dependency change. Outstanding: owner acceptance, native Khmer review (RD-K07), real Telegram clients (OI-076). Test results: [PDV2-020](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) §9 |
 | TASK-012.2 — Concept C approval and complete Product Design V2 | 2026-12-20: owner approval of Concept C recorded (DD-01); PDV2-010 to PDV2-019 written; 95 generated artboards in `docs/07-product-design-v2/design-v2/` (Seller Mini App, Customer Mini App, seller website, administrator, prototypes PR-01 to PR-09, 320–1920 px, English/Khmer light/dark); accessibility corrections DD-10; release-boundary corrections DD-11 (no bulk stock, no CSV export in R1.0); DD-02, DD-04, DD-06, DD-07 for Checkpoint B. Prototype clicks not tested in the canvas runtime; Telegram device behaviour not verified (OI-076); Khmer copy provisional (RD-K07). **Stopped at Checkpoint B.** [docs/07-product-design-v2/](07-product-design-v2/README.md) |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
@@ -117,7 +117,7 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 
 ## 8. Next planned task
 
-Checkpoint B was approved on 2026-12-20. PROMPT-013 (Design System V2 implementation) is **paused** at the continuation point recorded in [PROMPT_013_CHECKPOINT.md](handover/PROMPT_013_CHECKPOINT.md). The next task is to migrate the admin dashboard to the V2 shell (defect D-01). The owner intends to continue with specialised sub-agents and will give the next instruction. No work resumes automatically.
+None started. The owner reviews TASK-013 using the checklist in [PDV2-020](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) §10. The proposed next stage is stage 7, the secure Telegram seller experience ([Revised Roadmap](06-product-revision/REVISED_IMPLEMENTATION_ROADMAP.md)). It needs an explicit owner instruction, an approved test bot (OI-076) and backend work listed in [PDV2-020](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) §7.
 
 ## 9. Revision history
 
@@ -148,3 +148,4 @@ Checkpoint B was approved on 2026-12-20. PROMPT-013 (Design System V2 implementa
 | 1.17.0 | 2026-12-20 | TASK-012.1 | Concept C delivered; Checkpoint A still pending. |
 | 1.18.0 | 2026-12-20 | TASK-012.2 | Concept C approved (Checkpoint A closed); complete Product Design V2 delivered; stopped at Checkpoint B. |
 | 1.19.0 | 2026-12-20 | TASK-013 | Checkpoint B approval recorded; PROMPT-013 partially implemented and paused; checkpoint TC-GOV-005 added. |
+| 1.20.0 | 2026-12-20 | TASK-013 | Design System V2 implemented and verified by automation; awaiting owner acceptance. |

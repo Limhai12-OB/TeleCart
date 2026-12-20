@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-016 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Task | TASK-011 (PROMPT-011, Batch J) |
 | Related documents | [Telegram Seller Architecture](TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Telegram Integration Architecture](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md), [Risks](../00-discovery/RISKS_AND_ASSUMPTIONS.md) OI-076 |
 
@@ -53,6 +53,10 @@ Harness: `frontend/e2e/feasibility/photo-input-harness.html` (test-only page, no
 
 Browser-tested environment report (harness §Telegram environment): outside Telegram the page reports `inTelegram: false`; inside Telegram the same page lists platform, version, viewport, safe areas and which share methods exist — part of the owner checklist.
 
+### Implementation status (TASK-013, 2026-12-20)
+
+Theme mapping, back button, viewport, safe areas, header colour, haptics and the main, secondary and settings button bindings exist in `frontend/packages/telegram` with unit tests (level B evidence at most). **Level D is still not executed**: no Telegram client for Android, iOS or Desktop was used. Details: [PDV2-020 §8](../07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md#8-telegram-integration-and-feasibility).
+
 ## 4. Unverified platform assumptions (must not be relied on yet)
 
 1. File input, multiple selection and camera capture behave like a browser inside Telegram on Android, iOS and Desktop.
@@ -80,3 +84,4 @@ Preparation (needs the owner's approval because it touches Telegram configuratio
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011 | Initial report. |
+| 1.1.0 | 2026-12-20 | TASK-013 | Implementation status of the Telegram bindings; real clients still unverified. |

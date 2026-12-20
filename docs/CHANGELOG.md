@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.19.0 |
+| Version | 1.20.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,20 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.20.0] — 2026-12-20 — Design System V2 implemented; awaiting owner acceptance (TASK-013)
+
+### Added
+- PDV2-020 [Design System V2 Implementation Record](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md): component, screen and UX issue matrices, traceability, screenshot review, backend dependencies, Telegram status, verification results and the owner's manual checklist.
+- TC-GOV-006 [PROMPT-013.1 Task Register](handover/PROMPT_013_TASK_REGISTER.md): agents, tasks, lead decisions and execution record.
+
+### Changed
+- PDV2-002 1.4.0: refinements RF-01 to RF-08 under B-01, for owner review. PDV2-010 and PDV2-011 1.0.1: light control border `#86868F`.
+- PDV2-019 1.1.0, implementation roadmap 1.6.0, PRV-007 1.1.0, PRV-016 1.1.0, IMP-013 1.1.1; checkpoint TC-GOV-005 marked historical.
+- 25 visual reference images replaced after inspecting each pair; 3 added.
+
+### Not changed
+- No backend code, database migration, API contract or dependency. No later milestone was started.
 
 ## [1.19.0] — 2026-12-20 — Checkpoint B approved; PROMPT-013 started and paused (TASK-013)
 

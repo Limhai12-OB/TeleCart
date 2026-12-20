@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-005 |
-| Version | 1.0.0 |
-| Status | Current — PROMPT-013 **paused, not complete** |
+| Version | 1.0.1 |
+| Status | **Historical** — describes the pause on 2026-12-20. PROMPT-013 was resumed and finished under PROMPT-013.1; see [PDV2-020](../07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) and the [Task Register](PROMPT_013_TASK_REGISTER.md) |
 | Last updated | 2026-12-20 |
 | Applies to | The owner and every agent or sub-agent that continues PROMPT-013 |
 | Related documents | [Project Status](../PROJECT_STATUS.md), [Project Resume](../PROJECT_RESUME.md), [Design Decision Register](../07-product-design-v2/DESIGN_DECISION_REGISTER.md), [Implementation Roadmap PDV2-019](../07-product-design-v2/DESIGN_IMPLEMENTATION_ROADMAP.md), [Developer Handoff](../07-product-design-v2/DEVELOPER_HANDOFF.md), [AGENTS.md](../../AGENTS.md) |
