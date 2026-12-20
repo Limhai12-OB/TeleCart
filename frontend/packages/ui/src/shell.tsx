@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Menu, X, type LucideIcon } from 'lucide-react';
+import { useMediaQuery } from './useMediaQuery';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary';
 
 /**
  * Authenticated application shell (Design System V2, DD-08): a light sidebar on the canvas colour
@@ -14,6 +18,7 @@ export function AppShell({
   menuLabel,
   nav,
   sidebarTop,
+  topbarEnd,
   sidebarFooter,
   tabs,
   tabsLabel,
@@ -29,6 +34,12 @@ export function AppShell({
   nav: ReactNode;
   /** Shown above the navigation (store selector, environment label). */
   sidebarTop?: ReactNode;
+  /**
+   * One control that must stay in reach in both modes (the store switcher): at the end of the top
+   * bar below 1024 px, at the top of the sidebar from 1024 px. It is rendered in one place only, so
+   * do not also pass it in `sidebarTop`.
+   */
+  topbarEnd?: ReactNode;
   /** Account, language and sign-out at the bottom of the sidebar. */
   sidebarFooter?: ReactNode;
   /** Optional bottom tab bar on narrow screens (`.tc-tabbar__link` links). */
@@ -38,6 +49,7 @@ export function AppShell({
   routeKey?: string;
   children: ReactNode;
 }) {
+  const compact = useMediaQuery('(max-width: 1023px)');
   const [open, setOpen] = useState(false);
   const [lastRoute, setLastRoute] = useState(routeKey);
   const navId = 'dash-nav';
@@ -70,6 +82,21 @@ export function AppShell({
     root.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Tab' || !panel || !button) return;
+      // Tab stays in the drawer and its Menu (close) button, which comes first in the order.
+      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+      const last = items[items.length - 1] ?? panel;
+      const active = document.activeElement;
+      if (e.shiftKey && active === button) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        button.focus();
+      } else if (active !== button && !panel.contains(active)) {
+        e.preventDefault();
+        (e.shiftKey ? last : button).focus();
+      }
     };
     // A link to the page that is already open does not change the route but still closes the menu.
     const onClick = (e: MouseEvent) => {
@@ -96,7 +123,7 @@ export function AppShell({
 
   return (
     <div className={`tc-shell${tabs ? ' tc-shell--tabs' : ''}`} data-app={app}>
-      <header className="tc-shell__topbar">
+      <header className={`tc-shell__topbar${topbarEnd ? ' tc-shell__topbar--end' : ''}`}>
         <button
           ref={menuButton}
           type="button"
@@ -108,7 +135,14 @@ export function AppShell({
         >
           {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
         </button>
-        <span className="tc-shell__topbar-brand">{brand}</span>
+        <span className="tc-shell__topbar-brand" inert={open}>
+          {brand}
+        </span>
+        {topbarEnd && compact ? (
+          <div className="tc-shell__topbar-end" inert={open}>
+            {topbarEnd}
+          </div>
+        ) : null}
       </header>
       <aside
         ref={drawer}
@@ -117,6 +151,7 @@ export function AppShell({
         tabIndex={open ? -1 : undefined}
       >
         <div className="tc-shell__brand">{brand}</div>
+        {topbarEnd && !compact ? <div className="tc-shell__top">{topbarEnd}</div> : null}
         {sidebarTop ? <div className="tc-shell__top">{sidebarTop}</div> : null}
         <nav className="tc-nav" aria-label={navLabel}>
           {nav}

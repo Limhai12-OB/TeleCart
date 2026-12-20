@@ -69,6 +69,7 @@ const TEXT: ReadonlyArray<readonly [string, string]> = [
   ['color-danger', 'color-bg'],
   ['color-danger', 'color-surface'],
   ['color-success', 'color-surface'],
+  // Stricter than the specification's #6E6E77 (4.08:1); disabled text is exempt from WCAG.
   ['color-disabled-text', 'color-disabled-bg'],
 ];
 

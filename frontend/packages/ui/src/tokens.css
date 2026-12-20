@@ -147,6 +147,7 @@
   --tc-color-info: #1e5aa8;
   --tc-color-info-bg: #eaf1fb;
   --tc-color-disabled-bg: #e7e7e4;
+  /* PDV2-011 lists #6E6E77 (4.08:1 here); the darker value keeps 4.5:1 on purpose. */
   --tc-color-disabled-text: #5b5b63;
   --tc-color-skeleton: #e7e7e4;
   --tc-color-scrim: rgb(17 17 19 / 45%);
@@ -1314,8 +1315,10 @@ label.tc-button {
   .tc-subnav {
     min-width: 0;
     margin: 0 calc(-1 * var(--tc-page-margin));
-    /* 3 px around the row so the focus ring is not clipped by the scroll container. */
-    padding: 3px var(--tc-page-margin);
+    /* 4 px around the row so the focus ring is not clipped by the scroll container. */
+    padding: 4px var(--tc-page-margin);
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--tc-page-margin);
     overflow-x: auto;
     scrollbar-width: none;
   }
