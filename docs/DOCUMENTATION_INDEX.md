@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.17.0 |
+| Version | 1.18.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
 
 ---
@@ -16,10 +16,10 @@
 |---|---|---|---|---|
 | TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.9.0 | Draft — Pending Product Owner Review |
 | TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.2 | Draft — Pending Product Owner Review |
-| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.17.0 | Draft — Pending Product Owner Review |
+| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.18.0 | Draft — Pending Product Owner Review |
 | TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.1 | Current — project resumed 2026-12-20 |
 | TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.15.0 | Draft — Pending Product Owner Review |
-| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.17.0 | Draft — Pending Product Owner Review |
+| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.18.0 | Draft — Pending Product Owner Review |
 | TC-DISC-008 | Business Decisions Register | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | TC-DISC-003 | Business Model | [BUSINESS_MODEL.md](00-discovery/BUSINESS_MODEL.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-002 | Business Overview | [BUSINESS_OVERVIEW.md](00-discovery/BUSINESS_OVERVIEW.md) | 1.2.0 | Draft — Pending Product Owner Review |
@@ -28,7 +28,7 @@
 | TC-DISC-009 | MVP Roadmap | [MVP_ROADMAP.md](00-discovery/MVP_ROADMAP.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-006 | Product Scope | [PRODUCT_SCOPE.md](00-discovery/PRODUCT_SCOPE.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-001 | Product Vision | [PRODUCT_VISION.md](00-discovery/PRODUCT_VISION.md) | 1.2.0 | Draft — Pending Product Owner Review |
-| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.12.0 | Draft — Pending Product Owner Review |
+| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.13.0 | Draft — Pending Product Owner Review |
 | TC-DISC-010 | Success Metrics | [SUCCESS_METRICS.md](00-discovery/SUCCESS_METRICS.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-004 | Target Market | [TARGET_MARKET.md](00-discovery/TARGET_MARKET.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | BRD-001 | Business Requirements | [BUSINESS_REQUIREMENTS.md](01-requirements/BUSINESS_REQUIREMENTS.md) | 1.3.0 | Draft — Pending Product Owner Review |
@@ -150,11 +150,21 @@
 | PRV-018 | Screen Inventory and Coverage Matrix | [SCREEN_INVENTORY_AND_COVERAGE_MATRIX.md](06-product-revision/SCREEN_INVENTORY_AND_COVERAGE_MATRIX.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-019 | UI/UX Audit Report | [UI_UX_AUDIT_REPORT.md](06-product-revision/UI_UX_AUDIT_REPORT.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-020 | Screenshot Evidence Index | [SCREENSHOT_EVIDENCE_INDEX.md](06-product-revision/SCREENSHOT_EVIDENCE_INDEX.md) | 1.0.0 | Draft — Pending Product Owner Review |
-| PDV2-000 | Product Design V2 folder overview | [README.md](07-product-design-v2/README.md) | 1.1.0 | Draft — Checkpoint A pending |
-| PDV2-001 | Design Direction Concepts A and B | [DESIGN_DIRECTION_CONCEPTS.md](07-product-design-v2/DESIGN_DIRECTION_CONCEPTS.md) | 1.0.1 | Reviewed by owner — not approved; preserved |
-| PDV2-002 | Design Decision Register | [DESIGN_DECISION_REGISTER.md](07-product-design-v2/DESIGN_DECISION_REGISTER.md) | 1.1.0 | Draft — decisions pending owner |
-| PDV2-003 | Figma Workspace Index | [FIGMA_WORKSPACE_INDEX.md](07-product-design-v2/FIGMA_WORKSPACE_INDEX.md) | 1.0.1 | Draft — no Figma file exists |
-| PDV2-004 | Concept C — Modern Premium Commerce | [CONCEPT_C_MODERN_PREMIUM.md](07-product-design-v2/CONCEPT_C_MODERN_PREMIUM.md) | 1.0.0 | Draft — recommended; awaiting owner decision (Checkpoint A) |
+| PDV2-000 | Product Design V2 folder overview | [README.md](07-product-design-v2/README.md) | 1.2.0 | Draft — Checkpoint B pending |
+| PDV2-001 | Design Direction Concepts A and B | [DESIGN_DIRECTION_CONCEPTS.md](07-product-design-v2/DESIGN_DIRECTION_CONCEPTS.md) | 1.0.1 | Historical — not approved; preserved |
+| PDV2-002 | Design Decision Register | [DESIGN_DECISION_REGISTER.md](07-product-design-v2/DESIGN_DECISION_REGISTER.md) | 1.2.0 | DD-01 approved; others pending Checkpoint B |
+| PDV2-003 | Figma Workspace Index | [FIGMA_WORKSPACE_INDEX.md](07-product-design-v2/FIGMA_WORKSPACE_INDEX.md) | 1.1.0 | Draft — no Figma file exists; canvas mapping |
+| PDV2-004 | Concept C — Modern Premium Commerce | [CONCEPT_C_MODERN_PREMIUM.md](07-product-design-v2/CONCEPT_C_MODERN_PREMIUM.md) | 1.1.0 | **Approved** visual direction (DD-01, 2026-12-20) |
+| PDV2-010 | Design System V2 Specification | [DESIGN_SYSTEM_V2_SPECIFICATION.md](07-product-design-v2/DESIGN_SYSTEM_V2_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-011 | Design Token Specification | [DESIGN_TOKEN_SPECIFICATION.md](07-product-design-v2/DESIGN_TOKEN_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-012 | Component Library Specification | [COMPONENT_LIBRARY_SPECIFICATION.md](07-product-design-v2/COMPONENT_LIBRARY_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-013 | Screen Design Inventory | [SCREEN_DESIGN_INVENTORY.md](07-product-design-v2/SCREEN_DESIGN_INVENTORY.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-014 | Application Design Specifications | [APPLICATION_DESIGN_SPECIFICATIONS.md](07-product-design-v2/APPLICATION_DESIGN_SPECIFICATIONS.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-015 | Interaction and Prototype Specification | [INTERACTION_AND_PROTOTYPE_SPECIFICATION.md](07-product-design-v2/INTERACTION_AND_PROTOTYPE_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-016 | Responsive and Localisation Specification | [RESPONSIVE_AND_LOCALISATION_SPECIFICATION.md](07-product-design-v2/RESPONSIVE_AND_LOCALISATION_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-017 | Design Acceptance Matrix | [DESIGN_ACCEPTANCE_MATRIX.md](07-product-design-v2/DESIGN_ACCEPTANCE_MATRIX.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-018 | Design V2 Developer Handoff | [DEVELOPER_HANDOFF.md](07-product-design-v2/DEVELOPER_HANDOFF.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-019 | Design Implementation Roadmap | [DESIGN_IMPLEMENTATION_ROADMAP.md](07-product-design-v2/DESIGN_IMPLEMENTATION_ROADMAP.md) | 1.0.0 | Draft — awaiting Checkpoint B |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 
 
@@ -364,3 +374,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.15.0 | 2026-12-19 | TASK-011.1 | TC-GOV-004 Project Resume and Handover added (TASK-011.1). |
 | 1.16.0 | 2026-12-20 | TASK-012 | PDV2-000 to PDV2-003 added (docs/07-product-design-v2); namespaces PDV2 and DD. |
 | 1.17.0 | 2026-12-20 | TASK-012.1 | PDV2-004 added; PDV2 versions refreshed. |
+| 1.18.0 | 2026-12-20 | TASK-012.2 | PDV2-010 to PDV2-019 added; PDV2-000 to PDV2-004 refreshed. |

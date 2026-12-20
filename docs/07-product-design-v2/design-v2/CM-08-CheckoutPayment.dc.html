@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CM-08 Checkout · payment method</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform 120ms cubic-bezier(.2,0,0,1),background-color 120ms,box-shadow 120ms}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #229ED9;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;display:flex;flex-direction:column;background:#F6F6F4;color:#111113;font-family:Inter,'Noto Sans Khmer',system-ui,sans-serif;overflow:hidden"><div style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#F6F6F4;font-family:Inter,system-ui,sans-serif"><span data-act="back" style="display:flex;align-items:center;gap:2px;color:#2481CC;font-size:16px;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Back</span><div style="display:flex;flex-direction:column;align-items:center"><span style="font-weight:600;font-size:16px;color:#111113">TeleCart</span><span style="font-size:12px;color:#6E6E77">mini app</span></div><span aria-hidden="true" style="width:28px;height:28px;border-radius:14px;border:1.5px solid #2481CC;display:flex;align-items:center;justify-content:center;color:#2481CC;font-size:13px">···</span></div><main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:4px 20px 24px;padding-bottom:16px"><div style="display:flex;flex-direction:column;gap:10px"><div role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="Step 3 of 4" style="display:flex;gap:4px"><span style="flex:1;height:6px;border-radius:3px;background:#1E5AA8"></span><span style="flex:1;height:6px;border-radius:3px;background:#1E5AA8"></span><span style="flex:1;height:6px;border-radius:3px;background:#1E5AA8"></span><span style="flex:1;height:6px;border-radius:3px;background:#E7E7E4"></span></div><span style="font-size:12px;color:#5B5B63">Step 3 of 4</span></div><div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;line-height:1.2;letter-spacing:-0.025em;font-weight:700">How will you pay?</h1></div><div role="radio" aria-checked="true" style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 2px #1E5AA8"><span style="width:38px;height:38px;border-radius:19px;background:#EAF1FB;color:#1E5AA8;display:flex;align-items:center;justify-content:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg></span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600;line-height:1.4">KHQR</span><span style="font-size:13px;line-height:1.45;color:#5B5B63">Scan the seller's bank QR after they accept your order</span></span><span style="font-size:15px;font-weight:600"></span><span style="width:22px;height:22px;border-radius:11px;box-shadow:inset 0 0 0 7px #1E5AA8;background:#fff;flex:none"></span></div><div role="radio" aria-checked="false" style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E7E7E4"><span style="width:38px;height:38px;border-radius:19px;background:#EFEFEC;color:#5B5B63;display:flex;align-items:center;justify-content:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600;line-height:1.4">Cash on delivery</span><span style="font-size:13px;line-height:1.45;color:#5B5B63">Pay when you receive it</span></span><span style="font-size:15px;font-weight:600"></span><span style="width:22px;height:22px;border-radius:11px;box-shadow:inset 0 0 0 1.5px #6E6E77;background:#fff;flex:none"></span></div><div role="status" style="display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:#EAF1FB;font-size:13px;line-height:1.5"><span style="color:#1E5AA8;display:flex;padding-top:1px;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b style="color:#111113">You don't pay yet</b><br><span style="color:#5B5B63">Sokha Crafts first confirms your order. Then you get payment instructions here and on Telegram.</span></span></div></main><div style="flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 28px;background:#F6F6F4;border-top:1px solid #E7E7E4"><div data-act="primary" role="button" style="flex:1;height:50px;border-radius:14px;background:#1E5AA8;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;line-height:1.3;text-align:center;padding:0 8px">Continue</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

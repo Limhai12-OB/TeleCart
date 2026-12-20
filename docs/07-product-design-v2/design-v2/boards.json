@@ -1,0 +1,762 @@
+[
+ {
+  "file": "SM-00-SessionExpired.dc.html",
+  "title": "SM-00 Telegram sign-in failed or expired",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Onboarding"
+ },
+ {
+  "file": "SM-01-Welcome.dc.html",
+  "title": "SM-01 Welcome",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Onboarding"
+ },
+ {
+  "file": "SM-02-LinkAccount.dc.html",
+  "title": "SM-02 Link existing account",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Onboarding"
+ },
+ {
+  "file": "SM-19-Verification.dc.html",
+  "title": "SM-19 Verification · waiting and changes requested",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Onboarding"
+ },
+ {
+  "file": "SM-03a-HomeNewSeller.dc.html",
+  "title": "SM-03 Home · new seller (setup)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Home"
+ },
+ {
+  "file": "SM-04a-SetupName.dc.html",
+  "title": "SM-04 Setup · Store name and link",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store setup"
+ },
+ {
+  "file": "SM-04b-SetupPayments.dc.html",
+  "title": "SM-04 Setup · Payments",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store setup"
+ },
+ {
+  "file": "SM-04c-SetupDelivery.dc.html",
+  "title": "SM-04 Setup · Delivery and pickup (validation error)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store setup"
+ },
+ {
+  "file": "SM-04d-SetupRecoveryEmail.dc.html",
+  "title": "SM-04 Setup · Recovery email",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store setup"
+ },
+ {
+  "file": "SM-17-Publish.dc.html",
+  "title": "SM-17 Go live (checklist)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store setup"
+ },
+ {
+  "file": "SM-17b-Live.dc.html",
+  "title": "SM-17 Store is live",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store setup"
+ },
+ {
+  "file": "SM-05-ShareSheet.dc.html",
+  "title": "SM-05 Share store (sheet)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Home"
+ },
+ {
+  "file": "SM-06a-ProductsEmpty.dc.html",
+  "title": "SM-06 Products · empty",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Products"
+ },
+ {
+  "file": "SM-06b-ProductsFilter.dc.html",
+  "title": "SM-06 Products · filter sheet",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Products"
+ },
+ {
+  "file": "SM-06c-ProductsLoadingOffline.dc.html",
+  "title": "SM-06 Products · loading and offline",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Products"
+ },
+ {
+  "file": "SM-07b-AddProductErrors.dc.html",
+  "title": "SM-07 Add product · upload and validation errors",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Products"
+ },
+ {
+  "file": "SM-09-ProductOptions.dc.html",
+  "title": "SM-09 Add product · options and stock grid",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Products"
+ },
+ {
+  "file": "SM-08-ProductHiddenMenu.dc.html",
+  "title": "SM-08 Product · hidden, actions menu",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Products"
+ },
+ {
+  "file": "SM-08b-ArchiveConfirm.dc.html",
+  "title": "SM-08 Archive permanently (confirmation)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Products"
+ },
+ {
+  "file": "SM-10-Stock.dc.html",
+  "title": "SM-10 Stock",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Stock"
+ },
+ {
+  "file": "SM-11-SetStock.dc.html",
+  "title": "SM-11 Set stock (sheet)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Stock"
+ },
+ {
+  "file": "SM-12-StockHistory.dc.html",
+  "title": "SM-12 Stock history",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Stock"
+ },
+ {
+  "file": "SM-13-Orders.dc.html",
+  "title": "SM-13 Orders",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Orders"
+ },
+ {
+  "file": "SM-14a-OrderNew.dc.html",
+  "title": "SM-14 Order · new (accept or decline)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Orders"
+ },
+ {
+  "file": "SM-14b-OrderCheckPayment.dc.html",
+  "title": "SM-14 Order · check payment",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Orders"
+ },
+ {
+  "file": "SM-14c-OrderPrepare.dc.html",
+  "title": "SM-14 Order · prepare and dispatch",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Orders"
+ },
+ {
+  "file": "SM-14d-OrderCancelRefund.dc.html",
+  "title": "SM-14 Cancel order and record refund (sheet)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Orders"
+ },
+ {
+  "file": "SM-15-StoreSettings.dc.html",
+  "title": "SM-15 Store settings",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store and account"
+ },
+ {
+  "file": "SM-16-PaymentsPassword.dc.html",
+  "title": "SM-16 Payment details · password check (sheet)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store and account"
+ },
+ {
+  "file": "SM-18-Account.dc.html",
+  "title": "SM-18 Account",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store and account"
+ },
+ {
+  "file": "SM-20-SwitchStore.dc.html",
+  "title": "SM-20 Switch or create store (sheet)",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store and account"
+ },
+ {
+  "file": "SM-21-SalesSummary.dc.html",
+  "title": "SM-21 Basic sales summary",
+  "w": 390,
+  "h": 844,
+  "page": "seller",
+  "group": "Store and account"
+ },
+ {
+  "file": "CM-01-NoStore.dc.html",
+  "title": "CM-01 Opened without a store",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Store"
+ },
+ {
+  "file": "CM-03-StoreUnavailable.dc.html",
+  "title": "CM-03 Store unavailable",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Store"
+ },
+ {
+  "file": "CM-02b-SearchResults.dc.html",
+  "title": "CM-02 Store · search and category",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Store"
+ },
+ {
+  "file": "CM-13-StoreInfo.dc.html",
+  "title": "CM-13 Store information",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Store"
+ },
+ {
+  "file": "CM-05-Cart.dc.html",
+  "title": "CM-05 Cart · with availability change",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Cart and checkout"
+ },
+ {
+  "file": "CM-05b-CartEmpty.dc.html",
+  "title": "CM-05 Cart · empty",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Cart and checkout"
+ },
+ {
+  "file": "CM-06-CheckoutDelivery.dc.html",
+  "title": "CM-06 Checkout · delivery or pickup",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Cart and checkout"
+ },
+ {
+  "file": "CM-07-CheckoutContact.dc.html",
+  "title": "CM-07 Checkout · contact",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Cart and checkout"
+ },
+ {
+  "file": "CM-08-CheckoutPayment.dc.html",
+  "title": "CM-08 Checkout · payment method",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Cart and checkout"
+ },
+ {
+  "file": "CM-09-CheckoutReview.dc.html",
+  "title": "CM-09 Checkout · review and place order",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Cart and checkout"
+ },
+ {
+  "file": "CM-10a-OrderPlaced.dc.html",
+  "title": "CM-10 Order placed · waiting for seller",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Orders"
+ },
+ {
+  "file": "CM-10b-PaymentInstructions.dc.html",
+  "title": "CM-10 Payment instructions (KHQR)",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Orders"
+ },
+ {
+  "file": "CM-10c-UploadProof.dc.html",
+  "title": "CM-10 Upload payment screenshot",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Orders"
+ },
+ {
+  "file": "CM-11-MyOrders.dc.html",
+  "title": "CM-11 My orders",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Orders"
+ },
+ {
+  "file": "CM-12a-OrderTracking.dc.html",
+  "title": "CM-12 Order tracking · checking payment",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Orders"
+ },
+ {
+  "file": "CM-12b-OrderCancelledRefunded.dc.html",
+  "title": "CM-12 Order · cancelled and refunded",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Orders"
+ },
+ {
+  "file": "CM-12c-CancelRequest.dc.html",
+  "title": "CM-12 Ask to cancel after confirmation (sheet)",
+  "w": 390,
+  "h": 844,
+  "page": "customer",
+  "group": "Orders"
+ },
+ {
+  "file": "SW-01-Home.dc.html",
+  "title": "SW-01 Seller website · Home",
+  "w": 1440,
+  "h": 900,
+  "page": "website",
+  "group": "Seller website"
+ },
+ {
+  "file": "SW-03-ProductEditor.dc.html",
+  "title": "SW-03 Seller website · Product editor (one page)",
+  "w": 1440,
+  "h": 900,
+  "page": "website",
+  "group": "Seller website"
+ },
+ {
+  "file": "SW-04-Stock.dc.html",
+  "title": "SW-04 Seller website · Stock (inline edit)",
+  "w": 1440,
+  "h": 900,
+  "page": "website",
+  "group": "Seller website"
+ },
+ {
+  "file": "SW-05-Orders.dc.html",
+  "title": "SW-05 Seller website · Orders (list and detail)",
+  "w": 1440,
+  "h": 900,
+  "page": "website",
+  "group": "Seller website"
+ },
+ {
+  "file": "SW-06-SalesSummary.dc.html",
+  "title": "SW-06 Seller website · Sales summary",
+  "w": 1440,
+  "h": 900,
+  "page": "website",
+  "group": "Seller website"
+ },
+ {
+  "file": "SW-07-StoreSettings.dc.html",
+  "title": "SW-07 Seller website · Store settings",
+  "w": 1440,
+  "h": 900,
+  "page": "website",
+  "group": "Seller website"
+ },
+ {
+  "file": "SW-08-Account.dc.html",
+  "title": "SW-08 Seller website · Account",
+  "w": 1440,
+  "h": 900,
+  "page": "website",
+  "group": "Seller website"
+ },
+ {
+  "file": "AD-01-SignInMFA.dc.html",
+  "title": "AD-01 Admin · sign in, MFA step",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "AD-02-Overview.dc.html",
+  "title": "AD-02 Admin · Overview with queues",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "AD-03-Stores.dc.html",
+  "title": "AD-03 Admin · Stores",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "AD-04-BusinessProfile.dc.html",
+  "title": "AD-04 Admin · Business profile, masked with reveal reason",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "AD-05-ProductModeration.dc.html",
+  "title": "AD-05 Admin · Product moderation",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "AD-06-PaymentIssues.dc.html",
+  "title": "AD-06 Admin · Payment issues",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "AD-07-LegalRecords.dc.html",
+  "title": "AD-07 Admin · Legal approval records (dual approval)",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "AD-08-AuditHistory.dc.html",
+  "title": "AD-08 Admin · Audit history",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "AD-09-Security.dc.html",
+  "title": "AD-09 Admin · Security (MFA and sessions)",
+  "w": 1440,
+  "h": 900,
+  "page": "admin",
+  "group": "Administrator"
+ },
+ {
+  "file": "SM-14a-OrderNew-dark.dc.html",
+  "title": "SM-14 Order · new (accept or decline) · dark",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "English dark"
+ },
+ {
+  "file": "SM-14c-OrderPrepare-dark.dc.html",
+  "title": "SM-14 Order · prepare and dispatch · dark",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "English dark"
+ },
+ {
+  "file": "CM-09-CheckoutReview-dark.dc.html",
+  "title": "CM-09 Checkout · review and place order · dark",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "English dark"
+ },
+ {
+  "file": "CM-12a-OrderTracking-dark.dc.html",
+  "title": "CM-12 Order tracking · checking payment · dark",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "English dark"
+ },
+ {
+  "file": "SM-14a-OrderNew-km.dc.html",
+  "title": "SM-14 Order · new (accept or decline) · Khmer",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "Khmer and dark"
+ },
+ {
+  "file": "SM-14c-OrderPrepare-km.dc.html",
+  "title": "SM-14 Order · prepare and dispatch · Khmer",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "Khmer and dark"
+ },
+ {
+  "file": "CM-09-CheckoutReview-km.dc.html",
+  "title": "CM-09 Checkout · review and place order · Khmer",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "Khmer and dark"
+ },
+ {
+  "file": "CM-12a-OrderTracking-km.dc.html",
+  "title": "CM-12 Order tracking · checking payment · Khmer",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "Khmer and dark"
+ },
+ {
+  "file": "SM-14a-OrderNew-km-dark.dc.html",
+  "title": "SM-14 Order · new (accept or decline) · Khmer · dark",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "Khmer and dark"
+ },
+ {
+  "file": "SM-14c-OrderPrepare-km-dark.dc.html",
+  "title": "SM-14 Order · prepare and dispatch · Khmer · dark",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "Khmer and dark"
+ },
+ {
+  "file": "CM-09-CheckoutReview-km-dark.dc.html",
+  "title": "CM-09 Checkout · review and place order · Khmer · dark",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "Khmer and dark"
+ },
+ {
+  "file": "CM-12a-OrderTracking-km-dark.dc.html",
+  "title": "CM-12 Order tracking · checking payment · Khmer · dark",
+  "w": 390,
+  "h": 844,
+  "page": "l10n",
+  "group": "Khmer and dark"
+ },
+ {
+  "file": "DS2-Components.dc.html",
+  "title": "Design System V2 · Component library",
+  "w": 1440,
+  "h": 3990,
+  "page": "system",
+  "group": "Design System V2"
+ },
+ {
+  "file": "SM-13-Orders-320.dc.html",
+  "title": "SM-13 Orders · 320×568",
+  "w": 320,
+  "h": 568,
+  "page": "l10n",
+  "group": "Responsive"
+ },
+ {
+  "file": "SM-07b-AddProductErrors-320.dc.html",
+  "title": "SM-07 Add product · upload and validation errors · 320×568",
+  "w": 320,
+  "h": 568,
+  "page": "l10n",
+  "group": "Responsive"
+ },
+ {
+  "file": "CM-05-Cart-360.dc.html",
+  "title": "CM-05 Cart · with availability change · 360×800",
+  "w": 360,
+  "h": 800,
+  "page": "l10n",
+  "group": "Responsive"
+ },
+ {
+  "file": "CM-09-CheckoutReview-430.dc.html",
+  "title": "CM-09 Checkout · review and place order · 430×932",
+  "w": 430,
+  "h": 932,
+  "page": "l10n",
+  "group": "Responsive"
+ },
+ {
+  "file": "SW-04-Stock-1024.dc.html",
+  "title": "SW-04 Seller website · Stock (inline edit) · 1024×768",
+  "w": 1024,
+  "h": 768,
+  "page": "l10n",
+  "group": "Responsive"
+ },
+ {
+  "file": "SW-05-Orders-1920.dc.html",
+  "title": "SW-05 Seller website · Orders (list and detail) · 1920×1080",
+  "w": 1920,
+  "h": 1080,
+  "page": "l10n",
+  "group": "Responsive"
+ },
+ {
+  "file": "AD-02-Overview-dark.dc.html",
+  "title": "AD-02 Admin · Overview with queues · 1440×900 · dark",
+  "w": 1440,
+  "h": 900,
+  "page": "l10n",
+  "group": "Responsive"
+ },
+ {
+  "file": "SW-02-Products-768.dc.html",
+  "title": "SW-02 Seller website · Products · tablet 768 (compact mode)",
+  "w": 768,
+  "h": 1024,
+  "page": "l10n",
+  "group": "Responsive"
+ },
+ {
+  "file": "PR-01-SellerOnboarding.dc.html",
+  "title": "Prototype 1 · Seller onboarding and store setup",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Seller flows"
+ },
+ {
+  "file": "PR-02-AddFirstProduct.dc.html",
+  "title": "Prototype 2 · Add first product (with validation recovery)",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Seller flows"
+ },
+ {
+  "file": "PR-03-AddVariableProduct.dc.html",
+  "title": "Prototype 3 · Add variable product",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Seller flows"
+ },
+ {
+  "file": "PR-04-UpdateStock.dc.html",
+  "title": "Prototype 4 · Update stock",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Seller flows"
+ },
+ {
+  "file": "PR-05-PublishAndShare.dc.html",
+  "title": "Prototype 5 · Publish and share store",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Seller flows"
+ },
+ {
+  "file": "PR-06-CustomerBrowse.dc.html",
+  "title": "Prototype 6 · Customer browsing and product selection",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Customer flows"
+ },
+ {
+  "file": "PR-07-CartCheckout.dc.html",
+  "title": "Prototype 7 · Cart and checkout",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Customer flows"
+ },
+ {
+  "file": "PR-08-SellerOrderProcessing.dc.html",
+  "title": "Prototype 8 · Seller receives and processes orders",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Seller flows"
+ },
+ {
+  "file": "PR-09-CustomerTracking.dc.html",
+  "title": "Prototype 9 · Customer pays and tracks an order",
+  "w": 390,
+  "h": 844,
+  "page": "proto",
+  "group": "Customer flows"
+ }
+]

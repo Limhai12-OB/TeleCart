@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.17.0 |
+| Version | 1.18.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,15 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.18.0] — 2026-12-20 — Concept C approved; complete Product Design V2 (TASK-012.2)
+
+- Owner approval of Concept C recorded (DD-01 Approved; Checkpoint A closed). Concepts A and B kept as historical references; PDV2-004 1.1.0.
+- Added PDV2-010 Design System V2 specification, PDV2-011 token specification (V1 → V2 mapping, Telegram theme mapping, measured contrast), PDV2-012 component library specification (mapped to `@telecart/ui`), PDV2-013 screen design inventory (53 screens, 96 artboards, API readiness), PDV2-014 application design specifications, PDV2-015 interaction and prototype specification (Telegram behaviour: documented vs verified), PDV2-016 responsive and localisation specification, PDV2-017 design acceptance matrix, PDV2-018 developer handoff, PDV2-019 design implementation roadmap (PROMPT-013 proposal).
+- New `docs/07-product-design-v2/design-v2/`: 95 artboard sources, 86 2× previews, generator and board index; `concepts/canvas.json` now indexes the whole workspace (118 boards on 9 pages).
+- Design decision register 1.2.0: DD-04 partly resolved; DD-10 accessibility token corrections (control border ≥ 3:1; light focus ring `#1E5AA8`); DD-11 release-boundary corrections (per-row stock save; no CSV export in R1.0, per RD-L04); DD-02, DD-06, DD-07 pending confirmation at Checkpoint B.
+- Figma workspace index 1.1.0 (Figma re-checked, still unavailable; canvas mapping); folder README 1.2.0; Risks 1.13.0 (OI-077 updated).
+- Stopped at Checkpoint B. No requirement, business rule, test, baseline or production code changed.
 
 ## [1.17.0] — 2026-12-20 — Concept C, modern premium commerce (TASK-012.1)
 

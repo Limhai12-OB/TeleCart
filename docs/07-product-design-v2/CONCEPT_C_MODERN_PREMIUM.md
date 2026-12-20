@@ -3,10 +3,10 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-004 |
-| Version | 1.0.0 |
-| Status | Draft — **awaiting owner decision at Checkpoint A**. No direction approved. |
+| Version | 1.1.0 |
+| Status | **Approved by the owner on 2026-12-20 (PROMPT-012.2, DD-01)** as the visual direction for TeleCart. Checkpoint A closed. The final values and rules are in the [Design System V2 specification](DESIGN_SYSTEM_V2_SPECIFICATION.md) and [token specification](DESIGN_TOKEN_SPECIFICATION.md), which take precedence over the preliminary foundations in this document (for example the focus ring and control border corrections, DD-10). |
 | Last updated | 2026-12-20 |
-| Task | TASK-012.1 (PROMPT-012.1) |
+| Task | TASK-012.1 (PROMPT-012.1); approval recorded in TASK-012.2 |
 | Related | [Design direction concepts A and B](DESIGN_DIRECTION_CONCEPTS.md), [Design decision register](DESIGN_DECISION_REGISTER.md), [Figma workspace index](FIGMA_WORKSPACE_INDEX.md) |
 
 ## 1. Summary
@@ -161,3 +161,4 @@ DD-02 (TeleCart blue on primary actions) and DD-06 (theme mapping) are applied i
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.1 | Concept C designs, rationale, three-way comparison, preliminary foundations, proposals DD-07 to DD-09. |
+| 1.1.0 | 2026-12-20 | TASK-012.2 | Status: approved by the owner (DD-01); superseding specifications linked. |

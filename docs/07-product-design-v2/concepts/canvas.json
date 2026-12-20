@@ -4,19 +4,47 @@
 "v": 1,
 "at": "2026-12-20T06:10:00Z"
 },
-"title": "TeleCart — Design direction concepts (Checkpoint A)",
+"title": "TeleCart — Product Design V2 (Concept C approved)",
 "launch": {
 "view": "canvas",
-"page": "c"
+"page": "seller"
 },
 "pages": [
 {
-"id": "ab",
-"name": "Concepts A and B"
+"id": "system",
+"name": "01 · Design System V2"
+},
+{
+"id": "seller",
+"name": "02 · Seller Mini App"
+},
+{
+"id": "customer",
+"name": "03 · Customer Mini App"
+},
+{
+"id": "website",
+"name": "04 · Seller website"
+},
+{
+"id": "admin",
+"name": "05 · Administrator"
+},
+{
+"id": "proto",
+"name": "06 · Prototypes (clickable)"
+},
+{
+"id": "l10n",
+"name": "07 · Responsive and localisation"
 },
 {
 "id": "c",
-"name": "Concept C — Modern premium"
+"name": "Concept C — approved at Checkpoint A"
+},
+{
+"id": "ab",
+"name": "Concepts A and B (historical)"
 }
 ],
 "boards": {
@@ -141,13 +169,13 @@
 "page": "c"
 },
 "C-Interactions.dc.html": {
-"x": 2350,
+"x": 3140,
 "y": 0,
 "w": 390,
 "h": 844,
 "title": "C · Micro-interactions (try it)",
 "is_interactive": true,
-"page": "c"
+"page": "system"
 },
 "C-ProductsDesktop.dc.html": {
 "x": 0,
@@ -198,12 +226,781 @@
 "page": "c"
 },
 "C-Foundations.dc.html": {
-"x": 0,
-"y": 3728,
+"x": 1600,
+"y": 0,
 "w": 1440,
 "h": 4120,
 "title": "C · Preliminary foundations",
-"page": "c"
+"page": "system"
+},
+"SM-00-SessionExpired.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "SM-00 Telegram sign-in failed or expired",
+"page": "seller"
+},
+"SM-01-Welcome.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "SM-01 Welcome",
+"page": "seller"
+},
+"SM-02-LinkAccount.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "SM-02 Link existing account",
+"page": "seller"
+},
+"SM-19-Verification.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "SM-19 Verification · waiting and changes requested",
+"page": "seller"
+},
+"SM-03a-HomeNewSeller.dc.html": {
+"x": 0,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "SM-03 Home · new seller (setup)",
+"page": "seller"
+},
+"SM-04a-SetupName.dc.html": {
+"x": 0,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "SM-04 Setup · Store name and link",
+"page": "seller"
+},
+"SM-04b-SetupPayments.dc.html": {
+"x": 470,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "SM-04 Setup · Payments",
+"page": "seller"
+},
+"SM-04c-SetupDelivery.dc.html": {
+"x": 940,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "SM-04 Setup · Delivery and pickup (validation error)",
+"page": "seller"
+},
+"SM-04d-SetupRecoveryEmail.dc.html": {
+"x": 1410,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "SM-04 Setup · Recovery email",
+"page": "seller"
+},
+"SM-17-Publish.dc.html": {
+"x": 1880,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "SM-17 Go live (checklist)",
+"page": "seller"
+},
+"SM-17b-Live.dc.html": {
+"x": 2350,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "SM-17 Store is live",
+"page": "seller"
+},
+"SM-05-ShareSheet.dc.html": {
+"x": 0,
+"y": 3792,
+"w": 390,
+"h": 844,
+"title": "SM-05 Share store (sheet)",
+"page": "seller"
+},
+"SM-06a-ProductsEmpty.dc.html": {
+"x": 0,
+"y": 5056,
+"w": 390,
+"h": 844,
+"title": "SM-06 Products · empty",
+"page": "seller"
+},
+"SM-06b-ProductsFilter.dc.html": {
+"x": 470,
+"y": 5056,
+"w": 390,
+"h": 844,
+"title": "SM-06 Products · filter sheet",
+"page": "seller"
+},
+"SM-06c-ProductsLoadingOffline.dc.html": {
+"x": 940,
+"y": 5056,
+"w": 390,
+"h": 844,
+"title": "SM-06 Products · loading and offline",
+"page": "seller"
+},
+"SM-07b-AddProductErrors.dc.html": {
+"x": 1410,
+"y": 5056,
+"w": 390,
+"h": 844,
+"title": "SM-07 Add product · upload and validation errors",
+"page": "seller"
+},
+"SM-09-ProductOptions.dc.html": {
+"x": 1880,
+"y": 5056,
+"w": 390,
+"h": 844,
+"title": "SM-09 Add product · options and stock grid",
+"page": "seller"
+},
+"SM-08-ProductHiddenMenu.dc.html": {
+"x": 2350,
+"y": 5056,
+"w": 390,
+"h": 844,
+"title": "SM-08 Product · hidden, actions menu",
+"page": "seller"
+},
+"SM-08b-ArchiveConfirm.dc.html": {
+"x": 2820,
+"y": 5056,
+"w": 390,
+"h": 844,
+"title": "SM-08 Archive permanently (confirmation)",
+"page": "seller"
+},
+"SM-10-Stock.dc.html": {
+"x": 0,
+"y": 6320,
+"w": 390,
+"h": 844,
+"title": "SM-10 Stock",
+"page": "seller"
+},
+"SM-11-SetStock.dc.html": {
+"x": 470,
+"y": 6320,
+"w": 390,
+"h": 844,
+"title": "SM-11 Set stock (sheet)",
+"page": "seller"
+},
+"SM-12-StockHistory.dc.html": {
+"x": 940,
+"y": 6320,
+"w": 390,
+"h": 844,
+"title": "SM-12 Stock history",
+"page": "seller"
+},
+"SM-13-Orders.dc.html": {
+"x": 0,
+"y": 7584,
+"w": 390,
+"h": 844,
+"title": "SM-13 Orders",
+"page": "seller"
+},
+"SM-14a-OrderNew.dc.html": {
+"x": 470,
+"y": 7584,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · new (accept or decline)",
+"page": "seller"
+},
+"SM-14b-OrderCheckPayment.dc.html": {
+"x": 940,
+"y": 7584,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · check payment",
+"page": "seller"
+},
+"SM-14c-OrderPrepare.dc.html": {
+"x": 1410,
+"y": 7584,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · prepare and dispatch",
+"page": "seller"
+},
+"SM-14d-OrderCancelRefund.dc.html": {
+"x": 1880,
+"y": 7584,
+"w": 390,
+"h": 844,
+"title": "SM-14 Cancel order and record refund (sheet)",
+"page": "seller"
+},
+"SM-15-StoreSettings.dc.html": {
+"x": 0,
+"y": 8848,
+"w": 390,
+"h": 844,
+"title": "SM-15 Store settings",
+"page": "seller"
+},
+"SM-16-PaymentsPassword.dc.html": {
+"x": 470,
+"y": 8848,
+"w": 390,
+"h": 844,
+"title": "SM-16 Payment details · password check (sheet)",
+"page": "seller"
+},
+"SM-18-Account.dc.html": {
+"x": 940,
+"y": 8848,
+"w": 390,
+"h": 844,
+"title": "SM-18 Account",
+"page": "seller"
+},
+"SM-20-SwitchStore.dc.html": {
+"x": 1410,
+"y": 8848,
+"w": 390,
+"h": 844,
+"title": "SM-20 Switch or create store (sheet)",
+"page": "seller"
+},
+"SM-21-SalesSummary.dc.html": {
+"x": 1880,
+"y": 8848,
+"w": 390,
+"h": 844,
+"title": "SM-21 Basic sales summary",
+"page": "seller"
+},
+"CM-01-NoStore.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "CM-01 Opened without a store",
+"page": "customer"
+},
+"CM-03-StoreUnavailable.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "CM-03 Store unavailable",
+"page": "customer"
+},
+"CM-02b-SearchResults.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "CM-02 Store · search and category",
+"page": "customer"
+},
+"CM-13-StoreInfo.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "CM-13 Store information",
+"page": "customer"
+},
+"CM-05-Cart.dc.html": {
+"x": 0,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-05 Cart · with availability change",
+"page": "customer"
+},
+"CM-05b-CartEmpty.dc.html": {
+"x": 470,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-05 Cart · empty",
+"page": "customer"
+},
+"CM-06-CheckoutDelivery.dc.html": {
+"x": 940,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-06 Checkout · delivery or pickup",
+"page": "customer"
+},
+"CM-07-CheckoutContact.dc.html": {
+"x": 1410,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-07 Checkout · contact",
+"page": "customer"
+},
+"CM-08-CheckoutPayment.dc.html": {
+"x": 1880,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-08 Checkout · payment method",
+"page": "customer"
+},
+"CM-09-CheckoutReview.dc.html": {
+"x": 2350,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-09 Checkout · review and place order",
+"page": "customer"
+},
+"CM-10a-OrderPlaced.dc.html": {
+"x": 0,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "CM-10 Order placed · waiting for seller",
+"page": "customer"
+},
+"CM-10b-PaymentInstructions.dc.html": {
+"x": 470,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "CM-10 Payment instructions (KHQR)",
+"page": "customer"
+},
+"CM-10c-UploadProof.dc.html": {
+"x": 940,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "CM-10 Upload payment screenshot",
+"page": "customer"
+},
+"CM-11-MyOrders.dc.html": {
+"x": 1410,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "CM-11 My orders",
+"page": "customer"
+},
+"CM-12a-OrderTracking.dc.html": {
+"x": 1880,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "CM-12 Order tracking · checking payment",
+"page": "customer"
+},
+"CM-12b-OrderCancelledRefunded.dc.html": {
+"x": 2350,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "CM-12 Order · cancelled and refunded",
+"page": "customer"
+},
+"CM-12c-CancelRequest.dc.html": {
+"x": 2820,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "CM-12 Ask to cancel after confirmation (sheet)",
+"page": "customer"
+},
+"SW-01-Home.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "SW-01 Seller website · Home",
+"page": "website"
+},
+"SW-03-ProductEditor.dc.html": {
+"x": 1560,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "SW-03 Seller website · Product editor (one page)",
+"page": "website"
+},
+"SW-04-Stock.dc.html": {
+"x": 3120,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "SW-04 Seller website · Stock (inline edit)",
+"page": "website"
+},
+"SW-05-Orders.dc.html": {
+"x": 4680,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "SW-05 Seller website · Orders (list and detail)",
+"page": "website"
+},
+"SW-06-SalesSummary.dc.html": {
+"x": 6240,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "SW-06 Seller website · Sales summary",
+"page": "website"
+},
+"SW-07-StoreSettings.dc.html": {
+"x": 0,
+"y": 1160,
+"w": 1440,
+"h": 900,
+"title": "SW-07 Seller website · Store settings",
+"page": "website"
+},
+"SW-08-Account.dc.html": {
+"x": 1560,
+"y": 1160,
+"w": 1440,
+"h": 900,
+"title": "SW-08 Seller website · Account",
+"page": "website"
+},
+"AD-01-SignInMFA.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "AD-01 Admin · sign in, MFA step",
+"page": "admin"
+},
+"AD-02-Overview.dc.html": {
+"x": 1560,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "AD-02 Admin · Overview with queues",
+"page": "admin"
+},
+"AD-03-Stores.dc.html": {
+"x": 3120,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "AD-03 Admin · Stores",
+"page": "admin"
+},
+"AD-04-BusinessProfile.dc.html": {
+"x": 4680,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "AD-04 Admin · Business profile, masked with reveal reason",
+"page": "admin"
+},
+"AD-05-ProductModeration.dc.html": {
+"x": 6240,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "AD-05 Admin · Product moderation",
+"page": "admin"
+},
+"AD-06-PaymentIssues.dc.html": {
+"x": 0,
+"y": 1160,
+"w": 1440,
+"h": 900,
+"title": "AD-06 Admin · Payment issues",
+"page": "admin"
+},
+"AD-07-LegalRecords.dc.html": {
+"x": 1560,
+"y": 1160,
+"w": 1440,
+"h": 900,
+"title": "AD-07 Admin · Legal approval records (dual approval)",
+"page": "admin"
+},
+"AD-08-AuditHistory.dc.html": {
+"x": 3120,
+"y": 1160,
+"w": 1440,
+"h": 900,
+"title": "AD-08 Admin · Audit history",
+"page": "admin"
+},
+"AD-09-Security.dc.html": {
+"x": 4680,
+"y": 1160,
+"w": 1440,
+"h": 900,
+"title": "AD-09 Admin · Security (MFA and sessions)",
+"page": "admin"
+},
+"SM-14a-OrderNew-dark.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · new (accept or decline) · dark",
+"page": "l10n"
+},
+"SM-14c-OrderPrepare-dark.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · prepare and dispatch · dark",
+"page": "l10n"
+},
+"CM-09-CheckoutReview-dark.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "CM-09 Checkout · review and place order · dark",
+"page": "l10n"
+},
+"CM-12a-OrderTracking-dark.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "CM-12 Order tracking · checking payment · dark",
+"page": "l10n"
+},
+"SM-14a-OrderNew-km.dc.html": {
+"x": 0,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · new (accept or decline) · Khmer",
+"page": "l10n"
+},
+"SM-14c-OrderPrepare-km.dc.html": {
+"x": 470,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · prepare and dispatch · Khmer",
+"page": "l10n"
+},
+"CM-09-CheckoutReview-km.dc.html": {
+"x": 940,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-09 Checkout · review and place order · Khmer",
+"page": "l10n"
+},
+"CM-12a-OrderTracking-km.dc.html": {
+"x": 1410,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-12 Order tracking · checking payment · Khmer",
+"page": "l10n"
+},
+"SM-14a-OrderNew-km-dark.dc.html": {
+"x": 1880,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · new (accept or decline) · Khmer · dark",
+"page": "l10n"
+},
+"SM-14c-OrderPrepare-km-dark.dc.html": {
+"x": 2350,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "SM-14 Order · prepare and dispatch · Khmer · dark",
+"page": "l10n"
+},
+"CM-09-CheckoutReview-km-dark.dc.html": {
+"x": 2820,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-09 Checkout · review and place order · Khmer · dark",
+"page": "l10n"
+},
+"CM-12a-OrderTracking-km-dark.dc.html": {
+"x": 3290,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "CM-12 Order tracking · checking payment · Khmer · dark",
+"page": "l10n"
+},
+"SM-13-Orders-320.dc.html": {
+"x": 0,
+"y": 2528,
+"w": 320,
+"h": 568,
+"title": "SM-13 Orders · 320×568",
+"page": "l10n"
+},
+"SM-07b-AddProductErrors-320.dc.html": {
+"x": 400,
+"y": 2528,
+"w": 320,
+"h": 568,
+"title": "SM-07 Add product · upload and validation errors · 320×568",
+"page": "l10n"
+},
+"CM-05-Cart-360.dc.html": {
+"x": 800,
+"y": 2528,
+"w": 360,
+"h": 800,
+"title": "CM-05 Cart · with availability change · 360×800",
+"page": "l10n"
+},
+"CM-09-CheckoutReview-430.dc.html": {
+"x": 1240,
+"y": 2528,
+"w": 430,
+"h": 932,
+"title": "CM-09 Checkout · review and place order · 430×932",
+"page": "l10n"
+},
+"SW-04-Stock-1024.dc.html": {
+"x": 1750,
+"y": 2528,
+"w": 1024,
+"h": 768,
+"title": "SW-04 Seller website · Stock (inline edit) · 1024×768",
+"page": "l10n"
+},
+"SW-05-Orders-1920.dc.html": {
+"x": 2894,
+"y": 2528,
+"w": 1920,
+"h": 1080,
+"title": "SW-05 Seller website · Orders (list and detail) · 1920×1080",
+"page": "l10n"
+},
+"AD-02-Overview-dark.dc.html": {
+"x": 4934,
+"y": 2528,
+"w": 1440,
+"h": 900,
+"title": "AD-02 Admin · Overview with queues · 1440×900 · dark",
+"page": "l10n"
+},
+"SW-02-Products-768.dc.html": {
+"x": 6494,
+"y": 2528,
+"w": 768,
+"h": 1024,
+"title": "SW-02 Seller website · Products · tablet 768 (compact mode)",
+"page": "l10n"
+},
+"DS2-Components.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 3990,
+"title": "Design System V2 · Component library",
+"page": "system"
+},
+"PR-01-SellerOnboarding.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Prototype 1 · Seller onboarding and store setup",
+"page": "proto",
+"is_interactive": true
+},
+"PR-02-AddFirstProduct.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Prototype 2 · Add first product (with validation recovery)",
+"page": "proto",
+"is_interactive": true
+},
+"PR-03-AddVariableProduct.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Prototype 3 · Add variable product",
+"page": "proto",
+"is_interactive": true
+},
+"PR-04-UpdateStock.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Prototype 4 · Update stock",
+"page": "proto",
+"is_interactive": true
+},
+"PR-05-PublishAndShare.dc.html": {
+"x": 1880,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "Prototype 5 · Publish and share store",
+"page": "proto",
+"is_interactive": true
+},
+"PR-06-CustomerBrowse.dc.html": {
+"x": 0,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "Prototype 6 · Customer browsing and product selection",
+"page": "proto",
+"is_interactive": true
+},
+"PR-07-CartCheckout.dc.html": {
+"x": 470,
+"y": 1264,
+"w": 390,
+"h": 844,
+"title": "Prototype 7 · Cart and checkout",
+"page": "proto",
+"is_interactive": true
+},
+"PR-08-SellerOrderProcessing.dc.html": {
+"x": 0,
+"y": 2528,
+"w": 390,
+"h": 844,
+"title": "Prototype 8 · Seller receives and processes orders",
+"page": "proto",
+"is_interactive": true
+},
+"PR-09-CustomerTracking.dc.html": {
+"x": 0,
+"y": 3792,
+"w": 390,
+"h": 844,
+"title": "Prototype 9 · Customer pays and tracks an order",
+"page": "proto",
+"is_interactive": true
 }
 },
 "order": [
@@ -229,7 +1026,102 @@
 "C-SellerHome-km.dc.html",
 "C-SellerHome-km-dark.dc.html",
 "C-Storefront-dark.dc.html",
-"C-Foundations.dc.html"
+"C-Foundations.dc.html",
+"SM-00-SessionExpired.dc.html",
+"SM-01-Welcome.dc.html",
+"SM-02-LinkAccount.dc.html",
+"SM-19-Verification.dc.html",
+"SM-03a-HomeNewSeller.dc.html",
+"SM-04a-SetupName.dc.html",
+"SM-04b-SetupPayments.dc.html",
+"SM-04c-SetupDelivery.dc.html",
+"SM-04d-SetupRecoveryEmail.dc.html",
+"SM-17-Publish.dc.html",
+"SM-17b-Live.dc.html",
+"SM-05-ShareSheet.dc.html",
+"SM-06a-ProductsEmpty.dc.html",
+"SM-06b-ProductsFilter.dc.html",
+"SM-06c-ProductsLoadingOffline.dc.html",
+"SM-07b-AddProductErrors.dc.html",
+"SM-09-ProductOptions.dc.html",
+"SM-08-ProductHiddenMenu.dc.html",
+"SM-08b-ArchiveConfirm.dc.html",
+"SM-10-Stock.dc.html",
+"SM-11-SetStock.dc.html",
+"SM-12-StockHistory.dc.html",
+"SM-13-Orders.dc.html",
+"SM-14a-OrderNew.dc.html",
+"SM-14b-OrderCheckPayment.dc.html",
+"SM-14c-OrderPrepare.dc.html",
+"SM-14d-OrderCancelRefund.dc.html",
+"SM-15-StoreSettings.dc.html",
+"SM-16-PaymentsPassword.dc.html",
+"SM-18-Account.dc.html",
+"SM-20-SwitchStore.dc.html",
+"SM-21-SalesSummary.dc.html",
+"CM-01-NoStore.dc.html",
+"CM-03-StoreUnavailable.dc.html",
+"CM-02b-SearchResults.dc.html",
+"CM-13-StoreInfo.dc.html",
+"CM-05-Cart.dc.html",
+"CM-05b-CartEmpty.dc.html",
+"CM-06-CheckoutDelivery.dc.html",
+"CM-07-CheckoutContact.dc.html",
+"CM-08-CheckoutPayment.dc.html",
+"CM-09-CheckoutReview.dc.html",
+"CM-10a-OrderPlaced.dc.html",
+"CM-10b-PaymentInstructions.dc.html",
+"CM-10c-UploadProof.dc.html",
+"CM-11-MyOrders.dc.html",
+"CM-12a-OrderTracking.dc.html",
+"CM-12b-OrderCancelledRefunded.dc.html",
+"CM-12c-CancelRequest.dc.html",
+"SW-01-Home.dc.html",
+"SW-03-ProductEditor.dc.html",
+"SW-04-Stock.dc.html",
+"SW-05-Orders.dc.html",
+"SW-06-SalesSummary.dc.html",
+"SW-07-StoreSettings.dc.html",
+"SW-08-Account.dc.html",
+"AD-01-SignInMFA.dc.html",
+"AD-02-Overview.dc.html",
+"AD-03-Stores.dc.html",
+"AD-04-BusinessProfile.dc.html",
+"AD-05-ProductModeration.dc.html",
+"AD-06-PaymentIssues.dc.html",
+"AD-07-LegalRecords.dc.html",
+"AD-08-AuditHistory.dc.html",
+"AD-09-Security.dc.html",
+"SM-14a-OrderNew-dark.dc.html",
+"SM-14c-OrderPrepare-dark.dc.html",
+"CM-09-CheckoutReview-dark.dc.html",
+"CM-12a-OrderTracking-dark.dc.html",
+"SM-14a-OrderNew-km.dc.html",
+"SM-14c-OrderPrepare-km.dc.html",
+"CM-09-CheckoutReview-km.dc.html",
+"CM-12a-OrderTracking-km.dc.html",
+"SM-14a-OrderNew-km-dark.dc.html",
+"SM-14c-OrderPrepare-km-dark.dc.html",
+"CM-09-CheckoutReview-km-dark.dc.html",
+"CM-12a-OrderTracking-km-dark.dc.html",
+"DS2-Components.dc.html",
+"SM-13-Orders-320.dc.html",
+"SM-07b-AddProductErrors-320.dc.html",
+"CM-05-Cart-360.dc.html",
+"CM-09-CheckoutReview-430.dc.html",
+"SW-04-Stock-1024.dc.html",
+"SW-05-Orders-1920.dc.html",
+"AD-02-Overview-dark.dc.html",
+"SW-02-Products-768.dc.html",
+"PR-01-SellerOnboarding.dc.html",
+"PR-02-AddFirstProduct.dc.html",
+"PR-03-AddVariableProduct.dc.html",
+"PR-04-UpdateStock.dc.html",
+"PR-05-PublishAndShare.dc.html",
+"PR-06-CustomerBrowse.dc.html",
+"PR-07-CartCheckout.dc.html",
+"PR-08-SellerOrderProcessing.dc.html",
+"PR-09-CustomerTracking.dc.html"
 ],
 "notes": {
 "tA": {
@@ -295,20 +1187,187 @@
 "maxW": 2960,
 "page": "c"
 },
-"cT4": {
-"x": 0,
-"y": 3468,
-"text": "Concept C — Preliminary foundations",
-"kind": "title1",
-"maxW": 2960,
-"page": "c"
-},
 "cN1": {
 "x": 1880,
 "y": 2504,
 "w": 520,
 "page": "c",
 "text": "Concept C in one line\nNeutral, photo-first and calm. TeleCart blue appears only where it means “act here”.\n\nWhat changed from A and B\n• Layout leads with tasks (new orders), not metrics.\n• Real product imagery (original synthetic illustrations) drives the store.\n• A floating tab bar replaces the flat bar; the Telegram bottom button appears only on task screens (proposal DD-07).\n• Desktop: a light sidebar plus an inset workspace, no heavy blue.\n• Admin: the same system, denser and monochrome.\n\nSynthetic data only. Khmer is provisional (RD-K07). Telegram colours are illustrative."
+},
+"d2t1": {
+"x": 0,
+"y": -150,
+"text": "Onboarding",
+"kind": "title1",
+"maxW": 6000,
+"page": "seller"
+},
+"d2t2": {
+"x": 0,
+"y": 1114,
+"text": "Home",
+"kind": "title1",
+"maxW": 6000,
+"page": "seller"
+},
+"d2t3": {
+"x": 0,
+"y": 2378,
+"text": "Store setup",
+"kind": "title1",
+"maxW": 6000,
+"page": "seller"
+},
+"d2t4": {
+"x": 0,
+"y": 3642,
+"text": "Home",
+"kind": "title1",
+"maxW": 6000,
+"page": "seller"
+},
+"d2t5": {
+"x": 0,
+"y": 4906,
+"text": "Products",
+"kind": "title1",
+"maxW": 6000,
+"page": "seller"
+},
+"d2t6": {
+"x": 0,
+"y": 6170,
+"text": "Stock",
+"kind": "title1",
+"maxW": 6000,
+"page": "seller"
+},
+"d2t7": {
+"x": 0,
+"y": 7434,
+"text": "Orders",
+"kind": "title1",
+"maxW": 6000,
+"page": "seller"
+},
+"d2t8": {
+"x": 0,
+"y": 8698,
+"text": "Store and account",
+"kind": "title1",
+"maxW": 6000,
+"page": "seller"
+},
+"d2t9": {
+"x": 0,
+"y": -150,
+"text": "Store",
+"kind": "title1",
+"maxW": 6000,
+"page": "customer"
+},
+"d2t10": {
+"x": 0,
+"y": 1114,
+"text": "Cart and checkout",
+"kind": "title1",
+"maxW": 6000,
+"page": "customer"
+},
+"d2t11": {
+"x": 0,
+"y": 2378,
+"text": "Orders",
+"kind": "title1",
+"maxW": 6000,
+"page": "customer"
+},
+"d2t12": {
+"x": 0,
+"y": -150,
+"text": "Seller website",
+"kind": "title1",
+"maxW": 6000,
+"page": "website"
+},
+"d2t13": {
+"x": 0,
+"y": -150,
+"text": "Administrator",
+"kind": "title1",
+"maxW": 6000,
+"page": "admin"
+},
+"d2t14": {
+"x": 0,
+"y": -150,
+"text": "English dark",
+"kind": "title1",
+"maxW": 6000,
+"page": "l10n"
+},
+"d2t15": {
+"x": 0,
+"y": 1114,
+"text": "Khmer and dark",
+"kind": "title1",
+"maxW": 6000,
+"page": "l10n"
+},
+"d2t16": {
+"x": 0,
+"y": 2378,
+"text": "Responsive",
+"kind": "title1",
+"maxW": 6000,
+"page": "l10n"
+},
+"d2t17": {
+"x": 0,
+"y": -150,
+"text": "Seller flows",
+"kind": "title1",
+"maxW": 6000,
+"page": "proto"
+},
+"d2t18": {
+"x": 0,
+"y": 1114,
+"text": "Customer flows",
+"kind": "title1",
+"maxW": 6000,
+"page": "proto"
+},
+"d2t19": {
+"x": 0,
+"y": 2378,
+"text": "Seller flows",
+"kind": "title1",
+"maxW": 6000,
+"page": "proto"
+},
+"d2t20": {
+"x": 0,
+"y": 3642,
+"text": "Customer flows",
+"kind": "title1",
+"maxW": 6000,
+"page": "proto"
+},
+"d2s": {
+"x": 3700,
+"y": 0,
+"w": 560,
+"page": "proto",
+"text": "How to use the prototypes\n• Click the highlighted buttons (bottom button, rows, Back) to move through the flow.\n• The dark chip at the top shows the step and has Restart.\n• Hotspots are limited to each flow's main path plus the error or recovery state shown. Other controls are static.\n• Telegram-drawn parts (header, bottom button) are simulated in HTML; real behaviour depends on the Telegram client (OI-076).\n• All data is synthetic."
+},
+"d2sys": {
+"x": 0,
+"y": -220,
+"text": "Design System V2 — approved direction (Concept C)",
+"kind": "title1",
+"maxW": 5000,
+"page": "system"
 }
 },
 "designSystems": []

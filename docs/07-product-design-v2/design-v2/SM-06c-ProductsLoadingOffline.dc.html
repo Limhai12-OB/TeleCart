@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SM-06 Products · loading and offline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform 120ms cubic-bezier(.2,0,0,1),background-color 120ms,box-shadow 120ms}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #229ED9;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;display:flex;flex-direction:column;background:#F6F6F4;color:#111113;font-family:Inter,'Noto Sans Khmer',system-ui,sans-serif;overflow:hidden"><div style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#F6F6F4;font-family:Inter,system-ui,sans-serif"><span style="color:#2481CC;font-size:16px">Close</span><div style="display:flex;flex-direction:column;align-items:center"><span style="font-weight:600;font-size:16px;color:#111113">TeleCart</span><span style="font-size:12px;color:#6E6E77">mini app</span></div><span aria-hidden="true" style="width:28px;height:28px;border-radius:14px;border:1.5px solid #2481CC;display:flex;align-items:center;justify-content:center;color:#2481CC;font-size:13px">···</span></div><main style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:20px;padding:4px 20px 24px;padding-bottom:110px"><div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;line-height:1.2;letter-spacing:-0.025em;font-weight:700">Products</h1></div><div style="display:flex;flex-direction:column;border-top:1px solid #E7E7E4"><div aria-hidden="true" style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #E7E7E4"><span style="width:56px;height:56px;border-radius:14px;background:#E7E7E4"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="display:block;width:70%;height:12px;border-radius:6px;background:#E7E7E4"></span><span style="display:block;width:40%;height:10px;border-radius:5px;background:#E7E7E4"></span></span></div><div aria-hidden="true" style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #E7E7E4"><span style="width:56px;height:56px;border-radius:14px;background:#E7E7E4"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="display:block;width:70%;height:12px;border-radius:6px;background:#E7E7E4"></span><span style="display:block;width:40%;height:10px;border-radius:5px;background:#E7E7E4"></span></span></div><div aria-hidden="true" style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #E7E7E4"><span style="width:56px;height:56px;border-radius:14px;background:#E7E7E4"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="display:block;width:70%;height:12px;border-radius:6px;background:#E7E7E4"></span><span style="display:block;width:40%;height:10px;border-radius:5px;background:#E7E7E4"></span></span></div><div aria-hidden="true" style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #E7E7E4"><span style="width:56px;height:56px;border-radius:14px;background:#E7E7E4"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="display:block;width:70%;height:12px;border-radius:6px;background:#E7E7E4"></span><span style="display:block;width:40%;height:10px;border-radius:5px;background:#E7E7E4"></span></span></div></div><div style="margin-top:auto"><div role="status" style="display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:#FDF3E3;font-size:13px;line-height:1.5"><span style="color:#A65A00;display:flex;padding-top:1px;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.6M19 12.9a10 10 0 0 0-2.2-1.6M12 20h.01"/></svg></span><span><b style="color:#111113">No connection</b><br><span style="color:#5B5B63">Showing what was loaded before. We retry automatically.</span></span></div></div></main><nav aria-label="Main" style="position:absolute;left:12px;right:12px;bottom:20px;height:66px;display:flex;align-items:center;padding:0 6px;border-radius:24px;background:#FFFFFF;box-shadow:0 10px 30px rgb(17 17 19 / 10%), 0 0 0 1px rgb(17 17 19 / 6%)">
+    <a href="#" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.3;font-weight:500;color:#5B5B63">
+      <span style="position:relative;width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#5B5B63"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</a><a href="#" aria-current="page" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.3;font-weight:600;color:#1E5AA8">
+      <span style="position:relative;width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:#EAF1FB;color:#1E5AA8"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>Products</a><a href="#" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.3;font-weight:500;color:#5B5B63">
+      <span style="position:relative;width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#5B5B63"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/></svg></span>Stock</a><a href="#" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.3;font-weight:500;color:#5B5B63">
+      <span style="position:relative;width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#5B5B63"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>Orders</a>
+  </nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

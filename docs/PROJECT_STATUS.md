@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.17.0 |
+| Version | 1.18.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | TASK-012.1 (PROMPT-012.1) — Concept C (modern premium commerce) delivered after the owner did not approve Concepts A or B. **Stopped at Checkpoint A** awaiting the owner's choice of visual direction (DD-01, recommended C) and DD-02 to DD-09. Figma integration not available (OI-077). TASK-011 deliverables still awaiting owner review; IM2 and IM3 not declared accepted; IM4 not started |
+| Current task | TASK-012.2 (PROMPT-012.2) — Concept C **approved** by the owner (Checkpoint A closed, DD-01). Complete Product Design V2 delivered (Batches B–N): Design System V2, tokens, components, 53 screens on 96 artboards, 9 clickable prototypes, responsive and localisation samples, acceptance matrix, developer handoff, PROMPT-013 sequence. **Stopped at Checkpoint B — Final Design Approval.** No production code changed. Figma still unavailable (OI-077). TASK-011 deliverables still awaiting owner review; IM2 and IM3 not declared accepted; IM4 not started |
 | Project state | **Resumed 2026-12-20** after the TASK-011.1 pause. Local environment restored with the documented procedure; database volume, uploads and `.env` preserved and verified. See [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
@@ -47,6 +47,7 @@
 | TASK-011 — Product revision finalization, UX audit, IA V2 | 2026-12-19: owner approved PR-01 to PR-08 with conditions (RD-L01 to RD-L08, B1-A2); requirements updated (18 new FRs, release labels on all 336, BR-L01 to BR-L07, NFR-USE-007 to 011, NFR-SEC-021, 7 use cases, 10 acceptance criteria, 4 E2E scenarios, ADR-033/034, release plan, R1.0 readiness additions); OI-069 and OI-075 resolved, OI-072 decided, OI-076 partly investigated; audit of 33 routes × 15 variants with synthetic data; 14 journeys counted (92 interactions); 41 UX issues (no Critical); QA-D07 and QA-D08 fixed; deliverables in `docs/06-product-revision/` (PRV-011 to PRV-020) |
 | TASK-012 — Design System V2 and Figma prototypes (Batch A) | 2026-12-20: project resumed (environment restored, data verified, CI green on `84f114d`); Figma integration verified as unavailable (OI-077); two design concepts on four representative screens plus Khmer/dark samples, contrast measurements, recommendation (Concept A with TeleCart-blue primary actions); design decision register DD-01 to DD-06. **Stopped at Checkpoint A.** No code changed. Documents: [docs/07-product-design-v2/](07-product-design-v2/README.md) |
 | TASK-012.1 — Concept C, modern premium commerce | 2026-12-20: owner feedback recorded (A and B not approved: dated, overly simple); Concept C on 11 screens (seller home, add product, product list, storefront, product details, seller website, administrator verification, dark and Khmer samples) plus preliminary foundations and an interactive micro-interaction artboard; original synthetic product imagery; 2× previews; three-way comparison; proposals DD-07 to DD-09. **Stopped at Checkpoint A.** No code changed. [PDV2-004](07-product-design-v2/CONCEPT_C_MODERN_PREMIUM.md) |
+| TASK-012.2 — Concept C approval and complete Product Design V2 | 2026-12-20: owner approval of Concept C recorded (DD-01); PDV2-010 to PDV2-019 written; 95 generated artboards in `docs/07-product-design-v2/design-v2/` (Seller Mini App, Customer Mini App, seller website, administrator, prototypes PR-01 to PR-09, 320–1920 px, English/Khmer light/dark); accessibility corrections DD-10; release-boundary corrections DD-11 (no bulk stock, no CSV export in R1.0); DD-02, DD-04, DD-06, DD-07 for Checkpoint B. Prototype clicks not tested in the canvas runtime; Telegram device behaviour not verified (OI-076); Khmer copy provisional (RD-K07). **Stopped at Checkpoint B.** [docs/07-product-design-v2/](07-product-design-v2/README.md) |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
 
@@ -115,7 +116,7 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 
 ## 8. Next planned task
 
-In progress: **PROMPT-012** — Batch A delivered in [docs/07-product-design-v2/](07-product-design-v2/README.md). Next: Batch B (Design System V2 foundations) **only after** the owner approves a visual direction at Checkpoint A. Checkpoint B (final design approval) is required before any frontend implementation (PROMPT-013).
+Waiting at **Checkpoint B — Final Design Approval** (PROMPT-012.2). After approval, PROMPT-013 implements the design in the order proposed in [PDV2-019](07-product-design-v2/DESIGN_IMPLEMENTATION_ROADMAP.md), starting with tokens and shared components. No production implementation starts automatically.
 
 ## 9. Revision history
 
@@ -144,3 +145,4 @@ In progress: **PROMPT-012** — Batch A delivered in [docs/07-product-design-v2/
 | 1.15.0 | 2026-12-19 | TASK-011.1 | TASK-011.1: project paused; services stopped, data preserved; resume document added. |
 | 1.16.0 | 2026-12-20 | TASK-012 | Project resumed; TASK-012 Batch A (design direction concepts) delivered, Checkpoint A pending; Telegram bot statement corrected; OI-077. |
 | 1.17.0 | 2026-12-20 | TASK-012.1 | Concept C delivered; Checkpoint A still pending. |
+| 1.18.0 | 2026-12-20 | TASK-012.2 | Concept C approved (Checkpoint A closed); complete Product Design V2 delivered; stopped at Checkpoint B. |
