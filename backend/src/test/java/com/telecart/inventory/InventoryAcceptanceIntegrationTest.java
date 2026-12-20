@@ -6,6 +6,7 @@ import com.telecart.support.Im3TestSupport;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -95,7 +96,9 @@ class InventoryAcceptanceIntegrationTest extends Im3TestSupport {
     void theLedgerRecordsTypeDeltaBalanceReasonActorAndTimeNewestFirstAndFailuresLeaveNoEntry() {
         Shop shop = shop("USD");
         String sku = firstSku(createProduct(shop, "Ledger tea", "2", "USD"));
-        Instant before = clock.instant();
+        // Linux clocks have nanoseconds; PostgreSQL stores microseconds. Fix such a time on every platform.
+        clock.set(clock.instant().truncatedTo(ChronoUnit.MICROS).plusNanos(400));
+        Instant before = clock.instant().truncatedTo(ChronoUnit.MICROS);
         adjust(shop, sku, "INITIAL_STOCK", "10", null);
         clock.advance(java.time.Duration.ofSeconds(5));
         adjust(shop, sku, "RESTOCK", "4", "Supplier delivery 18 Dec");
