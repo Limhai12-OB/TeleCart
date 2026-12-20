@@ -270,8 +270,10 @@ function DetailsForm({
           : {}),
     };
     if (!product) {
-      await action.run('save', async () => {
+      await action.run('save', async (isCurrent) => {
         const created = await api.seller.createProduct(store.storeId, { ...body, type: form.type });
+        // The seller may have left meanwhile: a late answer never moves them to another page.
+        if (!isCurrent()) return;
         report('details', false);
         void navigate(`/stores/${store.storeId}/products/${created.productId}`);
       });
@@ -497,13 +499,14 @@ function StatusCard({
                 loading={action.busy === confirm}
                 onClick={() =>
                   void action
-                    .run(confirm, async () => {
+                    .run(confirm, async (isCurrent) => {
                       if (confirm === 'ARCHIVE') {
                         onChange(
                           await api.seller.transitionProduct(store.storeId, product.productId, 'ARCHIVE'),
                         );
                       } else {
                         await api.seller.deleteProduct(store.storeId, product.productId);
+                        if (!isCurrent()) return;
                         onDeleted();
                         void navigate(`/stores/${store.storeId}/products`);
                       }

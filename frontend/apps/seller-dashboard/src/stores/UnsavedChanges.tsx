@@ -2,21 +2,20 @@ import { useEffect } from 'react';
 import { useBlocker } from 'react-router';
 import { useTranslation } from '@telecart/i18n';
 import { Button, Dialog } from '@telecart/ui';
+import { isLeavingNow } from './unsaved';
 
 /**
  * Asks before typed changes are lost: links, the store switcher and the browser's back button open
  * our dialog; closing or reloading the tab shows the browser's own question.
  * `isDirty` is read at the moment of leaving, so saving and then navigating never asks.
  * Signing out and the session lock are never held up: the lock replaces the whole screen without
- * navigating, and sign-out navigates with the `leaveNow` state.
+ * navigating, and sign-out navigates inside `leaveNow`.
  */
 export function UnsavedChanges({ dirty, isDirty }: { dirty: boolean; isDirty: () => boolean }) {
   const { t } = useTranslation();
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      currentLocation.pathname !== nextLocation.pathname &&
-      (nextLocation.state as { leaveNow?: boolean } | null)?.leaveNow !== true &&
-      isDirty(),
+      currentLocation.pathname !== nextLocation.pathname && !isLeavingNow() && isDirty(),
   );
 
   useEffect(() => {

@@ -74,13 +74,14 @@ export function StoresPage() {
     event.preventDefault();
     await action.run(
       'create',
-      async () => {
+      async (isCurrent) => {
         const store = await api.seller.createStore({
           name: form.name,
           slug: form.slug,
           primaryCurrency: form.primaryCurrency,
         });
-        navigate(`/stores/${store.storeId}`);
+        // The seller may have left meanwhile: a late answer never moves them to another page.
+        if (isCurrent()) navigate(`/stores/${store.storeId}`);
       },
       { label: `${t('stores.create')}: ${form.name}` },
     );

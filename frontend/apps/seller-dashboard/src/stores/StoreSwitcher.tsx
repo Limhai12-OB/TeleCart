@@ -29,7 +29,8 @@ export function StoreSwitcher() {
         const remembered = activeStore();
         if (remembered && !list.items.some((s) => s.storeId === remembered)) forgetActiveStore();
       })
-      .catch(() => active && setStores([]));
+      // Unknown is not "no stores": keep the last list, or show nothing; the page reports errors.
+      .catch(() => undefined);
     return () => {
       active = false;
     };

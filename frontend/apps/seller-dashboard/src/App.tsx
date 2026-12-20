@@ -39,6 +39,7 @@ import { VerificationPage } from './stores/VerificationPage';
 import { StoresPage } from './stores/StoresPage';
 import { StorePage } from './stores/StorePage';
 import { StoreSwitcher } from './stores/StoreSwitcher';
+import { leaveNow } from './stores/unsaved';
 import { ActiveStoreEntry } from './stores/ProductsEntry';
 
 type NavEntry = {
@@ -246,7 +247,7 @@ function Dashboard() {
               variant="ghost"
               size="sm"
               icon={LogOut}
-              onClick={() => void signOut().then(() => navigate('/', { state: { leaveNow: true } }))}
+              onClick={() => void signOut().then(() => leaveNow(() => navigate('/')))}
             >
               {t('auth.common.signOut')}
             </Button>
