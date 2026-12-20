@@ -21,6 +21,25 @@ describe('DataTable', () => {
     expect(screen.getByRole('cell', { name: 'Tea' })).toHaveAttribute('data-label', 'Name');
   });
 
+  it('marks how a column behaves on phones and keeps every header for wide screens', () => {
+    render(
+      <DataTable
+        caption="Products"
+        columns={[
+          { key: 'name', header: 'Name', render: () => 'Tea' },
+          { key: 'price', header: 'Price', compact: 'inline', render: () => '$4.50' },
+          { key: 'actions', header: 'Actions', compact: 'actions', render: () => <button>Edit</button> },
+        ]}
+        rows={[{ id: '1' }]}
+        rowKey={(r) => r.id}
+      />,
+    );
+    expect(screen.getByRole('cell', { name: 'Tea' })).not.toHaveAttribute('data-compact');
+    expect(screen.getByRole('cell', { name: '$4.50' })).toHaveAttribute('data-compact', 'inline');
+    expect(screen.getByRole('cell', { name: 'Edit' })).toHaveAttribute('data-compact', 'actions');
+    expect(screen.getAllByRole('columnheader')).toHaveLength(3);
+  });
+
   it('shows the empty state instead of an empty table', () => {
     render(<DataTable caption="X" columns={[]} rows={[]} rowKey={() => ''} empty={<p>Nothing yet</p>} />);
     expect(screen.getByText('Nothing yet')).toBeInTheDocument();
@@ -62,5 +81,24 @@ describe('Dialog', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
+  });
+
+  it('keeps Shift+Tab inside when the dialog itself has the focus (no fields)', async () => {
+    render(
+      <>
+        <button>Behind</button>
+        <Dialog
+          title="Archive?"
+          closeLabel="Close"
+          onClose={() => undefined}
+          footer={<button>Archive</button>}
+        >
+          <p>It cannot be shown again.</p>
+        </Dialog>
+      </>,
+    );
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Archive' })).toHaveFocus();
   });
 });

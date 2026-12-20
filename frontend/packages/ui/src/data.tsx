@@ -7,6 +7,12 @@ export interface DataColumn<T> {
   render: (row: T) => ReactNode;
   /** Numbers and amounts align to the end. */
   numeric?: boolean;
+  /**
+   * Phones only (the first column is always the row title): `pair` (default) shows "name: value" on
+   * its own line; `inline` shows the value alone beside the others (price, status); `actions` puts
+   * the row's buttons at the end; `hidden` leaves the cell out (only for repeated information).
+   */
+  compact?: 'pair' | 'inline' | 'actions' | 'hidden';
 }
 
 /**
@@ -45,7 +51,12 @@ export function DataTable<T>({
           {rows.map((row) => (
             <tr key={rowKey(row)}>
               {columns.map((c) => (
-                <td key={c.key} data-label={c.header} className={c.numeric ? 'tc-table__num' : undefined}>
+                <td
+                  key={c.key}
+                  data-label={c.header}
+                  data-compact={c.compact}
+                  className={c.numeric ? 'tc-table__num' : undefined}
+                >
                   {c.render(row)}
                 </td>
               ))}
@@ -106,10 +117,14 @@ export function Dialog({
       }
       if (e.key !== 'Tab' || !element) return;
       const items = Array.from(element.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (items.length === 0) return;
+      if (items.length === 0) {
+        e.preventDefault();
+        return;
+      }
       const firstItem = items[0] as HTMLElement;
       const lastItem = items[items.length - 1] as HTMLElement;
-      if (e.shiftKey && document.activeElement === firstItem) {
+      // With focus on the dialog itself (no fields), Shift+Tab must not leave it either.
+      if (e.shiftKey && (document.activeElement === firstItem || document.activeElement === element)) {
         e.preventDefault();
         lastItem.focus();
       } else if (!e.shiftKey && document.activeElement === lastItem) {
