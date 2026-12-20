@@ -1,60 +1,31 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
-import { Clock3, MessageCircle, ShieldCheck, Store } from 'lucide-react';
-import { Avatar, Brand, EmptyState } from '@telecart/ui';
+import { ArrowLeft, Compass, Info, Link2, MessageCircle, ShieldCheck, Store } from 'lucide-react';
+import { Brand, EmptyState } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
-import { bindBackButton, type TelegramEnvironment } from '@telecart/telegram';
+import { bindBackButton, telegramCapabilities, type TelegramEnvironment } from '@telecart/telegram';
 import { ServiceStatus } from './ServiceStatus';
-import { CustomerStatus } from './customer/CustomerStatus';
+import { CustomerStatus, SignInProblem } from './customer/CustomerStatus';
 import { StorePage } from './StorePage';
 import { useCustomer } from './customer/useCustomer';
 
-function WelcomeArt() {
-  return (
-    <svg className="mini-hero__art" viewBox="0 0 160 120" aria-hidden="true">
-      <circle cx="120" cy="30" r="22" fill="rgb(255 255 255 / 14%)" />
-      <circle cx="28" cy="100" r="16" fill="rgb(255 255 255 / 10%)" />
-      <path d="M38 46h84l-7 50a8 8 0 0 1-8 7H53a8 8 0 0 1-8-7l-7-50Z" fill="rgb(255 255 255 / 95%)" />
-      <path
-        d="M62 52V40a18 18 0 0 1 36 0v12"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <circle cx="62" cy="54" r="3.5" fill="#1E5AA8" />
-      <circle cx="98" cy="54" r="3.5" fill="#1E5AA8" />
-      <path
-        d="m72 68 14 8-14 8"
-        fill="none"
-        stroke="#1E5AA8"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="132" cy="84" r="9" fill="#229ED9" />
-      <path
-        d="m128 84 3 3 5-6"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+const STEPS = [
+  { key: 'step1', icon: MessageCircle },
+  { key: 'step2', icon: Store },
+  { key: 'step3', icon: ShieldCheck },
+] as const;
 
+/** CM-01: opened without a store. Explains how to start; the only screen with the identity card (AUD-17). */
 function Home({ telegram }: { telegram: TelegramEnvironment }) {
   const { t } = useTranslation();
   return (
     <div className="mini-stack">
-      <section className="mini-hero" aria-labelledby="hero-title">
-        <div className="mini-hero__text">
-          <h1 id="hero-title">{t('home.title')}</h1>
-          <p>{telegram.insideTelegram ? t('home.subtitleInside') : t('home.subtitleOutside')}</p>
-        </div>
-        <WelcomeArt />
+      <section className="mini-intro" aria-labelledby="home-title">
+        <span className="mini-intro__icon" aria-hidden="true">
+          <Link2 size={24} />
+        </span>
+        <h1 id="home-title">{t('home.title')}</h1>
+        <p>{telegram.insideTelegram ? t('home.subtitleInside') : t('home.subtitleOutside')}</p>
       </section>
 
       <CustomerStatus />
@@ -64,36 +35,33 @@ function Home({ telegram }: { telegram: TelegramEnvironment }) {
           {t('home.howTitle')}
         </h2>
         <ul className="mini-steps">
-          <li>
-            <span className="mini-steps__icon" aria-hidden="true">
-              <MessageCircle size={20} />
-            </span>
-            <span>{t('home.step1')}</span>
-          </li>
-          <li>
-            <span className="mini-steps__icon" aria-hidden="true">
-              <Store size={20} />
-            </span>
-            <span>{t('home.step2')}</span>
-          </li>
-          <li>
-            <span className="mini-steps__icon" aria-hidden="true">
-              <ShieldCheck size={20} />
-            </span>
-            <span>{t('home.step3')}</span>
-          </li>
+          {STEPS.map(({ key, icon: Icon }) => (
+            <li key={key}>
+              <span className="mini-steps__icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <span>{t(`home.${key}`)}</span>
+            </li>
+          ))}
         </ul>
       </section>
 
-      <section className="mini-note" aria-labelledby="soon-title">
-        <Clock3 size={20} aria-hidden="true" />
+      <section className="mini-note" aria-labelledby="scope-title">
+        <Info size={20} aria-hidden="true" />
         <div>
-          <h2 id="soon-title" className="mini-note__title">
-            {t('home.soonTitle')}
+          <h2 id="scope-title" className="mini-note__title">
+            {t('shop.notOrderingTitle')}
           </h2>
-          <p>{t('home.soonText')}</p>
+          <p>{t('home.scopeText')}</p>
         </div>
       </section>
+
+      {telegram.insideTelegram ? (
+        <section className="mini-card mini-language" aria-labelledby="language-title">
+          <h2 id="language-title">{t('home.language')}</h2>
+          <LanguageSwitcher />
+        </section>
+      ) : null}
 
       {import.meta.env.DEV ? (
         <details className="mini-diagnostics">
@@ -109,25 +77,35 @@ function NotFound() {
   const { t } = useTranslation();
   return (
     <div className="mini-card">
-      <EmptyState title={t('error.pageNotFound')}>
-        <Link to="/">{t('store.home')}</Link>
-      </EmptyState>
+      <EmptyState
+        headingLevel={1}
+        icon={Compass}
+        title={t('error.pageNotFound')}
+        action={
+          <Link className="tc-button tc-button--secondary" to="/">
+            {t('store.home')}
+          </Link>
+        }
+      />
     </div>
   );
 }
 
 export function App({ telegram }: { telegram: TelegramEnvironment }) {
   const { t } = useTranslation();
-  const { status, profile, webApp } = useCustomer();
+  const { webApp } = useCustomer();
   const location = useLocation();
   const navigate = useNavigate();
   const atHome = location.pathname === '/';
 
   // A store link (t.me/<bot>?startapp=<slug>) opens that store's page once (FR-STORE-020).
+  // `navigate` changes with every location, so without the guard "Back to home" would reopen the store.
   const startParam = telegram.startParam;
+  const opened = useRef(false);
   useEffect(() => {
-    if (startParam && /^[a-z0-9-]{3,32}$/.test(startParam))
-      void navigate(`/s/${startParam}`, { replace: true });
+    if (opened.current || !startParam || !/^[a-z0-9-]{3,32}$/.test(startParam)) return;
+    opened.current = true;
+    void navigate(`/s/${startParam}`, { replace: true });
   }, [startParam, navigate]);
 
   // Telegram's native back button replaces an in-page back link on inner screens.
@@ -136,23 +114,33 @@ export function App({ telegram }: { telegram: TelegramEnvironment }) {
     [webApp, atHome, navigate],
   );
 
+  // Telegram draws its own header with the bot name; a second one is shown only in a browser (DD-06).
+  const inside = telegram.insideTelegram;
+  const needsBackLink = inside && !atHome && !telegramCapabilities(webApp).backButton;
+
   return (
     <div className="mini-shell">
-      <header className="mini-header">
-        <Link to="/" className="mini-header__brand" aria-label={t('appName')}>
-          <Brand size={30} />
-        </Link>
-        <div className="mini-header__actions">
+      {inside ? null : (
+        <header className="mini-header">
+          <Link to="/" className="mini-header__brand" aria-label={t('appName')}>
+            <Brand size={30} />
+          </Link>
           <LanguageSwitcher />
-          {status === 'signed-in' ? <Avatar name={profile?.displayName ?? null} size={36} /> : null}
-        </div>
-      </header>
+        </header>
+      )}
       <main className="mini-main" id="main">
+        {needsBackLink ? (
+          <Link to="/" className="mini-back">
+            <ArrowLeft size={18} aria-hidden="true" />
+            {t('store.home')}
+          </Link>
+        ) : null}
         <Routes>
           <Route path="/" element={<Home telegram={telegram} />} />
           <Route path="/s/:slug" element={<StorePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        {atHome ? null : <SignInProblem />}
       </main>
       <footer className="mini-footer">{t('home.footer')}</footer>
     </div>

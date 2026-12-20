@@ -3,6 +3,12 @@ import { Alert, Avatar, Button, Skeleton, StatusBadge } from '@telecart/ui';
 import { useTranslation } from '@telecart/i18n';
 import { useCustomer } from './useCustomer';
 
+/** A failed sign-in, with its way out. Also shown on store pages, which have no identity card (AUD-17). */
+export function SignInProblem() {
+  const { status } = useCustomer();
+  return status === 'failed' ? <CustomerStatus /> : null;
+}
+
 /** The customer's sign-in state on the home screen (validated identity only). */
 export function CustomerStatus() {
   const { t } = useTranslation();

@@ -18,7 +18,7 @@ const DASHBOARDS = [
   },
 ];
 const LANDINGS = [
-  { name: 'customer', url: `${URLS.customer}/`, heading: 'Shop your favourite stores on Telegram' },
+  { name: 'customer', url: `${URLS.customer}/`, heading: 'Open a store link to start' },
   ...DASHBOARDS,
 ];
 

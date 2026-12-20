@@ -40,13 +40,13 @@ describe('customer mini app shell', () => {
 
   it('renders the branded welcome screen for a guest, with diagnostics only in development', async () => {
     await renderAt('/', ok());
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Shop your favourite stores on Telegram' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Open a store link to start' })).toBeInTheDocument();
     expect(screen.getByText(/works best inside Telegram/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Browsing as a guest' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'How TeleCart works' })).toBeInTheDocument();
     expect(screen.getByText(/not affiliated with Telegram/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ordering is not available yet' })).toBeInTheDocument();
+    expect(screen.getByText(/there is nothing to buy yet/)).toBeInTheDocument();
     // developer diagnostics are collapsed and exist only in development builds (import.meta.env.DEV)
     expect(screen.getByText('Developer diagnostics').closest('details')).not.toHaveAttribute('open');
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
@@ -77,7 +77,9 @@ describe('customer mini app shell', () => {
             }),
       ),
     );
-    expect(await screen.findByRole('heading', { name: 'This store is not open yet' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'This store is not open yet' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('This store link is not open, or the store has closed.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   });
@@ -120,9 +122,10 @@ describe('customer mini app shell', () => {
       }),
     );
     expect(await screen.findByRole('heading', { level: 1, name: 'Demo Store' })).toBeInTheDocument();
-    expect(screen.getByText('Ordering is coming soon')).toBeInTheDocument();
+    expect(screen.getByText('Ordering is not available yet')).toBeInTheDocument();
+    expect(screen.queryByText('Browsing as a guest')).not.toBeInTheDocument(); // home only (AUD-17)
     expect(await screen.findByText(/Returns within 7 days/)).toBeInTheDocument();
-    expect(screen.getByText(/Phnom Penh/)).toBeInTheDocument();
+    expect(screen.getByText(/Phnom Penh — ៛4,000/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '@demostore' })).toHaveAttribute(
       'href',
       'https://t.me/demostore',
@@ -132,10 +135,61 @@ describe('customer mini app shell', () => {
   it('switches language to Khmer', async () => {
     await renderAt('/', ok());
     await userEvent.click(screen.getByRole('button', { name: 'ខ្មែរ' }));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'ទិញពីហាងដែលអ្នកចូលចិត្តនៅលើ Telegram' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'បើកតំណហាងដើម្បីចាប់ផ្តើម' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('km');
     expect(localStorage.getItem('telecart.language')).toBe('km');
+  });
+
+  it('explains a failed store request and loads the store on retry', async () => {
+    let attempts = 0;
+    await renderAt(
+      '/s/demo-store',
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).endsWith('/policies')) return new Response('{}', { status: 404 });
+        if (++attempts === 1) throw new TypeError('offline');
+        return new Response(
+          JSON.stringify({ slug: 'demo-store', name: 'Demo Store', status: 'PUBLISHED', attribution: 'x' }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'The store could not be loaded' }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Demo Store' })).toBeInTheDocument();
+  });
+
+  it('shows one level-1 heading and the way home on an unknown page (AUD-21)', async () => {
+    await renderAt('/nothing-here', ok());
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+  });
+
+  it('inside Telegram uses no second header and keeps the language on home (DD-06, AUD-18)', async () => {
+    const i18n = await createI18n('en', resources);
+    vi.stubGlobal('fetch', ok());
+    const view = (path: string) =>
+      render(
+        <I18nextProvider i18n={i18n}>
+          <MemoryRouter initialEntries={[path]}>
+            <App telegram={{ ...outside, insideTelegram: true }} />
+          </MemoryRouter>
+        </I18nextProvider>,
+      );
+    const home = view('/');
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Language' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'ខ្មែរ' })).toHaveLength(1);
+    home.unmount();
+    // a client without the native back button gets an in-page link
+    view('/nothing-here');
+    expect(screen.getAllByRole('link', { name: 'Back to home' }).length).toBeGreaterThan(1);
+  });
+
+  it('offers no products, orders, cart or future features', async () => {
+    await renderAt('/', ok());
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/soon|cart\b(?<!TeleCart)|orders?\b/i);
   });
 });
