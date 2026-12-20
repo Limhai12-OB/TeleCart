@@ -245,6 +245,21 @@ export const SCREENS: Screen[] = [
     },
   },
   {
+    // One more in the first row: the row offers Save (stock is saved one row at a time).
+    id: 'seller-inventory-changed',
+    app: 'seller',
+    path: `/stores/${IDS.store}/inventory`,
+    variant: { seller: 'active' },
+    ready: /SCARF-SILK-RED/,
+    act: async (page) => {
+      await page
+        .getByRole('button', { name: /^(One more|បន្ថែម)/ })
+        .first()
+        .click();
+      await page.getByRole('button', { name: /^(Save|រក្សាទុក)\s*TEE-S-BLA/ }).waitFor();
+    },
+  },
+  {
     id: 'seller-inventory-history',
     app: 'seller',
     path: `/stores/${IDS.store}/inventory/history`,

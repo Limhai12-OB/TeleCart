@@ -208,22 +208,24 @@ export function InventoryTab({ store }: { store: Store }) {
       ) : null}
       {!page && !error ? <ListSkeleton label={t('auth.common.loading')} rows={5} /> : null}
       {page ? (
-        <DataTable
-          caption={t('inventory.caption')}
-          columns={columns}
-          rows={page.items}
-          rowKey={(b) => b.skuId}
-          empty={
-            <EmptyState
-              icon={Boxes}
-              title={query.q || query.availability ? t('inventory.noMatch') : t('inventory.empty')}
-            >
-              {!query.q && !query.availability ? (
-                <p className="app-muted">{t('inventory.emptyText')}</p>
-              ) : null}
-            </EmptyState>
-          }
-        />
+        <div className="seller-stock">
+          <DataTable
+            caption={t('inventory.caption')}
+            columns={columns}
+            rows={page.items}
+            rowKey={(b) => b.skuId}
+            empty={
+              <EmptyState
+                icon={Boxes}
+                title={query.q || query.availability ? t('inventory.noMatch') : t('inventory.empty')}
+              >
+                {!query.q && !query.availability ? (
+                  <p className="app-muted">{t('inventory.emptyText')}</p>
+                ) : null}
+              </EmptyState>
+            }
+          />
+        </div>
       ) : null}
       {page && (cursors.length > 0 || page.nextCursor) ? (
         <Pagination

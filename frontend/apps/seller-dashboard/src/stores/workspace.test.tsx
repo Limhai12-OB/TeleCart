@@ -88,7 +88,7 @@ describe('unsaved changes in the product editor', () => {
     });
     await renderAt(`/stores/${SID}/products/p1`);
     const name = await typeName();
-    await userEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
     expect(name).toHaveValue('Green tea');
     expect(screen.queryByText('You have unsaved changes.')).not.toBeInTheDocument();
     await typeName();

@@ -154,3 +154,43 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+/* Seven columns and a stepper need a tighter table until the page is wide (cards up to 720 px). */
+.seller-stock .tc-table .tc-button {
+  white-space: nowrap;
+}
+@media (max-width: 1279px) {
+  .seller-stepper > .tc-input {
+    width: 4.25rem;
+    padding-inline: var(--tc-space-1);
+  }
+  .seller-stock .tc-table th {
+    white-space: normal;
+  }
+}
+@media (min-width: 721px) and (max-width: 1279px) {
+  .seller-stock .tc-table th,
+  .seller-stock .tc-table td {
+    padding-inline: var(--tc-space-2);
+  }
+}
+/* The field being typed in stays above the save bar (and the tab bar below it). */
+:root:has(.tc-form-actions--sticky) {
+  scroll-padding-bottom: calc(var(--tc-tabbar-space, 0px) + 120px);
+}
+@media (max-width: 479px) {
+  /* The save bar stays two lines high on phones: the note, then both buttons side by side. */
+  .seller-editor .tc-form-actions--sticky,
+  .seller-form .tc-form-actions--sticky {
+    gap: var(--tc-space-2);
+    padding: var(--tc-space-2) var(--tc-space-3);
+  }
+  .seller-editor .tc-form-actions--sticky > .tc-form-actions__note,
+  .seller-form .tc-form-actions--sticky > .tc-form-actions__note {
+    flex: 1 0 100%;
+  }
+  .seller-editor .tc-form-actions--sticky > .tc-button,
+  .seller-form .tc-form-actions--sticky > .tc-button {
+    flex: 1 1 auto;
+    padding-inline: var(--tc-space-3);
+  }
+}
