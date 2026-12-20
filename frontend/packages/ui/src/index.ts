@@ -16,6 +16,7 @@ export {
   FormGrid,
   FormSection,
   ImagePreview,
+  SegmentedControl,
   Select,
   TextArea,
   Toolbar,
@@ -33,3 +34,4 @@ export type { StatusTone } from './components';
 export { toneFor } from './status';
 export { DataTable, Dialog, Pagination } from './data';
 export type { DataColumn } from './data';
+export { AppShell, NavItem } from './shell';

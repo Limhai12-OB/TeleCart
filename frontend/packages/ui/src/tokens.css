@@ -1,10 +1,10 @@
 /*
- * TeleCart design tokens and base component styles (Design System PDS-016, refined in
- * TASK-007.1). PROVISIONAL visual identity, not an approved brand: every value is centralized
- * here. Contrast of each text/background pair was computed (WCAG formula) when chosen:
- * primary #1E5AA8 on white 6.8:1, muted #475569 7.6:1, input border #7B8798 3.6:1; dark text
- * #E2E8F0 on #0B1220 15.2:1, dark links #7FB2F5 on #111A2E 7.9:1. The accent #229ED9 (3.0:1)
- * is decorative only and never used for body text.
+ * TeleCart Design System V2 tokens (PDV2-010, PDV2-011; Concept C approved as B-01, DD-01).
+ * Existing token names are kept; values follow the approved token specification. Contrast of each
+ * text and control pair is computed with the WCAG formula and enforced by tokens.test.ts:
+ * text ≥ 4.5:1, control boundaries and focus indicators ≥ 3:1 (DD-10). Notable pairs: primary
+ * #1E5AA8 with white 6.81:1; control border #8A8A93 on white 3.42:1 and on the canvas 3.16:1; light
+ * focus #1E5AA8 on the canvas 6.29:1; dark focus #229ED9 on the canvas 6.47:1.
  *
  * Fonts are bundled locally (no external requests): Inter (variable) and Noto Sans Khmer,
  * both SIL Open Font License 1.1 (fontsource packages). Browsers download only the subsets a
@@ -17,20 +17,24 @@
 
 :root {
   color-scheme: light;
-  /* Typography */
+  /* Typography (PDV2-011 §3) */
   --tc-font-sans:
     'Inter Variable', 'Noto Sans Khmer', system-ui, -apple-system, 'Segoe UI', Roboto, 'Khmer OS', sans-serif;
   --tc-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --tc-font-size-xs: 0.75rem;
-  --tc-font-size-sm: 0.875rem;
+  --tc-font-size-sm: 0.8125rem;
+  --tc-font-size-row: 0.9375rem;
   --tc-font-size-md: 1rem;
   --tc-font-size-lg: 1.125rem;
   --tc-font-size-xl: 1.375rem;
-  --tc-font-size-2xl: 1.75rem;
-  --tc-font-size-3xl: 2.125rem;
-  --tc-line-height: 1.55;
-  --tc-line-height-heading: 1.25;
+  --tc-font-size-2xl: 1.625rem;
+  --tc-font-size-3xl: 1.875rem;
+  --tc-line-height: 1.5;
+  --tc-line-height-heading: 1.2;
+  /* Khmer: at least 1.6 for headings and controls; 1.75 for running text (stacked vowels). */
   --tc-line-height-khmer: 1.75;
+  --tc-line-height-khmer-tight: 1.6;
+  --tc-tracking-title: -0.025em;
   --tc-font-weight-medium: 500;
   --tc-font-weight-semibold: 600;
   --tc-font-weight-bold: 700;
@@ -45,35 +49,51 @@
   --tc-space-8: 2rem;
   --tc-space-10: 2.5rem;
   --tc-space-12: 3rem;
+  --tc-page-margin-compact: 1.25rem;
 
-  /* Shape, elevation, motion */
+  /* Shape, elevation, motion: flat surfaces with hairlines; shadows only on floating elements. */
   --tc-radius-sm: 8px;
-  --tc-radius-md: 12px;
+  --tc-radius-control: 10px;
+  --tc-radius-md: 14px;
   --tc-radius-lg: 16px;
-  --tc-radius-xl: 24px;
+  --tc-radius-xl: 22px;
   --tc-radius-full: 999px;
-  --tc-shadow-sm: 0 1px 2px rgb(15 23 42 / 6%);
-  --tc-shadow-card: 0 1px 2px rgb(15 23 42 / 5%), 0 4px 16px rgb(15 23 42 / 6%);
-  --tc-shadow-raised: 0 12px 32px rgb(15 23 42 / 12%);
+  --tc-shadow-sm: none;
+  --tc-shadow-card: none;
+  --tc-shadow-raised: 0 10px 30px rgb(17 17 19 / 10%), 0 0 0 1px rgb(17 17 19 / 6%);
   --tc-motion-fast: 120ms;
   --tc-motion-base: 200ms;
+  --tc-motion-sheet: 240ms;
   --tc-easing: cubic-bezier(0.2, 0, 0, 1);
+  --tc-easing-decelerate: cubic-bezier(0, 0, 0, 1);
   --tc-touch-target: 44px;
 
-  /* Control sizes (PROMPT-008.1 E1): one standard height for inputs, selects and buttons */
+  /* Control sizes: one standard height for inputs, selects and buttons */
   --tc-control-sm: 36px;
   --tc-control-md: 44px;
-  --tc-control-lg: 48px;
-  --tc-control-padding-x: var(--tc-space-4);
+  --tc-control-lg: 50px;
+  --tc-control-padding-x: 0.875rem;
   --tc-control-icon-space: 40px;
   --tc-control-action-space: 52px;
   --tc-icon-sm: 16px;
   --tc-icon-md: 20px;
   --tc-icon-lg: 24px;
 
-  /* Content widths and stacking */
-  --tc-content-form: 720px;
-  --tc-content-page: 1120px;
+  /* Layout dimensions */
+  --tc-content-form: 640px;
+  --tc-content-page: 1200px;
+  --tc-sidebar-width: 232px;
+  --tc-workspace-inset: 8px;
+  --tc-tabbar-height: 66px;
+  --tc-bottom-button-height: 50px;
+  /* Telegram safe areas (set by Telegram's script as --tg-*); 0 on the web. */
+  --tc-safe-top: calc(
+    var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px)
+  );
+  --tc-safe-bottom: calc(
+    var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) +
+      var(--tg-content-safe-area-inset-bottom, 0px)
+  );
   --tc-z-header: 10;
   --tc-z-nav: 20;
   --tc-z-dialog: 50;
@@ -85,102 +105,114 @@
   --tc-bp-lg: 1024px;
   --tc-bp-xl: 1280px;
 
-  /* Brand */
+  /* Brand (DD-05: unchanged) */
   --tc-brand-primary: #1e5aa8;
   --tc-brand-accent: #229ed9;
   --tc-brand-gradient: linear-gradient(135deg, #1e5aa8 0%, #2b7bc9 55%, #229ed9 100%);
 
-  /* Semantic colors — light */
-  --tc-color-bg: #f8fafc;
+  /* Semantic colours — light (PDV2-011 §2.1) */
+  --tc-color-bg: #f6f6f4;
   --tc-color-surface: #ffffff;
-  --tc-color-surface-muted: #f1f5f9;
-  --tc-color-text: #0f172a;
-  --tc-color-text-muted: #475569;
-  --tc-color-text-subtle: #64748b;
-  --tc-color-border: #e2e8f0;
-  --tc-color-border-strong: #7b8798;
+  --tc-color-raised: #ffffff;
+  --tc-color-surface-muted: #efefec;
+  --tc-color-text: #111113;
+  --tc-color-text-muted: #5b5b63;
+  --tc-color-text-subtle: #6e6e77;
+  --tc-color-border: #e7e7e4;
+  --tc-color-control-border: #8a8a93;
+  --tc-color-border-strong: var(--tc-color-control-border);
   --tc-color-primary: #1e5aa8;
   --tc-color-primary-hover: #174a8c;
   --tc-color-primary-active: #123b70;
-  --tc-color-primary-subtle: #e8f0fb;
+  --tc-color-primary-subtle: #eaf1fb;
   --tc-color-on-primary: #ffffff;
   --tc-color-link: #1e5aa8;
+  --tc-color-selected: #111113;
+  --tc-color-on-selected: #ffffff;
   --tc-color-focus: #1e5aa8;
-  --tc-color-success: #15803d;
-  --tc-color-success-bg: #f0fdf4;
-  --tc-color-warning: #b45309;
-  --tc-color-warning-bg: #fffbeb;
-  --tc-color-danger: #b91c1c;
-  --tc-color-danger-bg: #fef2f2;
+  --tc-color-success: #127a3d;
+  --tc-color-success-bg: #e9f6ee;
+  --tc-color-warning: #a65a00;
+  --tc-color-warning-bg: #fdf3e3;
+  --tc-color-danger: #b42318;
+  --tc-color-danger-bg: #fdecea;
   --tc-color-info: #1e5aa8;
-  --tc-color-info-bg: #e8f0fb;
-  --tc-color-disabled-bg: #e2e8f0;
-  --tc-color-disabled-text: #64748b;
-  --tc-color-skeleton: #e2e8f0;
+  --tc-color-info-bg: #eaf1fb;
+  --tc-color-disabled-bg: #e7e7e4;
+  --tc-color-disabled-text: #5b5b63;
+  --tc-color-skeleton: #e7e7e4;
+  --tc-color-scrim: rgb(17 17 19 / 45%);
 }
 
-/* Dark appearance: follows the system unless an app sets data-theme (the Mini App follows Telegram). */
+/* Dark appearance (PDV2-011 §2.2): its own palette, surfaces step up in lightness. It follows the
+   system unless an app sets data-theme (the Mini App follows Telegram). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --tc-color-bg: #0b1220;
-    --tc-color-surface: #111a2e;
-    --tc-color-surface-muted: #18233a;
-    --tc-color-text: #e2e8f0;
-    --tc-color-text-muted: #94a3b8;
-    --tc-color-text-subtle: #94a3b8;
-    --tc-color-border: #24314a;
-    --tc-color-border-strong: #64748b;
-    --tc-color-primary: #2f6fd0;
-    --tc-color-primary-hover: #3b7de0;
-    --tc-color-primary-active: #285fb4;
-    --tc-color-primary-subtle: #16284a;
-    --tc-color-link: #7fb2f5;
-    --tc-color-focus: #7fb2f5;
-    --tc-color-success: #4ade80;
-    --tc-color-success-bg: #0f2a1c;
-    --tc-color-warning: #fbbf24;
-    --tc-color-warning-bg: #2b2210;
+    --tc-color-bg: #0c0c0f;
+    --tc-color-surface: #15151a;
+    --tc-color-raised: #1d1d24;
+    --tc-color-surface-muted: #1d1d24;
+    --tc-color-text: #f2f2f4;
+    --tc-color-text-muted: #a6a6b0;
+    --tc-color-text-subtle: #8a8a95;
+    --tc-color-border: #2a2a33;
+    --tc-color-control-border: #6a6a76;
+    --tc-color-primary: #2d6cd2;
+    --tc-color-primary-hover: #2660c0;
+    --tc-color-primary-active: #2257b0;
+    --tc-color-primary-subtle: #1a2236;
+    --tc-color-link: #8cb6ff;
+    --tc-color-selected: #f2f2f4;
+    --tc-color-on-selected: #0c0c0f;
+    --tc-color-focus: #229ed9;
+    --tc-color-success: #6ee7a0;
+    --tc-color-success-bg: #14231a;
+    --tc-color-warning: #f5c451;
+    --tc-color-warning-bg: #2a2112;
     --tc-color-danger: #f87171;
-    --tc-color-danger-bg: #2d1416;
-    --tc-color-info: #7fb2f5;
-    --tc-color-info-bg: #16284a;
-    --tc-color-disabled-bg: #24314a;
-    --tc-color-disabled-text: #94a3b8;
-    --tc-color-skeleton: #1f2b44;
-    --tc-shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
-    --tc-shadow-raised: 0 12px 32px rgb(0 0 0 / 45%);
+    --tc-color-danger-bg: #2a1517;
+    --tc-color-info: #8cb6ff;
+    --tc-color-info-bg: #1a2236;
+    --tc-color-disabled-bg: #2a2a33;
+    --tc-color-disabled-text: #a6a6b0;
+    --tc-color-skeleton: #24242c;
+    --tc-color-scrim: rgb(0 0 0 / 60%);
+    --tc-shadow-raised: 0 10px 30px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 7%);
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --tc-color-bg: #0b1220;
-  --tc-color-surface: #111a2e;
-  --tc-color-surface-muted: #18233a;
-  --tc-color-text: #e2e8f0;
-  --tc-color-text-muted: #94a3b8;
-  --tc-color-text-subtle: #94a3b8;
-  --tc-color-border: #24314a;
-  --tc-color-border-strong: #64748b;
-  --tc-color-primary: #2f6fd0;
-  --tc-color-primary-hover: #3b7de0;
-  --tc-color-primary-active: #285fb4;
-  --tc-color-primary-subtle: #16284a;
-  --tc-color-link: #7fb2f5;
-  --tc-color-focus: #7fb2f5;
-  --tc-color-success: #4ade80;
-  --tc-color-success-bg: #0f2a1c;
-  --tc-color-warning: #fbbf24;
-  --tc-color-warning-bg: #2b2210;
+  --tc-color-bg: #0c0c0f;
+  --tc-color-surface: #15151a;
+  --tc-color-raised: #1d1d24;
+  --tc-color-surface-muted: #1d1d24;
+  --tc-color-text: #f2f2f4;
+  --tc-color-text-muted: #a6a6b0;
+  --tc-color-text-subtle: #8a8a95;
+  --tc-color-border: #2a2a33;
+  --tc-color-control-border: #6a6a76;
+  --tc-color-primary: #2d6cd2;
+  --tc-color-primary-hover: #2660c0;
+  --tc-color-primary-active: #2257b0;
+  --tc-color-primary-subtle: #1a2236;
+  --tc-color-link: #8cb6ff;
+  --tc-color-selected: #f2f2f4;
+  --tc-color-on-selected: #0c0c0f;
+  --tc-color-focus: #229ed9;
+  --tc-color-success: #6ee7a0;
+  --tc-color-success-bg: #14231a;
+  --tc-color-warning: #f5c451;
+  --tc-color-warning-bg: #2a2112;
   --tc-color-danger: #f87171;
-  --tc-color-danger-bg: #2d1416;
-  --tc-color-info: #7fb2f5;
-  --tc-color-info-bg: #16284a;
-  --tc-color-disabled-bg: #24314a;
-  --tc-color-disabled-text: #94a3b8;
-  --tc-color-skeleton: #1f2b44;
-  --tc-shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
-  --tc-shadow-raised: 0 12px 32px rgb(0 0 0 / 45%);
+  --tc-color-danger-bg: #2a1517;
+  --tc-color-info: #8cb6ff;
+  --tc-color-info-bg: #1a2236;
+  --tc-color-disabled-bg: #2a2a33;
+  --tc-color-disabled-text: #a6a6b0;
+  --tc-color-skeleton: #24242c;
+  --tc-color-scrim: rgb(0 0 0 / 60%);
+  --tc-shadow-raised: 0 10px 30px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 7%);
 }
 
 *,
@@ -204,6 +236,11 @@ body {
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'cv11', 'ss01';
 }
+/* Prices, quantities and counts line up (PDV2-011 §3). */
+.tc-num,
+td.tc-table__num {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Khmer stacked vowels and subscripts need extra line height; never below 16 px body text. */
 :lang(km) body,
@@ -218,39 +255,61 @@ h3 {
   letter-spacing: -0.01em;
   margin: 0;
 }
+/* Khmer: no negative tracking, taller lines for stacked vowels and subscripts (PDV2-010 §4). */
 :lang(km) h1,
 :lang(km) h2,
 :lang(km) h3 {
-  line-height: 1.45;
+  line-height: var(--tc-line-height-khmer-tight);
   letter-spacing: 0;
 }
+/* One title per screen: 26 px on phones, 22 px in the wider website layout (PDV2-010 §4). */
 h1 {
   font-size: var(--tc-font-size-2xl);
   font-weight: var(--tc-font-weight-bold);
+  letter-spacing: var(--tc-tracking-title);
+}
+@media (min-width: 1024px) {
+  h1 {
+    font-size: var(--tc-font-size-xl);
+  }
+}
+:lang(km) h1 {
+  font-size: calc(var(--tc-font-size-2xl) - 3px);
+}
+@media (min-width: 1024px) {
+  :lang(km) h1 {
+    font-size: calc(var(--tc-font-size-xl) - 2px);
+  }
 }
 h2 {
-  font-size: var(--tc-font-size-xl);
-  font-weight: var(--tc-font-weight-semibold);
+  font-size: var(--tc-font-size-lg);
+  font-weight: var(--tc-font-weight-bold);
 }
 h3 {
-  font-size: var(--tc-font-size-lg);
+  font-size: var(--tc-font-size-md);
   font-weight: var(--tc-font-weight-semibold);
 }
 p {
   margin: 0;
 }
 
+/* Underlines sit below Khmer subscripts and skip descenders (AUD-06, DS2-13). */
 a {
   color: var(--tc-color-link);
-  text-underline-offset: 3px;
+  text-underline-offset: 0.25em;
   text-decoration-thickness: 1px;
+  text-decoration-skip-ink: auto;
+}
+:lang(km) a {
+  text-underline-offset: 0.4em;
 }
 a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* Focus: 2 px ring in the focus token, 2 px offset, never removed (DD-10). */
 :focus-visible {
-  outline: 3px solid var(--tc-color-focus);
+  outline: 2px solid var(--tc-color-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -322,7 +381,7 @@ a:hover {
   min-height: var(--tc-touch-target);
   padding: 0 var(--tc-space-5);
   border: 1px solid transparent;
-  border-radius: var(--tc-radius-md);
+  border-radius: var(--tc-radius-control);
   font: inherit;
   font-weight: var(--tc-font-weight-semibold);
   line-height: 1.2;
@@ -335,12 +394,11 @@ a:hover {
     transform var(--tc-motion-fast) var(--tc-easing);
 }
 .tc-button:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 .tc-button--primary {
   background: var(--tc-color-primary);
   color: var(--tc-color-on-primary);
-  box-shadow: var(--tc-shadow-sm);
 }
 .tc-button--primary:hover:not(:disabled) {
   background: var(--tc-color-primary-hover);
@@ -351,7 +409,7 @@ a:hover {
 .tc-button--secondary {
   background: var(--tc-color-surface);
   color: var(--tc-color-text);
-  border-color: var(--tc-color-border-strong);
+  border-color: var(--tc-color-control-border);
 }
 .tc-button--secondary:hover:not(:disabled) {
   background: var(--tc-color-surface-muted);
@@ -363,10 +421,30 @@ a:hover {
 .tc-button--ghost:hover:not(:disabled) {
   background: var(--tc-color-surface-muted);
 }
+.tc-button--ghost.tc-button--link {
+  color: var(--tc-color-link);
+  padding: 0 var(--tc-space-2);
+}
 .tc-button--danger {
   background: var(--tc-color-surface);
   color: var(--tc-color-danger);
   border-color: currentColor;
+}
+.tc-button--danger:hover:not(:disabled) {
+  background: var(--tc-color-danger-bg);
+}
+/* Permanent or money-related actions after a confirmation (RD-L05). */
+.tc-button--destructive {
+  background: var(--tc-color-danger);
+  color: #ffffff;
+}
+:root[data-theme='dark'] .tc-button--destructive {
+  color: #0c0c0f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tc-button--destructive {
+    color: #0c0c0f;
+  }
 }
 .tc-button--block {
   width: 100%;
@@ -393,7 +471,7 @@ a:hover {
   width: var(--tc-touch-target);
   height: var(--tc-touch-target);
   border: 1px solid transparent;
-  border-radius: var(--tc-radius-md);
+  border-radius: var(--tc-radius-control);
   background: transparent;
   color: var(--tc-color-text-muted);
   cursor: pointer;
@@ -446,8 +524,8 @@ a:hover {
   min-width: 0;
   height: var(--tc-control-md);
   padding: 0 var(--tc-control-padding-x);
-  border: 1px solid var(--tc-color-border-strong);
-  border-radius: var(--tc-radius-md);
+  border: 1px solid var(--tc-color-control-border);
+  border-radius: var(--tc-radius-control);
   font: inherit;
   color: var(--tc-color-text);
   background: var(--tc-color-surface);
@@ -461,21 +539,25 @@ a:hover {
 .tc-input:hover {
   border-color: var(--tc-color-text-muted);
 }
+/* Focus and error are 2 px rings (1 px border + 1 px inset shadow): never colour alone. */
 .tc-input:focus-visible {
   outline: none;
   border-color: var(--tc-color-focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc-color-focus) 30%, transparent);
+  box-shadow: 0 0 0 1px var(--tc-color-focus);
 }
 .tc-input[aria-invalid='true'] {
   border-color: var(--tc-color-danger);
+  box-shadow: 0 0 0 1px var(--tc-color-danger);
 }
-.tc-input:disabled,
-.tc-input[readonly] {
+.tc-input:disabled {
   background: var(--tc-color-surface-muted);
   color: var(--tc-color-text-muted);
   cursor: not-allowed;
 }
+/* Read-only stays on the surface so its boundary keeps 3:1 (DD-10); it is marked by a dashed edge. */
 .tc-input[readonly] {
+  border-style: dashed;
+  color: var(--tc-color-text-muted);
   cursor: text;
 }
 .tc-input--with-action {
@@ -542,7 +624,7 @@ a:hover {
   flex: none;
   width: 20px;
   height: 20px;
-  margin: 2px 0 0;
+  margin: 1px 0 0;
   accent-color: var(--tc-color-primary);
   cursor: pointer;
 }
@@ -573,8 +655,14 @@ a:hover {
   background: var(--tc-color-surface);
   border: 1px solid var(--tc-color-border);
   border-radius: var(--tc-radius-lg);
-  box-shadow: var(--tc-shadow-card);
   padding: var(--tc-space-6);
+}
+/* No card inside a card (UX-08, PDV2-012 §4): nested cards become flat sections with a divider. */
+.tc-card .tc-card {
+  border: 0;
+  border-top: 1px solid var(--tc-color-border);
+  border-radius: 0;
+  padding: var(--tc-space-5) 0 0;
 }
 @media (max-width: 480px) {
   .tc-card {
@@ -587,11 +675,14 @@ a:hover {
 }
 .tc-card__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--tc-space-3);
 }
+/* The heading keeps at least 12 rem; header actions wrap below it on narrow screens instead of
+   covering it (AUD-01 / UX-13). */
 .tc-card__heading {
-  flex: 1;
+  flex: 1 1 12rem;
   min-width: 0;
 }
 .tc-card__title--inline {
@@ -604,9 +695,9 @@ a:hover {
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: var(--tc-radius-md);
-  background: var(--tc-color-primary-subtle);
-  color: var(--tc-color-link);
+  border-radius: 12px;
+  background: var(--tc-color-surface-muted);
+  color: var(--tc-color-text);
 }
 .tc-card__subtitle {
   color: var(--tc-color-text-muted);
@@ -619,10 +710,11 @@ a:hover {
   gap: var(--tc-space-2);
   margin-bottom: var(--tc-space-6);
 }
+/* The eyebrow is a quiet breadcrumb, not a competing heading (UX-12). */
 .tc-page-header__eyebrow {
-  color: var(--tc-color-link);
+  color: var(--tc-color-text-muted);
   font-size: var(--tc-font-size-sm);
-  font-weight: var(--tc-font-weight-semibold);
+  font-weight: var(--tc-font-weight-medium);
 }
 .tc-page-header__description {
   color: var(--tc-color-text-muted);
@@ -634,7 +726,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--tc-space-1);
-  padding: 2px var(--tc-space-3);
+  padding: 2px 10px;
   border-radius: var(--tc-radius-full);
   font-size: var(--tc-font-size-sm);
   font-weight: var(--tc-font-weight-semibold);
@@ -762,9 +854,9 @@ a:hover {
   justify-content: center;
   width: 56px;
   height: 56px;
-  border-radius: var(--tc-radius-lg);
-  background: var(--tc-color-primary-subtle);
-  color: var(--tc-color-link);
+  border-radius: 18px;
+  background: var(--tc-color-surface-muted);
+  color: var(--tc-color-text);
 }
 .tc-empty__title {
   color: var(--tc-color-text);
@@ -813,7 +905,7 @@ a:hover {
 .tc-language button[aria-pressed='true'] {
   background: var(--tc-color-surface);
   color: var(--tc-color-text);
-  box-shadow: var(--tc-shadow-sm);
+  box-shadow: 0 0 0 1px var(--tc-color-control-border);
 }
 
 /* ---------- Dialog / sheet (inline, non-modal) ---------- */
@@ -998,7 +1090,7 @@ a:hover {
   align-items: center;
   gap: var(--tc-space-3);
   padding: var(--tc-space-4);
-  border: 1px dashed var(--tc-color-border-strong);
+  border: 1.5px dashed var(--tc-color-control-border);
   border-radius: var(--tc-radius-md);
   background: var(--tc-color-surface-muted);
   transition: border-color var(--tc-motion-fast) var(--tc-easing);
@@ -1009,7 +1101,7 @@ a:hover {
 }
 .tc-upload__drop:focus-within {
   border-color: var(--tc-color-focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc-color-focus) 30%, transparent);
+  box-shadow: 0 0 0 1px var(--tc-color-focus);
 }
 .tc-upload__text {
   flex: 1 1 12rem;
@@ -1079,10 +1171,126 @@ a:hover {
 label.tc-button {
   cursor: pointer;
 }
-/* Narrow phones (320 px): card header actions such as status badges wrap below the title. */
-.tc-card__header {
-  flex-wrap: wrap;
-}
 .tc-card__header > :last-child:not(.tc-card__heading):not(.tc-card__icon) {
   margin-left: auto;
+}
+
+/* ---------- Segmented control (DS2-05) ---------- */
+.tc-segmented {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--tc-space-2);
+}
+.tc-segmented__options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--tc-color-surface-muted);
+  justify-self: start;
+  max-width: 100%;
+}
+.tc-segmented__option {
+  position: relative;
+  display: inline-flex;
+}
+.tc-segmented__option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.tc-segmented__option span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tc-control-sm);
+  padding: 0 var(--tc-space-4);
+  border-radius: 9px;
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+  font-weight: var(--tc-font-weight-semibold);
+}
+.tc-segmented__option input:checked + span {
+  background: var(--tc-color-surface);
+  color: var(--tc-color-text);
+  box-shadow: 0 0 0 1px var(--tc-color-control-border);
+}
+.tc-segmented__option input:focus-visible + span {
+  outline: 2px solid var(--tc-color-focus);
+  outline-offset: 2px;
+}
+.tc-segmented:disabled .tc-segmented__option span {
+  color: var(--tc-color-disabled-text);
+}
+
+/* ---------- Sub-navigation (store settings list, DS2 replacement of dash-tabs; UX-01) ---------- */
+.tc-subnav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 4px;
+}
+.tc-subnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tc-space-2);
+  min-height: var(--tc-touch-target);
+  padding: 0 var(--tc-space-3);
+  border-radius: var(--tc-radius-control);
+  color: var(--tc-color-text-muted);
+  font-weight: var(--tc-font-weight-medium);
+  font-size: var(--tc-font-size-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tc-subnav a:hover {
+  background: var(--tc-color-surface-muted);
+  color: var(--tc-color-text);
+}
+.tc-subnav a.active,
+.tc-subnav a[aria-current='page'] {
+  background: var(--tc-color-primary-subtle);
+  color: var(--tc-color-link);
+  font-weight: var(--tc-font-weight-semibold);
+}
+/* Narrow screens: one row that scrolls sideways instead of wrapping to several rows (UX-01). */
+@media (max-width: 1023px) {
+  .tc-subnav {
+    margin: 0 calc(-1 * var(--tc-page-margin-compact));
+    padding: 0 var(--tc-page-margin-compact);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tc-subnav ul {
+    width: max-content;
+  }
+}
+/* Wide screens: a vertical settings list beside the form. */
+@media (min-width: 1024px) {
+  .tc-settings-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--tc-space-8);
+    align-items: start;
+  }
+  .tc-settings-layout > .tc-subnav {
+    position: sticky;
+    top: var(--tc-space-6);
+  }
+  .tc-settings-layout > .tc-subnav ul {
+    flex-direction: column;
+  }
+  .tc-settings-layout > .tc-subnav a {
+    display: flex;
+    white-space: normal;
+  }
+}
+.tc-empty__action {
+  margin-top: var(--tc-space-2);
 }

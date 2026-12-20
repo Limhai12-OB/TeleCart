@@ -670,25 +670,79 @@ export function ErrorMessage(props: {
   return <Alert tone="danger" {...props} />;
 }
 
+/**
+ * Empty state: icon, title, one line and at most one action. A page that consists only of an empty
+ * state (not found, nothing set up yet) passes headingLevel 1 so the page has its h1 (AUD-21).
+ */
 export function EmptyState({
   title,
   icon: Icon,
   children,
+  action,
+  headingLevel = 2,
 }: {
   title: string;
   icon?: LucideIcon;
   children?: ReactNode;
+  action?: ReactNode;
+  headingLevel?: 1 | 2 | 3;
 }) {
+  const Heading = headingLevel === 1 ? 'h1' : headingLevel === 3 ? 'h3' : 'h2';
   return (
     <div className="tc-empty">
       {Icon ? (
         <span className="tc-empty__icon" aria-hidden="true">
-          <Icon size={26} />
+          <Icon size={26} strokeWidth={1.75} />
         </span>
       ) : null}
-      <h2 className="tc-empty__title">{title}</h2>
+      <Heading className="tc-empty__title">{title}</Heading>
       {children}
+      {action ? <div className="tc-empty__action">{action}</div> : null}
     </div>
+  );
+}
+
+/**
+ * Segmented control (DS2-05): 2–4 mutually exclusive options as a radio group. It replaces selects
+ * whose options are long questions (UX-11). Arrow keys move the selection (native radio behaviour).
+ */
+export function SegmentedControl<V extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  name,
+  hideLabel = false,
+  disabled,
+}: {
+  label: string;
+  value: V;
+  options: ReadonlyArray<{ value: V; label: string }>;
+  onChange: (value: V) => void;
+  name?: string;
+  hideLabel?: boolean;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  const group = name ?? id;
+  return (
+    <fieldset className="tc-segmented" disabled={disabled}>
+      <legend className={hideLabel ? 'tc-visually-hidden' : 'tc-field__label'}>{label}</legend>
+      <div className="tc-segmented__options">
+        {options.map((o) => (
+          <label key={o.value} className="tc-segmented__option">
+            <input
+              type="radio"
+              name={group}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+            />
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -808,10 +862,11 @@ export function AuthLayout({
         </svg>
       </aside>
       <div className="tc-auth__main">
-        <div className="tc-auth__top">
+        {/* Every piece of content sits in a landmark (AUD-20): header, main, complementary panel. */}
+        <header className="tc-auth__top">
           <span className="tc-auth__mobile-brand">{brand}</span>
           {top}
-        </div>
+        </header>
         <main className="tc-auth__content" id="main">
           {children}
         </main>
