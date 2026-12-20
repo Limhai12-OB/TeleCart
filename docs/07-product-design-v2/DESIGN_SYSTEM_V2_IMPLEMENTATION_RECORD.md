@@ -32,7 +32,7 @@ Status words: **Implemented** (code exists), **Verified** (an automated check or
 | Component | State | Used by |
 |---|---|---|
 | AppShell, NavItem | New. Sidebar from 1024 px; one-row top bar, menu drawer and optional tab bar below | Seller, admin |
-| EnvironmentLabel | New | Admin |
+| EnvironmentLabel | New, **not used yet**: the administrator app shows the build name in its brand area | — |
 | SubNav | New; replaces the wrapping store tabs (`dash-tabs`, removed) | Seller |
 | List, ListRow, ListSkeleton | New; replace nested cards | Seller |
 | Disclosure | New; "More details", "Filter and sort" | Seller |
@@ -45,7 +45,7 @@ Status words: **Implemented** (code exists), **Verified** (an automated check or
 | Card, PageHeader, Toolbar, StatusBadge, Alert, EmptyState, Skeleton, Avatar, Brand | Migrated | All |
 | DataTable, Pagination | Migrated: compact rows on phones instead of label/value cards | Seller (both), admin (DataTable) |
 | Dialog | Migrated: bottom sheet below 600 px | Seller |
-| AuthLayout, FileUpload, ImagePreview, CopyField, Requirements | Migrated | Seller, admin |
+| AuthLayout, FileUpload, ImagePreview, CopyField, Requirements | Migrated | Seller |
 | Commerce components (product card, cart line, order timeline, payment proof) | Deferred: no screen uses them yet | — |
 
 ## 3. Screen implementation matrix
