@@ -142,6 +142,8 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
  * operations remain types in ./generated/schema.d.ts until implemented. Cookies are sent
  * same-origin only; credentials are never placed in localStorage or sessionStorage.
  */
+const MAX_UNANSWERED = 20;
+
 export function createApiClient(options: ApiClientOptions) {
   // Resolved per call so the current global fetch is used (testability, polyfills).
   const fetchImpl: typeof fetch = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
@@ -234,21 +236,28 @@ export function createApiClient(options: ApiClientOptions) {
   /**
    * Creating without an answer (network, 5xx) may still have created the item. The same request
    * sent again then reuses its key, so the server returns the first result instead of a duplicate.
+   * Only the latest unanswered requests are remembered, in memory.
    */
-  let unanswered: { request: string; key: string } | null = null;
+  const unanswered = new Map<string, string>();
   const createOnce = async <T>(path: string, body: unknown): Promise<T> => {
     const request = JSON.stringify([path, body]);
-    const key = unanswered?.request === request ? unanswered.key : newCorrelationId();
-    unanswered = null;
+    const key = unanswered.get(request) ?? newCorrelationId();
     try {
-      return await data(call<T>('POST', path, body, { headers: { 'Idempotency-Key': key } }));
+      const created = await data(call<T>('POST', path, body, { headers: { 'Idempotency-Key': key } }));
+      unanswered.delete(request);
+      return created;
     } catch (e) {
       const answered =
         e instanceof ApiError &&
         e.kind === 'problem' &&
         (e.status ?? 0) < 500 &&
         e.code !== 'IDEMPOTENCY_KEY_IN_USE'; // the first request is still being processed
-      if (!answered) unanswered = { request, key };
+      unanswered.delete(request);
+      if (!answered) {
+        unanswered.set(request, key);
+        const [oldest] = unanswered.keys();
+        if (unanswered.size > MAX_UNANSWERED && oldest !== undefined) unanswered.delete(oldest);
+      }
       throw e;
     }
   };
