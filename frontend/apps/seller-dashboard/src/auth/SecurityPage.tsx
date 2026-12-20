@@ -334,24 +334,26 @@ export function SecurityPage() {
             />
           ))}
         </List>
-        <Button
-          variant="danger"
-          icon={LogOut}
-          loading={busy === 'all'}
-          onClick={() =>
-            void (async () => {
-              setBusy('all');
-              try {
-                await api.seller.logoutEverywhere();
-              } finally {
-                setBusy(null);
-                await refresh();
-              }
-            })()
-          }
-        >
-          {t('auth.security.logoutEverywhere')}
-        </Button>
+        <FormActions>
+          <Button
+            variant="danger"
+            icon={LogOut}
+            loading={busy === 'all'}
+            onClick={() =>
+              void (async () => {
+                setBusy('all');
+                try {
+                  await api.seller.logoutEverywhere();
+                } finally {
+                  setBusy(null);
+                  await refresh();
+                }
+              })()
+            }
+          >
+            {t('auth.security.logoutEverywhere')}
+          </Button>
+        </FormActions>
       </Card>
     </div>
   );

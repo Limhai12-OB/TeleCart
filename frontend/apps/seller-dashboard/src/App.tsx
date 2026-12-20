@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
   BadgeCheck,
-  ClipboardList,
   Home,
   LogOut,
   Package,
@@ -121,7 +120,7 @@ function PublicShell({ children }: { children: ReactNode }) {
               <span>{t('panel.point2')}</span>
             </li>
             <li>
-              <ClipboardList size={20} aria-hidden="true" />
+              <Package size={20} aria-hidden="true" />
               <span>{t('panel.point3')}</span>
             </li>
           </ul>

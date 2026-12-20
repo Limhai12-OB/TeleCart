@@ -27,6 +27,10 @@ const openDrawer = async (page: Page) => {
   if (!(await menu.isVisible())) return;
   await menu.click();
   await page.locator('#dash-nav').getByRole('link').first().waitFor();
+  // The drawer slides in (one frame with reduced motion): measure it where it comes to rest.
+  await page.waitForFunction(
+    () => (document.getElementById('dash-nav')?.getBoundingClientRect().left ?? -1) >= 0,
+  );
 };
 
 export const SCREENS: Screen[] = [

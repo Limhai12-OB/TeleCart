@@ -152,21 +152,27 @@ export function VerificationPage() {
       <div className="dash-grid">
         <Card title={t('verify.telegramTitle')} icon={MessageCircle} subtitle={t('verify.telegramText')}>
           {account.telegramVerified ? (
-            <StatusBadge tone="success">{t('verify.telegramDone')}</StatusBadge>
+            <div>
+              <StatusBadge tone="success">{t('verify.telegramDone')}</StatusBadge>
+            </div>
           ) : (
             <div className="tc-stack">
-              <Button
-                icon={Send}
-                loading={action.busy === 'verify'}
-                disabled={locked}
-                onClick={() => openDeepLink('verify')}
-              >
-                {t('verify.telegramButton')}
-              </Button>
-              {linkOpened ? (
-                <Button variant="secondary" onClick={() => void action.run('reload', reload)}>
-                  {t('verify.checkAgain')}
+              <FormActions>
+                <Button
+                  icon={Send}
+                  loading={action.busy === 'verify'}
+                  disabled={locked}
+                  onClick={() => openDeepLink('verify')}
+                >
+                  {t('verify.telegramButton')}
                 </Button>
+              </FormActions>
+              {linkOpened ? (
+                <FormActions>
+                  <Button variant="secondary" onClick={() => void action.run('reload', reload)}>
+                    {t('verify.checkAgain')}
+                  </Button>
+                </FormActions>
               ) : null}
               <p className="app-muted">{t('verify.telegramHint')}</p>
             </div>
@@ -175,7 +181,9 @@ export function VerificationPage() {
 
         <Card title={t('verify.phoneTitle')} icon={Phone} subtitle={t('verify.phoneText')}>
           {account.phoneVerified ? (
-            <StatusBadge tone="success">{t('verify.phoneDone')}</StatusBadge>
+            <div>
+              <StatusBadge tone="success">{t('verify.phoneDone')}</StatusBadge>
+            </div>
           ) : phoneLink ? (
             <div className="tc-stack">
               <Alert tone="info" title={t('verify.phoneShareTitle')}>
@@ -211,12 +219,16 @@ export function VerificationPage() {
                 required
               />
               <div className="auth-actions">
-                <Button type="submit" loading={action.busy === 'code'}>
-                  {t('verify.confirm')}
-                </Button>
-                <Button variant="ghost" onClick={() => setChallenge(null)}>
-                  {t('auth.common.cancel')}
-                </Button>
+                <FormActions>
+                  <Button type="submit" loading={action.busy === 'code'}>
+                    {t('verify.confirm')}
+                  </Button>
+                </FormActions>
+                <FormActions>
+                  <Button variant="ghost" onClick={() => setChallenge(null)}>
+                    {t('auth.common.cancel')}
+                  </Button>
+                </FormActions>
               </div>
             </form>
           ) : (
@@ -232,9 +244,11 @@ export function VerificationPage() {
                 disabled={locked}
                 required
               />
-              <Button type="submit" loading={action.busy === 'phone'} disabled={locked || !phone.trim()}>
-                {t('verify.sendCode')}
-              </Button>
+              <FormActions>
+                <Button type="submit" loading={action.busy === 'phone'} disabled={locked || !phone.trim()}>
+                  {t('verify.sendCode')}
+                </Button>
+              </FormActions>
             </form>
           )}
         </Card>
@@ -263,52 +277,62 @@ export function VerificationPage() {
             </li>
           </ul>
           {account.verification === 'APPROVED' ? (
-            <StatusBadge tone="success">{t('verify.status.APPROVED')}</StatusBadge>
+            <div>
+              <StatusBadge tone="success">{t('verify.status.APPROVED')}</StatusBadge>
+            </div>
           ) : (
-            <Button
-              disabled={!canSubmit}
-              loading={action.busy === 'submit'}
-              onClick={() =>
-                void action.run(
-                  'submit',
-                  async () => setAccount(await api.seller.submitVerification()),
-                  t('verify.submitted'),
-                )
-              }
-            >
-              {t('verify.submit')}
-            </Button>
+            <FormActions>
+              <Button
+                disabled={!canSubmit}
+                loading={action.busy === 'submit'}
+                onClick={() =>
+                  void action.run(
+                    'submit',
+                    async () => setAccount(await api.seller.submitVerification()),
+                    t('verify.submitted'),
+                  )
+                }
+              >
+                {t('verify.submit')}
+              </Button>
+            </FormActions>
           )}
         </Card>
 
         <Card title={t('verify.botTitle')} icon={BellRing} subtitle={t('verify.botText')}>
           {bot.linked ? (
             <div className="tc-stack">
-              <StatusBadge tone="success">{t('verify.botLinked')}</StatusBadge>
-              <Button
-                variant="secondary"
-                loading={action.busy === 'unlink'}
-                onClick={() =>
-                  void action.run('unlink', async () => {
-                    await api.seller.unlinkBot();
-                    setBot(await api.seller.botLink());
-                  })
-                }
-              >
-                {t('verify.botUnlink')}
-              </Button>
+              <div>
+                <StatusBadge tone="success">{t('verify.botLinked')}</StatusBadge>
+              </div>
+              <FormActions>
+                <Button
+                  variant="secondary"
+                  loading={action.busy === 'unlink'}
+                  onClick={() =>
+                    void action.run('unlink', async () => {
+                      await api.seller.unlinkBot();
+                      setBot(await api.seller.botLink());
+                    })
+                  }
+                >
+                  {t('verify.botUnlink')}
+                </Button>
+              </FormActions>
             </div>
           ) : (
             <div className="tc-stack">
-              <Button
-                icon={Send}
-                variant="secondary"
-                disabled={!account.telegramVerified}
-                loading={action.busy === 'bot'}
-                onClick={() => openDeepLink('bot')}
-              >
-                {t('verify.botLink')}
-              </Button>
+              <FormActions>
+                <Button
+                  icon={Send}
+                  variant="secondary"
+                  disabled={!account.telegramVerified}
+                  loading={action.busy === 'bot'}
+                  onClick={() => openDeepLink('bot')}
+                >
+                  {t('verify.botLink')}
+                </Button>
+              </FormActions>
               {!account.telegramVerified ? <p className="app-muted">{t('verify.botNeedsTelegram')}</p> : null}
             </div>
           )}

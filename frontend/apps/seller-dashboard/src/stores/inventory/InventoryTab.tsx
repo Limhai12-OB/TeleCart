@@ -146,9 +146,12 @@ export function InventoryTab({ store }: { store: Store }) {
       compact: 'inline',
       render: (b) => (
         <span className="tc-cell-product__text">
-          <StatusBadge tone={toneFor(b.availability ?? 'OUT_OF_STOCK')}>
-            {t(`catalog.availability.${b.availability ?? 'OUT_OF_STOCK'}`)}
-          </StatusBadge>
+          <span>
+            {' '}
+            <StatusBadge tone={toneFor(b.availability ?? 'OUT_OF_STOCK')}>
+              {t(`catalog.availability.${b.availability ?? 'OUT_OF_STOCK'}`)}
+            </StatusBadge>
+          </span>{' '}
           <span className="tc-cell-product__meta">
             {t('inventory.threshold', { n: b.effectiveThreshold ?? 5 })}
           </span>

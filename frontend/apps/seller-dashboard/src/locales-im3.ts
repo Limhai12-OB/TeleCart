@@ -275,7 +275,7 @@ export const im3En = {
     saveRow: 'Save',
     quantityDisplay: 'What customers see',
     quantityDisplays: {
-      STATE: 'Stock state only (in stock, low, sold out)',
+      STATE: 'In stock, running low or sold out',
       EXACT: 'Exact quantity',
     },
     soldOutDisplay: 'Sold-out products',

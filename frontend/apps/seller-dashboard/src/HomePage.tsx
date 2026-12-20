@@ -233,8 +233,8 @@ function SetupProgress({ checklist, to }: { checklist: PublicationChecklist; to:
         <span className="app-muted">{t('home.storeProgress', { done, total })}</span>
       </div>
       <div className="seller-progress" aria-hidden="true">
-        {checklist.items.map((item) => (
-          <span key={item.code} data-done={item.satisfied} />
+        {checklist.items.map((item, i) => (
+          <span key={item.code} data-done={i < done} />
         ))}
       </div>
       <p>
