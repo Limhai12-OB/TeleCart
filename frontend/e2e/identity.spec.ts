@@ -51,6 +51,7 @@ test('seller registers, verifies the recovery email, signs out and signs in agai
   await page.getByRole('button', { name: 'Confirm email' }).click();
   await expect(page.getByText('Your recovery email is confirmed.')).toBeVisible();
 
+  await toggleNav(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to your seller account' })).toBeVisible();
   await page.getByLabel('Username').fill(username);
@@ -70,6 +71,7 @@ test('password reset by email link, without automatic sign-in', async ({ page, r
   await page.goto(`${URLS.seller}${verify.pathname}${verify.hash}`);
   await page.getByRole('button', { name: 'Confirm email' }).click();
   await expect(page.getByText('Your recovery email is confirmed.')).toBeVisible();
+  await toggleNav(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
 
   await page.getByRole('link', { name: 'Forgot your password?' }).click();

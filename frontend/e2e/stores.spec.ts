@@ -29,6 +29,13 @@ async function register(page: Page, username: string) {
   await expect(page.getByRole('heading', { name: 'Account security' })).toBeVisible();
 }
 
+/** The store workspace is titled by its section; the store name is shown above the title (IA V2). */
+async function expectStorePage(page: Page, section: string, storeName: string) {
+  const title = page.getByRole('heading', { level: 1, name: section, exact: true });
+  await expect(title).toBeVisible();
+  await expect(page.locator('header').filter({ has: title })).toContainText(storeName);
+}
+
 /** A tiny valid PNG (1x1), generated in memory: synthetic test content only. */
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC',
@@ -50,7 +57,7 @@ test('seller creates and sets up a store; publication waits for products and leg
   await page.getByLabel('Link name').fill(slug);
   await page.getByLabel('Currency').selectOption('KHR');
   await page.getByRole('button', { name: 'Create store' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'E2E Synthetic Shop' })).toBeVisible();
+  await expectStorePage(page, 'Store settings', 'E2E Synthetic Shop');
   await expect(page.getByText('Draft', { exact: true })).toBeVisible();
 
   await page.getByLabel('Telegram contact username').fill('e2e_synthetic_shop');
@@ -60,15 +67,20 @@ test('seller creates and sets up a store; publication waits for products and leg
   await expect(page.getByRole('img', { name: 'Logo' })).toBeVisible();
   await axeClean(page);
 
+  // AUD-05: closing the store has its own section, with the same confirmation as before.
+  await page.getByRole('link', { name: 'Pause or close store' }).click();
+  await expect(page.getByRole('button', { name: 'Close store' })).toBeDisabled();
+
   await page.getByRole('link', { name: 'Payments' }).click();
   await expect(page.getByText(/stay unavailable to customers until TeleCart has reviewed/)).toBeVisible();
 
   await page.getByRole('link', { name: 'Go live' }).click();
-  await expect(page.getByText('At least one active product with a price')).toBeVisible();
+  await expect(page.getByText('At least one product in your store with a price')).toBeVisible();
   await expect(
     page.getByText('Waiting for TeleCart — we are completing legal checks. Nothing to do on your side.'),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Publish store' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Close store' })).toHaveCount(0);
   await axeClean(page);
 
   // A draft store is not public: the customer Mini App shows the not-open message.

@@ -33,8 +33,15 @@ async function registerWithStore(page: Page, prefix: string) {
   await page.getByLabel('Link name').fill(`${username}-c`.slice(0, 32).replace(/-+$/, ''));
   await page.getByLabel('Currency').selectOption('USD');
   await page.getByRole('button', { name: 'Create store' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'E2E Catalog Shop' })).toBeVisible();
+  await expectStorePage(page, 'Store settings', 'E2E Catalog Shop');
   return new URL(page.url()).pathname.match(/\/stores\/([0-9a-f-]{36})/)?.[1] ?? '';
+}
+
+/** The store workspace is titled by its section; the store name is shown above the title (IA V2). */
+async function expectStorePage(page: Page, section: string, storeName: string) {
+  const title = page.getByRole('heading', { level: 1, name: section, exact: true });
+  await expect(title).toBeVisible();
+  await expect(page.locator('header').filter({ has: title })).toContainText(storeName);
 }
 
 /** A tiny valid PNG (1x1), as in the IM2 spec: synthetic test content only. */
@@ -66,20 +73,22 @@ test('seller builds a catalog, manages stock and sees the publication gate', asy
   // 4–6. A simple product: decimals beyond cents are refused, then created as a draft and activated.
   await page.goto(`${URLS.seller}/stores/${storeId}/products/new`);
   await page.getByLabel('Product name (English)').fill('Jasmine tea');
+  await page.getByRole('button', { name: /^More details/ }).click();
   await page.getByLabel(/^Category/).selectOption({ label: '— Tea' });
   await page.getByLabel(/^Price \(USD\)/).fill('2.505');
   await expect(page.getByText('Enter an amount with at most 2 decimals.')).toBeVisible();
   await page.getByLabel(/^Price \(USD\)/).fill('2.50');
   await page.getByRole('button', { name: 'Save as draft' }).click();
   await expect(page.getByRole('heading', { name: 'Product details' })).toBeVisible();
+  await page.getByRole('button', { name: /^Product code/ }).click();
   await expect(page.getByText(/^SKU-[A-Z2-9]{8}$/)).toBeVisible();
 
   // 7. An image is re-encoded by the server and shown as the main image.
   await page
-    .getByLabel('Product image')
+    .getByLabel('Product photo')
     .setInputFiles({ name: 'tea.png', mimeType: 'image/png', buffer: PNG });
-  await expect(page.getByText('Image uploaded.')).toBeVisible();
-  await expect(page.getByText('Main image', { exact: true })).toBeVisible();
+  await expect(page.getByText('Photo uploaded.')).toBeVisible();
+  await expect(page.getByText('Main photo', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Show in store' }).click();
   await expect(page.getByText('Status updated.')).toBeVisible();
@@ -95,7 +104,7 @@ test('seller builds a catalog, manages stock and sees the publication gate', asy
   await page.getByLabel('Start from a template').selectOption({ label: 'Size' });
   await page.getByLabel('Choices, separated by commas').fill('S, M');
   await page.getByRole('button', { name: 'Save option types' }).click();
-  await expect(page.getByText('Attributes saved.')).toBeVisible();
+  await expect(page.getByText('Option types saved.')).toBeVisible();
   await page.getByRole('button', { name: 'Create options' }).click();
   const generate = page.getByRole('dialog', { name: 'Create options' });
   await expect(generate.getByText('2 new combinations will be created.', { exact: false })).toBeVisible();
@@ -137,7 +146,7 @@ test('seller builds a catalog, manages stock and sees the publication gate', asy
 
   // 16. The checklist counts the active product; legal approval stays with TeleCart (OI-019).
   await page.goto(`${URLS.seller}/stores/${storeId}/publication`);
-  await expect(page.getByText('Legal approval of disclosures (by TeleCart)')).toBeVisible();
+  await expect(page.getByText('Legal check by TeleCart')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Publish store' })).toBeDisabled();
   await page.goto(`${URLS.seller}/stores/${storeId}/disclosures`);
   await expect(page.getByText('Incomplete', { exact: true })).toBeVisible();
