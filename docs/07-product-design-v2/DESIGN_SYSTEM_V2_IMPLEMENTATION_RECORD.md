@@ -188,7 +188,9 @@ The most important ones existed before the redesign: a step-up code could confir
 
 ## 10. Manual verification checklist (owner)
 
-- [ ] Open the seller site (3001), administrator site (3002) and customer app (3000) and accept the look and wording.
+**Owner-reported on 2026-12-20 (PROMPT-013.2 §3) as checked by the owner:** seller website design, product creation and editing, inventory management, administrator website design, Customer Mini App design, light and dark modes, English and Khmer appearance, mobile responsive layout. This is the owner's own checklist. It is not evidence of exhaustive functional testing, native Khmer language approval, a screen reader pass or real Telegram devices, and it is not formal milestone acceptance.
+
+- [x] (owner-reported) Open the seller site (3001), administrator site (3002) and customer app (3000) and check the look. Formal acceptance is still open.
 - [ ] Native Khmer review of every new text (RD-K07), especially "ស្តុកគ្រប់គ្រាន់" and the store settings sections.
 - [ ] Telegram for Android, iOS and Desktop: theme, header, back button, safe areas, store link, photo input (OI-076; needs an approved test bot).
 - [ ] A screen reader pass (VoiceOver or TalkBack) on sign-in, product editor, stock and an administrator decision.

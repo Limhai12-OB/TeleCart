@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-006 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Working register — updated by the lead agent |
 | Last updated | 2026-12-20 |
 | Related documents | [Checkpoint](PROMPT_013_CHECKPOINT.md), [Project Status](../PROJECT_STATUS.md) |
@@ -16,9 +16,9 @@ Only agents that were actually launched are listed as running or done.
 | T-02 | C Admin + Customer | D-01 admin shell, AUD-13/14/15/22; D-03, AUD-17/18/21; Batch G Telegram foundations | `AppShell` (stable) | `apps/admin-dashboard/**`, `apps/customer-miniapp/**`, `packages/telegram/**`, `packages/i18n/**` | Done: reviewed and merged; real-backend suites by lead | Unit, stubbed visual and layout checks | `cf95efa` `83c1f3b` `775345b` `ad454b0` `43b00d9` `f525b7b` `cdec65b` `be97d6a` | — |
 | T-03 | D QA | Re-run the 3 baseline failures in isolation; regression plan; independent review of the existing seller and UI commits | — | none (report only) | Done: all 3 pass in isolation (A-1 closed); 10 UI and 16 seller findings routed | Isolated QA at `22852de` | — | — |
 | T-04 | B Seller | D-02, remaining Batch E, seller e2e selectors | Existing stable API; merges T-01 before finishing | `apps/seller-dashboard/**`, seller e2e specs | Done: stopped once by the owner, resumed by the owner, reviewed and merged (`50cb6a9`); round 2 merged | Unit, stubbed visual and layout checks | `46f9298` `e96a613` `490c8b1` `0576881` `b7f84ab` `2b982d1` `6b7476a` `237974a` `c5d4bc3` `ecdeb52` `e3137b9` `b47cceb` | — |
-| T-05 | Lead | Integrate, resolve conflicts, full isolated QA, contract, CI | T-01, T-02, T-04 | Shared config, docs, e2e fixtures | Running: A, B and C merged without conflicts; 266 unit tests pass; real-backend suites running | Full suites | — | — |
+| T-05 | Lead | Integrate, resolve conflicts, full isolated QA, contract, CI | T-01, T-02, T-04 | Shared config, docs, e2e fixtures | Done: A, B and C merged without conflicts; R-1 fixed; pushed to `main`. First CI run (`b23add0`) failed on QA-D09, fixed in `5e155e2` | 301 unit, 270 browser, 177 backend, 28 screenshots; CI runs 50610395259 (`5e155e2`) and 50619768815 (`954214a`): all 5 jobs passed | `9bfaaac` `e11e7e6` `42179f6` `5e155e2` | — |
 | T-06 | D QA | Independent review of the integrated result: accessibility, responsive, security, visual | T-05 | none (report only) | Done: three passes (`50cb6a9`, `d0fd6a7`, `74bf7bc`); results in PDV2-020 §9.1 | Findings report | — | — |
-| T-07 | Lead | Visual baselines (inspected), §20 documents, final report | T-06 | `docs/**`, `e2e/visual/__screenshots__` | Waiting | Linux container comparison | — | — |
+| T-07 | Lead | Visual baselines (inspected), §20 documents, final report | T-06 | `docs/**`, `e2e/visual/__screenshots__` | Done: 25 images replaced and 3 added, each inspected; documents written; final report delivered 2026-12-20 | Linux container comparison: 28 passed | `670fe4b` `a2da822` `93f8b4c` `b23add0` `954214a` | — |
 
 
 ## Lead decisions
@@ -46,3 +46,10 @@ Only agents that were actually launched are listed as running or done.
 | 4 Final verification | Lead: suites, inspected screenshots, documents, push, CI. D: third, narrow review |
 
 Four agents were launched, never more than three at once. Each writing agent had its own worktree and branch. No merge conflict occurred. One heavy job (backend build, Docker stack or browser run) ran at a time, guarded by a lock. D changed no product code and approved only work by others.
+
+## Revision history
+
+| Version | Date | Task | Changes |
+|---|---|---|---|
+| 1.0.0 | 2026-12-20 | TASK-013 | Final record of PROMPT-013.1. |
+| 1.0.1 | 2026-12-20 | TASK-013.2 | T-05 and T-07 corrected: they still said "Running" and "Waiting" after completion. |
