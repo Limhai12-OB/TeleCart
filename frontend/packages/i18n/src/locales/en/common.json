@@ -17,6 +17,10 @@
     "pageNotFound": "Page not found",
     "unexpected": "An unexpected error occurred. Please reload the page."
   },
+  "offline": {
+    "title": "You seem to be offline",
+    "text": "Check your internet connection. Loading and saving may not work until it is back."
+  },
   "foundation": {
     "notice": "Early build. Orders and payments arrive in a later release."
   },

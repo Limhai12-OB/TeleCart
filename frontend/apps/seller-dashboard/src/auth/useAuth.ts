@@ -1,7 +1,9 @@
 import { createContext, useContext } from 'react';
 import type { SellerSessionState } from '@telecart/api-client';
 
-export type AuthStatus = 'loading' | 'anonymous' | 'locked' | 'active' | 'unavailable';
+/** `sign-out-unconfirmed`: the server did not confirm the end of the session, so it may still exist. */
+export type AuthStatus =
+  'loading' | 'anonymous' | 'locked' | 'active' | 'unavailable' | 'sign-out-unconfirmed';
 
 export interface AuthState {
   status: AuthStatus;
@@ -15,6 +17,7 @@ export interface AuthContextValue extends AuthState {
   apply: (session: SellerSessionState) => void;
   /** Reacts to API errors: locked or ended sessions update the state. Returns true if handled. */
   handleAuthError: (error: unknown) => boolean;
+  /** Ends in `anonymous`, or in `sign-out-unconfirmed` when the server did not confirm it. Never throws. */
   signOut: () => Promise<void>;
 }
 

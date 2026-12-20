@@ -40,5 +40,8 @@ export { Disclosure, List, ListRow, ListSkeleton } from './lists';
 export type { ListRowLinkProps, ListRowTone } from './lists';
 export { ChipGroup, SearchField } from './filters';
 export { OfflineBanner, Toast } from './feedback';
+export { useFocusReturn } from './useFocusReturn';
+export { useMounted } from './useMounted';
 export { useOnline } from './useOnline';
+export { useReconnect } from './useReconnect';
 export { SubNav } from './subnav';

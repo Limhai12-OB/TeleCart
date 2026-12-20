@@ -22,6 +22,8 @@ export const adminIm2ErrorsEn = {
   INVALID_STATE_TRANSITION: 'This action is not possible in the current state.',
   VALIDATION_FAILED: 'Check the entered values. A reason is required.',
   NOT_FOUND: 'This item was not found.',
+  PAYMENT_REVIEW_CHANGED:
+    'The payment details changed or this review is no longer open. Open it again from the list.',
   FORBIDDEN: 'You are not allowed to do this.',
   SELLER_RESTRICTED: 'The seller must be verified and in good standing.',
   PUBLICATION_REQUIREMENTS_UNMET: 'The store does not meet the publication requirements.',
@@ -32,6 +34,7 @@ export const adminIm2ErrorsKm = {
   INVALID_STATE_TRANSITION: 'សកម្មភាពនេះមិនអាចធ្វើបានក្នុងស្ថានភាពបច្ចុប្បន្នទេ។',
   VALIDATION_FAILED: 'សូមពិនិត្យតម្លៃដែលបានបញ្ចូល។ ត្រូវការមូលហេតុ។',
   NOT_FOUND: 'រកមិនឃើញធាតុនេះទេ។',
+  PAYMENT_REVIEW_CHANGED: 'ព័ត៌មានទូទាត់បានប្តូរ ឬការពិនិត្យនេះលែងបើកហើយ។ សូមបើកវាម្តងទៀតពីបញ្ជី។',
   FORBIDDEN: 'អ្នកមិនមានសិទ្ធិធ្វើសកម្មភាពនេះទេ។',
   SELLER_RESTRICTED: 'អ្នកលក់ត្រូវតែបានផ្ទៀងផ្ទាត់ និងមានស្ថានភាពល្អ។',
   PUBLICATION_REQUIREMENTS_UNMET: 'ហាងមិនបំពេញលក្ខខណ្ឌបោះផ្សាយទេ។',
@@ -141,6 +144,9 @@ export const adminIm2En = {
     bank: 'Bank',
     number: 'Account number',
     evidence: 'Ownership evidence',
+    khqrHidden: 'The KHQR image is not shown here',
+    khqrHiddenText:
+      'TeleCart cannot show you the seller’s KHQR image yet. This page shows only the account details and the ownership evidence.',
     noEvidence: 'The seller has not uploaded evidence yet.',
     fileType: { 'application/pdf': 'PDF document', 'image/jpeg': 'Photo (JPEG)', 'image/png': 'Image (PNG)' },
     scan: {
@@ -258,6 +264,9 @@ export const adminIm2Km = {
     bank: 'ធនាគារ',
     number: 'លេខគណនី',
     evidence: 'ភស្តុតាងម្ចាស់គណនី',
+    khqrHidden: 'រូបភាព KHQR មិនបង្ហាញនៅទីនេះទេ',
+    khqrHiddenText:
+      'TeleCart មិនទាន់អាចបង្ហាញរូបភាព KHQR របស់អ្នកលក់ជូនអ្នកបានទេ។ ទំព័រនេះបង្ហាញតែព័ត៌មានគណនី និងភស្តុតាងម្ចាស់គណនីប៉ុណ្ណោះ។',
     noEvidence: 'អ្នកលក់មិនទាន់ផ្ទុកឡើងភស្តុតាងនៅឡើយទេ។',
     fileType: { 'application/pdf': 'ឯកសារ PDF', 'image/jpeg': 'រូបថត (JPEG)', 'image/png': 'រូបភាព (PNG)' },
     scan: {

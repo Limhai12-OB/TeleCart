@@ -120,3 +120,27 @@ describe('token palette', () => {
     for (const stop of stops) expect(ratio('#ffffff', stop)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('riel sign (PROMPT-013.2 B1)', () => {
+  const faces = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map((m) => m[1] ?? '');
+  const riel = faces.filter((f) => f.includes("font-family: 'TeleCart Riel'"));
+
+  it('is enlarged in every bundled weight, and nothing else is', () => {
+    expect(riel.map((f) => f.match(/font-weight: (\d+)/)?.[1])).toEqual(['400', '600', '700']);
+    for (const face of riel) {
+      expect(face).toContain('unicode-range: U+17DB;');
+      expect(face).toContain('size-adjust: 150%;');
+    }
+    expect(faces).toHaveLength(riel.length);
+  });
+
+  it('uses lighter files, because the enlarged strokes would look bold and close up', () => {
+    const files = riel.map((f) => f.match(/noto-sans-khmer-khmer-(\d+)-normal\.woff2/)?.[1]);
+    expect(files).toEqual(['300', '300', '400']);
+  });
+
+  it('is used before Noto Sans Khmer, which also has the small sign', () => {
+    const order = light['--tc-font-sans']?.split(',').map((f) => f.trim());
+    expect(order?.slice(0, 3)).toEqual(["'Inter Variable'", "'TeleCart Riel'", "'Noto Sans Khmer'"]);
+  });
+});

@@ -4,9 +4,13 @@ import type { BusinessProfile } from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
 import { Button, Card, FormActions, FormGrid, Select, StatusBadge, TextField } from '@telecart/ui';
 import { api } from '../api';
-import { fieldError } from '../auth/errors';
+import { errorText, fieldError } from '../auth/errors';
+import { useAuth } from '../auth/useAuth';
 import { useAction } from './actions';
 import { ActionFeedback } from './hooks';
+import { LoadError } from './LoadError';
+import { useFormGuard } from './unsaved';
+import { useRetry } from './useRetry';
 
 type SellerType = 'INDIVIDUAL' | 'BUSINESS';
 
@@ -27,23 +31,43 @@ export function BusinessProfileCard() {
     province: '',
   });
 
+  const { handleAuthError } = useAuth();
+  const [error, setError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setError);
+  const saved = useFormGuard(form);
+
   useEffect(() => {
+    let active = true;
     api.seller
       .businessProfile()
       .then((p) => {
-        setProfile(p);
-        setForm({
+        if (!active) return;
+        const loaded = {
           sellerType: (p.sellerType ?? 'INDIVIDUAL') as SellerType,
           legalName: p.legalName ?? '',
           tradingName: p.tradingName ?? '',
           registrationNumber: p.registrationNumber ?? '',
           businessAddress: p.businessAddress ?? '',
           province: p.province ?? '',
-        });
+        };
+        setProfile(p);
+        setForm(loaded);
+        saved(loaded);
       })
-      .catch(() => setProfile(null));
-  }, []);
+      .catch((e: unknown) => {
+        if (active && !handleAuthError(e)) setError(e);
+      });
+    return () => {
+      active = false;
+    };
+  }, [saved, handleAuthError, attempt]);
 
+  if (error)
+    return (
+      <Card title={t('profile.title')} icon={Building2}>
+        <LoadError message={errorText(t, error)} onRetry={retry} />
+      </Card>
+    );
   if (!profile) return null;
   const business = form.sellerType === 'BUSINESS';
   const opt = (v: string) => (v.trim() ? v.trim() : undefined);
@@ -53,7 +77,7 @@ export function BusinessProfileCard() {
     if (!profile) return;
     await action.run(
       'save',
-      async () =>
+      async () => {
         setProfile(
           await api.seller.updateBusinessProfile(profile.version, {
             sellerType: form.sellerType,
@@ -63,7 +87,9 @@ export function BusinessProfileCard() {
             businessAddress: opt(form.businessAddress),
             province: opt(form.province),
           }),
-        ),
+        );
+        saved(form);
+      },
       { success: t('profile.saved'), label: t('profile.save') },
     );
   }
@@ -79,11 +105,13 @@ export function BusinessProfileCard() {
         </StatusBadge>
       }
     >
+      {/* Outside the form: the password prompt is a form itself and must not submit this one. */}
+      <ActionFeedback action={action} />
       <form className="tc-stack" onSubmit={(e) => void save(e)} noValidate>
-        <ActionFeedback action={action} />
         <Select
           label={t('profile.sellerType')}
           value={form.sellerType}
+          disabled={action.locked}
           onChange={(e) => setForm({ ...form, sellerType: e.target.value as SellerType })}
           options={(['INDIVIDUAL', 'BUSINESS'] as const).map((v) => ({
             value: v,
@@ -94,6 +122,7 @@ export function BusinessProfileCard() {
           <TextField
             label={t(`profile.legalName.${form.sellerType}`)}
             value={form.legalName}
+            disabled={action.locked}
             maxLength={160}
             required
             autoComplete={business ? 'organization' : 'name'}
@@ -103,6 +132,7 @@ export function BusinessProfileCard() {
           <TextField
             label={t('profile.tradingName')}
             value={form.tradingName}
+            disabled={action.locked}
             maxLength={160}
             optionalLabel={t('form.optional')}
             onChange={(e) => setForm({ ...form, tradingName: e.target.value })}
@@ -111,6 +141,7 @@ export function BusinessProfileCard() {
             <TextField
               label={t('profile.registration')}
               value={form.registrationNumber}
+              disabled={action.locked}
               maxLength={64}
               required={profile.registrationRequired}
               optionalLabel={profile.registrationRequired ? undefined : t('form.optional')}
@@ -122,6 +153,7 @@ export function BusinessProfileCard() {
             label={t('profile.address')}
             hint={t('profile.addressHint')}
             value={form.businessAddress}
+            disabled={action.locked}
             maxLength={500}
             autoComplete="street-address"
             required={business && profile.addressRequired}
@@ -132,6 +164,7 @@ export function BusinessProfileCard() {
           <TextField
             label={t('profile.province')}
             value={form.province}
+            disabled={action.locked}
             maxLength={64}
             optionalLabel={t('form.optional')}
             onChange={(e) => setForm({ ...form, province: e.target.value })}

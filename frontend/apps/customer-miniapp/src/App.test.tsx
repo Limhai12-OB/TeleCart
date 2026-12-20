@@ -160,6 +160,37 @@ describe('customer mini app shell', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Demo Store' })).toBeInTheDocument();
   });
 
+  it('says when the store policies could not be loaded, and loads them on retry (B2)', async () => {
+    let down = true;
+    const body = { policyVersionId: 'v', returnWindowDays: 7, deliveryZones: [] };
+    await renderAt(
+      '/s/demo-store',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const policies = String(input).endsWith('/policies');
+        if (policies && down) throw new TypeError('connection lost');
+        const store = { slug: 'demo-store', name: 'Demo Store', status: 'PUBLISHED', attribution: 'x' };
+        return new Response(JSON.stringify(policies ? body : store), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
+    expect(
+      await screen.findByText('Delivery and return information could not be loaded.'),
+    ).toBeInTheDocument();
+    down = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText(/Returns within 7 days/)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows the browser hint while offline (B2)', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await renderAt('/', ok());
+    expect(screen.getByText('You seem to be offline')).toBeInTheDocument();
+    onLine.mockRestore();
+  });
+
   it('shows one level-1 heading and the way home on an unknown page (AUD-21)', async () => {
     await renderAt('/nothing-here', ok());
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();

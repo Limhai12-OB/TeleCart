@@ -82,6 +82,11 @@ export const im3En = {
     edit: 'Edit',
     empty: 'No products yet',
     addFirst: 'Add your first product',
+    notSelling_SUSPENDED:
+      'This store is suspended and cannot take new orders. You can still view and change its products and stock.',
+    notSelling_CLOSING:
+      'This store is closing and cannot take new orders. You can still view and change its products and stock.',
+    notSelling_CLOSED: 'This store is closed. You can look at it but not change it.',
     emptyText: 'Add your first product. It stays a draft until you choose “Show in store”.',
     noMatch: 'No products match these filters.',
     tableCaption: 'Products of this store',
@@ -399,6 +404,9 @@ export const im3Km: typeof im3En = {
     edit: 'កែសម្រួល',
     empty: 'មិនទាន់មានផលិតផលទេ',
     addFirst: 'បន្ថែមផលិតផលដំបូង',
+    notSelling_SUSPENDED: 'ហាងនេះត្រូវបានព្យួរ ហើយមិនអាចទទួលការបញ្ជាទិញថ្មីបានទេ។ អ្នកនៅតែអាចមើល និងកែប្រែផលិតផល និងស្តុកបាន។',
+    notSelling_CLOSING: 'ហាងនេះកំពុងបិទ ហើយមិនអាចទទួលការបញ្ជាទិញថ្មីបានទេ។ អ្នកនៅតែអាចមើល និងកែប្រែផលិតផល និងស្តុកបាន។',
+    notSelling_CLOSED: 'ហាងនេះត្រូវបានបិទ។ អ្នកអាចមើលបាន ប៉ុន្តែមិនអាចកែប្រែបានទេ។',
     emptyText: 'បន្ថែមផលិតផលដំបូងរបស់អ្នក។ វានៅជាសេចក្តីព្រាងរហូតដល់អ្នកជ្រើស “បង្ហាញក្នុងហាង”។',
     noMatch: 'គ្មានផលិតផលត្រូវនឹងតម្រងទាំងនេះទេ។',
     tableCaption: 'ផលិតផលរបស់ហាងនេះ',

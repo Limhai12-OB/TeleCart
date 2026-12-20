@@ -102,3 +102,66 @@ it('a failed stores request does not offer to create a store in the header (L-3)
   await act(settle);
   expect(screen.queryByRole('link', { name: /Create/ })).not.toBeInTheDocument();
 });
+
+describe('typed text that is not saved yet (B4)', () => {
+  const VARIANT = {
+    variantId: 'v1',
+    skuId: 'v1',
+    skuCode: 'SKU-1',
+    attributeValues: [],
+    active: true,
+    version: 0,
+  };
+  const CATEGORY = { categoryId: 'c1', name: { en: 'Tea' }, version: 0, productCount: 0 };
+  const BALANCE = {
+    skuId: 'v1',
+    productId: 'p1',
+    productName: { en: 'Rice' },
+    skuCode: 'SKU-1',
+    onHand: 5,
+    reserved: 0,
+    available: 5,
+    version: 2,
+  };
+  const routes = {
+    [`GET ${BASE}/categories`]: () => json({ items: [CATEGORY] }),
+    [`GET ${BASE}/products/p1`]: () => json({ ...PRODUCT, variants: [VARIANT] }),
+    [`GET ${BASE}/inventory`]: () => json({ items: [BALANCE], total: 1 }),
+    'GET /seller/business-profile': () => json({ version: 1, sellerType: 'INDIVIDUAL', legalName: 'Dara' }),
+  };
+
+  it.each([
+    ['a new category', `/stores/${SID}/categories`, [], 'Category name (English)'],
+    ['a renamed category', `/stores/${SID}/categories`, [/^Rename/], 'Category name (English)'],
+    ['the business profile', '/verification', [], /^Trading name/],
+    ['a product code', `/stores/${SID}/products/p1`, [/^Product code/, /^Edit/], /^Product code/],
+    ['a stock change', `/stores/${SID}/inventory`, [/^Adjust/], /^Reason/],
+  ] as const)('asks before %s is lost, above any dialog', async (_name, path, open, label) => {
+    backend(routes);
+    const { router } = await renderAt(path);
+    for (const name of open)
+      await userEvent.click((await screen.findAllByRole('button', { name }))[0] as HTMLElement);
+    const scope = open.length ? within(await screen.findByRole('dialog')) : screen;
+    const field = (await scope.findAllByLabelText(label))[0] as HTMLElement;
+    await userEvent.type(field, 'x');
+    act(() => void router.navigate('/'));
+    const question = await screen.findByRole('dialog', { name: 'Leave without saving?' });
+    expect([...document.querySelectorAll('[role="dialog"]')].at(-1)).toBe(question);
+    expect(router.state.location.pathname).toBe(path);
+    await userEvent.click(within(question).getByRole('button', { name: 'Keep editing' }));
+    expect(field).toHaveDisplayValue(/x$/);
+  });
+
+  it('does not ask after the business profile was saved', async () => {
+    backend({
+      ...routes,
+      'PUT /seller/business-profile': () => json({ version: 2 }),
+    });
+    const { router } = await renderAt('/verification');
+    await userEvent.type(await screen.findByLabelText(/^Trading name/), 'Dara Crafts');
+    await userEvent.click(screen.getByRole('button', { name: 'Save business profile' }));
+    expect(await screen.findByText('Business profile saved.')).toBeInTheDocument();
+    act(() => void router.navigate('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  });
+});

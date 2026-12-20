@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from '@telecart/i18n';
-import { Button, EmptyState, ErrorMessage, LoadingIndicator } from '@telecart/ui';
+import { Button, EmptyState, ErrorMessage, LoadingIndicator, useReconnect } from '@telecart/ui';
 import { errorText } from '../auth/errors';
 
 /** Review layout (Concept C): the queue on the left and the opened item beside it on wide screens. */
@@ -11,6 +11,22 @@ export function ReviewLayout({ list, detail }: { list: ReactNode; detail: ReactN
       <div className="admin-review__list">{list}</div>
       {detail}
     </div>
+  );
+}
+
+/** Also tries again by itself when the browser's connection comes back. */
+function FailedList({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const { t } = useTranslation();
+  useReconnect(onRetry);
+  return (
+    <ErrorMessage
+      title={errorText(t, error)}
+      action={
+        <Button variant="secondary" size="sm" onClick={onRetry}>
+          {t('auth.common.retry')}
+        </Button>
+      }
+    />
   );
 }
 
@@ -28,16 +44,7 @@ export function ListState({
 }) {
   const { t } = useTranslation();
   if (list.error) {
-    return (
-      <ErrorMessage
-        title={errorText(t, list.error)}
-        action={
-          <Button variant="secondary" size="sm" onClick={list.retry}>
-            {t('auth.common.retry')}
-          </Button>
-        }
-      />
-    );
+    return <FailedList error={list.error} onRetry={list.retry} />;
   }
   if (!list.items) return <LoadingIndicator label={t('auth.common.loading')} />;
   if (list.items.length === 0) {

@@ -329,9 +329,6 @@
   font-size: var(--tc-font-size-md);
   font-weight: var(--tc-font-weight-semibold);
 }
-.admin-settings__wide {
-  flex: 1 0 100%;
-}
 
 /* Sign-in steps */
 .admin-steps {

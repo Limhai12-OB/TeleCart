@@ -62,6 +62,13 @@ export const resources = {
         showPassword: 'Show password',
         hidePassword: 'Hide password',
       },
+      signOut: {
+        title: 'Sign-out not confirmed',
+        warning: 'You may still be signed in on this device.',
+        text: 'TeleCart did not confirm that your session ended. Try again before you leave this device.',
+        retry: 'Sign out again',
+        stay: 'Stay signed in',
+      },
       fields: {
         username: 'Username',
         password: 'Password',
@@ -223,6 +230,13 @@ export const resources = {
         signOut: 'ចាកចេញ',
         showPassword: 'បង្ហាញពាក្យសម្ងាត់',
         hidePassword: 'លាក់ពាក្យសម្ងាត់',
+      },
+      signOut: {
+        title: 'ការចាកចេញមិនទាន់ត្រូវបានបញ្ជាក់',
+        warning: 'អ្នកប្រហែលជានៅតែចូលក្នុងឧបករណ៍នេះ។',
+        text: 'TeleCart មិនទាន់បញ្ជាក់ថាវគ្គរបស់អ្នកបានបញ្ចប់ទេ។ សូមព្យាយាមម្តងទៀត មុនពេលទុកឧបករណ៍នេះចោល។',
+        retry: 'ចាកចេញម្តងទៀត',
+        stay: 'បន្តនៅក្នុងគណនី',
       },
       fields: {
         username: 'ឈ្មោះអ្នកប្រើ',

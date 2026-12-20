@@ -48,12 +48,22 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    setNewRecoveryCodes(null);
     try {
       await api.admin.logout();
-    } finally {
-      setNewRecoveryCodes(null);
-      await refresh();
+    } catch (error) {
+      // Only the server knows whether the session ended: its answer may have been lost on the way.
+      const next = await api.admin.session().catch(() => null);
+      const ended = next ? statusOf(next) === 'anonymous' : error instanceof ApiError && error.status === 401;
+      if (!ended) {
+        // A retry needs the current CSRF token.
+        if (next) setCsrfToken(next.csrfToken);
+        setState(null);
+        setStatus('sign-out-unconfirmed');
+        return;
+      }
     }
+    await refresh();
   }, [refresh]);
 
   useEffect(() => {

@@ -338,3 +338,6 @@
 .tc-offline:empty {
   position: absolute;
 }
+.tc-offline:not(:empty) {
+  margin-bottom: var(--tc-space-4);
+}

@@ -162,6 +162,27 @@ describe('api client', () => {
     expect(new Set(keys).size).toBe(4);
   });
 
+  it('remembers an unanswered product while others are sent in between (S-8)', async () => {
+    const keys: string[] = [];
+    const client = createApiClient({
+      baseUrl: '/api/v1',
+      fetchImpl: ((_url: string, init: RequestInit) => {
+        keys.push(new Headers(init.headers).get('Idempotency-Key') ?? '');
+        return Promise.reject(new TypeError('connection lost'));
+      }) as unknown as typeof fetch,
+    });
+    const create = (en: string) =>
+      client.seller.createProduct('s1', { type: 'SIMPLE', name: { en } } as never).catch(() => undefined);
+    await create('Tea');
+    await create('Coffee');
+    await create('Tea');
+    expect(keys[2]).toBe(keys[0]);
+    expect(keys[1]).not.toBe(keys[0]);
+    for (let n = 0; n < 20; n++) await create(`Other ${n}`); // bounded: the oldest are forgotten
+    await create('Coffee');
+    expect(keys.at(-1)).not.toBe(keys[1]);
+  });
+
   it('exposes field errors and Retry-After from problems', async () => {
     const fetchImpl = vi.fn(
       async () =>

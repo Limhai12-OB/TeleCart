@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@telecart/api-client';
+import { useFocusReturn } from '@telecart/ui';
 import { useAdminAuth } from '../auth/useAdminAuth';
 
 /** `isCurrent()` is false once another command started or another item was opened. */
@@ -47,7 +48,7 @@ export function useAdminAction() {
     [],
   );
 
-  const run = useCallback(
+  const send = useCallback(
     async (key: string, command: Command, options: Options = {}) => {
       const mine = ++sequence.current;
       const isCurrent = () => sequence.current === mine;
@@ -71,14 +72,26 @@ export function useAdminAction() {
     [handleAuthError, hold],
   );
 
+  const deciding = busy !== null && busy !== OPEN;
+  /** Reasons and amounts are locked while sent or waiting for the code: what is shown is recorded. */
+  const locked = deciding || pending !== null;
+  const keepFocus = useFocusReturn(locked);
+  const run = useCallback(
+    (key: string, command: Command, options?: Options) => {
+      keepFocus();
+      return send(key, command, options);
+    },
+    [keepFocus, send],
+  );
+
   /** Sends the decision whose prompt was answered, unless it was dropped or replaced meanwhile. */
   const confirm = useCallback(
     (decision: PendingDecision) => {
       if (waiting.current !== decision) return;
       const { key, command, ...options } = decision;
-      void run(key, command, options);
+      void send(key, command, options);
     },
-    [run],
+    [send],
   );
 
   /** Another item was opened: forget the waiting decision, messages and late responses. */
@@ -92,9 +105,6 @@ export function useAdminAction() {
 
   const cancel = useCallback(() => hold(null), [hold]);
 
-  const deciding = busy !== null && busy !== OPEN;
-  /** Reasons and amounts are locked while sent or waiting for the code: what is shown is recorded. */
-  const locked = deciding || pending !== null;
   return { busy, deciding, locked, error, notice, run, pending, confirm, cancel, reset };
 }
 

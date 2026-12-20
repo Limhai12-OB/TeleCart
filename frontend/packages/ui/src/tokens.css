@@ -15,11 +15,57 @@
 @import '@fontsource/noto-sans-khmer/khmer-600.css';
 @import '@fontsource/noto-sans-khmer/khmer-700.css';
 
+/*
+ * The riel sign ៛ (U+17DB) only (PROMPT-013.2 B1, refines PRV-014 §4). Inter has no riel sign, and in
+ * Noto Sans Khmer it is half as wide as an Inter digit and clearly shorter. The same font package
+ * draws it at 150 %, so it reads like the $ sign. Enlarging also thickens the strokes: lighter files
+ * (300 for 400 and 600, 400 for 700) keep it open and close to the digits' weight. It works wherever
+ * text is (options, inputs, translations) and the text itself stays "៛4,000". Other Khmer text does
+ * not use this family, and the overrides keep Inter's line metrics, so no line gets taller.
+ */
+@font-face {
+  font-family: 'TeleCart Riel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/noto-sans-khmer/files/noto-sans-khmer-khmer-300-normal.woff2') format('woff2');
+  unicode-range: U+17DB;
+  size-adjust: 150%;
+  ascent-override: 64.6%;
+  descent-override: 16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'TeleCart Riel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('@fontsource/noto-sans-khmer/files/noto-sans-khmer-khmer-300-normal.woff2') format('woff2');
+  unicode-range: U+17DB;
+  size-adjust: 150%;
+  ascent-override: 64.6%;
+  descent-override: 16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'TeleCart Riel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('@fontsource/noto-sans-khmer/files/noto-sans-khmer-khmer-400-normal.woff2') format('woff2');
+  unicode-range: U+17DB;
+  size-adjust: 150%;
+  ascent-override: 64.6%;
+  descent-override: 16%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
   /* Typography (PDV2-011 §3) */
   --tc-font-sans:
-    'Inter Variable', 'Noto Sans Khmer', system-ui, -apple-system, 'Segoe UI', Roboto, 'Khmer OS', sans-serif;
+    'Inter Variable', 'TeleCart Riel', 'Noto Sans Khmer', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Khmer OS', sans-serif;
   --tc-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --tc-font-size-xs: 0.75rem;
   --tc-font-size-sm: 0.8125rem;

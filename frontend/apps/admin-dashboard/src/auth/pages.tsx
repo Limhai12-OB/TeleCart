@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, KeyRound, ShieldCheck, Smartphone } from 'lucide-react';
+import { Check, Copy, Smartphone } from 'lucide-react';
 import {
   Alert,
   Button,
   Checkbox,
   ErrorMessage,
   LoadingIndicator,
-  PageHeader,
   PasswordField,
-  StatusBadge,
   TextField,
+  useFocusReturn,
+  useMounted,
 } from '@telecart/ui';
 import { useTranslation } from '@telecart/i18n';
 import { ApiError, type MfaEnrolment } from '@telecart/api-client';
@@ -128,16 +128,23 @@ export function MfaForm({ onVerified, compact = false }: { onVerified?: () => vo
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const keepFocus = useFocusReturn(busy);
+  const mounted = useMounted();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    keepFocus();
     setBusy(true);
     setError(null);
     try {
-      apply(await api.admin.verifyMfa(code));
+      const next = await api.admin.verifyMfa(code);
+      // Cancelled or signed out meanwhile: a late answer never brings the session back on screen.
+      if (!mounted.current) return;
+      apply(next);
       setCode('');
       onVerified?.();
     } catch (e) {
+      if (!mounted.current) return;
       setCode('');
       if (e instanceof ApiError && e.code !== 'AUTHENTICATION_FAILED' && handleAuthError(e)) return;
       setError(e);
@@ -197,9 +204,11 @@ export function EnrolmentPage() {
   const { apply, handleAuthError, signOut } = useAdminAuth();
   const [enrolment, setEnrolment] = useState<MfaEnrolment | null>(null);
   const [qr, setQr] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const mounted = useMounted();
 
   useEffect(() => {
     let active = true;
@@ -221,15 +230,17 @@ export function EnrolmentPage() {
     return () => {
       active = false;
     };
-  }, [handleAuthError]);
+  }, [handleAuthError, attempt]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      apply(await api.admin.confirmEnrolment(code));
+      const next = await api.admin.confirmEnrolment(code);
+      if (mounted.current) apply(next);
     } catch (e) {
+      if (!mounted.current) return;
       setCode('');
       if (e instanceof ApiError && e.code !== 'AUTHENTICATION_FAILED' && handleAuthError(e)) return;
       setError(e);
@@ -242,7 +253,25 @@ export function EnrolmentPage() {
   return (
     <AuthForm title={t('auth.enrol.title')} subtitle={t('auth.enrol.intro')}>
       <Steps current={2} />
-      {error ? <ErrorMessage title={errorText(t, error)} /> : null}
+      {error ? (
+        <ErrorMessage
+          title={errorText(t, error)}
+          action={
+            enrolment ? undefined : (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setError(null);
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                {t('auth.common.retry')}
+              </Button>
+            )
+          }
+        />
+      ) : null}
       {!enrolment || !qr ? (
         error ? null : (
           <LoadingIndicator label={t('auth.common.loading')} />
@@ -329,76 +358,34 @@ export function RecoveryCodesNotice({ codes, onDone }: { codes: string[]; onDone
   );
 }
 
-export function AdminSecurityPage() {
+/**
+ * The server did not confirm the sign-out (network or server error). The page says so instead of
+ * showing the sign-in page, and shows nothing private until the sign-out works.
+ */
+export function SignOutUnconfirmed() {
   const { t } = useTranslation();
-  const { state, handleAuthError } = useAdminAuth();
-  const [codes, setCodes] = useState<string[] | null>(null);
-  const [stepUp, setStepUp] = useState(false);
+  const { signOut, refresh } = useAdminAuth();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  async function regenerate() {
-    setBusy(true);
-    setError(null);
-    try {
-      setCodes((await api.admin.regenerateRecoveryCodes()).recoveryCodes);
-      setStepUp(false);
-    } catch (e) {
-      if (e instanceof ApiError && e.code === 'MFA_STEP_UP_REQUIRED') setStepUp(true);
-      else if (!handleAuthError(e)) setError(e);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (codes) {
-    return (
-      <div className="admin-codes-page">
-        <RecoveryCodesNotice codes={codes} onDone={() => setCodes(null)} />
-      </div>
-    );
-  }
-  const remaining = state?.recoveryCodesRemaining ?? 0;
+  const keepFocus = useFocusReturn(busy);
   return (
-    <div className="tc-stack tc-stack--lg">
-      <PageHeader title={t('auth.security.title')} description={t('auth.security.description')} />
-      {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-      <ul className="admin-settings">
-        <li>
-          <span className="admin-settings__icon admin-settings__icon--on" aria-hidden="true">
-            <ShieldCheck size={20} />
-          </span>
-          <div className="admin-settings__text">
-            <h2>{t('auth.security.mfaTitle')}</h2>
-            <p className="app-muted">{t('auth.security.mfaText')}</p>
-          </div>
-          <StatusBadge tone="success">{t('auth.security.mfaOn')}</StatusBadge>
-        </li>
-        <li>
-          <span className="admin-settings__icon" aria-hidden="true">
-            <KeyRound size={20} />
-          </span>
-          <div className="admin-settings__text">
-            <h2>{t('auth.security.recoveryCodes')}</h2>
-            <p>
-              <StatusBadge tone={remaining <= 3 ? 'warning' : 'neutral'}>
-                {t('auth.security.remaining', { count: remaining })}
-              </StatusBadge>
-            </p>
-          </div>
-          {stepUp ? null : (
-            <Button variant="secondary" loading={busy} onClick={() => void regenerate()}>
-              {t('auth.security.regenerate')}
-            </Button>
-          )}
-          {stepUp ? (
-            <section className="tc-dialog tc-stack admin-settings__wide" aria-labelledby="stepup-title">
-              <h3 id="stepup-title">{t('auth.security.stepUp')}</h3>
-              <MfaForm compact onVerified={() => void regenerate()} />
-            </section>
-          ) : null}
-        </li>
-      </ul>
-    </div>
+    <AuthForm title={t('auth.signOut.title')}>
+      <Alert tone="warning" title={t('auth.signOut.warning')}>
+        <p>{t('auth.signOut.text')}</p>
+      </Alert>
+      <Button
+        block
+        loading={busy}
+        onClick={() => {
+          keepFocus();
+          setBusy(true);
+          void signOut().then(() => setBusy(false));
+        }}
+      >
+        {t('auth.signOut.retry')}
+      </Button>
+      <Button variant="secondary" block disabled={busy} onClick={() => void refresh()}>
+        {t('auth.signOut.stay')}
+      </Button>
+    </AuthForm>
   );
 }

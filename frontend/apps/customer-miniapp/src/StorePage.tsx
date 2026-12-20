@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Info, MapPin, MessageCircle, RefreshCw, RotateCcw, Store, Truck } from 'lucide-react';
 import { ApiError, type PublicStore, type PublicStorePolicies } from '@telecart/api-client';
 import { formatMoney, useTranslation } from '@telecart/i18n';
-import { Button, EmptyState, LoadingIndicator } from '@telecart/ui';
+import { Button, EmptyState, ErrorMessage, LoadingIndicator, useReconnect } from '@telecart/ui';
 import { api } from './api';
 
 function pick(value: { km?: string; en?: string } | undefined, language: string) {
@@ -19,6 +19,7 @@ export function StorePage() {
   const navigate = useNavigate();
   const [store, setStore] = useState<PublicStore | null>(null);
   const [policies, setPolicies] = useState<PublicStorePolicies | null>(null);
+  const [policiesFailed, setPoliciesFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
 
@@ -36,9 +37,12 @@ export function StorePage() {
         setState('ready');
         try {
           const p = await api.public.policies(s.slug);
-          if (active) setPolicies(p);
-        } catch {
-          // A store without a published policy simply shows no policy section.
+          if (!active) return;
+          setPolicies(p);
+          setPoliciesFailed(false);
+        } catch (e) {
+          // 404: a store without a published policy simply shows no policy section.
+          if (active) setPoliciesFailed(!(e instanceof ApiError && e.status === 404));
         }
       })
       .catch((e: unknown) => {
@@ -49,13 +53,18 @@ export function StorePage() {
     };
   }, [slug, navigate, i18n.language, attempt]);
 
+  const failed = state === 'error' || (state === 'ready' && policiesFailed);
+  const retry = () => {
+    if (state === 'error') setState('loading');
+    setAttempt((n) => n + 1);
+  };
+  useReconnect(() => {
+    if (failed) retry();
+  });
+
   if (state === 'loading') return <LoadingIndicator label={t('shop.loading')} />;
   if (state !== 'ready' || !store) {
     const missing = state === 'missing';
-    const retry = () => {
-      setState('loading');
-      setAttempt((n) => n + 1);
-    };
     return (
       <div className="mini-card" role={missing ? undefined : 'alert'}>
         <EmptyState
@@ -112,6 +121,16 @@ export function StorePage() {
           <p>{store.status === 'PAUSED' ? t('shop.pausedText') : t('shop.notOrderingText')}</p>
         </div>
       </section>
+      {policiesFailed && !policies ? (
+        <ErrorMessage
+          title={t('shop.policiesError')}
+          action={
+            <Button variant="secondary" size="sm" onClick={retry}>
+              {t('shop.retry')}
+            </Button>
+          }
+        />
+      ) : null}
       {policies ? (
         <section className="mini-card" aria-labelledby="policy-title">
           <h2 id="policy-title" className="mini-section-title">

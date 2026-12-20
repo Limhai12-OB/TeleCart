@@ -70,10 +70,11 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   }, []);
   return (
     <UnsavedContext.Provider value={report}>
+      {children}
+      {/* Last, so that the question is above an open dialog with typed text. */}
       {dirty ? (
         <UnsavedChanges dirty isDirty={() => parts.current.size > 0} text={t('form.leaveText')} />
       ) : null}
-      {children}
     </UnsavedContext.Provider>
   );
 }

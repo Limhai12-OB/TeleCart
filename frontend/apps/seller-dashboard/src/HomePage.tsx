@@ -17,7 +17,7 @@ import { api } from './api';
 import { useAuth } from './auth/useAuth';
 import { currentStore, rememberActiveStore } from './stores/activeStore';
 import { nextItem } from './stores/checklist';
-import { STORE_TONE } from './stores/format';
+import { SELLING, STORE_TONE } from './stores/format';
 import { LoadError } from './stores/LoadError';
 
 type Summary = StoreSummaryList['items'][number];
@@ -31,8 +31,6 @@ type HomeData = {
 
 /** Only these states have setup steps left; the other states are explained on their own. */
 const WITH_SETUP = ['DRAFT', 'PAUSED'];
-/** A suspended or closing store needs something else first, so "Add product" is not offered. */
-const SELLING = ['DRAFT', 'PUBLISHED', 'PAUSED'];
 const STORE_ROW_TONE: Record<string, ListRowTone> = {
   DRAFT: 'brand',
   PUBLISHED: 'success',

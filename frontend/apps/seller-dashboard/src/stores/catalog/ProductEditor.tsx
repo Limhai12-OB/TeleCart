@@ -53,9 +53,10 @@ import { fieldError } from '../../auth/errors';
 import { localized, useAction } from '../actions';
 import { LoadError } from '../LoadError';
 import { UnsavedChanges } from '../UnsavedChanges';
+import { UnsavedContext, useFormGuard, useUnsavedChanges, type ReportUnsaved } from '../unsaved';
 import { CatalogFeedback, LocalizedInputs } from './common';
 import { catalogError, compact, moneyText, validAmount, type Text } from './format';
-import { VARIANT_LIMIT, missingCombinations, parseValues, skuFor } from './variants';
+import { VARIANT_LIMIT, missingCombinations, parseValues, skuFor, valueKey } from './variants';
 
 const IMAGE_LIMIT = 10;
 
@@ -80,15 +81,14 @@ export function ProductEditor({ store }: { store: Store }) {
   }, [store.storeId]);
 
   // Parts with unsaved typing. The ref is read when the seller leaves, the state drives the notice.
-  const unsaved = useRef({ details: false, options: false });
+  const unsaved = useRef(new Set<string>());
   const [dirty, setDirty] = useState(false);
-  const report = useCallback((part: 'details' | 'options', value: boolean) => {
-    unsaved.current = { ...unsaved.current, [part]: value };
-    setDirty(unsaved.current.details || unsaved.current.options);
+  const report = useCallback<ReportUnsaved>((part, value) => {
+    if (value) unsaved.current.add(part);
+    else unsaved.current.delete(part);
+    setDirty(unsaved.current.size > 0);
   }, []);
-  const guard = (
-    <UnsavedChanges dirty={dirty} isDirty={() => unsaved.current.details || unsaved.current.options} />
-  );
+  const guard = <UnsavedChanges dirty={dirty} isDirty={() => unsaved.current.size > 0} />;
 
   const reload = useCallback(async () => {
     setProduct(await api.seller.product(store.storeId, productId));
@@ -119,9 +119,9 @@ export function ProductEditor({ store }: { store: Store }) {
   if (productId === 'new') {
     return (
       <div className="tc-stack tc-stack--lg seller-form">
-        {guard}
         {back}
         <DetailsForm key="new" store={store} categories={categories} report={report} />
+        {guard}
       </div>
     );
   }
@@ -142,52 +142,53 @@ export function ProductEditor({ store }: { store: Store }) {
   if (!product) return <LoadingIndicator label={t('auth.common.loading')} />;
   const readOnly = product.status === 'ARCHIVED' || store.status === 'CLOSED';
   return (
-    <div className="tc-stack tc-stack--lg">
-      {guard}
-      {back}
-      <h2 className="seller-product-title">{localized(product.name, i18n.language)}</h2>
-      {/* SW-03: what the seller writes on the left; status and photos on the right. */}
-      <div className="seller-editor">
-        <div className="tc-stack tc-stack--lg">
-          <DetailsForm
-            key={product.productId}
-            store={store}
-            categories={categories}
-            product={product}
-            onChange={setProduct}
-            readOnly={readOnly}
-            report={report}
-          />
-          {product.type === 'VARIABLE' ? (
-            <VariantsCard
-              key={`options-${product.productId}`}
+    // The dialogs of this page report their typing to the same single question.
+    <UnsavedContext.Provider value={report}>
+      <div className="tc-stack tc-stack--lg">
+        {back}
+        <h2 className="seller-product-title">{localized(product.name, i18n.language)}</h2>
+        {/* SW-03: what the seller writes on the left; status and photos on the right. */}
+        <div className="seller-editor">
+          <div className="tc-stack tc-stack--lg">
+            <DetailsForm
+              key={product.productId}
               store={store}
+              categories={categories}
               product={product}
-              reload={reload}
+              onChange={setProduct}
               readOnly={readOnly}
               report={report}
             />
-          ) : (
-            <SimpleSkuCard store={store} product={product} reload={reload} readOnly={readOnly} />
-          )}
+            {product.type === 'VARIABLE' ? (
+              <VariantsCard
+                key={`options-${product.productId}`}
+                store={store}
+                product={product}
+                reload={reload}
+                readOnly={readOnly}
+                report={report}
+              />
+            ) : (
+              <SimpleSkuCard store={store} product={product} reload={reload} readOnly={readOnly} />
+            )}
+          </div>
+          <div className="tc-stack tc-stack--lg">
+            <StatusCard
+              store={store}
+              product={product}
+              onChange={setProduct}
+              onDeleted={() => {
+                unsaved.current.clear();
+              }}
+            />
+            <ImagesCard store={store} product={product} reload={reload} readOnly={readOnly} />
+          </div>
         </div>
-        <div className="tc-stack tc-stack--lg">
-          <StatusCard
-            store={store}
-            product={product}
-            onChange={setProduct}
-            onDeleted={() => {
-              unsaved.current = { details: false, options: false };
-            }}
-          />
-          <ImagesCard store={store} product={product} reload={reload} readOnly={readOnly} />
-        </div>
+        {guard}
       </div>
-    </div>
+    </UnsavedContext.Provider>
   );
 }
-
-type Report = (part: 'details' | 'options', dirty: boolean) => void;
 
 function formOf(product?: SellerProduct) {
   return {
@@ -225,7 +226,7 @@ function DetailsForm({
   product?: SellerProduct;
   onChange?: (p: SellerProduct) => void;
   readOnly?: boolean;
-  report: Report;
+  report: ReportUnsaved;
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -237,6 +238,8 @@ function DetailsForm({
     report('details', dirty);
     return () => report('details', false);
   }, [report, dirty]);
+  // Locked while sent: the answer replaces the form, so newer typing would be lost.
+  const disabled = readOnly || action.locked;
   const detailsFilled = !!(product?.description || product?.categoryId || product?.costPrice);
   const priceError =
     form.basePrice && !validAmount(form.basePrice, currency)
@@ -307,7 +310,7 @@ function DetailsForm({
           <SegmentedControl
             label={t('catalog.typeQuestion')}
             value={form.type}
-            disabled={!!product}
+            disabled={!!product || action.locked}
             onChange={(type) => setForm({ ...form, type })}
             options={(['SIMPLE', 'VARIABLE'] as const).map((v) => ({
               value: v,
@@ -322,7 +325,7 @@ function DetailsForm({
           label={t('catalog.name')}
           value={form.name}
           maxLength={120}
-          disabled={readOnly}
+          disabled={disabled}
           error={fieldError(t, action.error, 'name')}
           onChange={(name) => setForm({ ...form, name })}
         />
@@ -332,7 +335,7 @@ function DetailsForm({
           value={form.basePrice}
           hint={t(`catalog.priceHint.${currency}`)}
           error={priceError ?? fieldError(t, action.error, 'basePrice')}
-          disabled={readOnly}
+          disabled={disabled}
           required
           onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
         />
@@ -347,7 +350,7 @@ function DetailsForm({
             value={form.description}
             maxLength={4000}
             multiline
-            disabled={readOnly}
+            disabled={disabled}
             error={descriptionError}
             onChange={(description) => setForm({ ...form, description })}
           />
@@ -355,7 +358,7 @@ function DetailsForm({
             <Select
               label={t('catalog.category')}
               value={form.categoryId}
-              disabled={readOnly}
+              disabled={disabled}
               onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
               options={[
                 { value: '', label: t('catalog.noCategory') },
@@ -372,7 +375,7 @@ function DetailsForm({
               hint={t('catalog.costHint')}
               optionalLabel={t('form.optional')}
               error={costError ?? costServerError}
-              disabled={readOnly}
+              disabled={disabled}
               onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
             />
           </FormGrid>
@@ -606,6 +609,7 @@ function VariantDialog({
     price: variant.price?.amount ?? '',
     active: variant.active,
   });
+  useFormGuard(form);
   const priceError =
     form.price && !validAmount(form.price, currency) ? t(`catalog.priceInvalid.${currency}`) : undefined;
   return (
@@ -680,20 +684,21 @@ function VariantDialog({
   );
 }
 
-type OptionType = { name: string; values: string };
+/** `known` are the values already stored, or of the chosen template, with both of their languages. */
+type OptionType = { name: Text; values: string; known: Text[] };
 
-function optionTypes(attributes: ProductAttribute[]): OptionType[] {
-  return attributes.map((a) => ({
-    name: localized(a.name, 'en') || localized(a.name, 'km'),
-    values: a.values.map((v) => localized(v, 'en') || localized(v, 'km')).join(', '),
-  }));
+function optionType(name: Text, values: Text[]): OptionType {
+  return { name, values: values.map((v) => localized(v, 'en')).join(', '), known: values };
 }
 
+const optionTypes = (attributes: ProductAttribute[]) => attributes.map((a) => optionType(a.name, a.values));
+
 function optionSnapshot(types: OptionType[]) {
+  const texts = (v: Text) => [v.km?.trim() ?? '', v.en?.trim() ?? ''];
   return JSON.stringify(
     types
-      .filter((a) => a.name.trim())
-      .map((a) => [a.name.trim(), parseValues(a.values).map((v) => localized(v, 'en'))]),
+      .filter((a) => valueKey(a.name))
+      .map((a) => [texts(a.name), parseValues(a.values, a.known).map(texts)]),
   );
 }
 
@@ -708,7 +713,7 @@ function VariantsCard({
   product: SellerProduct;
   reload: () => Promise<void>;
   readOnly: boolean;
-  report: Report;
+  report: ReportUnsaved;
 }) {
   const { t, i18n } = useTranslation();
   const action = useAction();
@@ -722,6 +727,7 @@ function VariantsCard({
   }, [report, dirty]);
   const [preview, setPreview] = useState(false);
   const [prefix, setPrefix] = useState('');
+  useUnsavedChanges(preview && prefix.trim() !== '');
   const [editing, setEditing] = useState<Variant | null>(null);
 
   useEffect(() => {
@@ -740,8 +746,8 @@ function VariantsCard({
 
   async function saveAttributes() {
     const body = attributes
-      .filter((a) => a.name.trim())
-      .map((a) => ({ name: { en: a.name.trim() }, values: parseValues(a.values) }));
+      .filter((a) => valueKey(a.name))
+      .map((a) => ({ name: compact(a.name) ?? {}, values: parseValues(a.values, a.known) }));
     await action.run(
       'attributes',
       async () => {
@@ -833,13 +839,7 @@ function VariantsCard({
             onChange={(e) => {
               const template = templates.find((x) => x.templateId === e.target.value);
               if (!template) return;
-              setAttributes([
-                ...attributes,
-                {
-                  name: localized(template.name, 'en'),
-                  values: template.values.map((v) => localized(v, 'en')).join(', '),
-                },
-              ]);
+              setAttributes([...attributes, optionType(template.name, template.values)]);
             }}
             options={[
               { value: '', label: t('catalog.templateNone') },
@@ -849,27 +849,23 @@ function VariantsCard({
         ) : null}
         {attributes.map((a, i) => (
           <div key={i} className="dash-attribute">
-            <FormGrid>
-              <TextField
-                label={t('catalog.attributeName')}
-                value={a.name}
-                maxLength={60}
-                disabled={readOnly}
-                onChange={(e) =>
-                  setAttributes(attributes.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))
-                }
-              />
-              <TextArea
-                label={t('catalog.attributeValues')}
-                rows={2}
-                value={a.values}
-                maxLength={2000}
-                disabled={readOnly}
-                onChange={(e) =>
-                  setAttributes(attributes.map((x, j) => (j === i ? { ...x, values: e.target.value } : x)))
-                }
-              />
-            </FormGrid>
+            <LocalizedInputs
+              label={t('catalog.attributeName')}
+              value={a.name}
+              maxLength={60}
+              disabled={readOnly}
+              onChange={(name) => setAttributes(attributes.map((x, j) => (j === i ? { ...x, name } : x)))}
+            />
+            <TextArea
+              label={t('catalog.attributeValues')}
+              rows={2}
+              value={a.values}
+              maxLength={2000}
+              disabled={readOnly}
+              onChange={(e) =>
+                setAttributes(attributes.map((x, j) => (j === i ? { ...x, values: e.target.value } : x)))
+              }
+            />
             {!readOnly ? (
               <div>
                 <Button
@@ -878,7 +874,7 @@ function VariantsCard({
                   icon={Trash2}
                   onClick={() => setAttributes(attributes.filter((_, j) => j !== i))}
                 >
-                  {t('catalog.removeAttribute', { name: a.name })}
+                  {t('catalog.removeAttribute', { name: localized(a.name, i18n.language) })}
                 </Button>
               </div>
             ) : null}
@@ -891,7 +887,7 @@ function VariantsCard({
               variant="secondary"
               icon={Plus}
               disabled={attributes.length >= 5}
-              onClick={() => setAttributes([...attributes, { name: '', values: '' }])}
+              onClick={() => setAttributes([...attributes, optionType({}, [])])}
             >
               {t('catalog.addAttribute')}
             </Button>

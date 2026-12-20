@@ -1,7 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Button, Card, Checkbox, ErrorMessage, PasswordField, Requirements, TextField } from '@telecart/ui';
-import { KeyRound, LockKeyhole, MailCheck } from 'lucide-react';
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  ErrorMessage,
+  PasswordField,
+  Requirements,
+  TextField,
+  useFocusReturn,
+} from '@telecart/ui';
+import { KeyRound, LockKeyhole, LogOut, MailCheck } from 'lucide-react';
 import { AuthCard } from './AuthCard';
 import { useTranslation } from '@telecart/i18n';
 import { ApiError } from '@telecart/api-client';
@@ -384,6 +394,38 @@ export function LockScreen() {
           {t('auth.lock.switch')}
         </Button>
       </form>
+    </AuthCard>
+  );
+}
+
+/**
+ * The server did not confirm the sign-out (network or server error). The page says so instead of
+ * showing the sign-in page, and shows nothing private until the sign-out works.
+ */
+export function SignOutUnconfirmed() {
+  const { t } = useTranslation();
+  const { signOut, refresh } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const keepFocus = useFocusReturn(busy);
+  return (
+    <AuthCard title={t('auth.signOut.title')} icon={LogOut}>
+      <Alert tone="warning" title={t('auth.signOut.warning')}>
+        <p>{t('auth.signOut.text')}</p>
+      </Alert>
+      <Button
+        block
+        loading={busy}
+        onClick={() => {
+          keepFocus();
+          setBusy(true);
+          void signOut().then(() => setBusy(false));
+        }}
+      >
+        {t('auth.signOut.retry')}
+      </Button>
+      <Button variant="secondary" block disabled={busy} onClick={() => void refresh()}>
+        {t('auth.signOut.stay')}
+      </Button>
     </AuthCard>
   );
 }

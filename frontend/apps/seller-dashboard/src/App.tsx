@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
   BadgeCheck,
@@ -21,6 +21,7 @@ import {
   ErrorMessage,
   LoadingIndicator,
   NavItem,
+  OfflineBanner,
 } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import { HomePage } from './HomePage';
@@ -32,9 +33,11 @@ import {
   LoginPage,
   RegisterPage,
   ResetPasswordPage,
+  SignOutUnconfirmed,
   VerifyEmailPage,
 } from './auth/pages';
 import { SecurityPage } from './auth/SecurityPage';
+import { UnsavedChangesProvider } from './stores/UnsavedChanges';
 import { VerificationPage } from './stores/VerificationPage';
 import { StoresPage } from './stores/StoresPage';
 import { StorePage } from './stores/StorePage';
@@ -168,6 +171,13 @@ function Gate() {
       </PublicShell>
     );
   }
+  if (status === 'sign-out-unconfirmed') {
+    return (
+      <PublicShell>
+        <SignOutUnconfirmed />
+      </PublicShell>
+    );
+  }
   if (status === 'locked') {
     return (
       <PublicShell>
@@ -199,6 +209,7 @@ export function App() {
 function Dashboard() {
   const { t } = useTranslation();
   const { session, signOut } = useAuth();
+  const [leaving, setLeaving] = useState(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const link = (item: NavEntry, className: string, label = `nav.${item.key}`) => {
@@ -247,7 +258,11 @@ function Dashboard() {
               variant="ghost"
               size="sm"
               icon={LogOut}
-              onClick={() => void signOut().then(() => leaveNow(() => navigate('/')))}
+              loading={leaving}
+              onClick={() => {
+                setLeaving(true);
+                void signOut().then(() => leaveNow(() => navigate('/')));
+              }}
             >
               {t('auth.common.signOut')}
             </Button>
@@ -261,10 +276,20 @@ function Dashboard() {
         </span>
       ))}
     >
+      <OfflineBanner title={t('common:offline.title')}>
+        <p>{t('common:offline.text')}</p>
+      </OfflineBanner>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/settings/security" element={<SecurityPage />} />
-        <Route path="/verification" element={<VerificationPage />} />
+        <Route
+          path="/verification"
+          element={
+            <UnsavedChangesProvider>
+              <VerificationPage />
+            </UnsavedChangesProvider>
+          }
+        />
         <Route path="/stores" element={<StoresPage />} />
         <Route path="/stores/:storeId/*" element={<StorePage />} />
         {/* Keyed, so an error on one destination is not kept when the seller opens the next one. */}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Button, ErrorMessage, PasswordField } from '@telecart/ui';
+import { Button, ErrorMessage, PasswordField, useFocusReturn, useMounted } from '@telecart/ui';
 import { useTranslation } from '@telecart/i18n';
 import { api } from '../api';
 import { errorText } from './errors';
@@ -19,19 +19,27 @@ export function ReauthenticationPrompt({
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
-  const { apply } = useAuth();
+  const { apply, handleAuthError } = useAuth();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const keepFocus = useFocusReturn(busy);
+  const mounted = useMounted();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    keepFocus();
     setBusy(true);
     setError(null);
     try {
-      apply(await api.seller.reauthenticate(password));
+      const session = await api.seller.reauthenticate(password);
+      // Cancelled or signed out meanwhile: a late answer never brings the session back on screen.
+      if (!mounted.current) return;
+      apply(session);
       onDone();
     } catch (e) {
+      // A locked or ended session replaces the page; only other errors belong in the prompt.
+      if (!mounted.current || handleAuthError(e)) return;
       setError(e);
       setPassword('');
     } finally {
