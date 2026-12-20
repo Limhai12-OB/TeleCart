@@ -118,6 +118,41 @@ describe('api client', () => {
     expect(seen[1]?.cache).toBe('no-store');
   });
 
+  it('sends the same product again with the same key only when the first answer was lost', async () => {
+    const answers = [
+      () => Promise.reject(new TypeError('connection lost')),
+      () => Promise.resolve(new Response('', { status: 502 })),
+      () => Promise.resolve(product()),
+      () => Promise.resolve(product()),
+      () => Promise.reject(new TypeError('connection lost')),
+      () => Promise.resolve(product()),
+    ];
+    const product = () =>
+      new Response(JSON.stringify({ productId: 'p1' }), {
+        status: 201,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    const keys: string[] = [];
+    const client = createApiClient({
+      baseUrl: '/api/v1',
+      fetchImpl: ((_url: string, init: RequestInit) => {
+        keys.push(new Headers(init.headers).get('Idempotency-Key') ?? '');
+        return answers[keys.length - 1]?.();
+      }) as unknown as typeof fetch,
+    });
+    const create = (en: string) =>
+      client.seller.createProduct('s1', { type: 'SIMPLE', name: { en } } as never).catch(() => undefined);
+    await create('Tea'); // lost
+    await create('Tea'); // gateway error
+    await create('Tea'); // answered
+    await create('Tea'); // a deliberate second product
+    await create('Coffee'); // lost
+    await create('Coffee, changed'); // another request
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).toBe(keys[0]);
+    expect(new Set(keys).size).toBe(4);
+  });
+
   it('exposes field errors and Retry-After from problems', async () => {
     const fetchImpl = vi.fn(
       async () =>

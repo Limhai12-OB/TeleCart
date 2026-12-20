@@ -231,6 +231,23 @@ export function createApiClient(options: ApiClientOptions) {
   const data = async <T>(promise: Promise<{ data: T }>) => (await promise).data;
   const id = (value: string) => encodeURIComponent(value);
   const idem = (): RequestOptions => ({ headers: { 'Idempotency-Key': newCorrelationId() } });
+  /**
+   * Creating without an answer (network, 5xx) may still have created the item. The same request
+   * sent again then reuses its key, so the server returns the first result instead of a duplicate.
+   */
+  let unanswered: { request: string; key: string } | null = null;
+  const createOnce = async <T>(path: string, body: unknown): Promise<T> => {
+    const request = JSON.stringify([path, body]);
+    const key = unanswered?.request === request ? unanswered.key : newCorrelationId();
+    unanswered = null;
+    try {
+      return await data(call<T>('POST', path, body, { headers: { 'Idempotency-Key': key } }));
+    } catch (e) {
+      const answered = e instanceof ApiError && e.kind === 'problem' && (e.status ?? 0) < 500;
+      if (!answered) unanswered = { request, key };
+      throw e;
+    }
+  };
   const ifMatch = (version: number): RequestOptions => ({ headers: { 'If-Match': `"${version}"` } });
   const file = (blob: Blob, fields: Record<string, string> = {}) => {
     const form = new FormData();
@@ -378,7 +395,7 @@ export function createApiClient(options: ApiClientOptions) {
       products: (storeId: string, q: ProductQuery = {}) =>
         data(call<SellerProductPage>('GET', `${store(storeId)}/products${query({ ...q })}`)),
       createProduct: (storeId: string, body: ProductWrite) =>
-        data(call<SellerProduct>('POST', `${store(storeId)}/products`, body, idem())),
+        createOnce<SellerProduct>(`${store(storeId)}/products`, body),
       product: (storeId: string, productId: string) =>
         data(call<SellerProduct>('GET', `${store(storeId)}/products/${id(productId)}`)),
       updateProduct: (storeId: string, productId: string, version: number, body: ProductWrite) =>
