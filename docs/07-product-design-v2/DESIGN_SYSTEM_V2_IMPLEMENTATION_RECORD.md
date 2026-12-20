@@ -157,7 +157,22 @@ The bot configuration was not changed. No seller or administrator route is expos
 
 ## 9. Automated verification
 
-@@RESULTS@@
+Final code: `a2da822`; `e9f7ae8` adds documents only. Browser runs used an isolated stack with synthetic data, one heavy job at a time. Skipped tests are skipped by design (other project, Linux-only images, capture, audit and nightly sweeps).
+
+| Check | Code | Result |
+|---|---|---|
+| Unit tests | `42179f6` | **301 passed**, 24 files (82 before this task) |
+| Types, lint, formatting | `42179f6` | Pass |
+| Full browser run, real backend (`qa all`), with layout and accessibility checks | `e9f7ae8` | **270 passed, 0 failed, 364 skipped** |
+| Linux screenshot comparison | `e9f7ae8` | **28 passed, 0 failed** |
+| Nine-viewport run with layout, keyboard focus and axe, stubbed data | `670fe4b` | **235 passed, 0 failed, 197 skipped** (before the Security page fix, which adds no layout change) |
+| Backend tests | `e9f7ae8` (backend identical to `22852de`) | **177 passed, 0 failed** |
+| API contract | `74bf7bc` (contract unchanged since) | Valid: 208 operations, 77 implemented; generated types current |
+| Secret scan, full history (gitleaks) | `e9f7ae8` | No leaks |
+| Known vulnerabilities (OSV-Scanner, pnpm audit) | Unchanged lockfile and `pom.xml` | None in 453 frontend and 108 backend packages |
+| Remote CI | — | See [Project Status](../PROJECT_STATUS.md) |
+
+Chromium only. No Safari, Firefox, screen reader or real Telegram client was used.
 
 ### 9.1 Independent review
 
