@@ -142,6 +142,7 @@ function Overview() {
       </section>
       <section className="admin-system" aria-label={t('page.systemTitle')}>
         <ServiceStatus />
+        <p className="app-muted">{t('foundation.notice')}</p>
       </section>
     </div>
   );

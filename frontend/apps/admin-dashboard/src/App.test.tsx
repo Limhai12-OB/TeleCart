@@ -150,6 +150,10 @@ describe('admin-dashboard authentication', () => {
     ).toEqual(['Overview', 'Seller verification', 'Sellers', 'Stores', 'Payment reviews', 'Security']);
     expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByText('Soon')).not.toBeInTheDocument();
+    // the honest scope statement stays (QA-D08)
+    expect(
+      screen.getByText('Early build. Orders and payments arrive in a later release.'),
+    ).toBeInTheDocument();
     const toggle = screen.getByRole('button', { name: 'Menu' });
     expect(toggle).toHaveAttribute('aria-controls', 'dash-nav');
     await userEvent.click(toggle);
