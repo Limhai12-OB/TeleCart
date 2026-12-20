@@ -377,7 +377,7 @@ const products = [
     availability: 'IN_STOCK',
   },
 ];
-const balances = [
+export const balances = [
   ...tee.variants.map((v) => ({
     skuId: v.skuId,
     skuCode: v.skuCode,
