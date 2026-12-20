@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.20.0 |
+| Version | 1.21.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,23 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.21.0] — 2026-12-20 — PROMPT-013.2 verification, targeted remediation and closure (TASK-013.2)
+
+### Added
+- TC-GOV-007 [Acceptance Reconciliation](handover/ACCEPTANCE_RECONCILIATION.md) for TASK-011, IM2 and IM3 (nothing accepted on the owner's behalf).
+- PDV2-021 [Seller Mini App Readiness](07-product-design-v2/SELLER_MINI_APP_READINESS.md): PROMPT-014 dependency matrix and the owner-assisted Telegram device procedure.
+- TC-GOV-008 [PROMPT-013.2 Checkpoint](handover/PROMPT_013_2_CHECKPOINT.md): recovery after the account change and the move to single-agent execution.
+- IMP-015 [Manual Browser and VoiceOver Checklist](05-implementation-planning/MANUAL_BROWSER_CHECKLIST.md) (not executed).
+
+### Changed
+- PDV2-020 1.1.0: verification results, review record (independent review by Agent A; lead self-review after the switch), classification of every §11 limit, riel sign proposal.
+- Task register T-05 and T-07 corrected; owner-reported visual checklist recorded (PDV2-020 §10, TC-GOV-007 §5).
+- Risks 1.15.0: OI-078 and OI-079.
+
+### Fixed (code)
+- S-1 a payment review decision applies only to the details the administrator saw.
+- Front end: unconfirmed sign-out, offline hint and retry, store status and "Add product", unsaved-change guards, Khmer option values, focus after locking (R-2), locked fields, late answers, recovery codes, changed payment reviews, idempotency keys for recent unanswered creations, riel sign size and weight, copy field in Firefox and WebKit.
 
 ## [1.20.0] — 2026-12-20 — Design System V2 implemented; awaiting owner acceptance (TASK-013)
 

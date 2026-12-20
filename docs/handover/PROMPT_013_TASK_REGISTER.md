@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-006 |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Status | Working register — updated by the lead agent |
 | Last updated | 2026-12-20 |
 | Related documents | [Checkpoint](PROMPT_013_CHECKPOINT.md), [Project Status](../PROJECT_STATUS.md) |
@@ -47,9 +47,23 @@ Only agents that were actually launched are listed as running or done.
 
 Four agents were launched, never more than three at once. Each writing agent had its own worktree and branch. No merge conflict occurred. One heavy job (backend build, Docker stack or browser run) ran at a time, guarded by a lock. D changed no product code and approved only work by others.
 
+## PROMPT-013.2 execution (TASK-013.2)
+
+| Wave | Agent | Scope | Result |
+|---|---|---|---|
+| 1 | A security (read-only) | Independent verification of R-1 and the TASK-013 findings; new S-1 to S-8 | Done; report in PDV2-020 §9.1 and §11 |
+| 1 | D requirements (docs worktree) | TC-GOV-007, PDV2-021 | Done, merged `76f3f23` |
+| 1 | Lead | S-1 backend fix `d5fe031`, status alignment `7526894` | Done |
+| 2 | B frontend (worktree) | B1 to B6, S-2 to S-8 front-end parts | 8 commits; merged `ad860f8` after the account change |
+| 2 | C QA (worktree) | Firefox/WebKit projects, interaction checks, IMP-015 | Work left uncommitted at the account change; reviewed, committed `11d331e`, merged `f844912` |
+| 3 | Lead, **single agent** (PROMPT-013.2-R) | Recovery, two small fixes, verification, self-review, documents, push | See [TC-GOV-008](PROMPT_013_2_CHECKPOINT.md) and PDV2-020 §9.2 to §9.3 |
+
+The agent account expired during wave 2. From PROMPT-013.2-R on, no sub-agent was launched. A's planned review of B's changes and of S-1 did not happen; it was replaced by a self-review, which is not independent.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-013 | Final record of PROMPT-013.1. |
 | 1.0.1 | 2026-12-20 | TASK-013.2 | T-05 and T-07 corrected: they still said "Running" and "Waiting" after completion. |
+| 1.1.0 | 2026-12-20 | TASK-013.2 | PROMPT-013.2 execution and the move to a single agent recorded. |

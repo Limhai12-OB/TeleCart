@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.20.0 |
+| Version | 1.21.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -16,13 +16,14 @@
 |---|---|---|---|---|
 | TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.9.0 | Draft — Pending Product Owner Review |
 | TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.2 | Draft — Pending Product Owner Review |
-| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.20.0 | Draft — Pending Product Owner Review |
+| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.21.0 | Draft — Pending Product Owner Review |
 | TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.2 | Current — project resumed 2026-12-20 |
 | TC-GOV-005 | PROMPT-013 Checkpoint | [PROMPT_013_CHECKPOINT.md](handover/PROMPT_013_CHECKPOINT.md) | 1.0.1 | Historical — PROMPT-013 was resumed and finished |
 | TC-GOV-006 | PROMPT-013.1 Task Register | [PROMPT_013_TASK_REGISTER.md](handover/PROMPT_013_TASK_REGISTER.md) | 1.0.1 | Final record of the multi-agent execution |
 | TC-GOV-007 | Acceptance Reconciliation (TASK-011, IM2, IM3) | [ACCEPTANCE_RECONCILIATION.md](handover/ACCEPTANCE_RECONCILIATION.md) | 1.0.0 | Draft — Pending Product Owner Review |
-| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.20.0 | Draft — Pending Product Owner Review |
-| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.20.0 | Draft — Pending Product Owner Review |
+| TC-GOV-008 | PROMPT-013.2 Checkpoint (recovery, single-agent continuation) | [PROMPT_013_2_CHECKPOINT.md](handover/PROMPT_013_2_CHECKPOINT.md) | 1.0.0 | Current |
+| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.21.0 | Draft — Pending Product Owner Review |
+| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.21.0 | Draft — Pending Product Owner Review |
 | TC-DISC-008 | Business Decisions Register | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | TC-DISC-003 | Business Model | [BUSINESS_MODEL.md](00-discovery/BUSINESS_MODEL.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-002 | Business Overview | [BUSINESS_OVERVIEW.md](00-discovery/BUSINESS_OVERVIEW.md) | 1.2.0 | Draft — Pending Product Owner Review |
@@ -130,6 +131,7 @@
 | IMP-012 | Automated Test Execution Guide | [AUTOMATED_TEST_EXECUTION_GUIDE.md](05-implementation-planning/AUTOMATED_TEST_EXECUTION_GUIDE.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-013 | QA Defect Register | [QA_DEFECT_REGISTER.md](05-implementation-planning/QA_DEFECT_REGISTER.md) | 1.1.2 | Draft — Pending Technical and Product Owner Review |
 | IMP-014 | Manual Verification Requirements | [MANUAL_VERIFICATION_REQUIREMENTS.md](05-implementation-planning/MANUAL_VERIFICATION_REQUIREMENTS.md) | 1.0.1 | Draft — Pending Technical and Product Owner Review |
+| IMP-015 | Manual Browser and VoiceOver Checklist | [MANUAL_BROWSER_CHECKLIST.md](05-implementation-planning/MANUAL_BROWSER_CHECKLIST.md) | 1.0.0 | Draft — not executed |
 | PRV-001 | Product Vision V2 and Telegram-First Strategy | [PRODUCT_VISION_V2.md](06-product-revision/PRODUCT_VISION_V2.md) | 1.0.0 | Approved (RD-L01 to RD-L08) |
 | PRV-003 | Product Scope Revision | [PRODUCT_SCOPE_REVISION.md](06-product-revision/PRODUCT_SCOPE_REVISION.md) | 1.0.0 | Approved with revisions (RD-L04) |
 | PRV-004 | Feature Disposition Matrix | [FEATURE_DISPOSITION_MATRIX.md](06-product-revision/FEATURE_DISPOSITION_MATRIX.md) | 1.0.0 | Approved (RD-L04) |
@@ -168,7 +170,7 @@
 | PDV2-017 | Design Acceptance Matrix | [DESIGN_ACCEPTANCE_MATRIX.md](07-product-design-v2/DESIGN_ACCEPTANCE_MATRIX.md) | 1.0.1 | Historical design record |
 | PDV2-018 | Design V2 Developer Handoff | [DEVELOPER_HANDOFF.md](07-product-design-v2/DEVELOPER_HANDOFF.md) | 1.0.1 | Approved as the baseline (B-01) |
 | PDV2-019 | Design Implementation Roadmap | [DESIGN_IMPLEMENTATION_ROADMAP.md](07-product-design-v2/DESIGN_IMPLEMENTATION_ROADMAP.md) | 1.1.0 | Steps 1, 2, 4 implemented, awaiting owner acceptance |
-| PDV2-020 | Design System V2 Implementation Record | [DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| PDV2-020 | Design System V2 Implementation Record | [DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | PDV2-021 | Seller Mini App Readiness | [SELLER_MINI_APP_READINESS.md](07-product-design-v2/SELLER_MINI_APP_READINESS.md) | 1.0.0 | Draft — analysis only, nothing implemented |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 
@@ -382,3 +384,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.18.0 | 2026-12-20 | TASK-012.2 | PDV2-010 to PDV2-019 added; PDV2-000 to PDV2-004 refreshed. |
 | 1.19.0 | 2026-12-20 | TASK-013 | TC-GOV-005 PROMPT-013 Checkpoint added; Risks 1.14.0; Design Decision Register 1.3.0 (Checkpoint B approved). |
 | 1.20.0 | 2026-12-20 | TASK-013 | PDV2-020 and TC-GOV-006 added; PDV2-002, 010, 011, 019, PRV-007, PRV-016, IMP-013 and the roadmap refreshed. |
+| 1.21.0 | 2026-12-20 | TASK-013.2 | TC-GOV-007, TC-GOV-008, PDV2-021 and IMP-015 added; PDV2-020 1.1.0. |
