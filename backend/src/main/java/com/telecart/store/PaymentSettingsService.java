@@ -180,8 +180,13 @@ public class PaymentSettingsService {
         Optional<UUID> open = openReview(storeId, configId);
         String[] reasonArray = reasons.toArray(String[]::new);
         if (open.isPresent()) {
-            jdbc.sql("UPDATE payment_config_review SET history_id = :h, flag_reasons = :r, created_at = :now WHERE id = :id")
-                    .param("h", historyId).param("r", reasonArray).param("now", Timestamp.from(now)).param("id", open.get()).update();
+            // A new ID for the new details: a decision about the details an administrator saw before this change finds no review.
+            UUID restarted = ids.newId();
+            jdbc.sql("UPDATE payment_config_review SET id = :new, history_id = :h, flag_reasons = :r, created_at = :now WHERE id = :id")
+                    .param("new", restarted).param("h", historyId).param("r", reasonArray).param("now", Timestamp.from(now))
+                    .param("id", open.get()).update();
+            audit.record(new AuditEntry(AuditEntry.ActorType.SELLER, sellerId, storeId, "payment.review_restarted", "payment_config_review",
+                    restarted.toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("method", method, "previousReviewId", open.get().toString())));
         } else {
             jdbc.sql("""
                     INSERT INTO payment_config_review (id, store_id, config_id, history_id, status, flag_reasons, created_at)

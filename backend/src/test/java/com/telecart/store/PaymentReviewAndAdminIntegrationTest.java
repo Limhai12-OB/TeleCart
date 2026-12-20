@@ -139,6 +139,51 @@ class PaymentReviewAndAdminIntegrationTest extends Im2TestSupport {
     }
 
     @Test
+    void detailsChangedDuringAReviewCannotBeVerifiedByADecisionAboutTheOldDetails() {
+        Seller seller = sellerWithTelegram();
+        UUID store = newStore(seller);
+        seller.client().post("/api/v1/seller/auth/reauthentication", Map.of("password", STRONG_PASSWORD));
+        String evidencePath = "/api/v1/seller/stores/" + store + "/payment-settings/methods/BANK_TRANSFER/ownership-evidence";
+        putMethod(seller, store, "BANK_TRANSFER", Map.of("enabled", true, "accountName", "SOK DARA", "bankName", "Synthetic Bank",
+                "accountNumber", "000111222333"), 0);
+        assertThat(seller.client().multipart(evidencePath, Map.of(), "a.pdf", "application/pdf", pdf()).status()).isEqualTo(201);
+        String seen = openReviewId(store);
+        Admin admin = enrolledAdmin();
+        String base = "/api/v1/admin/payment-configuration-reviews/";
+        assertThat(admin.client().get(base + seen).body().get("detail").get("accountNumberMasked").asString()).endsWith("2333");
+
+        // The seller changes the account, and even adds new evidence, while the administrator looks at the old one.
+        assertThat(putMethod(seller, store, "BANK_TRANSFER", Map.of("enabled", true, "accountNumber", "000999888777"),
+                version(seller, store, "BANK_TRANSFER")).status()).isEqualTo(200);
+        assertThat(seller.client().multipart(evidencePath, Map.of(), "b.pdf", "application/pdf", pdf()).status()).isEqualTo(201);
+        for (String decision : new String[] {"VERIFY", "KEEP_DISABLED", "REVERT"}) {
+            assertThat(decide(admin, seen, decision).status()).isEqualTo(404);
+        }
+        assertThat(status(seller, store, "BANK_TRANSFER")).isEqualTo("PENDING_REVIEW");
+
+        // One review is open; it shows the current details and can be decided.
+        String current = openReviewId(store);
+        assertThat(current).isNotEqualTo(seen);
+        var detail = admin.client().get(base + current).body().get("detail");
+        assertThat(detail.get("accountNumberMasked").asString()).endsWith("8777");
+        assertThat(detail.get("evidence").size()).isEqualTo(2);
+        assertThat(decide(admin, current, "VERIFY").body().get("status").asString()).isEqualTo("VERIFIED");
+        assertThat(status(seller, store, "BANK_TRANSFER")).isEqualTo("ACTIVE");
+        assertThat(platform(() -> jdbc.sql("SELECT count(*) FROM audit_event WHERE store_id = :s AND action = 'payment.review_restarted'")
+                .param("s", store).query(Integer.class).single())).isEqualTo(1);
+    }
+
+    private String openReviewId(UUID store) {
+        return platform(() -> jdbc.sql("SELECT CAST(id AS text) FROM payment_config_review WHERE store_id = :s AND status = 'FLAGGED'")
+                .param("s", store).query(String.class).single());
+    }
+
+    private Response decide(Admin admin, String reviewId, String decision) {
+        return admin.client().send(HttpMethod.POST, "/api/v1/admin/payment-configuration-reviews/" + reviewId + "/decision",
+                Map.of("decision", decision, "reason", "Synthetic reason"), Map.of("Idempotency-Key", UUID.randomUUID().toString()));
+    }
+
+    @Test
     void cashMethodsNeedNoReviewAndKhqrImagesMustBelongToTheStore() {
         Seller seller = sellerWithTelegram();
         UUID store = newStore(seller);
