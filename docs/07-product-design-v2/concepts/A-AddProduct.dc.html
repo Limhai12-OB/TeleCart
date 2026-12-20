@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept A — Add product</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1E5AA8;text-decoration:none}
+button,input{font:inherit}
+label{font-size:13px;color:#6D6D72}
+.in{height:48px;border:0;border-bottom:1px solid #C7C7CC;padding:0;font-size:17px;color:#000;background:transparent;width:100%;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;font-family:Inter,'Noto Sans Khmer',system-ui,sans-serif;color:#000;overflow:hidden">
+
+  <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-bottom:1px solid #E5E5EA">
+    <span style="color:#2481CC;font-size:16px;display:flex;align-items:center;gap:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Back</span>
+    <div style="display:flex;flex-direction:column;align-items:center"><span style="font-weight:600;font-size:16px">TeleCart</span><span style="font-size:12px;color:#6D6D72">mini app</span></div>
+    <span aria-hidden="true" style="width:28px;height:28px;border-radius:14px;border:1.5px solid #2481CC;display:flex;align-items:center;justify-content:center;color:#2481CC;font-size:14px">···</span>
+  </div>
+
+  <form style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:20px;padding:16px">
+    <h1 style="margin:0;font-size:20px;line-height:28px;font-weight:600">Add product</h1>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:8px">
+        <div role="img" aria-label="Photo 1, cotton T-shirt" style="width:96px;height:96px;border-radius:8px;background:#E8EEF6;display:flex;align-items:center;justify-content:center;color:#5A7BA6"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.7-2 3-4 3S8.5 4.7 8 3z"/></svg></div>
+        <button type="button" style="width:96px;height:96px;border-radius:8px;border:1.5px dashed #8E8E93;background:#fff;color:#1E5AA8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Add photo</button>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:18px;color:#6D6D72">Photo won’t open? <a href="#">Send it to the TeleCart bot</a> and pick it here.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <label for="a-name">Name</label>
+      <input id="a-name" class="in" value="Cotton T-shirt">
+    </div>
+
+    <div style="display:flex;gap:16px">
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+        <label for="a-price">Price (USD)</label>
+        <div style="display:flex;align-items:center;gap:4px;border-bottom:1px solid #C7C7CC"><span style="font-size:17px;color:#6D6D72">$</span><input id="a-price" class="in" style="border:0" inputmode="decimal" value="8.50"></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <span id="a-stock-l" style="font-size:13px;color:#6D6D72">Stock</span>
+        <div role="group" aria-labelledby="a-stock-l" style="display:flex;align-items:center;justify-content:space-between;height:44px">
+          <button type="button" aria-label="Decrease stock" style="width:44px;height:44px;border-radius:22px;border:0;background:#F2F2F7;color:#1E5AA8;font-size:22px">−</button>
+          <span style="font-size:17px;font-weight:600;font-variant-numeric:tabular-nums">12</span>
+          <button type="button" aria-label="Increase stock" style="width:44px;height:44px;border-radius:22px;border:0;background:#F2F2F7;color:#1E5AA8;font-size:22px">+</button>
+        </div>
+      </div>
+    </div>
+
+    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+      <legend style="font-size:15px;line-height:22px;padding:0;margin-bottom:8px">Does it come in sizes, colours or other options?</legend>
+      <div style="display:flex;background:#EFEFF4;border-radius:10px;padding:2px">
+        <button type="button" aria-pressed="true" style="flex:1;height:40px;border:0;border-radius:8px;background:#fff;font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / 12%)">No</button>
+        <button type="button" aria-pressed="false" style="flex:1;height:40px;border:0;border-radius:8px;background:transparent;color:#3C3C43">Yes</button>
+      </div>
+    </fieldset>
+
+    <button type="button" aria-expanded="false" style="display:flex;align-items:center;gap:12px;min-height:56px;border:0;border-top:1px solid #E5E5EA;border-bottom:1px solid #E5E5EA;background:#fff;padding:0;text-align:left">
+      <span style="flex:1;display:flex;flex-direction:column"><span style="font-size:16px">More details</span><span style="font-size:13px;color:#6D6D72">Description, category, Khmer name, product code</span></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </form>
+
+  <!-- Telegram-drawn secondary + main buttons -->
+  <div style="flex:none;display:flex;gap:8px;background:#fff;padding:8px 16px 28px;border-top:1px solid #E5E5EA">
+    <div style="flex:1;height:48px;border-radius:10px;background:#EFEFF4;color:#2481CC;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center">Save as draft</div>
+    <div style="flex:1;height:48px;border-radius:10px;background:#2481CC;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center">Add to store</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

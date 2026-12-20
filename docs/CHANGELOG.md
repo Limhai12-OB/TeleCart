@@ -3,14 +3,22 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.15.0 |
+| Version | 1.16.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
 
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.16.0] — 2026-12-20 — Design direction concepts (TASK-012, Batch A)
+
+- Project resumed with the documented procedure; database volume, uploaded files and `.env` preserved; services healthy; CI green on `84f114d`.
+- New folder `docs/07-product-design-v2/`: README (PDV2-000), design direction concepts with comparison, contrast measurements and recommendation (PDV2-001), design decision register DD-01 to DD-06 (PDV2-002), Figma workspace index (PDV2-003, no Figma file; integration unavailable) and the concept artboard sources in `concepts/`.
+- Risks 1.12.0: OI-077 (Figma integration unavailable).
+- Corrections: README development status (application code exists since IM0); Project Status no longer says no Telegram bot exists.
+- Stopped at Checkpoint A (owner chooses the visual direction). No requirement, business rule or code changed.
 
 ## [1.15.0] — 2026-12-19 — Safe project pause (TASK-011.1)
 

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept B — Customer store home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1E5AA8;text-decoration:none}
+button,input{font:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;font-family:Inter,'Noto Sans Khmer',system-ui,sans-serif;color:#0F172A;overflow:hidden">
+
+  <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-bottom:1px solid #E5E5EA">
+    <span style="color:#2481CC;font-size:16px">Close</span>
+    <div style="display:flex;flex-direction:column;align-items:center"><span style="font-weight:600;font-size:16px">TeleCart</span><span style="font-size:12px;color:#6D6D72">mini app</span></div>
+    <span aria-hidden="true" style="width:28px;height:28px;border-radius:14px;border:1.5px solid #2481CC;display:flex;align-items:center;justify-content:center;color:#2481CC;font-size:14px">···</span>
+  </div>
+
+  <main style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+    <div role="img" aria-label="Store cover photo" style="height:132px;flex:none;background:#C9B79C;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px 12px;box-sizing:border-box;color:#5E4B2E">
+      <svg width="120" height="80" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" opacity="0.6"><path d="M4 36h52M10 36V16l10-8 10 8v20M34 36V20l8-6 8 6v16M17 36v-9h6v9"/></svg>
+    </div>
+    <div style="padding:0 16px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:flex-end;gap:12px;margin-top:-28px">
+        <div aria-hidden="true" style="width:64px;height:64px;border-radius:16px;background:#1E5AA8;color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;flex:none">SC</div>
+        <div style="flex:1"></div>
+        <button style="height:36px;padding:0 14px;border-radius:18px;border:1px solid #CBD5E1;background:#fff;font-size:14px;font-weight:500">Store info</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <h1 style="margin:0;font-size:22px;line-height:30px;font-weight:700">Sokha Crafts</h1>
+        <span style="font-size:14px;color:#475569">Handmade bags, scarves and clothes · Phnom Penh</span>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;background:#F1F5F9;color:#475569"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input aria-label="Search products" placeholder="Search Sokha Crafts" style="border:0;background:transparent;font-size:16px;flex:1;outline-offset:2px"></label>
+      <div role="tablist" aria-label="Categories" style="display:flex;gap:8px;overflow:hidden">
+        <button role="tab" aria-selected="true" style="height:36px;padding:0 14px;border-radius:18px;border:0;background:#1E5AA8;color:#fff;font-size:14px;font-weight:600;flex:none">All</button>
+        <button role="tab" aria-selected="false" style="height:36px;padding:0 14px;border-radius:18px;border:0;background:#F1F5F9;font-size:14px;flex:none">Clothes</button>
+        <button role="tab" aria-selected="false" style="height:36px;padding:0 14px;border-radius:18px;border:0;background:#F1F5F9;font-size:14px;flex:none">Bags</button>
+        <button role="tab" aria-selected="false" style="height:36px;padding:0 14px;border-radius:18px;border:0;background:#F1F5F9;font-size:14px;flex:none">Scarves</button>
+        <button role="tab" aria-selected="false" style="height:36px;padding:0 14px;border-radius:18px;border:0;background:#F1F5F9;font-size:14px;flex:none">Food</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px">
+        <sc-for list="{{products}}" as="p" hint-placeholder-count="4">
+          <a href="#" style="display:flex;flex-direction:column;gap:6px;color:#0F172A">
+            <div style="aspect-ratio:4/5;border-radius:14px;background:{{p.bg}};color:{{p.fg}};display:flex;align-items:center;justify-content:center;position:relative"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="{{p.icon}}"/></svg>
+              <sc-if value="{{p.badge}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:8px;top:8px;padding:3px 8px;border-radius:10px;background:#fff;color:#B45309;font-size:12px;font-weight:600">{{p.badge}}</span></sc-if>
+            </div>
+            <span style="font-size:15px;line-height:20px">{{p.name}}</span>
+            <span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{p.price}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+
+  <nav aria-label="Store" style="height:56px;flex:none;display:flex;background:#fff;border-top:1px solid #E2E8F0;margin-bottom:28px">
+    <a href="#" aria-current="page" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:#1E5AA8"><svg width="22" height="22" viewBox="0 0 24 24" fill="#E8F0FB" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9v11H3zM3 9h18"/><path d="M9 20v-6h6v6"/></svg>Store</a>
+    <a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:#475569"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg>Cart · 1</a>
+    <a href="#" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:#475569"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>My orders</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { products: [
+      { name: 'Cotton T-shirt', price: '$8.50', badge: '', bg: '#DCE6F3', fg: '#4A6C99', icon: 'M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.7-2 3-4 3S8.5 4.7 8 3z' },
+      { name: 'Rattan shoulder bag', price: '$18.00', badge: 'Only 2 left', bg: '#EFE3D2', fg: '#7D5E33', icon: 'M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2' },
+      { name: 'Silk krama scarf', price: '$6.00', badge: '', bg: '#E5DDF0', fg: '#634E8C', icon: 'M7 3h10v6l-3 3v9h-4v-9L7 9zM7 6h10' },
+      { name: 'Palm sugar, 500 g', price: '$3.50', badge: 'Sold out', bg: '#EFE8D4', fg: '#7A6530', icon: 'M8 3h8v3H8zM7 6h10v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM7 11h10' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

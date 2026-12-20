@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.15.0 |
+| Version | 1.16.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
 
 ---
@@ -15,8 +15,8 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | TASK-011 (PROMPT-011) — product revision **approved with conditions** (RD-L01 to RD-L08) and applied to the authoritative requirements; comprehensive UI/UX audit, IA V2 and the Figma brief delivered; awaiting owner review. IM2 and IM3 not declared accepted. IM4 not started. Next: PROMPT-012 (Figma design and prototype) after review |
-| Project state | **Paused 2026-12-19** by owner direction (TASK-011.1). All local services stopped; data preserved. To resume read [PROJECT_RESUME.md](PROJECT_RESUME.md) |
+| Current task | TASK-012 (PROMPT-012) — Design System V2, high-fidelity design and prototypes. **Batch A (design direction) delivered; stopped at Checkpoint A** awaiting the owner's choice of visual direction (DD-01 to DD-04). Figma integration not available (OI-077). TASK-011 deliverables still awaiting owner review; IM2 and IM3 not declared accepted; IM4 not started |
+| Project state | **Resumed 2026-12-20** after the TASK-011.1 pause. Local environment restored with the documented procedure; database volume, uploads and `.env` preserved and verified. See [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
 
@@ -45,6 +45,7 @@
 | TASK-009.1 — Automated acceptance testing and QA | 2026-12-18: isolated one-command runner (`scripts/dev.sh qa <suite>`), acceptance fixtures and suites for seller, administrator, customer and catalog/inventory, axe checks on every screen, CI reports and nightly sweep; 6 defects fixed (QA-D01 to QA-D06). Executed: backend 177 passed; frontend 82 passed; browser 222 passed, 0 failed, 270 skipped by design; screenshots 25/25 match. Report: [IMP-010](05-implementation-planning/IM3_AUTOMATED_VERIFICATION_REPORT.md) |
 | TASK-010 — Product vision, scope and roadmap revision | 2026-12-18: proposed Telegram-first revision in `docs/06-product-revision/` (vision, scope, disposition of all 336 FRs, journeys, seller Mini App architecture, UX issues, impact assessment, 15-stage roadmap); owner checkpoint PR-01 to PR-08; OI-075, OI-076. No requirement changed; no code changed |
 | TASK-011 — Product revision finalization, UX audit, IA V2 | 2026-12-19: owner approved PR-01 to PR-08 with conditions (RD-L01 to RD-L08, B1-A2); requirements updated (18 new FRs, release labels on all 336, BR-L01 to BR-L07, NFR-USE-007 to 011, NFR-SEC-021, 7 use cases, 10 acceptance criteria, 4 E2E scenarios, ADR-033/034, release plan, R1.0 readiness additions); OI-069 and OI-075 resolved, OI-072 decided, OI-076 partly investigated; audit of 33 routes × 15 variants with synthetic data; 14 journeys counted (92 interactions); 41 UX issues (no Critical); QA-D07 and QA-D08 fixed; deliverables in `docs/06-product-revision/` (PRV-011 to PRV-020) |
+| TASK-012 — Design System V2 and Figma prototypes (Batch A) | 2026-12-20: project resumed (environment restored, data verified, CI green on `84f114d`); Figma integration verified as unavailable (OI-077); two design concepts on four representative screens plus Khmer/dark samples, contrast measurements, recommendation (Concept A with TeleCart-blue primary actions); design decision register DD-01 to DD-06. **Stopped at Checkpoint A.** No code changed. Documents: [docs/07-product-design-v2/](07-product-design-v2/README.md) |
 | Phase 0 approval | **Not approved** — pending product owner review |
 | Phase 1 approval | **Not approved** — pending product owner review |
 
@@ -61,7 +62,7 @@
 | Release gates | Defined in [Release Readiness Criteria](01-requirements/RELEASE_READINESS_CRITERIA.md); **no gate passed** |
 | Architecture | **Draft 1.0.0 — pending technical and product owner review.** Modular monolith (16 modules), 72 proposed tables, 195 API operations, 30 proposed ADRs, test-order isolation design (OI-048), Telegram verification record (OI-029 partially verified) |
 | Application implementation | **IM0 to IM3 implemented locally** (foundation; identity and security; seller onboarding and stores; catalog and inventory). No storefront shopping, orders or payment processing. IM4 not started |
-| Infrastructure, environments, Telegram bot | Local Docker only (PostgreSQL, Mailpit; optional full profile). No cloud resource, staging, production or Telegram bot exists — cloud deployment postponed; Telegram sign-in tested only with signed fixtures (synthetic token) |
+| Infrastructure, environments, Telegram bot | Local Docker only (PostgreSQL, Mailpit; optional full profile). No cloud resource, staging or production — cloud deployment postponed. A development bot (`@TeleCartDevBot`) exists and was used for owner live verification through a temporary tunnel (TASK-007.1 to TASK-009); no webhook is currently registered |
 | Pilot | Not started; no sellers recruited |
 
 ## 4. Completed checkpoints
@@ -113,7 +114,7 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 
 ## 8. Next planned task
 
-Recommended: **PROMPT-012 — Figma design and prototype** from the [Figma design brief](06-product-revision/FIGMA_DESIGN_BRIEF.md), after owner review of TASK-011. Before the photo flow is designed in detail: the owner's real-device Telegram checklist (OI-076). Not started.
+In progress: **PROMPT-012** — Batch A delivered in [docs/07-product-design-v2/](07-product-design-v2/README.md). Next: Batch B (Design System V2 foundations) **only after** the owner approves a visual direction at Checkpoint A. Checkpoint B (final design approval) is required before any frontend implementation (PROMPT-013).
 
 ## 9. Revision history
 
@@ -140,3 +141,4 @@ Recommended: **PROMPT-012 — Figma design and prototype** from the [Figma desig
 | 1.13.0 | 2026-12-18 | TASK-010 | Product revision proposal status. |
 | 1.14.0 | 2026-12-19 | TASK-011 | TASK-011: product revision approved (RD-L01 to RD-L08) and applied to the requirements; UI/UX audit, IA V2, journeys, terminology, Telegram feasibility, Design System V2 requirements, Figma brief; QA-D07, QA-D08 fixed. |
 | 1.15.0 | 2026-12-19 | TASK-011.1 | TASK-011.1: project paused; services stopped, data preserved; resume document added. |
+| 1.16.0 | 2026-12-20 | TASK-012 | Project resumed; TASK-012 Batch A (design direction concepts) delivered, Checkpoint A pending; Telegram bot statement corrected; OI-077. |

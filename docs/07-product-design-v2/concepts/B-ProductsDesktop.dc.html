@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept B — Seller website products</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1E5AA8;text-decoration:none}
+button,input{font:inherit}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{font-size:12px;font-weight:600;color:#475569;text-align:left;padding:12px 16px;background:#F8FAFC;border-bottom:1px solid #E2E8F0}
+.t td{padding:10px 16px;border-bottom:1px solid #EEF1F5;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.nav a{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:10px;color:#C3D2E8;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;display:flex;background:#F4F6FA;font-family:Inter,system-ui,sans-serif;color:#0F172A;overflow:hidden">
+
+  <nav class="nav" aria-label="Main" style="width:248px;flex:none;background:#0F2A52;padding:20px 14px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 6px 18px"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="tcmarkB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E5AA8"/><stop offset="1" stop-color="#229ED9"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#tcmarkB)"/><path d="M7.5 12.5h17l-1.3 10.2a2 2 0 0 1-2 1.8h-10.4a2 2 0 0 1-2-1.8L7.5 12.5Z" fill="#fff"/><path d="M12.5 13.5V11a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><span style="font-weight:700;font-size:17px;color:#fff">TeleCart</span></div>
+    <button style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:14px;border:0;border-radius:12px;background:rgb(255 255 255 / 8%);color:#fff;text-align:left"><span style="width:32px;height:32px;border-radius:8px;background:#fff;color:#0F2A52;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center">SC</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Sokha Crafts</span><span style="font-size:12px;color:#86EFAC">● Live</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg></button>
+    <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a href="#" aria-current="page" style="background:#1E5AA8;color:#fff;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Products</a>
+    <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8"/></svg>Stock</a>
+    <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Orders</a>
+    <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Store settings</a>
+    <div style="flex:1"></div>
+    <a href="#"><span style="width:28px;height:28px;border-radius:14px;background:#E8F0FB;color:#1E5AA8;font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:center">SK</span>Account · English</a>
+  </nav>
+
+  <main style="flex:1;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <h1 style="margin:0;font-size:26px;line-height:34px;font-weight:700">Products</h1>
+      <div style="flex:1"></div>
+      <button style="height:42px;padding:0 18px;border:0;border-radius:10px;background:#1E5AA8;color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add product</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+      <div style="background:#fff;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#475569">In store</span><span style="font-size:22px;font-weight:700">22</span></div>
+      <div style="background:#fff;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#475569">Running low</span><span style="font-size:22px;font-weight:700;color:#B45309">▲ 3</span></div>
+      <div style="background:#fff;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#475569">Sold out</span><span style="font-size:22px;font-weight:700;color:#B91C1C">✕ 1</span></div>
+    </div>
+    <div style="background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #E2E8F0">
+        <label style="display:flex;align-items:center;gap:8px;height:38px;width:300px;padding:0 12px;border-radius:10px;background:#F1F5F9;color:#475569"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input aria-label="Search products" placeholder="Search products" style="border:0;background:transparent;font-size:14px;flex:1;outline-offset:2px"></label>
+        <div role="tablist" aria-label="Status" style="display:flex;background:#F1F5F9;border-radius:10px;padding:3px">
+          <button role="tab" aria-selected="true" style="height:32px;padding:0 12px;border:0;border-radius:8px;background:#fff;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgb(15 23 42 / 10%)">All 27</button>
+          <button role="tab" aria-selected="false" style="height:32px;padding:0 12px;border:0;background:none;font-size:13px">In store</button>
+          <button role="tab" aria-selected="false" style="height:32px;padding:0 12px;border:0;background:none;font-size:13px">Drafts</button>
+          <button role="tab" aria-selected="false" style="height:32px;padding:0 12px;border:0;background:none;font-size:13px">Hidden</button>
+        </div>
+      </div>
+      <table class="t" style="width:100%">
+        <thead><tr><th scope="col" style="width:46%">Product</th><th scope="col" style="width:14%;text-align:right">Price</th><th scope="col" style="width:16%;text-align:right">Stock</th><th scope="col" style="width:24%">Status</th></tr></thead>
+        <tbody>
+          <tr style="background:#F0F5FC"><td><div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:10px;background:#DCE6F3;flex:none"></span><span style="display:flex;flex-direction:column"><span style="font-weight:600">Cotton T-shirt</span><span style="font-size:12px;color:#475569">6 options · Clothes</span></span></div></td><td style="text-align:right;font-variant-numeric:tabular-nums">$8.50</td><td style="text-align:right;font-variant-numeric:tabular-nums">48</td><td><span class="pill" style="background:#E7F6EC;color:#15803D">● In store</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:10px;background:#EFE3D2;flex:none"></span><span style="display:flex;flex-direction:column"><span style="font-weight:600">Rattan shoulder bag</span><span style="font-size:12px;color:#475569">Bags</span></span></div></td><td style="text-align:right;font-variant-numeric:tabular-nums">$18.00</td><td style="text-align:right;font-variant-numeric:tabular-nums;color:#B45309">▲ 2 low</td><td><span class="pill" style="background:#E7F6EC;color:#15803D">● In store</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:10px;background:#E5DDF0;flex:none"></span><span style="display:flex;flex-direction:column"><span style="font-weight:600">Silk krama scarf</span><span style="font-size:12px;color:#475569">Scarves</span></span></div></td><td style="text-align:right;font-variant-numeric:tabular-nums">$6.00</td><td style="text-align:right;font-variant-numeric:tabular-nums">25</td><td><span class="pill" style="background:#E7F6EC;color:#15803D">● In store</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:10px;background:#EFE8D4;flex:none"></span><span style="display:flex;flex-direction:column"><span style="font-weight:600">Palm sugar, 500 g</span><span style="font-size:12px;color:#475569">Food</span></span></div></td><td style="text-align:right;font-variant-numeric:tabular-nums">$3.50</td><td style="text-align:right;color:#B91C1C">✕ Sold out</td><td><span class="pill" style="background:#E7F6EC;color:#15803D">● In store</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:10px;background:#DDEEE4;flex:none"></span><span style="display:flex;flex-direction:column"><span style="font-weight:600">Coconut soap bar</span><span style="font-size:12px;color:#475569">Beauty</span></span></div></td><td style="text-align:right;font-variant-numeric:tabular-nums">$2.75</td><td style="text-align:right;font-variant-numeric:tabular-nums">60</td><td><span class="pill" style="background:#F1F5F9;color:#334155">○ Draft</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:10px;background:#F3E0E3;flex:none"></span><span style="display:flex;flex-direction:column"><span style="font-weight:600">Silk coin pouch</span><span style="font-size:12px;color:#475569">Bags</span></span></div></td><td style="text-align:right;font-variant-numeric:tabular-nums">$4.25</td><td style="text-align:right;font-variant-numeric:tabular-nums">14</td><td><span class="pill" style="background:#F1F5F9;color:#334155">⊘ Hidden from store</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <aside aria-label="Selected product" style="width:380px;flex:none;padding:28px 28px 28px 0;box-sizing:border-box">
+    <div style="background:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px">
+      <div style="height:240px;border-radius:12px;background:#DCE6F3;display:flex;align-items:center;justify-content:center;color:#4A6C99"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.7-2 3-4 3S8.5 4.7 8 3z"/></svg></div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:20px;line-height:28px;font-weight:700">Cotton T-shirt</h2><span style="font-size:22px;font-weight:700;color:#1E5AA8">$8.50</span></div><span class="pill" style="background:#E7F6EC;color:#15803D">● In store</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <span style="display:flex;flex-direction:column;align-items:center;padding:8px;border-radius:10px;background:#F8FAFC;font-size:13px"><b>S / Black</b><span>15</span></span>
+        <span style="display:flex;flex-direction:column;align-items:center;padding:8px;border-radius:10px;background:#FEF2F2;font-size:13px;color:#B91C1C"><b>S / White</b><span>Sold out</span></span>
+        <span style="display:flex;flex-direction:column;align-items:center;padding:8px;border-radius:10px;background:#F8FAFC;font-size:13px"><b>M / Black</b><span>3</span></span>
+      </div>
+      <div style="display:flex;gap:8px"><button style="flex:1;height:42px;border:0;border-radius:10px;background:#1E5AA8;color:#fff;font-weight:600;font-size:14px">Edit product</button><button aria-label="More actions" style="width:42px;height:42px;border:1px solid #CBD5E1;border-radius:10px;background:#fff">···</button></div>
+    </div>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

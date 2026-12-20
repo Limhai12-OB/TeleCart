@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.0 |
-| Status | Current — project **paused** |
+| Version | 1.0.1 |
+| Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
 | Last updated | 2026-12-19 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md), [AGENTS.md](../AGENTS.md), [README](../README.md) |
@@ -153,3 +153,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011.1 | Initial resume document at the project pause. |
+| 1.0.1 | 2026-12-20 | TASK-012 | Status: resumed (environment restored with §13, data verified). |

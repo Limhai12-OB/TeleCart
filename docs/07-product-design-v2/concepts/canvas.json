@@ -1,0 +1,22 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-20T06:10:00Z"},"title":"TeleCart — Design direction concepts (Checkpoint A)","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"A · Seller Mini App — Home (light, English)"},
+"A-AddProduct.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"A · Seller Mini App — Add product"},
+"A-Storefront.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"A · Customer Mini App — Store home"},
+"A-ProductsDesktop.dc.html":{"x":1410,"y":0,"w":1440,"h":900,"title":"A · Seller website — Products (1440)"},
+"B-SellerHome.dc.html":{"x":0,"y":1280,"w":390,"h":844,"title":"B · Seller Mini App — Home (light, English)"},
+"B-AddProduct.dc.html":{"x":470,"y":1280,"w":390,"h":844,"title":"B · Seller Mini App — Add product"},
+"B-Storefront.dc.html":{"x":940,"y":1280,"w":390,"h":844,"title":"B · Customer Mini App — Store home"},
+"B-ProductsDesktop.dc.html":{"x":1410,"y":1280,"w":1440,"h":900,"title":"B · Seller website — Products (1440)"},
+"A-SellerHome-km-dark.dc.html":{"x":0,"y":2560,"w":390,"h":844,"title":"A · Home — Khmer, dark"},
+"B-SellerHome-km-dark.dc.html":{"x":470,"y":2560,"w":390,"h":844,"title":"B · Home — Khmer, dark"}
+},
+"order":["Main.dc.html","A-AddProduct.dc.html","A-Storefront.dc.html","A-ProductsDesktop.dc.html","B-SellerHome.dc.html","B-AddProduct.dc.html","B-Storefront.dc.html","B-ProductsDesktop.dc.html","A-SellerHome-km-dark.dc.html","B-SellerHome-km-dark.dc.html"],
+"notes":{
+"tA":{"x":0,"y":-260,"text":"Concept A — Clean, minimal, Telegram-native","kind":"title1","maxW":2850},
+"tB":{"x":0,"y":1020,"text":"Concept B — Commerce-forward, richer brand","kind":"title1","maxW":2850},
+"tC":{"x":0,"y":2300,"text":"Khmer and dark theme samples","kind":"title1","maxW":2850},
+"n1":{"x":940,"y":2560,"w":460,"text":"How to read these concepts\n\n• The grey top row (Close · title · ⋯) and the bottom button are drawn by Telegram, not by TeleCart. They are shown so the layout is honest about the space left.\n• Telegram theme colours shown are illustrative defaults. Real values come from each user's Telegram client at runtime.\n• Concept A uses Telegram's button colour. Concept B sets TeleCart blue on the bottom button (documented MainButton.setParams; not yet checked on real devices).\n• All stores, products, prices and links are synthetic.\n• Khmer text is provisional and needs native review (RD-K07).\n• Both concepts have the same functions; only the visual direction differs."},
+"n2":{"x":1480,"y":2560,"w":460,"fill":"blue","text":"Measured contrast (WCAG formula)\n\n• White on Telegram light button #2481cc: 4.13:1 — below 4.5:1\n• Telegram light hint #999999 on white: 2.85:1 — below 4.5:1\n• White on TeleCart blue #1E5AA8: 6.81:1\n• Concept A muted text #6D6D72 on white: 5.15:1\n• Concept B dark primary #2563C4 with white: 5.74:1\n\nSo both concepts keep TeleCart's own muted-text colour; only background and text colours follow Telegram."}
+},
+"designSystems":[]}

@@ -6,11 +6,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-18 |
-| Development status | **Pre-implementation.** No application code exists yet. |
-| Current phase | Product design and UI/UX (draft, pending product owner review) |
+| Last updated | 2026-12-20 |
+| Development status | **Local implementation in progress.** IM0 to IM3 (foundation, identity, seller onboarding and stores, catalog and inventory) are implemented locally; storefront shopping, orders and payments are not built. No cloud deployment. See [Project Status](docs/PROJECT_STATUS.md) |
+| Current phase | Product Design V2 (TASK-012 / PROMPT-012), stopped at Checkpoint A — see [docs/07-product-design-v2](docs/07-product-design-v2/README.md) |
 | Related documents | [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Project Status](docs/PROJECT_STATUS.md), [AGENTS.md](AGENTS.md) |
 
 ---
@@ -197,3 +197,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 | 1.6.0 | 2026-12-18 | TASK-007 | IM1 identity and security: status and quick start (Mailpit, administrator provisioning, dependency scan). |
 | 1.7.0 | 2026-12-18 | TASK-007.1 | Telegram development commands and link to the live-test procedure. |
 | 1.8.0 | 2026-12-18 | TASK-008 | IM2 status, roadmap row and telegram-webhook command. Owner steps: IMP-007 §6. |
+| 1.9.0 | 2026-12-20 | TASK-012 | Development status and current phase corrected (stale since IM0); link to Product Design V2. |
