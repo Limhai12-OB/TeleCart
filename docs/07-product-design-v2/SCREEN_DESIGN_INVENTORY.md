@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-013 |
-| Version | 1.0.0 |
-| Status | Draft — awaiting owner approval at Checkpoint B |
+| Version | 1.0.1 |
+| Status | Approved as the implementation baseline at Checkpoint B (B-01, 2026-12-20). Implementation results: [PDV2-020](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 (PROMPT-012 Batches D–G, I, J) |
 | Workspace | https://claude.ai/artifact/SmbrHRizXWdLP38gd9Psfx (private to the owner until shared) |
@@ -129,3 +129,4 @@ Also on the canvas: 9 clickable prototype boards (PDV2-015), the Foundations, Co
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial inventory, generated from `design-v2/boards.json` and the Concept C boards. |
+| 1.0.1 | 2026-12-20 | TASK-013.2 | Status updated after Checkpoint B. |

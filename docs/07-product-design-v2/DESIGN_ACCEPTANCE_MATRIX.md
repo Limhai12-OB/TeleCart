@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-017 |
-| Version | 1.0.0 |
-| Status | Draft — awaiting owner approval at Checkpoint B |
+| Version | 1.0.1 |
+| Status | Historical design record. Checkpoint B approved (B-01). Implementation results: [PDV2-020 §4](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md#4-ux-issue-resolution-matrix) |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 (PROMPT-012 Batch M) |
 
@@ -76,7 +76,7 @@
 | UX-03 Two languages side by side | High | Language-pair field (one visible, "+ Add Khmer") | Component library, SW-03 | Resolved in design |
 | UX-04 Variants in three steps | High | Options switch, then option chips plus a price and stock grid in one save | SM-09, SW-03 | Resolved in design; needs compound API (PDV2-018) |
 | UX-05 Technical terms and IDs | High | Terminology guide wording on every screen; no internal identifiers | All | Resolved in design; the ID removal in code ("Fix") stays open |
-| UX-13 / AUD-01 Overlap at 320 px | High | Card-header wrapping rule (DS2-10); no card headers with actions in the new layouts; checked at 320 | SM-13-320, SM-07b-320 | **Defect stays open** until fixed in code |
+| UX-13 / AUD-01 Overlap at 320 px | High | Card-header wrapping rule (DS2-10); no card headers with actions in the new layouts; checked at 320 | SM-13-320, SM-07b-320 | **Fixed in code** (TASK-013, PDV2-020 §4) |
 | UX-16 Desktop interactions on phones | High | Bottom sheets for stock, filters, actions, confirmations | SM-06b, SM-11, SM-08 | Resolved in design |
 | UX-17 Too many steps | High | Journeys F1–F7 prototyped; interaction counts to be measured in usability sessions | PR-01 to PR-09 | Proposed; **not measured** |
 | AUD-02 Product without photo and stock | High | Photo and stock in the add form | SM-07 | Resolved in design; needs FR-CAT-020 |
@@ -84,7 +84,7 @@
 | AUD-16 Missing admin R1.0 screens | High | Product moderation, masked business profile, legal records, audit history | AD-04, AD-05, AD-07, AD-08 | Designed; backend missing |
 | AUD-11 Orders and checkout not built | — (future) | Full seller order handling and customer checkout and tracking | SM-13/14, CM-05–CM-12 | Designed; backend missing |
 
-Medium and low issues covered by the design: UX-06, UX-07, UX-08, UX-09, UX-10, UX-11, UX-12, UX-14, UX-15, UX-18, UX-19 (layouts only), AUD-03, AUD-04, AUD-05, AUD-06, AUD-13, AUD-14, AUD-15 (admin is desktop-first), AUD-17, AUD-18, AUD-22 (date rule). Code defects AUD-20, AUD-21 and AUD-22 remain "Fix" items for implementation.
+Medium and low issues covered by the design: UX-06, UX-07, UX-08, UX-09, UX-10, UX-11, UX-12, UX-14, UX-15, UX-18, UX-19 (layouts only), AUD-03, AUD-04, AUD-05, AUD-06, AUD-13, AUD-14, AUD-15 (admin is desktop-first), AUD-17, AUD-18, AUD-22 (date rule). Code defects AUD-20, AUD-21 and AUD-22 were fixed in TASK-013 (PDV2-020 §4).
 
 ## 3. Cross-cutting acceptance
 
@@ -105,3 +105,4 @@ Medium and low issues covered by the design: UX-06, UX-07, UX-08, UX-09, UX-10, 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial matrix: 53 screens, high-severity issues, cross-cutting criteria. |
+| 1.0.1 | 2026-12-20 | TASK-013.2 | Status after Checkpoint B; UX-13 and AUD-20 to 22 recorded as fixed. |

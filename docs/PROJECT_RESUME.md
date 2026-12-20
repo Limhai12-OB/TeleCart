@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md), [AGENTS.md](../AGENTS.md), [README](../README.md) |
 
@@ -71,11 +71,11 @@ All in [docs/06-product-revision/](06-product-revision/README.md): traceability 
 
 ## 8. Outstanding owner reviews and decisions
 
-1. Review TASK-011 deliverables (not approved yet).
-2. Review Phase 0/1 documentation, IM2 and IM3 for acceptance.
+1. Decide the acceptance of TASK-011, IM2, IM3 and TASK-013 ([reconciliation](handover/ACCEPTANCE_RECONCILIATION.md#8-decisions-asked-from-the-owner)). Nothing is accepted yet.
+2. Review the Phase 0/1 documentation and answer the PROMPT-014 questions ([PDV2-021 §5](07-product-design-v2/SELLER_MINI_APP_READINESS.md#5-questions)).
 3. Confirm numeric success targets after prototype sessions (RD-L08).
-4. Approve a **separate test bot** for the real-device photo-upload checklist (OI-076, PRV-016 §5).
-5. Decide when to fix AUD-01 (card header overlap at 320 px), AUD-06 (Khmer underline), AUD-13 (admin status tone), AUD-22 (Khmer date format) — before or with roadmap stage 6.
+4. Approve a **separate test bot** for the real-device photo-upload checklist (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure)).
+5. ~~AUD-01, AUD-06, AUD-13, AUD-22~~ Fixed in TASK-013.
 6. Arrange native Khmer review (RD-K07).
 7. Technical decisions TOD-01 to TOD-20 and OD-025 ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md)).
 
@@ -154,3 +154,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011.1 | Initial resume document at the project pause. |
 | 1.0.1 | 2026-12-20 | TASK-012 | Status: resumed (environment restored with §13, data verified). |
+| 1.0.2 | 2026-12-20 | TASK-013.2 | §8 updated after TASK-013 and TASK-013.2. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-016 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-20 |
 | Task | TASK-011 (PROMPT-011, Batch J) |
@@ -67,6 +67,8 @@ Theme mapping, back button, viewport, safe areas, header colour, haptics and the
 
 ## 5. Owner real-device checklist (closes OI-076; no changes to the existing bot without approval)
 
+The detailed procedure is in [PDV2-021 §6](../07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure). **Status: not executed.**
+
 Preparation (needs the owner's approval because it touches Telegram configuration): create a **separate test bot** in BotFather (not the TeleCart bot), serve `photo-input-harness.html` over HTTPS through a temporary Quick Tunnel, register it as that test bot's Mini App URL. Then, on Telegram Android, iOS and Desktop:
 
 | # | Step | Record |
@@ -85,3 +87,4 @@ Preparation (needs the owner's approval because it touches Telegram configuratio
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011 | Initial report. |
 | 1.1.0 | 2026-12-20 | TASK-013 | Implementation status of the Telegram bindings; real clients still unverified. |
+| 1.2.0 | 2026-12-20 | TASK-013.2 | Detailed device procedure linked. |

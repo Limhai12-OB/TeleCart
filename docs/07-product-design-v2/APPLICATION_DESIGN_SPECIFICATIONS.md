@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-014 |
-| Version | 1.0.0 |
-| Status | Draft — awaiting owner approval at Checkpoint B |
+| Version | 1.0.1 |
+| Status | Approved as the implementation baseline at Checkpoint B (B-01, 2026-12-20). Implementation results: [PDV2-020](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 (PROMPT-012 Batches D, E, F, G) |
 | Related | Navigation: [PRV-012A](../06-product-revision/NAV_SELLER_MINI_APP.md), [PRV-012B](../06-product-revision/NAV_CUSTOMER_MINI_APP.md), [PRV-012C](../06-product-revision/NAV_SELLER_WEBSITE.md), [PRV-012D](../06-product-revision/NAV_ADMIN_WEBSITE.md) · [Screen inventory](SCREEN_DESIGN_INVENTORY.md) |
@@ -123,3 +123,4 @@ Every action that changes another person's data needs a reason and MFA step-up, 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial specifications for the four applications. |
+| 1.0.1 | 2026-12-20 | TASK-013.2 | Status updated after Checkpoint B. |

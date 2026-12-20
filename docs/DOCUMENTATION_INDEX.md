@@ -17,9 +17,10 @@
 | TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.9.0 | Draft — Pending Product Owner Review |
 | TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.2 | Draft — Pending Product Owner Review |
 | TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.20.0 | Draft — Pending Product Owner Review |
-| TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.1 | Current — project resumed 2026-12-20 |
+| TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.2 | Current — project resumed 2026-12-20 |
 | TC-GOV-005 | PROMPT-013 Checkpoint | [PROMPT_013_CHECKPOINT.md](handover/PROMPT_013_CHECKPOINT.md) | 1.0.1 | Historical — PROMPT-013 was resumed and finished |
-| TC-GOV-006 | PROMPT-013.1 Task Register | [PROMPT_013_TASK_REGISTER.md](handover/PROMPT_013_TASK_REGISTER.md) | 1.0.0 | Final record of the multi-agent execution |
+| TC-GOV-006 | PROMPT-013.1 Task Register | [PROMPT_013_TASK_REGISTER.md](handover/PROMPT_013_TASK_REGISTER.md) | 1.0.1 | Final record of the multi-agent execution |
+| TC-GOV-007 | Acceptance Reconciliation (TASK-011, IM2, IM3) | [ACCEPTANCE_RECONCILIATION.md](handover/ACCEPTANCE_RECONCILIATION.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.20.0 | Draft — Pending Product Owner Review |
 | TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.20.0 | Draft — Pending Product Owner Review |
 | TC-DISC-008 | Business Decisions Register | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.4.0 | Draft — Pending Product Owner Review |
@@ -30,7 +31,7 @@
 | TC-DISC-009 | MVP Roadmap | [MVP_ROADMAP.md](00-discovery/MVP_ROADMAP.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-006 | Product Scope | [PRODUCT_SCOPE.md](00-discovery/PRODUCT_SCOPE.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-001 | Product Vision | [PRODUCT_VISION.md](00-discovery/PRODUCT_VISION.md) | 1.2.0 | Draft — Pending Product Owner Review |
-| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.14.0 | Draft — Pending Product Owner Review |
+| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.15.0 | Draft — Pending Product Owner Review |
 | TC-DISC-010 | Success Metrics | [SUCCESS_METRICS.md](00-discovery/SUCCESS_METRICS.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-004 | Target Market | [TARGET_MARKET.md](00-discovery/TARGET_MARKET.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | BRD-001 | Business Requirements | [BUSINESS_REQUIREMENTS.md](01-requirements/BUSINESS_REQUIREMENTS.md) | 1.3.0 | Draft — Pending Product Owner Review |
@@ -128,7 +129,7 @@
 | IMP-011 | Acceptance Test Coverage Matrix (IM0–IM3) | [ACCEPTANCE_TEST_COVERAGE_MATRIX.md](05-implementation-planning/ACCEPTANCE_TEST_COVERAGE_MATRIX.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-012 | Automated Test Execution Guide | [AUTOMATED_TEST_EXECUTION_GUIDE.md](05-implementation-planning/AUTOMATED_TEST_EXECUTION_GUIDE.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-013 | QA Defect Register | [QA_DEFECT_REGISTER.md](05-implementation-planning/QA_DEFECT_REGISTER.md) | 1.1.2 | Draft — Pending Technical and Product Owner Review |
-| IMP-014 | Manual Verification Requirements | [MANUAL_VERIFICATION_REQUIREMENTS.md](05-implementation-planning/MANUAL_VERIFICATION_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-014 | Manual Verification Requirements | [MANUAL_VERIFICATION_REQUIREMENTS.md](05-implementation-planning/MANUAL_VERIFICATION_REQUIREMENTS.md) | 1.0.1 | Draft — Pending Technical and Product Owner Review |
 | PRV-001 | Product Vision V2 and Telegram-First Strategy | [PRODUCT_VISION_V2.md](06-product-revision/PRODUCT_VISION_V2.md) | 1.0.0 | Approved (RD-L01 to RD-L08) |
 | PRV-003 | Product Scope Revision | [PRODUCT_SCOPE_REVISION.md](06-product-revision/PRODUCT_SCOPE_REVISION.md) | 1.0.0 | Approved with revisions (RD-L04) |
 | PRV-004 | Feature Disposition Matrix | [FEATURE_DISPOSITION_MATRIX.md](06-product-revision/FEATURE_DISPOSITION_MATRIX.md) | 1.0.0 | Approved (RD-L04) |
@@ -147,27 +148,28 @@
 | PRV-013 | Simplified User Journey Specification | [SIMPLIFIED_USER_JOURNEY_SPECIFICATION.md](06-product-revision/SIMPLIFIED_USER_JOURNEY_SPECIFICATION.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-014 | Content and Terminology Guide | [CONTENT_AND_TERMINOLOGY_GUIDE.md](06-product-revision/CONTENT_AND_TERMINOLOGY_GUIDE.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-015 | Design System V2 Requirements and Component Inventory | [DESIGN_SYSTEM_V2_REQUIREMENTS.md](06-product-revision/DESIGN_SYSTEM_V2_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Product Owner Review |
-| PRV-016 | Telegram Feasibility Report | [TELEGRAM_FEASIBILITY_REPORT.md](06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| PRV-016 | Telegram Feasibility Report | [TELEGRAM_FEASIBILITY_REPORT.md](06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | PRV-017 | Figma Design Brief | [FIGMA_DESIGN_BRIEF.md](06-product-revision/FIGMA_DESIGN_BRIEF.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-018 | Screen Inventory and Coverage Matrix | [SCREEN_INVENTORY_AND_COVERAGE_MATRIX.md](06-product-revision/SCREEN_INVENTORY_AND_COVERAGE_MATRIX.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-019 | UI/UX Audit Report | [UI_UX_AUDIT_REPORT.md](06-product-revision/UI_UX_AUDIT_REPORT.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-020 | Screenshot Evidence Index | [SCREENSHOT_EVIDENCE_INDEX.md](06-product-revision/SCREENSHOT_EVIDENCE_INDEX.md) | 1.0.0 | Draft — Pending Product Owner Review |
-| PDV2-000 | Product Design V2 folder overview | [README.md](07-product-design-v2/README.md) | 1.2.0 | Draft — Checkpoint B pending |
+| PDV2-000 | Product Design V2 folder overview | [README.md](07-product-design-v2/README.md) | 1.3.0 | Checkpoint B approved; implemented for existing screens |
 | PDV2-001 | Design Direction Concepts A and B | [DESIGN_DIRECTION_CONCEPTS.md](07-product-design-v2/DESIGN_DIRECTION_CONCEPTS.md) | 1.0.1 | Historical — not approved; preserved |
 | PDV2-002 | Design Decision Register | [DESIGN_DECISION_REGISTER.md](07-product-design-v2/DESIGN_DECISION_REGISTER.md) | 1.4.0 | Checkpoint B approved (B-01; DD-01, DD-02, DD-04, DD-06, DD-07, DD-10) |
 | PDV2-003 | Figma Workspace Index | [FIGMA_WORKSPACE_INDEX.md](07-product-design-v2/FIGMA_WORKSPACE_INDEX.md) | 1.1.0 | Draft — no Figma file exists; canvas mapping |
 | PDV2-004 | Concept C — Modern Premium Commerce | [CONCEPT_C_MODERN_PREMIUM.md](07-product-design-v2/CONCEPT_C_MODERN_PREMIUM.md) | 1.1.0 | **Approved** visual direction (DD-01, 2026-12-20) |
-| PDV2-010 | Design System V2 Specification | [DESIGN_SYSTEM_V2_SPECIFICATION.md](07-product-design-v2/DESIGN_SYSTEM_V2_SPECIFICATION.md) | 1.0.1 | Approved as the baseline (B-01); implemented |
-| PDV2-011 | Design Token Specification | [DESIGN_TOKEN_SPECIFICATION.md](07-product-design-v2/DESIGN_TOKEN_SPECIFICATION.md) | 1.0.1 | Approved as the baseline (B-01); implemented |
-| PDV2-012 | Component Library Specification | [COMPONENT_LIBRARY_SPECIFICATION.md](07-product-design-v2/COMPONENT_LIBRARY_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
-| PDV2-013 | Screen Design Inventory | [SCREEN_DESIGN_INVENTORY.md](07-product-design-v2/SCREEN_DESIGN_INVENTORY.md) | 1.0.0 | Draft — awaiting Checkpoint B |
-| PDV2-014 | Application Design Specifications | [APPLICATION_DESIGN_SPECIFICATIONS.md](07-product-design-v2/APPLICATION_DESIGN_SPECIFICATIONS.md) | 1.0.0 | Draft — awaiting Checkpoint B |
-| PDV2-015 | Interaction and Prototype Specification | [INTERACTION_AND_PROTOTYPE_SPECIFICATION.md](07-product-design-v2/INTERACTION_AND_PROTOTYPE_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
-| PDV2-016 | Responsive and Localisation Specification | [RESPONSIVE_AND_LOCALISATION_SPECIFICATION.md](07-product-design-v2/RESPONSIVE_AND_LOCALISATION_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
-| PDV2-017 | Design Acceptance Matrix | [DESIGN_ACCEPTANCE_MATRIX.md](07-product-design-v2/DESIGN_ACCEPTANCE_MATRIX.md) | 1.0.0 | Draft — awaiting Checkpoint B |
-| PDV2-018 | Design V2 Developer Handoff | [DEVELOPER_HANDOFF.md](07-product-design-v2/DEVELOPER_HANDOFF.md) | 1.0.0 | Draft — awaiting Checkpoint B |
+| PDV2-010 | Design System V2 Specification | [DESIGN_SYSTEM_V2_SPECIFICATION.md](07-product-design-v2/DESIGN_SYSTEM_V2_SPECIFICATION.md) | 1.0.2 | Approved as the baseline (B-01); implemented |
+| PDV2-011 | Design Token Specification | [DESIGN_TOKEN_SPECIFICATION.md](07-product-design-v2/DESIGN_TOKEN_SPECIFICATION.md) | 1.0.2 | Approved as the baseline (B-01); implemented |
+| PDV2-012 | Component Library Specification | [COMPONENT_LIBRARY_SPECIFICATION.md](07-product-design-v2/COMPONENT_LIBRARY_SPECIFICATION.md) | 1.0.1 | Approved as the baseline (B-01) |
+| PDV2-013 | Screen Design Inventory | [SCREEN_DESIGN_INVENTORY.md](07-product-design-v2/SCREEN_DESIGN_INVENTORY.md) | 1.0.1 | Approved as the baseline (B-01) |
+| PDV2-014 | Application Design Specifications | [APPLICATION_DESIGN_SPECIFICATIONS.md](07-product-design-v2/APPLICATION_DESIGN_SPECIFICATIONS.md) | 1.0.1 | Approved as the baseline (B-01) |
+| PDV2-015 | Interaction and Prototype Specification | [INTERACTION_AND_PROTOTYPE_SPECIFICATION.md](07-product-design-v2/INTERACTION_AND_PROTOTYPE_SPECIFICATION.md) | 1.0.1 | Approved as the baseline (B-01) |
+| PDV2-016 | Responsive and Localisation Specification | [RESPONSIVE_AND_LOCALISATION_SPECIFICATION.md](07-product-design-v2/RESPONSIVE_AND_LOCALISATION_SPECIFICATION.md) | 1.0.1 | Approved as the baseline (B-01) |
+| PDV2-017 | Design Acceptance Matrix | [DESIGN_ACCEPTANCE_MATRIX.md](07-product-design-v2/DESIGN_ACCEPTANCE_MATRIX.md) | 1.0.1 | Historical design record |
+| PDV2-018 | Design V2 Developer Handoff | [DEVELOPER_HANDOFF.md](07-product-design-v2/DEVELOPER_HANDOFF.md) | 1.0.1 | Approved as the baseline (B-01) |
 | PDV2-019 | Design Implementation Roadmap | [DESIGN_IMPLEMENTATION_ROADMAP.md](07-product-design-v2/DESIGN_IMPLEMENTATION_ROADMAP.md) | 1.1.0 | Steps 1, 2, 4 implemented, awaiting owner acceptance |
 | PDV2-020 | Design System V2 Implementation Record | [DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — Pending Product Owner Review |
+| PDV2-021 | Seller Mini App Readiness | [SELLER_MINI_APP_READINESS.md](07-product-design-v2/SELLER_MINI_APP_READINESS.md) | 1.0.0 | Draft — analysis only, nothing implemented |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 
 

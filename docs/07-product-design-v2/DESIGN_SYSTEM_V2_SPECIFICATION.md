@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-010 |
-| Version | 1.0.1 |
-| Status | Draft — **awaiting owner approval at Checkpoint B** |
+| Version | 1.0.2 |
+| Status | Approved as the implementation baseline at Checkpoint B (B-01, 2026-12-20). Implementation results: [PDV2-020](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 (PROMPT-012.2; PROMPT-012 Batches B, C, H, I, J) |
 | Visual direction | Concept C — Modern Premium Commerce, **approved by the owner 2026-12-20** (DD-01) |
@@ -126,3 +126,4 @@ The interaction rules are in [PDV2-015 §3](INTERACTION_AND_PROTOTYPE_SPECIFICAT
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial specification based on approved Concept C; control-border and focus corrections. |
 | 1.0.1 | 2026-12-20 | TASK-013 | Light control border corrected to `#86868F` (RF-04). |
+| 1.0.2 | 2026-12-20 | TASK-013.2 | Status updated after Checkpoint B. |

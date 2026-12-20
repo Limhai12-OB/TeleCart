@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-018 |
-| Version | 1.0.0 |
-| Status | Draft — handoff is **ready for review**; implementation must wait for Checkpoint B approval and PROMPT-013 |
+| Version | 1.0.1 |
+| Status | Approved as the implementation baseline at Checkpoint B (B-01, 2026-12-20). Implementation results: [PDV2-020](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 (PROMPT-012 Batch N) |
 | Read with | [Design System V2](DESIGN_SYSTEM_V2_SPECIFICATION.md), [Tokens](DESIGN_TOKEN_SPECIFICATION.md), [Components](COMPONENT_LIBRARY_SPECIFICATION.md), [Applications](APPLICATION_DESIGN_SPECIFICATIONS.md), [Interaction](INTERACTION_AND_PROTOTYPE_SPECIFICATION.md), [Responsive](RESPONSIVE_AND_LOCALISATION_SPECIFICATION.md), [Inventory](SCREEN_DESIGN_INVENTORY.md), [Acceptance](DESIGN_ACCEPTANCE_MATRIX.md) |
@@ -114,3 +114,4 @@ Seller stores, slug, branding images, payment settings, fulfillment settings, po
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial handoff. |
+| 1.0.1 | 2026-12-20 | TASK-013.2 | Status updated after Checkpoint B. |

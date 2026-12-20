@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-012 |
-| Version | 1.0.0 |
-| Status | Draft — awaiting owner approval at Checkpoint B |
+| Version | 1.0.1 |
+| Status | Approved as the implementation baseline at Checkpoint B (B-01, 2026-12-20). Implementation results: [PDV2-020](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 (PROMPT-012 Batch C) |
 | Where to see them | Canvas page "01 · Design System V2": boards *Foundations*, *Component library*, *Micro-interactions*; previews [`design-v2/previews/DS2-Components.jpg`](design-v2/previews/DS2-Components.jpg), [`concepts/previews/C-Foundations.jpg`](concepts/previews/C-Foundations.jpg) |
@@ -128,3 +128,4 @@ The **Generator function** column maps each component to its source, and the **`
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial library specification mapped to generator functions and `@telecart/ui`. |
+| 1.0.1 | 2026-12-20 | TASK-013.2 | Status updated after Checkpoint B. |

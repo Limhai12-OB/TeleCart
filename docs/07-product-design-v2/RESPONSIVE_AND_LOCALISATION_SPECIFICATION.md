@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-016 |
-| Version | 1.0.0 |
-| Status | Draft — awaiting owner approval at Checkpoint B |
+| Version | 1.0.1 |
+| Status | Approved as the implementation baseline at Checkpoint B (B-01, 2026-12-20). Implementation results: [PDV2-020](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 (PROMPT-012 Batches I and J) |
 | Workspace | Canvas page "07 · Responsive and localisation" |
@@ -89,3 +89,4 @@ Rules:
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial responsive and localisation specification. |
+| 1.0.1 | 2026-12-20 | TASK-013.2 | Status updated after Checkpoint B. |
