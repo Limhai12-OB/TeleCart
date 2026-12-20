@@ -69,6 +69,45 @@ describe('a password confirms only the command that is shown', () => {
     expect(count(PUT)).toBe(1);
   });
 
+  it('locks the recovery email and password fields while the password is asked for (R-1)', async () => {
+    const account = {
+      sellerId: 's',
+      username: 'dara.shop',
+      recoveryEmailMasked: 'd***@example.test',
+      recoveryEmailVerified: true,
+      verification: 'APPROVED',
+      restriction: 'ACTIVE',
+    };
+    const { count } = backend({
+      'GET /seller/account': () => json(account),
+      'GET /seller/auth/sessions': () => json({ items: [] }),
+      'PUT /seller/account/recovery-email': refused,
+      'POST /seller/account/password': refused,
+    });
+    await renderAt('/settings/security');
+    const email = await screen.findByLabelText(/new recovery email/i);
+    const current = screen.getByLabelText(/^current password/i);
+    const next = screen.getByLabelText(/^new password/i);
+    const cancelPrompt = async () => {
+      const prompt = await screen.findByRole('dialog', { name: 'Confirm it is you' });
+      for (const field of [email, current, next]) expect(field).toBeDisabled();
+      await userEvent.click(within(prompt).getByRole('button', { name: 'Cancel' }));
+      for (const field of [email, current, next]) expect(field).toBeEnabled();
+    };
+
+    await userEvent.type(email, 'old@example.test');
+    await userEvent.click(screen.getByRole('button', { name: 'Change recovery email' }));
+    await cancelPrompt();
+    expect(email).toHaveValue('old@example.test');
+
+    await userEvent.type(current, 'synthetic-current-1');
+    await userEvent.type(next, 'synthetic-next-12');
+    await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    await cancelPrompt();
+    expect(next).toHaveValue('synthetic-next-12');
+    expect(count(REAUTH)).toBe(0);
+  });
+
   it('a new command drops a prompt that still waits', async () => {
     const { calls, count } = backend({
       [`PATCH ${BASE}`]: refused,

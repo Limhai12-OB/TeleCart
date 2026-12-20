@@ -158,6 +158,7 @@ export function SecurityPage() {
             label={t('auth.fields.currentPassword')}
             autoComplete="current-password"
             value={passwords.current}
+            disabled={action.locked}
             onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
             required
             showLabel={t('auth.common.showPassword')}
@@ -168,6 +169,7 @@ export function SecurityPage() {
             hint={t('auth.register.passwordHint')}
             autoComplete="new-password"
             value={passwords.next}
+            disabled={action.locked}
             error={fieldError(t, action.error, 'newPassword')}
             onChange={(e) => setPasswords({ ...passwords, next: e.target.value })}
             required
@@ -188,6 +190,7 @@ export function SecurityPage() {
             type="email"
             autoComplete="email"
             value={email}
+            disabled={action.locked}
             error={fieldError(t, action.error, 'recoveryEmail')}
             onChange={(e) => setEmail(e.target.value)}
             required
