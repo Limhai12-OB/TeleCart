@@ -24,7 +24,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+/** `danger` opens a risky step (outline); `destructive` is the final confirmation (filled, RD-L05). */
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive';
 
 export function Button({
   variant = 'primary',
@@ -285,9 +286,29 @@ export function FormGrid({ children }: { children: ReactNode }) {
   return <div className="tc-form-grid">{children}</div>;
 }
 
-/** Save/cancel row at the end of a form. */
-export function FormActions({ children }: { children: ReactNode }) {
-  return <div className="tc-form-actions">{children}</div>;
+/**
+ * Save/cancel row at the end of a form. `sticky` keeps it in view on long forms (above the tab bar
+ * on compact layouts); `note` says why it is there, e.g. "Unsaved changes", and is announced.
+ */
+export function FormActions({
+  children,
+  sticky = false,
+  note,
+}: {
+  children: ReactNode;
+  sticky?: boolean;
+  note?: string;
+}) {
+  return (
+    <div className={`tc-form-actions${sticky ? ' tc-form-actions--sticky' : ''}`}>
+      {sticky || note !== undefined ? (
+        <p className="tc-form-actions__note" role="status">
+          {note}
+        </p>
+      ) : null}
+      {children}
+    </div>
+  );
 }
 
 /** A field and its buttons aligned on the controls (e.g. search). */
@@ -556,15 +577,25 @@ export function PageHeader({
   eyebrow,
   title,
   description,
+  actions,
 }: {
   eyebrow?: string;
   title: string;
   description?: ReactNode;
+  /** The page's main action (one primary button per screen); wraps below the title when narrow. */
+  actions?: ReactNode;
 }) {
   return (
     <header className="tc-page-header">
       {eyebrow ? <span className="tc-page-header__eyebrow">{eyebrow}</span> : null}
-      <h1>{title}</h1>
+      {actions ? (
+        <div className="tc-page-header__row">
+          <h1>{title}</h1>
+          <div className="tc-page-header__actions">{actions}</div>
+        </div>
+      ) : (
+        <h1>{title}</h1>
+      )}
       {description ? <p className="tc-page-header__description">{description}</p> : null}
     </header>
   );

@@ -90,6 +90,7 @@ describe('shared form components (PROMPT-008.1)', () => {
     expect(toneFor('PENDING_REVIEW')).toBe('info');
     expect(toneFor('SUSPENDED')).toBe('danger');
     expect(toneFor('PAUSED')).toBe('warning');
+    expect(toneFor('HIDDEN')).toBe('neutral');
     expect(toneFor('SOMETHING_NEW')).toBe('neutral');
   });
 });

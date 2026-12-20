@@ -23,7 +23,7 @@ const STATUS_TONES: Record<string, StatusTone> = {
   VERIFIED: 'success',
   PUBLISHED: 'success',
   PAUSED: 'warning',
-  HIDDEN: 'warning',
+  HIDDEN: 'neutral',
   LOW_STOCK: 'warning',
   INCOMPLETE: 'warning',
   CLOSING: 'warning',

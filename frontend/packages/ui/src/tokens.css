@@ -50,6 +50,8 @@
   --tc-space-10: 2.5rem;
   --tc-space-12: 3rem;
   --tc-page-margin-compact: 1.25rem;
+  /* Page margin by width (PDV2-016 §2): 16 below 360 px, 20 on phones, 32 from 768 px. */
+  --tc-page-margin: var(--tc-page-margin-compact);
 
   /* Shape, elevation, motion: flat surfaces with hairlines; shadows only on floating elements. */
   --tc-radius-sm: 8px;
@@ -85,6 +87,9 @@
   --tc-sidebar-width: 232px;
   --tc-workspace-inset: 8px;
   --tc-tabbar-height: 66px;
+  --tc-tabbar-inset: 12px;
+  --tc-tabbar-max: 488px;
+  --tc-topbar-height: 56px;
   --tc-bottom-button-height: 50px;
   /* Telegram safe areas (set by Telegram's script as --tg-*); 0 on the web. */
   --tc-safe-top: calc(
@@ -109,6 +114,8 @@
   --tc-brand-primary: #1e5aa8;
   --tc-brand-accent: #229ed9;
   --tc-brand-gradient: linear-gradient(135deg, #1e5aa8 0%, #2b7bc9 55%, #229ed9 100%);
+  /* Behind white text: never lighter than the brand blue (the sky end of the gradient is 3:1). */
+  --tc-brand-gradient-deep: linear-gradient(160deg, #123b70 0%, #1e5aa8 100%);
 
   /* Semantic colours — light (PDV2-011 §2.1) */
   --tc-color-bg: #f6f6f4;
@@ -136,6 +143,7 @@
   --tc-color-warning-bg: #fdf3e3;
   --tc-color-danger: #b42318;
   --tc-color-danger-bg: #fdecea;
+  --tc-color-on-danger: #ffffff;
   --tc-color-info: #1e5aa8;
   --tc-color-info-bg: #eaf1fb;
   --tc-color-disabled-bg: #e7e7e4;
@@ -172,6 +180,7 @@
     --tc-color-warning-bg: #2a2112;
     --tc-color-danger: #f87171;
     --tc-color-danger-bg: #2a1517;
+    --tc-color-on-danger: #0c0c0f;
     --tc-color-info: #8cb6ff;
     --tc-color-info-bg: #1a2236;
     --tc-color-disabled-bg: #2a2a33;
@@ -206,6 +215,7 @@
   --tc-color-warning-bg: #2a2112;
   --tc-color-danger: #f87171;
   --tc-color-danger-bg: #2a1517;
+  --tc-color-on-danger: #0c0c0f;
   --tc-color-info: #8cb6ff;
   --tc-color-info-bg: #1a2236;
   --tc-color-disabled-bg: #2a2a33;
@@ -213,6 +223,17 @@
   --tc-color-skeleton: #24242c;
   --tc-color-scrim: rgb(0 0 0 / 60%);
   --tc-shadow-raised: 0 10px 30px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 7%);
+}
+
+@media (max-width: 359px) {
+  :root {
+    --tc-page-margin: 1rem;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --tc-page-margin: 2rem;
+  }
 }
 
 *,
@@ -335,6 +356,8 @@ a:hover {
 
 .tc-stack {
   display: grid;
+  /* A wide child (scrolling row, table) never widens the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--tc-space-4);
 }
 .tc-stack--sm {
@@ -436,21 +459,15 @@ a:hover {
 /* Permanent or money-related actions after a confirmation (RD-L05). */
 .tc-button--destructive {
   background: var(--tc-color-danger);
-  color: #ffffff;
+  color: var(--tc-color-on-danger);
 }
-:root[data-theme='dark'] .tc-button--destructive {
-  color: #0c0c0f;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .tc-button--destructive {
-    color: #0c0c0f;
-  }
+.tc-button--destructive:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tc-color-danger) 88%, var(--tc-color-text));
 }
 .tc-button--block {
   width: 100%;
 }
 .tc-button--sm {
-  min-height: var(--tc-control-sm);
   padding: 0 var(--tc-space-3);
   font-size: var(--tc-font-size-sm);
 }
@@ -710,6 +727,27 @@ a:hover {
   gap: var(--tc-space-2);
   margin-bottom: var(--tc-space-6);
 }
+/* Inside a stack the gap already separates the header from the content. */
+.tc-stack > .tc-page-header {
+  margin-bottom: 0;
+}
+.tc-page-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tc-space-3);
+}
+.tc-page-header__row > h1 {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tc-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tc-space-2);
+}
 /* The eyebrow is a quiet breadcrumb, not a competing heading (UX-12). */
 .tc-page-header__eyebrow {
   color: var(--tc-color-text-muted);
@@ -821,22 +859,8 @@ a:hover {
 .tc-skeleton {
   display: block;
   border-radius: var(--tc-radius-sm);
-  background: linear-gradient(
-    90deg,
-    var(--tc-color-skeleton) 0%,
-    color-mix(in srgb, var(--tc-color-skeleton) 45%, var(--tc-color-surface)) 50%,
-    var(--tc-color-skeleton) 100%
-  );
-  background-size: 200% 100%;
-  animation: tc-shimmer 1.4s ease-in-out infinite;
-}
-@keyframes tc-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
+  /* Static on purpose: lists load with quiet rows, no shimmer (PDV2-010, Foundations board). */
+  background: var(--tc-color-skeleton);
 }
 
 /* ---------- Empty state ---------- */
@@ -855,8 +879,8 @@ a:hover {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: var(--tc-color-surface-muted);
-  color: var(--tc-color-text);
+  background: var(--tc-color-primary-subtle);
+  color: var(--tc-color-link);
 }
 .tc-empty__title {
   color: var(--tc-color-text);
@@ -874,8 +898,9 @@ a:hover {
   justify-content: center;
   flex: none;
   border-radius: 50%;
-  background: var(--tc-brand-gradient);
-  color: #ffffff;
+  /* White initials on the gradient fell to 3:1 at its light end; the soft pair keeps AA. */
+  background: var(--tc-color-primary-subtle);
+  color: var(--tc-color-link);
   font-weight: var(--tc-font-weight-semibold);
   user-select: none;
 }
@@ -937,14 +962,14 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--tc-space-3);
-  padding: var(--tc-space-4) var(--tc-space-5);
+  padding: calc(var(--tc-space-4) + var(--tc-safe-top)) var(--tc-space-5) var(--tc-space-4);
 }
 .tc-auth__content {
   flex: 1;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: var(--tc-space-4) var(--tc-space-5) var(--tc-space-10);
+  padding: var(--tc-space-4) var(--tc-space-5) calc(var(--tc-space-10) + var(--tc-safe-bottom));
 }
 .tc-auth__form {
   width: 100%;
@@ -983,7 +1008,7 @@ a:hover {
     gap: var(--tc-space-8);
     padding: var(--tc-space-10);
     color: #ffffff;
-    background: var(--tc-auth-panel-bg, var(--tc-brand-gradient));
+    background: var(--tc-auth-panel-bg, var(--tc-brand-gradient-deep));
     overflow: hidden;
   }
   .tc-auth__panel .tc-brand {
@@ -1019,16 +1044,20 @@ a:hover {
   align-items: flex-start;
   color: rgb(255 255 255 / 92%);
 }
+.tc-auth__panel-points svg {
+  flex: none;
+  margin-top: 2px;
+}
 .tc-auth__panel-note {
   margin-top: var(--tc-space-8);
   font-size: var(--tc-font-size-sm);
-  color: rgb(255 255 255 / 75%);
+  color: rgb(255 255 255 / 90%);
 }
 .tc-auth__panel-art {
   position: absolute;
   right: -60px;
   bottom: -60px;
-  opacity: 0.16;
+  opacity: 0.08;
   pointer-events: none;
 }
 
@@ -1036,6 +1065,18 @@ a:hover {
 .tc-button {
   min-height: var(--tc-control-md);
   white-space: nowrap;
+}
+/* Small buttons keep the 44 px touch target on compact layouts and are 36 px on the desktop. */
+@media (min-width: 1024px) {
+  .tc-button--sm {
+    min-height: var(--tc-control-sm);
+  }
+}
+/* Khmer labels are longer: they may take two lines and keep the minimum height (PDV2-016 §3). */
+:lang(km) .tc-button {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.5;
 }
 .tc-button svg {
   flex: none;
@@ -1184,6 +1225,10 @@ label.tc-button {
   display: grid;
   gap: var(--tc-space-2);
 }
+.tc-segmented > legend {
+  padding: 0;
+  margin-bottom: var(--tc-space-2);
+}
 .tc-segmented__options {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1259,11 +1304,18 @@ label.tc-button {
   color: var(--tc-color-link);
   font-weight: var(--tc-font-weight-semibold);
 }
+.tc-settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tc-space-5);
+}
 /* Narrow screens: one row that scrolls sideways instead of wrapping to several rows (UX-01). */
 @media (max-width: 1023px) {
   .tc-subnav {
-    margin: 0 calc(-1 * var(--tc-page-margin-compact));
-    padding: 0 var(--tc-page-margin-compact);
+    min-width: 0;
+    margin: 0 calc(-1 * var(--tc-page-margin));
+    /* 3 px around the row so the focus ring is not clipped by the scroll container. */
+    padding: 3px var(--tc-page-margin);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1274,7 +1326,6 @@ label.tc-button {
 /* Wide screens: a vertical settings list beside the form. */
 @media (min-width: 1024px) {
   .tc-settings-layout {
-    display: grid;
     grid-template-columns: 220px minmax(0, 1fr);
     gap: var(--tc-space-8);
     align-items: start;
