@@ -321,10 +321,10 @@
   outline-color: currentColor;
   outline-offset: -4px;
 }
+/* No fade: the text stays readable (4.5:1) in every frame. */
 @keyframes tc-toast-in {
   from {
     transform: translateY(12px);
-    opacity: 0;
   }
 }
 
