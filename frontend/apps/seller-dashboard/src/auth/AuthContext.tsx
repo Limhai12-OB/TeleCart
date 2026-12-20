@@ -17,6 +17,10 @@ function statusOf(session: SellerSessionState): AuthStatus {
   }
 }
 
+/** A refused sign-out because there was no session any more (a locked session still exists). */
+const isEnded = (error: unknown) =>
+  error instanceof ApiError && error.status === 401 && error.code !== 'SESSION_LOCKED';
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading', session: null });
 
@@ -46,13 +50,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    // The remembered store belongs to this seller's session only (A6: no carry-over to the next sign-in).
+    forgetActiveStore();
     try {
       await api.seller.logout();
-    } finally {
-      // The remembered store belongs to this seller's session only (A6: no carry-over to the next sign-in).
-      forgetActiveStore();
-      await refresh();
+    } catch (error) {
+      // Only the server knows whether the session ended: its answer may have been lost on the way.
+      const session = await api.seller.session().catch(() => null);
+      const ended = session ? statusOf(session) === 'anonymous' : isEnded(error);
+      if (!ended) {
+        // A retry needs the current CSRF token.
+        if (session) setCsrfToken(session.csrfToken);
+        setState({ status: 'sign-out-unconfirmed', session: null });
+        return;
+      }
     }
+    await refresh();
   }, [refresh]);
 
   useEffect(() => {

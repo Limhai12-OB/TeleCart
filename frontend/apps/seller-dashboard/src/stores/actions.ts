@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@telecart/api-client';
+import { useFocusReturn } from '@telecart/ui';
 import { useAuth } from '../auth/useAuth';
 
 /** `isCurrent()` is false once another command started or the seller left the page. */
@@ -44,7 +45,7 @@ export function useAction() {
     [],
   );
 
-  const run = useCallback(
+  const send = useCallback(
     async (key: string, command: Command, options: Options = {}) => {
       const mine = ++sequence.current;
       const isCurrent = () => sequence.current === mine;
@@ -68,21 +69,30 @@ export function useAction() {
     [handleAuthError, hold],
   );
 
+  const running = busy !== null;
+  /** Forms are locked while sent or waiting for the password, so the values shown are the ones saved. */
+  const locked = running || pending !== null;
+  const keepFocus = useFocusReturn(locked);
+  const run = useCallback(
+    (key: string, command: Command, options?: Options) => {
+      keepFocus();
+      return send(key, command, options);
+    },
+    [keepFocus, send],
+  );
+
   /** Sends the command whose prompt was answered, unless it was cancelled or replaced meanwhile. */
   const confirm = useCallback(
     (answered: PendingCommand) => {
       if (waiting.current !== answered) return;
       const { key, command, ...options } = answered;
-      void run(key, command, options);
+      void send(key, command, options);
     },
-    [run],
+    [send],
   );
   const cancel = useCallback(() => hold(null), [hold]);
   const clearError = useCallback(() => setError(null), []);
 
-  const running = busy !== null;
-  /** Forms are locked while sent or waiting for the password, so the values shown are the ones saved. */
-  const locked = running || pending !== null;
   return { busy, running, locked, error, notice, run, pending, confirm, cancel, clearError };
 }
 

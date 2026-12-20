@@ -19,6 +19,7 @@ import { api } from '../api';
 import { useAuth } from './useAuth';
 import { errorText, fieldError } from './errors';
 import { useAction } from '../stores/actions';
+import { forgetActiveStore } from '../stores/activeStore';
 import { ActionFeedback } from '../stores/hooks';
 import { LoadError } from '../stores/LoadError';
 
@@ -37,6 +38,7 @@ export function SecurityPage() {
       const [a, s] = await Promise.all([api.seller.account(), api.seller.sessions()]);
       setAccount(a);
       setSessions(s);
+      setError(null);
     } catch (e) {
       if (!handleAuthError(e)) setError(e);
     }
@@ -252,6 +254,8 @@ export function SecurityPage() {
                 'all',
                 async () => {
                   await api.seller.logoutEverywhere();
+                  // As with a normal sign-out, the next seller starts without a remembered store (A6).
+                  forgetActiveStore();
                   await refresh();
                 },
                 { label: t('auth.security.logoutEverywhere') },
