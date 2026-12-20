@@ -8,6 +8,11 @@ export const URLS = {
   admin: `http://127.0.0.1:${process.env.TELECART_E2E_ADMIN_PORT ?? 3002}`,
 };
 
+/** The size class of a project: `mobile` and the opt-in `*-phone` projects are phones. */
+export function sizeClass(project: string): 'mobile' | 'desktop' {
+  return project === 'mobile' || project.endsWith('-phone') ? 'mobile' : 'desktop';
+}
+
 export const MAILPIT = process.env.TELECART_E2E_MAILPIT_URL ?? 'http://127.0.0.1:8025';
 export const STRONG_PASSWORD = 'lantern orbit cashew 2026';
 
