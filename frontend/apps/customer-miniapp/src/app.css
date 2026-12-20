@@ -46,11 +46,13 @@
 }
 .mini-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--tc-space-4);
 }
 .mini-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--tc-space-4);
 }
 /* Opened without a store (CM-01): calm, no hero */
@@ -134,10 +136,6 @@
   border-radius: 50%;
   background: var(--tc-color-primary-subtle);
   color: var(--tc-color-link);
-}
-.mini-account__shield {
-  color: var(--tc-color-success);
-  flex: none;
 }
 .mini-section-title {
   font-size: var(--tc-font-size-md);

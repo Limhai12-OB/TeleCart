@@ -1,4 +1,4 @@
-import { RefreshCw, ShieldCheck, UserRound, X } from 'lucide-react';
+import { RefreshCw, UserRound, X } from 'lucide-react';
 import { Alert, Avatar, Button, Skeleton, StatusBadge } from '@telecart/ui';
 import { useTranslation } from '@telecart/i18n';
 import { useCustomer } from './useCustomer';
@@ -39,7 +39,6 @@ export function CustomerStatus() {
             </h2>
             <StatusBadge tone="success">{t('customer.verified')}</StatusBadge>
           </div>
-          <ShieldCheck className="mini-account__shield" size={22} aria-hidden="true" />
         </section>
       );
     case 'failed': {
