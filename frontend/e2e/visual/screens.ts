@@ -256,8 +256,26 @@ export function layoutFindings(page: Page) {
         detail: `${document.documentElement.scrollWidth} > ${vw}`,
       });
     }
+    // Links in a single-row navigation that really scrolls sideways may lie outside the viewport, but
+    // the scroller itself must be on screen and must show the current item.
+    const scroller = (el: Element) => {
+      const nav = el.closest('nav');
+      if (!nav || nav.scrollWidth <= nav.clientWidth + 1) return null;
+      if (!['auto', 'scroll'].includes(getComputedStyle(nav).overflowX)) return null;
+      const r = nav.getBoundingClientRect();
+      return r.left >= -1 && r.right <= vw + 1 ? nav : null;
+    };
+    document.querySelectorAll('nav [aria-current="page"]').forEach((el) => {
+      const nav = visible(el) ? scroller(el) : null;
+      if (!nav) return;
+      const r = el.getBoundingClientRect();
+      const n = nav.getBoundingClientRect();
+      if (r.left < n.left - 1 || r.right > n.right + 1)
+        findings.push({ type: 'current-nav-item-hidden', detail: name(el) });
+    });
     document.querySelectorAll('input, select, textarea, button, a').forEach((el) => {
       if (!visible(el) || el.closest('[data-offcanvas], .dash-nav:not(.dash-nav--open)')) return;
+      if (scroller(el)) return;
       const r = el.getBoundingClientRect();
       if (r.right > vw + 1 || r.left < -1)
         findings.push({ type: 'control-outside-viewport', detail: name(el) });
