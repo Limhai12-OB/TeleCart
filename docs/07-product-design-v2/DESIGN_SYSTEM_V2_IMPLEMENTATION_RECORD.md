@@ -203,7 +203,7 @@ Run one heavy job at a time on synthetic data. Firefox and WebKit are the Playwr
 | Linux screenshot comparison | 26 passed, **2 failed** (product editor): intended change (Khmer and English option type names; larger riel sign), inspected, only those two baselines regenerated (`d32f7d5`); the other 26 matched. The full comparison was not repeated after the update; CI repeats it |
 | Secret scan, full history (gitleaks) | No leaks |
 | Known vulnerabilities | pnpm audit: none. Lockfile and `pom.xml` unchanged since `954214a`, so the OSV result of §9 stands (not re-run) |
-| Remote CI | See PROJECT_STATUS |
+| Remote CI | Run 50637567737 on `d5b7062`: **all 5 jobs passed**, including the end-to-end job with the full screenshot comparison |
 
 Not executed: Safari, VoiceOver or TalkBack, real Telegram clients, native Khmer review.
 

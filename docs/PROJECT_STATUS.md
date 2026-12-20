@@ -97,6 +97,7 @@
 | TASK-006 commits | `305f8c5` (IM0 foundation), `e0be9aa` (build fix: Maven Wrapper checksum needs `unzip`), `b329fe9` (status), pushed to `origin/main` |
 | TASK-007 commit | `57e2af9` (IM1), pushed to `origin/main` |
 | TASK-007.1 commits | `cafde8f` (gateway and UX), `dd603c3` (fresh-clone record), brand-mark fix and this status update; pushed to `origin/main` |
+| Remote CI (TASK-013.2) | GitHub Actions run 50637567737 on `d5b7062`: **all 5 jobs passed** (backend, frontend, contract, end-to-end with screenshot comparison, security); the nine-viewport sweep is nightly or manual and was skipped |
 | Remote CI (TASK-013) | GitHub Actions run 50610395259 on `5e155e2`: **all 5 jobs passed** (backend, frontend, contract, e2e, security). The first run on `b23add0` failed in the backend job on a timing fault in one inventory test that also failed on the baseline `22852de` (QA-D09); fixed in `5e155e2` |
 | Remote CI (TASK-007.1) | GitHub Actions run 50211562819 on `dd603c3`: **all 5 jobs passed** (e2e now includes the gateway security tests) |
 | Remote CI (IM1) | GitHub Actions run 50201029062 on `57e2af9`: **all 5 jobs passed** (backend, frontend, contract, e2e with PostgreSQL and Mailpit, security incl. OSV-Scanner) |
