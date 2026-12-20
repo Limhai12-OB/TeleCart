@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
-import { App } from '../App';
+import { routes } from '../router';
 import { resources } from '../locales';
 
 const json = (body: unknown, status = 200) =>
@@ -48,9 +48,11 @@ function backend(routes: Record<string, Handler>) {
     const key = `${init.method ?? 'GET'} ${url.pathname.replace('/api/v1', '')}`;
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
     calls.push({ key, init, body });
-    if (key === 'GET /seller/auth/session') return json(ACTIVE);
     const handler = routes[key];
-    return handler ? handler(body, init) : json({ maintenanceScheduled: false });
+    if (handler) return handler(body, init);
+    if (key === 'GET /seller/auth/session') return json(ACTIVE);
+    if (key.endsWith('/publication-checklist')) return json({ ready: false, items: [] });
+    return json({ maintenanceScheduled: false });
   });
   return { fetchImpl, calls };
 }
@@ -60,9 +62,7 @@ async function renderAt(path: string, fetchImpl: typeof fetch) {
   const i18n = await createI18n('en', resources);
   render(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
+      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
     </I18nextProvider>,
   );
 }
@@ -131,15 +131,21 @@ describe('seller stores and verification (IM2)', () => {
         }),
     });
     await renderAt(`/stores/${STORE.storeId}/publication`, fetchImpl);
-    expect(await screen.findByText('At least one active product with a price')).toBeInTheDocument();
-    expect(screen.getByText('Legal approval of disclosures (by TeleCart)')).toBeInTheDocument();
+    expect(await screen.findByText('At least one product in your store with a price')).toBeInTheDocument();
+    expect(screen.getByText('Legal check by TeleCart')).toBeInTheDocument();
     expect(
       screen.getByText('Waiting for TeleCart — we are completing legal checks. Nothing to do on your side.'),
     ).toBeInTheDocument();
     // Internal issue identifiers never reach sellers (UX-05).
     expect(document.body).not.toHaveTextContent('OI-019');
     expect(screen.getByRole('button', { name: 'Publish store' })).toBeDisabled();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Close store' })).toBeDisabled());
+    // A step the seller can complete leads to the place where it is done; TeleCart's step does not.
+    expect(
+      screen.getByRole('link', { name: 'At least one product in your store with a price' }),
+    ).toHaveAttribute('href', `/stores/${STORE.storeId}/products`);
+    expect(screen.queryByRole('link', { name: 'Legal check by TeleCart' })).not.toBeInTheDocument();
+    // Closing is not offered beside going live (AUD-05).
+    expect(screen.queryByRole('button', { name: 'Close store' })).not.toBeInTheDocument();
   });
 
   it('verifies the phone through Telegram: opens the bot link instead of asking for a code', async () => {

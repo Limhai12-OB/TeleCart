@@ -1,24 +1,25 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Boxes, History, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, Boxes, History, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { InventoryBalance, InventoryPage, LowStockSettings, Store } from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
 import {
   Button,
   Card,
+  ChipGroup,
   DataTable,
   Dialog,
   EmptyState,
-  ErrorMessage,
   FormActions,
   FormGrid,
-  LoadingIndicator,
+  ListSkeleton,
   Pagination,
+  SearchField,
   Select,
   StatusBadge,
   TextArea,
   TextField,
-  Toolbar,
+  Toast,
   toneFor,
   type DataColumn,
 } from '@telecart/ui';
@@ -26,6 +27,7 @@ import { api } from '../../api';
 import { useAuth } from '../../auth/useAuth';
 import { fieldError } from '../../auth/errors';
 import { useAction } from '../actions';
+import { LoadError } from '../LoadError';
 import { CatalogFeedback } from '../catalog/common';
 import { catalogError, skuName } from '../catalog/format';
 
@@ -60,9 +62,12 @@ export function InventoryTab({ store }: { store: Store }) {
   const [search, setSearch] = useState('');
   const [cursors, setCursors] = useState<string[]>([]);
   const [result, setResult] = useState<{ key: string; page?: InventoryPage; error?: unknown } | null>(null);
-  const [adjusting, setAdjusting] = useState<InventoryBalance | null>(null);
+  const [adjusting, setAdjusting] = useState<{ balance: InventoryBalance; target?: number } | null>(null);
+  /** Numbers typed in the table but not saved yet, by SKU id. Each row is saved on its own (SW-04). */
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  const [savedCount, setSavedCount] = useState(0);
   const cursor = cursors[cursors.length - 1];
   // Results are keyed by their request (and a revision bumped after each adjustment).
   const key = JSON.stringify({ ...query, productId, cursor, revision });
@@ -94,6 +99,19 @@ export function InventoryTab({ store }: { store: Store }) {
   }, [search, query.q]);
 
   const readOnly = store.status === 'CLOSED';
+  const setDraft = (skuId: string, value: string | undefined) =>
+    setDrafts((previous) =>
+      value === undefined
+        ? Object.fromEntries(Object.entries(previous).filter(([id]) => id !== skuId))
+        : { ...previous, [skuId]: value },
+    );
+  /** The typed number when it differs; the dialog explains a number below the reserved stock. */
+  const changed = (b: InventoryBalance) => {
+    const raw = drafts[b.skuId];
+    if (raw === undefined || !/^[0-9]{1,7}$/.test(raw)) return undefined;
+    const value = Number(raw);
+    return value === b.onHand ? undefined : value;
+  };
   const columns: DataColumn<InventoryBalance>[] = [
     {
       key: 'sku',
@@ -105,12 +123,27 @@ export function InventoryTab({ store }: { store: Store }) {
         </span>
       ),
     },
-    { key: 'onHand', header: t('inventory.columns.onHand'), numeric: true, render: (b) => b.onHand },
+    {
+      key: 'onHand',
+      header: t('inventory.columns.onHand'),
+      render: (b) =>
+        readOnly ? (
+          b.onHand
+        ) : (
+          <StockStepper
+            name={skuName(b, i18n.language)}
+            value={drafts[b.skuId] ?? String(b.onHand)}
+            min={b.reserved}
+            onChange={(value) => setDraft(b.skuId, value === String(b.onHand) ? undefined : value)}
+          />
+        ),
+    },
     { key: 'reserved', header: t('inventory.columns.reserved'), numeric: true, render: (b) => b.reserved },
     { key: 'available', header: t('inventory.columns.available'), numeric: true, render: (b) => b.available },
     {
       key: 'state',
       header: t('inventory.columns.state'),
+      compact: 'inline',
       render: (b) => (
         <span className="tc-cell-product__text">
           <StatusBadge tone={toneFor(b.availability ?? 'OUT_OF_STOCK')}>
@@ -125,9 +158,15 @@ export function InventoryTab({ store }: { store: Store }) {
     {
       key: 'actions',
       header: t('inventory.columns.actions'),
+      compact: 'actions',
       render: (b) =>
-        readOnly ? null : (
-          <Button variant="secondary" size="sm" onClick={() => setAdjusting(b)}>
+        readOnly ? null : changed(b) !== undefined ? (
+          <Button size="sm" onClick={() => setAdjusting({ balance: b, target: changed(b) })}>
+            {t('inventory.saveRow')}
+            <span className="tc-visually-hidden"> {b.skuCode}</span>
+          </Button>
+        ) : (
+          <Button variant="secondary" size="sm" onClick={() => setAdjusting({ balance: b })}>
             {t('inventory.adjust')}
             <span className="tc-visually-hidden"> {b.skuCode}</span>
           </Button>
@@ -137,48 +176,34 @@ export function InventoryTab({ store }: { store: Store }) {
 
   return (
     <div className="tc-stack tc-stack--lg">
-      <div className="dash-section-head">
-        <p className="app-muted">{t('inventory.text')}</p>
-        <Link
-          className="tc-button tc-button--secondary tc-button--sm"
-          to={`/stores/${store.storeId}/inventory/history`}
-        >
-          <History size={16} aria-hidden="true" />
-          {t('inventory.historyLink')}
-        </Link>
-      </div>
-      {notice ? (
-        <p role="status" className="app-muted">
-          {notice}
-        </p>
-      ) : null}
-      <Toolbar role="search">
-        <TextField
+      <div className="seller-filters">
+        <SearchField
           label={t('inventory.search')}
-          type="search"
-          leadingIcon={Search}
+          clearLabel={t('catalog.clearSearch')}
           value={search}
           maxLength={100}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={setSearch}
         />
-        <Select
+        <ChipGroup
           label={t('inventory.filter')}
           value={query.availability}
-          onChange={(e) => {
+          onChange={(availability) => {
             setCursors([]);
-            setQuery({ ...query, availability: e.target.value });
+            setQuery({ ...query, availability });
           }}
           options={[
             { value: '', label: t('catalog.all') },
-            ...(['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'] as const).map((s) => ({
-              value: s,
+            ...(['LOW_STOCK', 'OUT_OF_STOCK', 'IN_STOCK'] as const).map((s) => ({
+              value: s as string,
               label: t(`catalog.availability.${s}`),
             })),
           ]}
         />
-      </Toolbar>
-      {error ? <ErrorMessage title={catalogError(t, error)} /> : null}
-      {!page && !error ? <LoadingIndicator label={t('auth.common.loading')} /> : null}
+      </div>
+      {error ? (
+        <LoadError message={catalogError(t, error)} onRetry={() => setRevision((r) => r + 1)} />
+      ) : null}
+      {!page && !error ? <ListSkeleton label={t('auth.common.loading')} rows={5} /> : null}
       {page ? (
         <DataTable
           caption={t('inventory.caption')}
@@ -209,15 +234,30 @@ export function InventoryTab({ store }: { store: Store }) {
           onNext={() => page.nextCursor && setCursors([...cursors, page.nextCursor])}
         />
       ) : null}
+      {page && page.items.length > 0 ? (
+        <p className="app-muted">
+          {t('inventory.text')} {readOnly ? null : t('inventory.changeHint')}
+        </p>
+      ) : null}
       {!readOnly ? <SettingsCard store={store} /> : null}
+      <Toast
+        tone="success"
+        message={notice}
+        messageKey={savedCount}
+        dismissLabel={t('catalog.close')}
+        onDismiss={() => setNotice(null)}
+      />
       {adjusting ? (
         <AdjustDialog
           store={store}
-          balance={adjusting}
+          balance={adjusting.balance}
+          target={adjusting.target}
           onClose={() => setAdjusting(null)}
           onSaved={async () => {
+            setDraft(adjusting.balance.skuId, undefined);
             setAdjusting(null);
             setNotice(t('inventory.saved'));
+            setSavedCount((n) => n + 1);
             setRevision((r) => r + 1);
           }}
         />
@@ -226,21 +266,73 @@ export function InventoryTab({ store }: { store: Store }) {
   );
 }
 
+/** Minus, number and plus for one row. Typing is free; only Save on the row sends anything. */
+function StockStepper({
+  name,
+  value,
+  min,
+  onChange,
+}: {
+  name: string;
+  value: string;
+  min: number;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  const current = /^[0-9]{1,7}$/.test(value) ? Number(value) : undefined;
+  return (
+    <span className="seller-stepper">
+      <button
+        type="button"
+        aria-label={t('inventory.less', { name })}
+        disabled={current === undefined || current <= min}
+        onClick={() => current !== undefined && onChange(String(current - 1))}
+      >
+        <Minus size={18} aria-hidden="true" />
+      </button>
+      <input
+        className="tc-input"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={7}
+        aria-label={t('inventory.stockOf', { name })}
+        aria-invalid={current === undefined || current < min ? true : undefined}
+        value={value}
+        onChange={(e) => onChange(e.target.value.trim())}
+      />
+      <button
+        type="button"
+        aria-label={t('inventory.more', { name })}
+        disabled={current === undefined || current >= 9_999_999}
+        onClick={() => current !== undefined && onChange(String(current + 1))}
+      >
+        <Plus size={18} aria-hidden="true" />
+      </button>
+    </span>
+  );
+}
+
 function AdjustDialog({
   store,
   balance,
+  target,
   onClose,
   onSaved,
 }: {
   store: Store;
   balance: InventoryBalance;
+  /** The number typed in the table, if any: the type and quantity start from it. */
+  target?: number;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const action = useAction();
-  const [type, setType] = useState<AdjustmentType>(balance.onHand === 0 ? 'INITIAL_STOCK' : 'RESTOCK');
-  const [quantity, setQuantity] = useState('');
+  const change = target === undefined ? 0 : target - balance.onHand;
+  const [type, setType] = useState<AdjustmentType>(
+    change < 0 ? 'MANUAL_CORRECTION' : balance.onHand === 0 ? 'INITIAL_STOCK' : 'RESTOCK',
+  );
+  const [quantity, setQuantity] = useState(change === 0 ? '' : String(change));
   const [reason, setReason] = useState('');
   const rule = RULES[type];
   const raw = quantity.trim();
@@ -267,7 +359,7 @@ function AdjustDialog({
 
   return (
     <Dialog
-      title={t('inventory.adjustTitle', { sku: balance.skuCode })}
+      title={t('inventory.adjustTitle', { name: skuName(balance, i18n.language) })}
       description={t('inventory.adjustText')}
       closeLabel={t('catalog.close')}
       onClose={onClose}
@@ -429,8 +521,9 @@ export function HistoryTab({ store }: { store: Store }) {
   const [cursors, setCursors] = useState<string[]>([]);
   type MovementPage = Awaited<ReturnType<typeof api.seller.movements>>;
   const [result, setResult] = useState<{ key: string; page?: MovementPage; error?: unknown } | null>(null);
+  const [revision, setRevision] = useState(0);
   const cursor = cursors[cursors.length - 1];
-  const key = JSON.stringify({ skuId, cursor });
+  const key = JSON.stringify({ skuId, cursor, revision });
   const current = result?.key === key ? result : null;
   const page = current?.page ?? null;
   const error = current?.error ?? null;
@@ -456,15 +549,20 @@ export function HistoryTab({ store }: { store: Store }) {
   type Movement = NonNullable<typeof page>['items'][number];
   const columns: DataColumn<Movement>[] = [
     {
+      key: 'sku',
+      header: t('inventory.historyColumns.sku'),
+      render: (m) => <span className="seller-code">{m.skuCode ?? '—'}</span>,
+    },
+    {
       key: 'when',
       header: t('inventory.historyColumns.when'),
+      compact: 'inline',
       render: (m) => time.format(new Date(m.occurredAt)),
     },
-    { key: 'sku', header: t('inventory.historyColumns.sku'), render: (m) => m.skuCode ?? m.skuId },
     {
       key: 'type',
       header: t('inventory.historyColumns.type'),
-      render: (m) => t(`inventory.types.${m.type}`, { defaultValue: m.type }),
+      render: (m) => t(`inventory.types.${m.type}`, { defaultValue: t('inventory.types.OTHER') }),
     },
     {
       key: 'change',
@@ -482,14 +580,26 @@ export function HistoryTab({ store }: { store: Store }) {
     {
       key: 'by',
       header: t('inventory.historyColumns.by'),
-      render: (m) => t(`inventory.actors.${m.actorType}`, { defaultValue: m.actorType }),
+      render: (m) => t(`inventory.actors.${m.actorType}`, { defaultValue: '—' }),
     },
   ];
 
   return (
-    <Card title={t('inventory.historyTitle')} icon={History} subtitle={t('inventory.historyText')}>
-      {error ? <ErrorMessage title={catalogError(t, error)} /> : null}
-      {!page && !error ? <LoadingIndicator label={t('auth.common.loading')} /> : null}
+    <section className="tc-stack" aria-labelledby="stock-history">
+      <div>
+        <Link className="tc-button tc-button--ghost tc-button--sm" to={`/stores/${store.storeId}/inventory`}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          {t('inventory.back')}
+        </Link>
+      </div>
+      <h2 id="stock-history" className="seller-section-title">
+        {t('inventory.historyTitle')}
+      </h2>
+      <p className="app-muted">{t('inventory.historyText')}</p>
+      {error ? (
+        <LoadError message={catalogError(t, error)} onRetry={() => setRevision((r) => r + 1)} />
+      ) : null}
+      {!page && !error ? <ListSkeleton label={t('auth.common.loading')} rows={5} /> : null}
       {page ? (
         <DataTable
           caption={t('inventory.historyCaption')}
@@ -511,6 +621,6 @@ export function HistoryTab({ store }: { store: Store }) {
           onNext={() => page.nextCursor && setCursors([...cursors, page.nextCursor])}
         />
       ) : null}
-    </Card>
+    </section>
   );
 }

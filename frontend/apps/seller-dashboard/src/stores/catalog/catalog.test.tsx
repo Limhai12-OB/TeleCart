@@ -1,8 +1,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
-import { App } from '../../App';
+import { routes } from '../../router';
 import { resources } from '../../locales';
 
 const json = (body: unknown, status = 200) =>
@@ -60,12 +60,14 @@ function backend(routes: Record<string, Handler>, store: object = STORE) {
     const key = `${init.method ?? 'GET'} ${url.pathname.replace('/api/v1', '')}`;
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
     calls.push({ key, url, init, body });
+    const handler = routes[key];
+    if (handler) return handler(body, init, url);
     if (key === 'GET /seller/auth/session') return json(ACTIVE);
     if (key === `GET ${BASE}`) return json(store);
     if (key === 'GET /seller/stores') return json({ items: [{ ...store, counted: true }] });
     if (key === `GET ${BASE}/categories`) return json({ items: [] });
-    const handler = routes[key];
-    return handler ? handler(body, init, url) : json({ maintenanceScheduled: false });
+    if (key === `GET ${BASE}/publication-checklist`) return json({ ready: false, items: [] });
+    return json({ maintenanceScheduled: false });
   });
   return { fetchImpl, calls };
 }
@@ -75,9 +77,7 @@ async function renderAt(path: string, fetchImpl: typeof fetch) {
   const i18n = await createI18n('en', resources);
   render(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
+      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
     </I18nextProvider>,
   );
 }
@@ -101,8 +101,9 @@ describe('seller catalog and inventory (IM3)', () => {
     const table = await screen.findByRole('table', { name: 'Products of this store' });
     expect(within(table).getByRole('link', { name: 'Green tea' })).toBeInTheDocument();
     expect(within(table).getByText('$2.50')).toBeInTheDocument();
-    expect(within(table).getByText('Out of stock')).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'ARCHIVED');
+    expect(within(table).getByText('Sold out')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Archived' }));
+    expect(screen.getByRole('button', { name: 'Archived' })).toHaveAttribute('aria-pressed', 'true');
     expect(await screen.findByText('No products match these filters.')).toBeInTheDocument();
     const last = calls.filter((c) => c.key === `GET ${BASE}/products`).at(-1);
     expect(last?.url.searchParams.get('status')).toBe('ARCHIVED');
@@ -219,13 +220,13 @@ describe('seller catalog and inventory (IM3)', () => {
     });
     await renderAt(`/stores/${SID}/inventory`, fetchImpl);
     await userEvent.click(await screen.findByRole('button', { name: /^Adjust\s*SKU-1$/ }));
-    const dialog = screen.getByRole('dialog', { name: 'Adjust stock: SKU-1' });
+    const dialog = screen.getByRole('dialog', { name: 'Adjust stock: Green tea' });
     await userEvent.selectOptions(
       within(dialog).getByRole('combobox', { name: 'Type of change' }),
       'DAMAGED',
     );
     await userEvent.type(within(dialog).getByLabelText(/Quantity/), '1');
-    expect(within(dialog).getByText(/below the reserved quantity \(3\)/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/below the 3 held for orders/)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Save adjustment' })).toBeDisabled();
 
     await userEvent.selectOptions(
@@ -236,7 +237,7 @@ describe('seller catalog and inventory (IM3)', () => {
     await userEvent.type(within(dialog).getByLabelText(/Quantity/), '5');
     expect(within(dialog).getByRole('button', { name: 'Save adjustment' })).toBeDisabled();
     await userEvent.type(within(dialog).getByLabelText(/Reason/), 'Supplier delivery');
-    expect(within(dialog).getByText('On hand after this change: 8 (available 5).')).toBeInTheDocument();
+    expect(within(dialog).getByText('In stock after this change: 8 (can sell 5).')).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save adjustment' }));
     await waitFor(() => expect(calls.some((c) => c.key === `POST ${BASE}/inventory/adjustments`)).toBe(true));
     const post = calls.find((c) => c.key === `POST ${BASE}/inventory/adjustments`);
@@ -267,8 +268,10 @@ describe('seller catalog and inventory (IM3)', () => {
         }),
     });
     await renderAt(`/stores/${SID}/disclosures`, fetchImpl);
-    expect(await screen.findByText('Pending legal approval')).toBeInTheDocument();
-    expect(screen.getByText(/stay blocked until TeleCart records the legal review/)).toBeInTheDocument();
+    expect(await screen.findByText('Waiting for TeleCart')).toBeInTheDocument();
+    expect(
+      screen.getByText(/cannot go live or take paid orders until TeleCart finishes its legal check/),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: /registration/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /approve/i })).not.toBeInTheDocument();
   });

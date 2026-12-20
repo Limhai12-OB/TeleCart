@@ -8,8 +8,9 @@ import {
   Button,
   Card,
   Checkbox,
-  ErrorMessage,
   FormActions,
+  List,
+  ListRow,
   LoadingIndicator,
   StatusBadge,
   TextField,
@@ -20,12 +21,14 @@ import { useAuth } from '../auth/useAuth';
 import { errorText, fieldError } from '../auth/errors';
 import { useAction } from './actions';
 import { ActionFeedback } from './hooks';
+import { LoadError } from './LoadError';
+import { useRetry } from './useRetry';
 import { LocalizedInputs } from './catalog/common';
 import { compact, type Text } from './catalog/format';
 
 /**
  * Store disclosures (RD-K04): completeness is computed by the server from existing settings plus
- * these fields; legal approval is a separate TeleCart gate (OI-019) that the seller cannot set.
+ * these fields; legal approval is a separate TeleCart gate that the seller cannot set.
  */
 export function DisclosuresTab({ store }: { store: Store }) {
   const { t } = useTranslation();
@@ -33,6 +36,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
   const action = useAction();
   const [view, setView] = useState<StoreDisclosures | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setError);
   const [form, setForm] = useState({
     publicSellerName: '',
     privacyNotice: {} as Text,
@@ -60,9 +64,9 @@ export function DisclosuresTab({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, handleAuthError]);
+  }, [store.storeId, handleAuthError, attempt]);
 
-  if (error) return <ErrorMessage title={errorText(t, error)} />;
+  if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!view) return <LoadingIndicator label={t('auth.common.loading')} />;
   const readOnly = store.status === 'CLOSED';
   const registration = view.sections.find((s) => s.code === 'BUSINESS_REGISTRATION');
@@ -99,14 +103,17 @@ export function DisclosuresTab({ store }: { store: Store }) {
           </StatusBadge>
         }
       >
-        <ul className="dash-list">
+        <List label={t('disclosure.sectionsTitle')}>
           {view.sections.map((s) => (
-            <li key={s.code}>
-              <span className="dash-list__title">{t(`disclosure.sections.${s.code}`)}</span>
-              <StatusBadge tone={toneFor(s.state)}>{t(`disclosure.states.${s.state}`)}</StatusBadge>
-            </li>
+            <ListRow
+              key={s.code}
+              title={t(`disclosure.sections.${s.code}`)}
+              trailing={
+                <StatusBadge tone={toneFor(s.state)}>{t(`disclosure.states.${s.state}`)}</StatusBadge>
+              }
+            />
           ))}
-        </ul>
+        </List>
         <Alert
           tone={
             view.legalStatus === 'APPROVED'

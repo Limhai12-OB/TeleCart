@@ -7,7 +7,10 @@ import {
   Button,
   Card,
   EmptyState,
-  ErrorMessage,
+  FormActions,
+  FormGrid,
+  List,
+  ListRow,
   LoadingIndicator,
   PageHeader,
   Select,
@@ -20,6 +23,8 @@ import { errorText, fieldError } from '../auth/errors';
 import { ActionFeedback } from './hooks';
 import { useAction } from './actions';
 import { proposeSlug, STORE_TONE } from './format';
+import { LoadError } from './LoadError';
+import { useRetry } from './useRetry';
 
 /** SCR-SEL-009 and SCR-SEL-010: owned stores, quota and store creation (FR-STORE-001 to FR-STORE-004). */
 export function StoresPage() {
@@ -30,6 +35,7 @@ export function StoresPage() {
   const [stores, setStores] = useState<StoreSummaryList | null>(null);
   const [quota, setQuota] = useState<QuotaUsage | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setLoadError);
   const [form, setForm] = useState({
     name: '',
     slug: '',
@@ -51,9 +57,16 @@ export function StoresPage() {
     return () => {
       active = false;
     };
-  }, [handleAuthError]);
+  }, [handleAuthError, attempt]);
 
-  if (loadError) return <ErrorMessage title={errorText(t, loadError)} />;
+  if (loadError) {
+    return (
+      <div className="tc-stack tc-stack--lg">
+        <PageHeader title={t('stores.title')} />
+        <LoadError message={errorText(t, loadError)} onRetry={retry} />
+      </div>
+    );
+  }
   if (!stores || !quota) return <LoadingIndicator label={t('auth.common.loading')} />;
   const full = quota.stores.counted >= quota.stores.limit;
 
@@ -70,34 +83,32 @@ export function StoresPage() {
   }
 
   return (
-    <div className="tc-stack tc-stack--lg">
+    <div className="tc-stack tc-stack--lg seller-form">
       <PageHeader
-        eyebrow={t('nav.stores')}
         title={t('stores.title')}
         description={t('stores.quota', { counted: quota.stores.counted, limit: quota.stores.limit })}
       />
       {stores.items.length === 0 ? (
-        <div className="tc-card">
-          <EmptyState title={t('stores.empty')} icon={StoreIcon}>
-            <p>{t('stores.emptyText')}</p>
-          </EmptyState>
-        </div>
+        <EmptyState title={t('stores.empty')} icon={StoreIcon}>
+          <p>{t('stores.emptyText')}</p>
+        </EmptyState>
       ) : (
-        <ul className="dash-list" aria-label={t('stores.title')}>
+        <List label={t('stores.title')}>
           {stores.items.map((s) => (
-            <li key={s.storeId}>
-              <div className="dash-list__main">
-                <Link className="dash-list__title" to={`/stores/${s.storeId}`}>
-                  {s.name}
-                </Link>
-                <span className="dash-list__meta">{s.slug}</span>
-              </div>
-              <StatusBadge tone={STORE_TONE[s.status] ?? 'neutral'}>
-                {t(`stores.status.${s.status}`)}
-              </StatusBadge>
-            </li>
+            <ListRow
+              key={s.storeId}
+              icon={StoreIcon}
+              title={s.name}
+              meta={s.slug}
+              trailing={
+                <StatusBadge tone={STORE_TONE[s.status] ?? 'neutral'}>
+                  {t(`stores.status.${s.status}`)}
+                </StatusBadge>
+              }
+              renderLink={(p) => <Link to={`/stores/${s.storeId}`} {...p} />}
+            />
           ))}
-        </ul>
+        </List>
       )}
       <Card
         title={t('stores.createTitle')}
@@ -106,12 +117,12 @@ export function StoresPage() {
       >
         <ActionFeedback action={action} />
         <form className="tc-stack" onSubmit={(e) => void create(e)} noValidate>
-          <div className="dash-form-grid">
+          <FormGrid>
             <TextField
               label={t('stores.name')}
               value={form.name}
               maxLength={80}
-              error={fieldError(t, action.error, 'name')}
+              error={fieldError(t, action.error, 'name', 'storeName')}
               onChange={(e) =>
                 setForm((f) => ({
                   ...f,
@@ -145,8 +156,8 @@ export function StoresPage() {
                 { value: 'KHR', label: 'KHR (៛)' },
               ]}
             />
-          </div>
-          <div>
+          </FormGrid>
+          <FormActions>
             <Button
               type="submit"
               icon={Plus}
@@ -155,7 +166,7 @@ export function StoresPage() {
             >
               {t('stores.create')}
             </Button>
-          </div>
+          </FormActions>
         </form>
       </Card>
     </div>

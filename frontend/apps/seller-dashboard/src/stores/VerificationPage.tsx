@@ -6,7 +6,6 @@ import {
   Alert,
   Button,
   Card,
-  ErrorMessage,
   FormActions,
   LoadingIndicator,
   PageHeader,
@@ -20,6 +19,8 @@ import { errorText, fieldError } from '../auth/errors';
 import { ActionFeedback } from './hooks';
 import { BusinessProfileCard } from './BusinessProfileCard';
 import { useAction } from './actions';
+import { LoadError } from './LoadError';
+import { useRetry } from './useRetry';
 
 const STATUS_TONE: Record<string, StatusTone> = {
   NOT_SUBMITTED: 'neutral',
@@ -37,6 +38,7 @@ export function VerificationPage() {
   const [account, setAccount] = useState<SellerAccount | null>(null);
   const [bot, setBot] = useState<BotLinkStatus | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setLoadError);
   const [phone, setPhone] = useState('');
   const [challenge, setChallenge] = useState<string | null>(null);
   const [phoneLink, setPhoneLink] = useState<string | null>(null);
@@ -58,7 +60,7 @@ export function VerificationPage() {
     return () => {
       active = false;
     };
-  }, [handleAuthError]);
+  }, [handleAuthError, attempt]);
 
   async function reload() {
     const [a, b] = await Promise.all([api.seller.account(), api.seller.botLink()]);
@@ -66,7 +68,14 @@ export function VerificationPage() {
     setBot(b);
   }
 
-  if (loadError) return <ErrorMessage title={errorText(t, loadError)} />;
+  if (loadError) {
+    return (
+      <div className="tc-stack tc-stack--lg">
+        <PageHeader title={t('verify.title')} />
+        <LoadError message={errorText(t, loadError)} onRetry={retry} />
+      </div>
+    );
+  }
   if (!account || !bot) return <LoadingIndicator label={t('auth.common.loading')} />;
 
   const locked = account.verification === 'PENDING_REVIEW' || account.verification === 'APPROVED';
@@ -124,11 +133,7 @@ export function VerificationPage() {
 
   return (
     <div className="tc-stack tc-stack--lg">
-      <PageHeader
-        eyebrow={t('nav.verification')}
-        title={t('verify.title')}
-        description={t('verify.description')}
-      />
+      <PageHeader title={t('verify.title')} description={t('verify.description')} />
       <div className="dash-inline">
         <StatusBadge tone={STATUS_TONE[account.verification] ?? 'neutral'}>
           {t(`verify.status.${account.verification}`)}

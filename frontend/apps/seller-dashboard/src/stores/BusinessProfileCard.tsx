@@ -97,7 +97,7 @@ export function BusinessProfileCard() {
             maxLength={160}
             required
             autoComplete={business ? 'organization' : 'name'}
-            error={fieldError(t, action.error, 'legalName')}
+            error={fieldError(t, action.error, 'legalName', business ? 'businessName' : 'legalName')}
             onChange={(e) => setForm({ ...form, legalName: e.target.value })}
           />
           <TextField

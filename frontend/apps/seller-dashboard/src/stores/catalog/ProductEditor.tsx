@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
   Archive,
@@ -31,13 +31,17 @@ import {
   Checkbox,
   DataTable,
   Dialog,
+  Disclosure,
   ErrorMessage,
   FileUpload,
   FormActions,
   FormGrid,
+  List,
+  ListRow,
   LoadingIndicator,
   Select,
   StatusBadge,
+  TextArea,
   TextField,
   toneFor,
   type DataColumn,
@@ -47,6 +51,8 @@ import { api } from '../../api';
 import { useAuth } from '../../auth/useAuth';
 import { fieldError } from '../../auth/errors';
 import { localized, useAction } from '../actions';
+import { LoadError } from '../LoadError';
+import { UnsavedChanges } from '../UnsavedChanges';
 import { CatalogFeedback, LocalizedInputs } from './common';
 import { catalogError, compact, moneyText, validAmount, type Text } from './format';
 import { VARIANT_LIMIT, missingCombinations, parseValues, skuFor } from './variants';
@@ -56,9 +62,10 @@ const IMAGE_LIMIT = 10;
 /** SCR-SEL-019 product editor and SCR-SEL-020 media (FR-CAT-002 to FR-CAT-016, SM-03). */
 export function ProductEditor({ store }: { store: Store }) {
   const { productId = 'new' } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { handleAuthError } = useAuth();
   const [loaded, setProduct] = useState<SellerProduct | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState<{ id: string; error: unknown } | null>(null);
   const [categories, setCategories] = useState<CategoryList['items']>([]);
   // Keyed by product id: another product's data is never shown while the next one loads.
@@ -71,6 +78,17 @@ export function ProductEditor({ store }: { store: Store }) {
       .then((c) => setCategories(c.items))
       .catch(() => setCategories([]));
   }, [store.storeId]);
+
+  // Parts with unsaved typing. The ref is read when the seller leaves, the state drives the notice.
+  const unsaved = useRef({ details: false, options: false });
+  const [dirty, setDirty] = useState(false);
+  const report = useCallback((part: 'details' | 'options', value: boolean) => {
+    unsaved.current = { ...unsaved.current, [part]: value };
+    setDirty(unsaved.current.details || unsaved.current.options);
+  }, []);
+  const guard = (
+    <UnsavedChanges dirty={dirty} isDirty={() => unsaved.current.details || unsaved.current.options} />
+  );
 
   const reload = useCallback(async () => {
     setProduct(await api.seller.product(store.storeId, productId));
@@ -88,7 +106,7 @@ export function ProductEditor({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, productId, handleAuthError]);
+  }, [store.storeId, productId, handleAuthError, attempt]);
 
   const back = (
     <div>
@@ -100,34 +118,98 @@ export function ProductEditor({ store }: { store: Store }) {
   );
   if (productId === 'new') {
     return (
-      <div className="tc-stack tc-stack--lg">
+      <div className="tc-stack tc-stack--lg seller-form">
+        {guard}
         {back}
-        <DetailsForm store={store} categories={categories} />
+        <DetailsForm key="new" store={store} categories={categories} report={report} />
       </div>
     );
   }
-  if (error) return <ErrorMessage title={catalogError(t, error)} />;
+  if (error) {
+    return (
+      <div className="tc-stack tc-stack--lg">
+        {back}
+        <LoadError
+          message={catalogError(t, error)}
+          onRetry={() => {
+            setFailure(null);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      </div>
+    );
+  }
   if (!product) return <LoadingIndicator label={t('auth.common.loading')} />;
   const readOnly = product.status === 'ARCHIVED' || store.status === 'CLOSED';
   return (
     <div className="tc-stack tc-stack--lg">
+      {guard}
       {back}
-      <StatusCard store={store} product={product} onChange={setProduct} />
-      <DetailsForm
-        store={store}
-        categories={categories}
-        product={product}
-        onChange={setProduct}
-        readOnly={readOnly}
-      />
-      {product.type === 'VARIABLE' ? (
-        <VariantsCard store={store} product={product} reload={reload} readOnly={readOnly} />
-      ) : (
-        <SimpleSkuCard store={store} product={product} reload={reload} readOnly={readOnly} />
-      )}
-      <ImagesCard store={store} product={product} reload={reload} readOnly={readOnly} />
+      <h2 className="seller-product-title">{localized(product.name, i18n.language)}</h2>
+      {/* SW-03: what the seller writes on the left; status and photos on the right. */}
+      <div className="seller-editor">
+        <div className="tc-stack tc-stack--lg">
+          <DetailsForm
+            key={product.productId}
+            store={store}
+            categories={categories}
+            product={product}
+            onChange={setProduct}
+            readOnly={readOnly}
+            report={report}
+          />
+          {product.type === 'VARIABLE' ? (
+            <VariantsCard
+              key={`options-${product.productId}`}
+              store={store}
+              product={product}
+              reload={reload}
+              readOnly={readOnly}
+              report={report}
+            />
+          ) : (
+            <SimpleSkuCard store={store} product={product} reload={reload} readOnly={readOnly} />
+          )}
+        </div>
+        <div className="tc-stack tc-stack--lg">
+          <StatusCard
+            store={store}
+            product={product}
+            onChange={setProduct}
+            onDeleted={() => {
+              unsaved.current = { details: false, options: false };
+            }}
+          />
+          <ImagesCard store={store} product={product} reload={reload} readOnly={readOnly} />
+        </div>
+      </div>
     </div>
   );
+}
+
+type Report = (part: 'details' | 'options', dirty: boolean) => void;
+
+function formOf(product?: SellerProduct) {
+  return {
+    type: product?.type ?? 'SIMPLE',
+    name: (product?.name ?? {}) as Text,
+    description: (product?.description ?? {}) as Text,
+    categoryId: product?.categoryId ?? '',
+    basePrice: product?.basePrice.amount ?? '',
+    costPrice: product?.costPrice?.amount ?? '',
+  };
+}
+
+/** Two forms are the same when the server would receive the same values. */
+function snapshot(form: ReturnType<typeof formOf>) {
+  return JSON.stringify([
+    form.type,
+    compact(form.name) ?? {},
+    compact(form.description) ?? {},
+    form.categoryId,
+    form.basePrice.trim(),
+    form.costPrice.trim(),
+  ]);
 }
 
 function DetailsForm({
@@ -136,25 +218,26 @@ function DetailsForm({
   product,
   onChange,
   readOnly,
+  report,
 }: {
   store: Store;
   categories: CategoryList['items'];
   product?: SellerProduct;
   onChange?: (p: SellerProduct) => void;
   readOnly?: boolean;
+  report: Report;
 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const action = useAction();
   const currency = store.primaryCurrency;
-  const [form, setForm] = useState({
-    type: (product?.type ?? 'SIMPLE') as 'SIMPLE' | 'VARIABLE',
-    name: (product?.name ?? {}) as Text,
-    description: (product?.description ?? {}) as Text,
-    categoryId: product?.categoryId ?? '',
-    basePrice: product?.basePrice.amount ?? '',
-    costPrice: product?.costPrice?.amount ?? '',
-  });
+  const [form, setForm] = useState(() => formOf(product));
+  const dirty = snapshot(form) !== snapshot(formOf(product));
+  useEffect(() => {
+    report('details', dirty);
+    return () => report('details', false);
+  }, [report, dirty]);
+  const detailsFilled = !!(product?.description || product?.categoryId || product?.costPrice);
   const priceError =
     form.basePrice && !validAmount(form.basePrice, currency)
       ? t(`catalog.priceInvalid.${currency}`)
@@ -163,6 +246,9 @@ function DetailsForm({
     form.costPrice && !validAmount(form.costPrice, currency)
       ? t(`catalog.priceInvalid.${currency}`)
       : undefined;
+
+  const costServerError = fieldError(t, action.error, 'costPrice');
+  const descriptionError = fieldError(t, action.error, 'description');
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -186,14 +272,23 @@ function DetailsForm({
     if (!product) {
       await action.run('save', async () => {
         const created = await api.seller.createProduct(store.storeId, { ...body, type: form.type });
+        report('details', false);
         void navigate(`/stores/${store.storeId}/products/${created.productId}`);
       });
       return;
     }
     await action.run(
       'save',
-      async () =>
-        onChange?.(await api.seller.updateProduct(store.storeId, product.productId, product.version, body)),
+      async () => {
+        const updated = await api.seller.updateProduct(
+          store.storeId,
+          product.productId,
+          product.version,
+          body,
+        );
+        onChange?.(updated);
+        setForm(formOf(updated));
+      },
       t('catalog.saved'),
     );
   }
@@ -205,9 +300,8 @@ function DetailsForm({
       subtitle={product ? t('catalog.detailsText') : t('catalog.createText')}
     >
       <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-        <CatalogFeedback action={action} />
         {/* A plain question with Yes/No instead of a truncated select (UX-11, PRV-014). */}
-        <div className="tc-field">
+        <div role="group" className="tc-field" aria-describedby="product-type-hint">
           <SegmentedControl
             label={t('catalog.typeQuestion')}
             value={form.type}
@@ -218,7 +312,9 @@ function DetailsForm({
               label: t(`catalog.types.${v}`),
             }))}
           />
-          <p className="tc-field__hint">{product ? t('catalog.typeFixed') : t('catalog.variantsText')}</p>
+          <p id="product-type-hint" className="tc-field__hint">
+            {product ? t('catalog.typeFixed') : t('catalog.variantsText')}
+          </p>
         </div>
         <LocalizedInputs
           label={t('catalog.name')}
@@ -228,51 +324,65 @@ function DetailsForm({
           error={fieldError(t, action.error, 'name')}
           onChange={(name) => setForm({ ...form, name })}
         />
-        <LocalizedInputs
-          label={t('catalog.description')}
-          value={form.description}
-          maxLength={4000}
-          multiline
+        <TextField
+          label={t('catalog.basePrice', { currency })}
+          inputMode="decimal"
+          value={form.basePrice}
+          hint={t(`catalog.priceHint.${currency}`)}
+          error={priceError ?? fieldError(t, action.error, 'basePrice')}
           disabled={readOnly}
-          onChange={(description) => setForm({ ...form, description })}
+          required
+          onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
         />
-        <FormGrid>
-          <Select
-            label={t('catalog.category')}
-            value={form.categoryId}
+        <Disclosure
+          label={t('catalog.moreDetails')}
+          preview={[t('catalog.description'), t('catalog.category'), t('catalog.costPrice', { currency })]}
+          defaultOpen={detailsFilled}
+          forceOpen={!!(costError ?? costServerError ?? descriptionError)}
+        >
+          <LocalizedInputs
+            label={t('catalog.description')}
+            value={form.description}
+            maxLength={4000}
+            multiline
             disabled={readOnly}
-            onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-            options={[
-              { value: '', label: t('catalog.noCategory') },
-              ...categories.map((c) => ({
-                value: c.categoryId,
-                label: `${c.parentId ? '— ' : ''}${localized(c.name, i18n.language)}`,
-              })),
-            ]}
+            error={descriptionError}
+            onChange={(description) => setForm({ ...form, description })}
           />
-          <TextField
-            label={t('catalog.basePrice', { currency })}
-            inputMode="decimal"
-            value={form.basePrice}
-            hint={t(`catalog.priceHint.${currency}`)}
-            error={priceError ?? fieldError(t, action.error, 'basePrice')}
-            disabled={readOnly}
-            required
-            onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
-          />
-          <TextField
-            label={t('catalog.costPrice', { currency })}
-            inputMode="decimal"
-            value={form.costPrice}
-            hint={t('catalog.costHint')}
-            optionalLabel={t('form.optional')}
-            error={costError ?? fieldError(t, action.error, 'costPrice')}
-            disabled={readOnly}
-            onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
-          />
-        </FormGrid>
+          <FormGrid>
+            <Select
+              label={t('catalog.category')}
+              value={form.categoryId}
+              disabled={readOnly}
+              onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+              options={[
+                { value: '', label: t('catalog.noCategory') },
+                ...categories.map((c) => ({
+                  value: c.categoryId,
+                  label: `${c.parentId ? '— ' : ''}${localized(c.name, i18n.language)}`,
+                })),
+              ]}
+            />
+            <TextField
+              label={t('catalog.costPrice', { currency })}
+              inputMode="decimal"
+              value={form.costPrice}
+              hint={t('catalog.costHint')}
+              optionalLabel={t('form.optional')}
+              error={costError ?? costServerError}
+              disabled={readOnly}
+              onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
+            />
+          </FormGrid>
+        </Disclosure>
+        <CatalogFeedback action={action} />
         {!readOnly ? (
-          <FormActions>
+          <FormActions sticky={dirty} note={dirty ? t('catalog.unsaved') : ''}>
+            {product && dirty ? (
+              <Button variant="secondary" onClick={() => setForm(formOf(product))}>
+                {t('catalog.discard')}
+              </Button>
+            ) : null}
             <Button type="submit" loading={action.busy === 'save'} icon={product ? undefined : Plus}>
               {product ? t('catalog.save') : t('catalog.create')}
             </Button>
@@ -287,10 +397,12 @@ function StatusCard({
   store,
   product,
   onChange,
+  onDeleted,
 }: {
   store: Store;
   product: SellerProduct;
   onChange: (p: SellerProduct) => void;
+  onDeleted: () => void;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -303,6 +415,8 @@ function StatusCard({
       t('catalog.transitioned'),
     );
   const closed = store.status === 'CLOSED';
+  // The server names the missing part in `variants` (a price, or something for sale).
+  const blocked = !!fieldError(t, action.error, 'variants');
   return (
     <Card
       title={t('catalog.lifecycleTitle')}
@@ -314,7 +428,7 @@ function StatusCard({
         </StatusBadge>
       }
     >
-      <CatalogFeedback action={action} />
+      {blocked ? <ErrorMessage title={t('catalog.activateBlocked')} /> : <CatalogFeedback action={action} />}
       {product.moderationHidden ? (
         <Alert tone="warning" title={t('catalog.moderated')}>
           {t('catalog.moderatedText', { reason: product.moderationReason ?? '—' })}
@@ -351,11 +465,11 @@ function StatusCard({
               {t('catalog.unhide')}
             </Button>
           ) : null}
-          <Button variant="secondary" icon={Archive} onClick={() => setConfirm('ARCHIVE')}>
+          <Button variant="ghost" icon={Archive} onClick={() => setConfirm('ARCHIVE')}>
             {t('catalog.archive')}
           </Button>
           {product.status === 'DRAFT' ? (
-            <Button variant="danger" icon={Trash2} onClick={() => setConfirm('DELETE')}>
+            <Button variant="ghost" icon={Trash2} onClick={() => setConfirm('DELETE')}>
               {t('catalog.deleteDraft')}
             </Button>
           ) : null}
@@ -370,7 +484,7 @@ function StatusCard({
           footer={
             <>
               <Button
-                variant="danger"
+                variant="destructive"
                 loading={action.busy === confirm}
                 onClick={() =>
                   void action
@@ -381,6 +495,7 @@ function StatusCard({
                         );
                       } else {
                         await api.seller.deleteProduct(store.storeId, product.productId);
+                        onDeleted();
                         void navigate(`/stores/${store.storeId}/products`);
                       }
                     })
@@ -423,24 +538,28 @@ function SimpleSkuCard({
   if (!sku) return null;
   return (
     <Card title={t('catalog.simpleSku')} icon={Boxes} subtitle={t('catalog.simpleSkuText')}>
-      <dl className="tc-facts">
-        <dt>{t('catalog.skuCode')}</dt>
-        <dd>{sku.skuCode}</dd>
-        <dt>{t('inventory.columns.available')}</dt>
-        <dd>
-          {sku.available ?? 0} ·{' '}
-          <Link to={`/stores/${store.storeId}/inventory?productId=${product.productId}`}>
-            {t('inventory.adjust')}
-          </Link>
-        </dd>
-      </dl>
-      {!readOnly ? (
-        <FormActions>
-          <Button variant="secondary" onClick={() => setEditing(true)}>
-            {t('catalog.edit')}
-          </Button>
-        </FormActions>
-      ) : null}
+      <div className="dash-section-head">
+        <p>
+          {t('inventory.columns.available')}: <strong>{sku.available ?? 0}</strong>
+        </p>
+        <Link
+          className="tc-button tc-button--secondary"
+          to={`/stores/${store.storeId}/inventory?productId=${product.productId}`}
+        >
+          {t('inventory.adjust')}
+        </Link>
+      </div>
+      <Disclosure label={t('catalog.skuCode')}>
+        <div className="dash-section-head">
+          <span className="seller-code">{sku.skuCode}</span>
+          {!readOnly ? (
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              {t('catalog.edit')}
+              <span className="tc-visually-hidden"> {t('catalog.skuCode')}</span>
+            </Button>
+          ) : null}
+        </div>
+      </Disclosure>
       {editing ? (
         <VariantDialog
           store={store}
@@ -467,7 +586,7 @@ function VariantDialog({
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const action = useAction();
   const currency = store.primaryCurrency;
   const [form, setForm] = useState({
@@ -479,7 +598,9 @@ function VariantDialog({
     form.price && !validAmount(form.price, currency) ? t(`catalog.priceInvalid.${currency}`) : undefined;
   return (
     <Dialog
-      title={t('catalog.editVariant', { sku: variant.skuCode })}
+      title={t('catalog.editVariant', {
+        name: variantLabel(variant, i18n.language) || localized(product.name, i18n.language),
+      })}
       closeLabel={t('catalog.close')}
       onClose={onClose}
       footer={
@@ -547,26 +668,46 @@ function VariantDialog({
   );
 }
 
+type OptionType = { name: string; values: string };
+
+function optionTypes(attributes: ProductAttribute[]): OptionType[] {
+  return attributes.map((a) => ({
+    name: localized(a.name, 'en') || localized(a.name, 'km'),
+    values: a.values.map((v) => localized(v, 'en') || localized(v, 'km')).join(', '),
+  }));
+}
+
+function optionSnapshot(types: OptionType[]) {
+  return JSON.stringify(
+    types
+      .filter((a) => a.name.trim())
+      .map((a) => [a.name.trim(), parseValues(a.values).map((v) => localized(v, 'en'))]),
+  );
+}
+
 function VariantsCard({
   store,
   product,
   reload,
   readOnly,
+  report,
 }: {
   store: Store;
   product: SellerProduct;
   reload: () => Promise<void>;
   readOnly: boolean;
+  report: Report;
 }) {
   const { t, i18n } = useTranslation();
   const action = useAction();
   const [templates, setTemplates] = useState<AttributeTemplate[]>([]);
-  const [attributes, setAttributes] = useState<{ name: string; values: string }[]>(
-    (product.attributes ?? []).map((a) => ({
-      name: localized(a.name, 'en') || localized(a.name, 'km'),
-      values: a.values.map((v) => localized(v, 'en') || localized(v, 'km')).join(', '),
-    })),
-  );
+  const saved: ProductAttribute[] = product.attributes ?? [];
+  const [attributes, setAttributes] = useState(() => optionTypes(saved));
+  const dirty = optionSnapshot(attributes) !== optionSnapshot(optionTypes(saved));
+  useEffect(() => {
+    report('options', dirty);
+    return () => report('options', false);
+  }, [report, dirty]);
   const [preview, setPreview] = useState(false);
   const [prefix, setPrefix] = useState('');
   const [editing, setEditing] = useState<Variant | null>(null);
@@ -578,7 +719,6 @@ function VariantsCard({
       .catch(() => setTemplates([]));
   }, []);
 
-  const saved: ProductAttribute[] = product.attributes ?? [];
   const missing = missingCombinations(
     saved,
     product.variants.map((v) => v.attributeValues ?? []),
@@ -621,12 +761,21 @@ function VariantsCard({
   }
 
   const columns: DataColumn<Variant>[] = [
-    { key: 'variant', header: t('catalog.variant'), render: (v) => variantLabel(v, i18n.language) },
-    { key: 'sku', header: t('catalog.skuCode'), render: (v) => v.skuCode },
+    {
+      key: 'variant',
+      header: t('catalog.variant'),
+      render: (v) => (
+        <span className="tc-cell-product__text">
+          <span className="seller-option-name">{variantLabel(v, i18n.language)}</span>
+          <span className="tc-cell-product__meta seller-code">{v.skuCode}</span>
+        </span>
+      ),
+    },
     {
       key: 'price',
       header: t('catalog.columns.price'),
       numeric: true,
+      compact: 'inline',
       render: (v) =>
         v.price ? moneyText(v.price) : `${moneyText(product.basePrice)} · ${t('catalog.usesBasePrice')}`,
     },
@@ -639,6 +788,7 @@ function VariantsCard({
     {
       key: 'state',
       header: t('catalog.columns.status'),
+      compact: 'inline',
       render: (v) => (
         <StatusBadge tone={v.active ? 'success' : 'neutral'}>
           {v.active ? t('catalog.active') : t('catalog.inactive')}
@@ -648,11 +798,12 @@ function VariantsCard({
     {
       key: 'actions',
       header: t('catalog.columns.actions'),
+      compact: 'actions',
       render: (v) =>
         readOnly ? null : (
           <Button variant="secondary" size="sm" onClick={() => setEditing(v)}>
             {t('catalog.edit')}
-            <span className="tc-visually-hidden"> {v.skuCode}</span>
+            <span className="tc-visually-hidden"> {variantLabel(v, i18n.language)}</span>
           </Button>
         ),
     },
@@ -661,7 +812,7 @@ function VariantsCard({
   return (
     <>
       <Card title={t('catalog.attributesTitle')} icon={Layers} subtitle={t('catalog.attributesText')}>
-        <CatalogFeedback action={action} />
+        <CatalogFeedback action={action} limit="options" />
         {!readOnly ? (
           <Select
             label={t('catalog.template')}
@@ -696,8 +847,9 @@ function VariantsCard({
                   setAttributes(attributes.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))
                 }
               />
-              <TextField
+              <TextArea
                 label={t('catalog.attributeValues')}
+                rows={2}
                 value={a.values}
                 maxLength={2000}
                 disabled={readOnly}
@@ -731,7 +883,11 @@ function VariantsCard({
             >
               {t('catalog.addAttribute')}
             </Button>
-            <Button loading={action.busy === 'attributes'} onClick={() => void saveAttributes()}>
+            <Button
+              variant={dirty ? 'primary' : 'secondary'}
+              loading={action.busy === 'attributes'}
+              onClick={() => void saveAttributes()}
+            >
               {t('catalog.saveAttributes')}
             </Button>
           </FormActions>
@@ -743,7 +899,7 @@ function VariantsCard({
         subtitle={t('catalog.variantsText')}
         actions={
           !readOnly && saved.length > 0 ? (
-            <Button size="sm" icon={Wand2} onClick={() => setPreview(true)}>
+            <Button variant="secondary" icon={Wand2} onClick={() => setPreview(true)}>
               {t('catalog.generate')}
             </Button>
           ) : null
@@ -786,7 +942,7 @@ function VariantsCard({
           {missing.length > toCreate.length ? (
             <Alert tone="warning" title={t('catalog.generateLimit', { limit: VARIANT_LIMIT })} />
           ) : null}
-          {action.error ? <ErrorMessage title={catalogError(t, action.error)} /> : null}
+          {action.error ? <ErrorMessage title={catalogError(t, action.error, 'options')} /> : null}
           <TextField
             label={t('catalog.skuPrefix')}
             value={prefix}
@@ -795,14 +951,19 @@ function VariantsCard({
             optionalLabel={t('form.optional')}
             onChange={(e) => setPrefix(e.target.value)}
           />
-          <ul className="dash-list">
+          <List label={t('catalog.variantsTitle')}>
             {toCreate.slice(0, 20).map((values) => (
-              <li key={values.map((v) => v.en ?? v.km).join('|')}>
-                <span>{values.map((v) => localized(v, i18n.language)).join(' / ')}</span>
-                <span className="app-muted">{skuFor(prefix, values) ?? 'SKU-…'}</span>
-              </li>
+              <ListRow
+                key={values.map((v) => v.en ?? v.km).join('|')}
+                title={values.map((v) => localized(v, i18n.language)).join(' / ')}
+                trailing={
+                  <span className="app-muted seller-code">
+                    {skuFor(prefix, values) ?? t('catalog.automaticCode')}
+                  </span>
+                }
+              />
             ))}
-          </ul>
+          </List>
           {toCreate.length > 20 ? <p className="app-muted">+{toCreate.length - 20}</p> : null}
         </Dialog>
       ) : null}
@@ -841,7 +1002,7 @@ function ImagesCard({
       icon={ImageUp}
       subtitle={t('catalog.imagesText', { count: images.length, limit: IMAGE_LIMIT })}
     >
-      <CatalogFeedback action={action} />
+      <CatalogFeedback action={action} limit="photos" />
       {images.length === 0 ? <p className="app-muted">{t('catalog.noImages')}</p> : null}
       {images.length > 0 ? (
         <ul className="tc-gallery">
@@ -917,7 +1078,6 @@ function ImagesCard({
           busy={action.busy === 'upload'}
           busyLabel={t('catalog.uploading')}
           fileName={fileName}
-          error={action.error ? catalogError(t, action.error) : undefined}
           onFile={(file) => {
             setFileName(file.name);
             void action.run(

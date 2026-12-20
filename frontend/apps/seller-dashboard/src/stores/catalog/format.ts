@@ -6,10 +6,12 @@ import { localized } from '../actions';
 type TFunction = ReturnType<typeof useTranslation>['t'];
 export type Text = { km?: string; en?: string };
 
-/** Catalog errors: limit messages carry the server's detail (which limit was reached). */
-export function catalogError(t: TFunction, error: unknown): string {
+export type Limit = 'products' | 'options' | 'photos';
+
+/** Catalog errors; a reached limit is named by the page (the server's English detail is not shown). */
+export function catalogError(t: TFunction, error: unknown, limit: Limit = 'products'): string {
   if (error instanceof ApiError && error.code === 'QUOTA_EXCEEDED') {
-    return t('catalog.errors.QUOTA_EXCEEDED', { detail: error.message });
+    return t(`catalog.errors.QUOTA_EXCEEDED.${limit}`);
   }
   return errorText(t, error);
 }
