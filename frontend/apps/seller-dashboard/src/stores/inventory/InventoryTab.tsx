@@ -174,7 +174,12 @@ export function InventoryTab({ store }: { store: Store }) {
             value={drafts[b.skuId]?.value ?? String(b.onHand)}
             min={b.reserved}
             onChange={(value) =>
-              setDraft(b.skuId, value === String(b.onHand) ? undefined : { value, seen: b.onHand })
+              setDraft(
+                b.skuId,
+                /^0*\d{1,7}$/.test(value) && Number(value) === b.onHand
+                  ? undefined
+                  : { value, seen: b.onHand },
+              )
             }
           />
         ),

@@ -159,6 +159,7 @@ export function PaymentReviewsPage() {
                     required
                     maxLength={4000}
                     value={reason}
+                    disabled={action.locked}
                     onChange={(e) => setReason(e.target.value)}
                   />
                   <p className="app-muted">{t('review.decisionNote')}</p>

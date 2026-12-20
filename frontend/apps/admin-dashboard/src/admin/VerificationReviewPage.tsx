@@ -165,6 +165,7 @@ export function VerificationReviewPage() {
                     rows={3}
                     maxLength={4000}
                     value={note}
+                    disabled={action.locked}
                     onChange={(e) => setNote(e.target.value)}
                   />
                   <p className="app-muted">{t('review.decisionNote')}</p>

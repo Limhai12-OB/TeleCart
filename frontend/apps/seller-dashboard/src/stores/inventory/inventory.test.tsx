@@ -126,6 +126,16 @@ describe('unsaved stock and settings (M-5)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('the same number written with a zero in front is not a change', async () => {
+    backend({ ...noSettings, [LIST]: () => json({ items: [row(1, 8)] }) });
+    const { router } = await renderAt(`/stores/${SID}/inventory`);
+    const stock = await screen.findByLabelText('In stock: Tea 1');
+    await userEvent.type(stock, '08', { initialSelectionStart: 0, initialSelectionEnd: 1 });
+    expect(stock).toHaveValue('8');
+    await userEvent.click(screen.getByRole('link', { name: 'Stock history' }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/history$/));
+  });
+
   it('says when a changed row is hidden by the filter', async () => {
     let items = [row(1, 8), row(2, 9)];
     backend({ ...noSettings, [LIST]: () => json({ items }) });

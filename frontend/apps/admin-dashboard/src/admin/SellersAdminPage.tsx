@@ -137,6 +137,7 @@ export function SellersAdminPage() {
                 required
                 maxLength={4000}
                 value={reason}
+                disabled={action.locked}
                 onChange={(e) => setReason(e.target.value)}
               />
               {(ACTIONS[selected.restriction] ?? []).length ? (
@@ -164,6 +165,7 @@ export function SellersAdminPage() {
                     label={t('sellers.limitValue')}
                     inputMode="numeric"
                     value={limit}
+                    disabled={action.locked}
                     onChange={(e) => setLimit(e.target.value)}
                   />
                   <Button

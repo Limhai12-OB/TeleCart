@@ -186,7 +186,7 @@ describe('administrator lists (Design System V2)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
     const prompt = await screen.findByRole('region', { name: /authenticator code/ });
     await userEvent.type(within(prompt).getByRole('textbox'), '123456');
-    await userEvent.click(within(prompt).getByRole('button'));
+    await userEvent.click(within(prompt).getByRole('button', { name: 'Verify' }));
     await waitFor(() => expect(calls.some((c) => c.key.includes('mfa'))).toBe(true));
     await userEvent.click(open(openSecond));
     check.send(json(ACTIVE));
@@ -211,9 +211,43 @@ describe('administrator lists (Design System V2)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
     const prompt = await screen.findByRole('region', { name: /authenticator code/ });
     await userEvent.type(within(prompt).getByRole('textbox'), '123456');
-    await userEvent.click(within(prompt).getByRole('button'));
+    await userEvent.click(within(prompt).getByRole('button', { name: 'Verify' }));
     expect(await screen.findByText('Seller updated.')).toBeInTheDocument();
     expect(calls.filter((c) => c.key === RESTRICT)).toHaveLength(2);
+  });
+
+  it('the reason is locked while a code is asked for, and Cancel gives it back', async () => {
+    const { fetchImpl, calls } = backend({
+      'GET /admin/sellers': () => json({ items: [SELLER] }),
+      [RESTRICT]: () => problem(403, 'MFA_STEP_UP_REQUIRED'),
+    });
+    await renderAt('/sellers', fetchImpl);
+    await userEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    const reason = screen.getByLabelText(/Reason/);
+    await userEvent.type(reason, 'Policy');
+    await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
+    const prompt = await screen.findByRole('region', { name: /authenticator code/ });
+    expect(reason).toBeDisabled();
+    await userEvent.click(within(prompt).getByRole('button', { name: 'Cancel' }));
+    expect(prompt).not.toBeInTheDocument();
+    expect(reason).toBeEnabled();
+    expect(reason).toHaveValue('Policy');
+    expect(calls.filter((c) => c.key === RESTRICT)).toHaveLength(1);
+  });
+
+  it('a recorded decision is confirmed even when the list cannot be refreshed', async () => {
+    let lists = 0;
+    const { fetchImpl } = backend({
+      'GET /admin/sellers': () =>
+        ++lists === 1 ? json({ items: [SELLER] }) : problem(500, 'INTERNAL_ERROR'),
+      [RESTRICT]: () => json({ ...SELLER, restriction: 'RESTRICTED' }),
+    });
+    await renderAt('/sellers', fetchImpl);
+    await userEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    await userEvent.type(screen.getByLabelText(/Reason/), 'Policy');
+    await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
+    expect(await screen.findByText('Seller updated.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
   it('the store opened last is shown, whatever answer arrives last', async () => {

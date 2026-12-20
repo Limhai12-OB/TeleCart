@@ -535,7 +535,7 @@ function PaymentMethodCard({
   const [files, setFiles] = useState<Record<string, string>>({});
   const method = { enabled, accountName, bankName, khqrImageId };
   const saved = useFormGuard({ ...method, accountNumber });
-  const readOnly = store.status === 'CLOSED';
+  const readOnly = store.status === 'CLOSED' || action.locked;
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -735,7 +735,7 @@ function DeliveryTab({ store }: { store: Store }) {
   if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!settings) return <LoadingIndicator label={t('auth.common.loading')} />;
   const pickup = settings.pickup ?? { enabled: false };
-  const readOnly = store.status === 'CLOSED';
+  const readOnly = store.status === 'CLOSED' || action.locked;
 
   async function save(event: FormEvent) {
     event.preventDefault();

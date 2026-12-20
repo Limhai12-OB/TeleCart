@@ -90,7 +90,12 @@ export function useAdminAction() {
     setNotice(null);
   }, [hold]);
 
-  return { busy, deciding: busy !== null && busy !== OPEN, error, notice, run, pending, confirm, reset };
+  const cancel = useCallback(() => hold(null), [hold]);
+
+  const deciding = busy !== null && busy !== OPEN;
+  /** Reasons and amounts are locked while sent or waiting for the code: what is shown is recorded. */
+  const locked = deciding || pending !== null;
+  return { busy, deciding, locked, error, notice, run, pending, confirm, cancel, reset };
 }
 
 export type AdminAction = ReturnType<typeof useAdminAction>;

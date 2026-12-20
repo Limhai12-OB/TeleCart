@@ -68,6 +68,7 @@ export function backend(handlers: Record<string, Handler>, stores: ReadonlyArray
     defaults[`GET /seller/stores/${s.storeId}`] = () => json(s);
     defaults[`GET /seller/stores/${s.storeId}/categories`] = () => json({ items: [] });
     defaults[`GET /seller/stores/${s.storeId}/products`] = () => json({ items: [], total: 0 });
+    defaults[`GET /seller/stores/${s.storeId}/inventory/movements`] = () => json({ items: [] });
     defaults[`GET /seller/stores/${s.storeId}/publication-checklist`] = () =>
       json({ ready: false, items: [] });
   }

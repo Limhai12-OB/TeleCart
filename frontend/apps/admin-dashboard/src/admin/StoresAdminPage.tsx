@@ -134,6 +134,7 @@ export function StoresAdminPage() {
                     required
                     maxLength={4000}
                     value={reason}
+                    disabled={action.locked}
                     onChange={(e) => setReason(e.target.value)}
                   />
                   <div className="admin-actions admin-actions--start">

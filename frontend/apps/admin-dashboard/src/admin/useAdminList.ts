@@ -29,9 +29,16 @@ export function useAdminList<T>(load: () => Promise<Page<T>>) {
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   /** Refreshes the rows in place after a recorded decision (no loading state). */
   const reload = useCallback(async () => {
-    const page = await load();
-    setResult((previous) => (previous?.load === load ? { load, attempt: previous.attempt, page } : previous));
-  }, [load]);
+    // A failed refresh shows in the list; the decision before it was recorded all the same.
+    const next: Partial<Result<T>> = await load().then(
+      (page) => ({ page }),
+      (error: unknown) => (handleAuthError(error) ? {} : { error }),
+    );
+    if (!next.page && !next.error) return;
+    setResult((previous) =>
+      previous?.load === load ? { load, attempt: previous.attempt, ...next } : previous,
+    );
+  }, [load, handleAuthError]);
 
   const current = result?.load === load && result.attempt === attempt ? result : null;
   return {

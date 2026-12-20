@@ -243,7 +243,11 @@ export function createApiClient(options: ApiClientOptions) {
     try {
       return await data(call<T>('POST', path, body, { headers: { 'Idempotency-Key': key } }));
     } catch (e) {
-      const answered = e instanceof ApiError && e.kind === 'problem' && (e.status ?? 0) < 500;
+      const answered =
+        e instanceof ApiError &&
+        e.kind === 'problem' &&
+        (e.status ?? 0) < 500 &&
+        e.code !== 'IDEMPOTENCY_KEY_IN_USE'; // the first request is still being processed
       if (!answered) unanswered = { request, key };
       throw e;
     }

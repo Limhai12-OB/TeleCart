@@ -80,7 +80,10 @@ export function useAction() {
   const cancel = useCallback(() => hold(null), [hold]);
   const clearError = useCallback(() => setError(null), []);
 
-  return { busy, running: busy !== null, error, notice, run, pending, confirm, cancel, clearError };
+  const running = busy !== null;
+  /** Forms are locked while sent or waiting for the password, so the values shown are the ones saved. */
+  const locked = running || pending !== null;
+  return { busy, running, locked, error, notice, run, pending, confirm, cancel, clearError };
 }
 
 export type Action = ReturnType<typeof useAction>;

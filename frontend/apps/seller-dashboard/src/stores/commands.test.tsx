@@ -42,6 +42,33 @@ describe('a password confirms only the command that is shown', () => {
     expect(prompt).not.toBeInTheDocument();
   });
 
+  it('locks the bank account form while the password is asked for (N-2)', async () => {
+    const method = {
+      method: 'BANK_TRANSFER',
+      enabled: true,
+      status: 'VERIFIED',
+      version: 1,
+      accountName: 'SOK DARA',
+      bankName: 'Synthetic Bank',
+    };
+    const PUT = `PUT ${BASE}/payment-settings/methods/BANK_TRANSFER`;
+    const { calls, count } = backend({
+      [`GET ${BASE}/payment-settings`]: () => json({ methods: [method] }),
+      [PUT]: refused,
+    });
+    await renderAt(`/stores/${SID}/payments`);
+    const number = await screen.findByLabelText(/account number/i);
+    await userEvent.type(number, '000111');
+    await userEvent.click(screen.getByRole('button', { name: /^Save/ }));
+    const prompt = await screen.findByRole('dialog', { name: 'Confirm it is you' });
+    expect(calls.filter((c) => c.init.method === 'PUT').map((c) => c.key)).toEqual([PUT]);
+    expect(number).toBeDisabled();
+    await userEvent.click(within(prompt).getByRole('button', { name: 'Cancel' }));
+    expect(number).toBeEnabled();
+    expect(number).toHaveValue('000111');
+    expect(count(PUT)).toBe(1);
+  });
+
   it('a new command drops a prompt that still waits', async () => {
     const { calls, count } = backend({
       [`PATCH ${BASE}`]: refused,

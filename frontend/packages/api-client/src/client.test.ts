@@ -122,6 +122,13 @@ describe('api client', () => {
     const answers = [
       () => Promise.reject(new TypeError('connection lost')),
       () => Promise.resolve(new Response('', { status: 502 })),
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify({ status: 409, code: 'IDEMPOTENCY_KEY_IN_USE' }), {
+            status: 409,
+            headers: { 'Content-Type': 'application/problem+json' },
+          }),
+        ),
       () => Promise.resolve(product()),
       () => Promise.resolve(product()),
       () => Promise.reject(new TypeError('connection lost')),
@@ -144,12 +151,14 @@ describe('api client', () => {
       client.seller.createProduct('s1', { type: 'SIMPLE', name: { en } } as never).catch(() => undefined);
     await create('Tea'); // lost
     await create('Tea'); // gateway error
+    await create('Tea'); // the first one is still being processed
     await create('Tea'); // answered
     await create('Tea'); // a deliberate second product
     await create('Coffee'); // lost
     await create('Coffee, changed'); // another request
     expect(keys[1]).toBe(keys[0]);
     expect(keys[2]).toBe(keys[0]);
+    expect(keys[3]).toBe(keys[0]);
     expect(new Set(keys).size).toBe(4);
   });
 
