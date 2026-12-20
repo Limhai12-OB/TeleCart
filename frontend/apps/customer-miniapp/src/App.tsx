@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { ArrowLeft, Compass, Info, Link2, MessageCircle, ShieldCheck, Store } from 'lucide-react';
-import { Brand, EmptyState } from '@telecart/ui';
+import { Brand, EmptyState, OfflineBanner } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import { bindBackButton, telegramCapabilities, type TelegramEnvironment } from '@telecart/telegram';
 import { ServiceStatus } from './ServiceStatus';
@@ -129,6 +129,9 @@ export function App({ telegram }: { telegram: TelegramEnvironment }) {
         </header>
       )}
       <main className="mini-main" id="main">
+        <OfflineBanner title={t('common:offline.title')}>
+          <p>{t('common:offline.text')}</p>
+        </OfflineBanner>
         {needsBackLink ? (
           <Link to="/" className="mini-back">
             <ArrowLeft size={18} aria-hidden="true" />
