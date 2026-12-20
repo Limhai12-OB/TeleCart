@@ -55,6 +55,8 @@ import { HistoryTab, InventoryTab } from './inventory/InventoryTab';
 import { DisclosuresTab } from './DisclosuresTab';
 import { checklistLink } from './checklist';
 import { LoadError } from './LoadError';
+import { UnsavedChangesProvider } from './UnsavedChanges';
+import { useFormGuard } from './unsaved';
 import { useRetry } from './useRetry';
 
 type Text = { km?: string; en?: string };
@@ -106,7 +108,11 @@ function LocalizedFields({
 export function StorePage() {
   const { storeId = '' } = useParams();
   // One instance per store: nothing typed or loaded for one store can appear in another one.
-  return <StoreWorkspace key={storeId} storeId={storeId} />;
+  return (
+    <UnsavedChangesProvider key={storeId}>
+      <StoreWorkspace storeId={storeId} />
+    </UnsavedChangesProvider>
+  );
 }
 
 function StoreWorkspace({ storeId }: { storeId: string }) {
@@ -260,6 +266,9 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
   const [slug, setSlug] = useState(store.slug);
   const [uploaded, setUploaded] = useState<Record<string, string>>({});
   const readOnly = store.status === 'CLOSED';
+  const profile = { name, description, contact, themeColor };
+  const profileSaved = useFormGuard(profile);
+  const slugSaved = useFormGuard(slug);
   const colourInvalid = themeColor.trim() !== '' && !COLOUR.test(themeColor.trim());
 
   async function save(event: FormEvent) {
@@ -276,6 +285,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             themeColor: themeColor.trim(),
           }),
         );
+        profileSaved(profile);
       },
       { success: t('store.saved'), label: `${t('store.save')}: ${store.name}` },
     );
@@ -413,10 +423,17 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
           className="tc-stack"
           onSubmit={(e) => {
             e.preventDefault();
-            void action.run('slug', async () => onChange(await api.seller.changeSlug(store.storeId, slug)), {
-              success: t('store.slugChanged'),
-              label: `${t('store.changeSlug')}: ${store.name}`,
-            });
+            void action.run(
+              'slug',
+              async () => {
+                onChange(await api.seller.changeSlug(store.storeId, slug));
+                slugSaved(slug);
+              },
+              {
+                success: t('store.slugChanged'),
+                label: `${t('store.changeSlug')}: ${store.name}`,
+              },
+            );
           }}
           noValidate
         >
@@ -516,6 +533,8 @@ function PaymentMethodCard({
   const [accountNumber, setAccountNumber] = useState('');
   const [khqrImageId, setKhqrImageId] = useState<string | undefined>(setting.khqrImageId);
   const [files, setFiles] = useState<Record<string, string>>({});
+  const method = { enabled, accountName, bankName, khqrImageId };
+  const saved = useFormGuard({ ...method, accountNumber });
   const readOnly = store.status === 'CLOSED';
 
   async function save(event: FormEvent) {
@@ -530,6 +549,7 @@ function PaymentMethodCard({
           : { enabled };
         onChange(await api.seller.updatePayment(store.storeId, setting.method, setting.version, body));
         setAccountNumber('');
+        saved({ ...method, accountNumber: '' });
       },
       { success: t('pay.saved'), label: `${t('pay.save')}: ${t(`pay.method.${setting.method}`)}` },
     );
@@ -665,6 +685,13 @@ function PaymentMethodCard({
 
 type ZoneDraft = { zoneId?: string; name: Text; fee: string; estimatedPeriod: Text; active: boolean };
 
+/** What the seller can change on this page, compared to know whether something is unsaved. */
+const deliveryValues = (s: FulfillmentSettings | null, zones: ZoneDraft[]) => ({
+  delivery: s?.deliveryEnabled,
+  pickup: { ...s?.pickup, enabled: s?.pickupEnabled },
+  zones,
+});
+
 function DeliveryTab({ store }: { store: Store }) {
   const { t } = useTranslation();
   const { handleAuthError } = useAuth();
@@ -674,18 +701,23 @@ function DeliveryTab({ store }: { store: Store }) {
   const [error, setError] = useState<unknown>(null);
   const { attempt, retry } = useRetry(setError);
 
-  const apply = useCallback((s: FulfillmentSettings) => {
-    setSettings(s);
-    setZones(
-      (s.zones ?? []).map((z) => ({
+  const saved = useFormGuard(deliveryValues(settings, zones));
+
+  const apply = useCallback(
+    (s: FulfillmentSettings) => {
+      const loaded = (s.zones ?? []).map((z) => ({
         zoneId: z.zoneId,
         name: z.name,
         fee: z.fee.amount,
         estimatedPeriod: z.estimatedPeriod ?? {},
         active: z.active,
-      })),
-    );
-  }, []);
+      }));
+      setSettings(s);
+      setZones(loaded);
+      saved(deliveryValues(s, loaded));
+    },
+    [saved],
+  );
 
   useEffect(() => {
     let active = true;
@@ -864,6 +896,7 @@ function PoliciesTab({ store }: { store: Store }) {
     deliveryFeeRefundable: 'NO' as 'YES' | 'NO' | 'CONDITIONAL',
     disclosures: {} as Text,
   });
+  const saved = useFormGuard(form);
 
   useEffect(() => {
     let active = true;
@@ -874,13 +907,15 @@ function PoliciesTab({ store }: { store: Store }) {
         setList(l);
         const current = l.items[0];
         if (current) {
-          setForm({
+          const published = {
             returnWindowDays: String(current.returnWindowDays),
             returnConditions: current.returnConditions ?? {},
             deliveryFeeRefundTreatment: current.deliveryFeeRefundTreatment ?? {},
             deliveryFeeRefundable: current.deliveryFeeRefundable,
             disclosures: current.disclosures ?? {},
-          });
+          };
+          setForm(published);
+          saved(published);
         }
       })
       .catch((e: unknown) => {
@@ -889,7 +924,7 @@ function PoliciesTab({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, handleAuthError, attempt]);
+  }, [store.storeId, handleAuthError, attempt, saved]);
 
   if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!list) return <LoadingIndicator label={t('auth.common.loading')} />;
@@ -904,6 +939,7 @@ function PoliciesTab({ store }: { store: Store }) {
           ...form,
           returnWindowDays: Number(form.returnWindowDays),
         });
+        saved(form);
         setList(await api.seller.policies(store.storeId));
       },
       { success: t('policy.published'), label: `${t('policy.publish')}: ${store.name}` },

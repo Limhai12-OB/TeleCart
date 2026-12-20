@@ -94,6 +94,8 @@ export const resources = {
           price: 'Enter a valid price.',
           skuCode: 'Use up to 64 letters, digits, ".", "_" or "-", starting with a letter or digit.',
           quantityDelta: 'Enter a whole number.',
+          stockType:
+            'This item already has stock records, and initial stock is recorded only once. Choose Restock or Stock count correction.',
           reasonNote: 'Enter a reason.',
           legalName: 'Enter your full legal name.',
           businessName: 'Enter the registered business name.',
@@ -252,6 +254,7 @@ export const resources = {
           price: 'សូមបញ្ចូលតម្លៃត្រឹមត្រូវ។',
           skuCode: 'ប្រើអក្សរ លេខ "." "_" ឬ "-" មិនលើស 64 តួ ដោយចាប់ផ្តើមដោយអក្សរ ឬលេខ។',
           quantityDelta: 'សូមបញ្ចូលចំនួនគត់។',
+          stockType: 'ទំនិញនេះមានកំណត់ត្រាស្តុករួចហើយ ហើយស្តុកដំបូងកត់ត្រាបានតែម្តង។ សូមជ្រើស បំពេញស្តុក ឬកែតម្រូវការរាប់ស្តុក។',
           reasonNote: 'សូមបញ្ចូលមូលហេតុ។',
           legalName: 'សូមបញ្ចូលឈ្មោះពេញស្របច្បាប់របស់អ្នក។',
           businessName: 'សូមបញ្ចូលឈ្មោះអាជីវកម្មដែលបានចុះបញ្ជី។',

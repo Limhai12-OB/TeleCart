@@ -1,9 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowLeft, Boxes, History, Minus, Plus, SlidersHorizontal } from 'lucide-react';
-import type { InventoryBalance, InventoryPage, LowStockSettings, Store } from '@telecart/api-client';
+import {
+  ApiError,
+  type InventoryBalance,
+  type InventoryPage,
+  type LowStockSettings,
+  type Store,
+} from '@telecart/api-client';
 import { formatDateTime, useTranslation } from '@telecart/i18n';
 import {
+  Alert,
   Button,
   Card,
   ChipGroup,
@@ -28,6 +35,7 @@ import { useAuth } from '../../auth/useAuth';
 import { fieldError } from '../../auth/errors';
 import { useAction } from '../actions';
 import { LoadError } from '../LoadError';
+import { useFormGuard, useUnsavedChanges } from '../unsaved';
 import { CatalogFeedback } from '../catalog/common';
 import { catalogError, skuName } from '../catalog/format';
 
@@ -41,6 +49,8 @@ const TYPES = [
   'MISSING_STOCK_CORRECTION',
 ] as const;
 type AdjustmentType = (typeof TYPES)[number];
+/** A number typed for one row and the stock the seller saw while typing it. */
+type Draft = { value: string; seen: number };
 /** Sign of each type (BUSINESS_POLICIES §7.1) and whether a reason is required (FR-INV-010). */
 const RULES: Record<AdjustmentType, { sign: 1 | -1 | 0; reason: boolean }> = {
   INITIAL_STOCK: { sign: 1, reason: false },
@@ -62,9 +72,15 @@ export function InventoryTab({ store }: { store: Store }) {
   const [search, setSearch] = useState('');
   const [cursors, setCursors] = useState<string[]>([]);
   const [result, setResult] = useState<{ key: string; page?: InventoryPage; error?: unknown } | null>(null);
-  const [adjusting, setAdjusting] = useState<{ balance: InventoryBalance; target?: number } | null>(null);
+  const [adjusting, setAdjusting] = useState<{
+    balance: InventoryBalance;
+    target?: number;
+    seen?: number;
+    draft?: Draft;
+  } | null>(null);
   /** Numbers typed in the table but not saved yet, by SKU id. Each row is saved on its own (SW-04). */
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  useUnsavedChanges(Object.keys(drafts).length > 0);
   const [notice, setNotice] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [savedCount, setSavedCount] = useState(0);
@@ -79,7 +95,17 @@ export function InventoryTab({ store }: { store: Store }) {
     let active = true;
     api.seller
       .inventory(store.storeId, { ...query, productId, cursor, limit: 25 })
-      .then((p) => active && setResult({ key, page: p }))
+      .then((p) => {
+        if (!active) return;
+        setResult({ key, page: p });
+        // A typed number that the stock has reached meanwhile has nothing left to save.
+        const reached = new Set(p.items.map((b) => `${b.skuId}:${b.onHand}`));
+        setDrafts((previous) =>
+          Object.fromEntries(
+            Object.entries(previous).filter(([id, draft]) => !reached.has(`${id}:${draft.value}`)),
+          ),
+        );
+      })
       .catch((e: unknown) => {
         if (active && !handleAuthError(e)) setResult({ key, error: e });
       });
@@ -99,19 +125,27 @@ export function InventoryTab({ store }: { store: Store }) {
   }, [search, query.q]);
 
   const readOnly = store.status === 'CLOSED';
-  const setDraft = (skuId: string, value: string | undefined) =>
+  const setDraft = (skuId: string, draft: Draft | undefined) =>
     setDrafts((previous) =>
-      value === undefined
+      draft === undefined
         ? Object.fromEntries(Object.entries(previous).filter(([id]) => id !== skuId))
-        : { ...previous, [skuId]: value },
+        : { ...previous, [skuId]: draft },
     );
   /** The typed number when it differs; the dialog explains a number below the reserved stock. */
   const changed = (b: InventoryBalance) => {
-    const raw = drafts[b.skuId];
+    const raw = drafts[b.skuId]?.value;
     if (raw === undefined || !/^[0-9]{1,7}$/.test(raw)) return undefined;
     const value = Number(raw);
     return value === b.onHand ? undefined : value;
   };
+  /** The stock the seller saw while typing, if it has changed since. */
+  const outdated = (b: InventoryBalance) => {
+    const seen = drafts[b.skuId]?.seen;
+    return seen === undefined || seen === b.onHand ? undefined : seen;
+  };
+  const hidden = page
+    ? Object.keys(drafts).filter((id) => !page.items.some((b) => b.skuId === id)).length
+    : 0;
   const columns: DataColumn<InventoryBalance>[] = [
     {
       key: 'sku',
@@ -120,6 +154,11 @@ export function InventoryTab({ store }: { store: Store }) {
         <span className="tc-cell-product__text">
           <Link to={`/stores/${store.storeId}/products/${b.productId}`}>{skuName(b, i18n.language)}</Link>
           <span className="tc-cell-product__meta">{b.skuCode}</span>
+          {outdated(b) !== undefined ? (
+            <span className="tc-cell-product__meta">
+              {t('inventory.rowMoved', { now: b.onHand, before: outdated(b) })}
+            </span>
+          ) : null}
         </span>
       ),
     },
@@ -132,9 +171,11 @@ export function InventoryTab({ store }: { store: Store }) {
         ) : (
           <StockStepper
             name={skuName(b, i18n.language)}
-            value={drafts[b.skuId] ?? String(b.onHand)}
+            value={drafts[b.skuId]?.value ?? String(b.onHand)}
             min={b.reserved}
-            onChange={(value) => setDraft(b.skuId, value === String(b.onHand) ? undefined : value)}
+            onChange={(value) =>
+              setDraft(b.skuId, value === String(b.onHand) ? undefined : { value, seen: b.onHand })
+            }
           />
         ),
     },
@@ -164,12 +205,21 @@ export function InventoryTab({ store }: { store: Store }) {
       compact: 'actions',
       render: (b) =>
         readOnly ? null : changed(b) !== undefined ? (
-          <Button size="sm" onClick={() => setAdjusting({ balance: b, target: changed(b) })}>
+          <Button
+            size="sm"
+            onClick={() =>
+              setAdjusting({ balance: b, target: changed(b), seen: outdated(b), draft: drafts[b.skuId] })
+            }
+          >
             {t('inventory.saveRow')}
             <span className="tc-visually-hidden"> {b.skuCode}</span>
           </Button>
         ) : (
-          <Button variant="secondary" size="sm" onClick={() => setAdjusting({ balance: b })}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setAdjusting({ balance: b, draft: drafts[b.skuId] })}
+          >
             {t('inventory.adjust')}
             <span className="tc-visually-hidden"> {b.skuCode}</span>
           </Button>
@@ -203,6 +253,7 @@ export function InventoryTab({ store }: { store: Store }) {
           ]}
         />
       </div>
+      {hidden > 0 ? <Alert tone="info" title={t('inventory.hiddenDrafts', { count: hidden })} /> : null}
       {error ? (
         <LoadError message={catalogError(t, error)} onRetry={() => setRevision((r) => r + 1)} />
       ) : null}
@@ -257,10 +308,19 @@ export function InventoryTab({ store }: { store: Store }) {
           store={store}
           balance={adjusting.balance}
           target={adjusting.target}
+          seen={adjusting.seen}
           onClose={() => setAdjusting(null)}
-          onSaved={async () => {
-            setDraft(adjusting.balance.skuId, undefined);
-            setAdjusting(null);
+          onMoved={() => setRevision((r) => r + 1)}
+          onSaved={() => {
+            // Closed while it was saving: keep a newer number and the dialog of another row.
+            setDrafts((previous) =>
+              previous[adjusting.balance.skuId] === adjusting.draft
+                ? Object.fromEntries(
+                    Object.entries(previous).filter(([id]) => id !== adjusting.balance.skuId),
+                  )
+                : previous,
+            );
+            setAdjusting((open) => (open === adjusting ? null : open));
             setNotice(t('inventory.saved'));
             setSavedCount((n) => n + 1);
             setRevision((r) => r + 1);
@@ -317,25 +377,39 @@ function StockStepper({
   );
 }
 
+/**
+ * Records one adjustment. When the stock was changed elsewhere the server refuses; the dialog then
+ * shows the new number beside the unchanged quantity and the seller decides again. Nothing is
+ * resent automatically.
+ */
 function AdjustDialog({
   store,
-  balance,
+  balance: opened,
   target,
+  seen,
   onClose,
+  onMoved,
   onSaved,
 }: {
   store: Store;
   balance: InventoryBalance;
   /** The number typed in the table, if any: the type and quantity start from it. */
   target?: number;
+  /** The stock the seller saw while typing that number, if it has changed since. */
+  seen?: number;
   onClose: () => void;
-  onSaved: () => Promise<void>;
+  onMoved: () => void;
+  onSaved: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const action = useAction();
+  const [balance, setBalance] = useState(opened);
+  const [before, setBefore] = useState(seen);
   const change = target === undefined ? 0 : target - balance.onHand;
+  // Initial stock is accepted only once, before any other change. Every stock change raises the
+  // version, so version 0 means that nothing was recorded yet; the seller can still choose it.
   const [type, setType] = useState<AdjustmentType>(
-    change < 0 ? 'MANUAL_CORRECTION' : balance.onHand === 0 ? 'INITIAL_STOCK' : 'RESTOCK',
+    change < 0 ? 'MANUAL_CORRECTION' : balance.version === 0 ? 'INITIAL_STOCK' : 'RESTOCK',
   );
   const [quantity, setQuantity] = useState(change === 0 ? '' : String(change));
   const [reason, setReason] = useState('');
@@ -350,15 +424,29 @@ function AdjustDialog({
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     if (!valid || !possible || reasonMissing) return;
-    await action.run('save', async () => {
-      await api.seller.adjustStock(store.storeId, {
-        skuId: balance.skuId,
-        type,
-        quantityDelta: String(delta),
-        ...(reason.trim() ? { reasonNote: reason.trim() } : {}),
-        expectedVersion: balance.version,
-      });
-      await onSaved();
+    await action.run('save', async (isCurrent) => {
+      try {
+        await api.seller.adjustStock(store.storeId, {
+          skuId: balance.skuId,
+          type,
+          quantityDelta: String(delta),
+          ...(reason.trim() ? { reasonNote: reason.trim() } : {}),
+          expectedVersion: balance.version,
+        });
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.code !== 'VERSION_CONFLICT') throw e;
+        onMoved();
+        const page = await api.seller
+          .inventory(store.storeId, { productId: balance.productId, limit: 100 })
+          .catch(() => null);
+        const latest = page?.items.find((b) => b.skuId === balance.skuId);
+        if (!latest) throw e;
+        if (!isCurrent()) return;
+        setBefore(balance.onHand);
+        setBalance(latest);
+        return;
+      }
+      onSaved();
     });
   }
 
@@ -385,10 +473,26 @@ function AdjustDialog({
     >
       <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
         <CatalogFeedback action={action} />
+        {before !== undefined ? (
+          <Alert
+            tone="warning"
+            title={
+              before === balance.onHand
+                ? t('inventory.movedSame', { now: balance.onHand })
+                : t('inventory.moved', { now: balance.onHand, before })
+            }
+          >
+            <p>{t('inventory.movedText')}</p>
+          </Alert>
+        ) : null}
         <Select
           label={t('inventory.type')}
           value={type}
-          onChange={(e) => setType(e.target.value as AdjustmentType)}
+          error={fieldError(t, action.error, 'type', 'stockType')}
+          onChange={(e) => {
+            setType(e.target.value as AdjustmentType);
+            action.clearError();
+          }}
           options={TYPES.map((x) => ({ value: x, label: t(`inventory.types.${x}`) }))}
         />
         <TextField
@@ -432,20 +536,23 @@ function SettingsCard({ store }: { store: Store }) {
     quantityDisplay: 'STATE',
     soldOutDisplay: 'SHOW',
   });
+  const saved = useFormGuard(form);
 
   useEffect(() => {
     api.seller
       .lowStockSettings(store.storeId)
       .then((s) => {
         setSettings(s);
-        setForm({
+        const loaded = {
           defaultThreshold: String(s.defaultThreshold),
           quantityDisplay: s.quantityDisplay ?? 'STATE',
           soldOutDisplay: s.soldOutDisplay ?? 'SHOW',
-        });
+        };
+        setForm(loaded);
+        saved(loaded);
       })
       .catch(() => setSettings(null));
-  }, [store.storeId]);
+  }, [store.storeId, saved]);
 
   if (!settings) return null;
   const thresholdInvalid = !/^[0-9]{1,6}$/.test(form.defaultThreshold.trim());
@@ -455,14 +562,16 @@ function SettingsCard({ store }: { store: Store }) {
     if (thresholdInvalid || !settings) return;
     await action.run(
       'save',
-      async () =>
+      async () => {
         setSettings(
           await api.seller.updateLowStockSettings(store.storeId, settings.version ?? 0, {
             defaultThreshold: Number(form.defaultThreshold),
             quantityDisplay: form.quantityDisplay as 'STATE' | 'EXACT',
             soldOutDisplay: form.soldOutDisplay as 'SHOW' | 'HIDE',
           }),
-        ),
+        );
+        saved(form);
+      },
       { success: t('inventory.settingsSaved') },
     );
   }
