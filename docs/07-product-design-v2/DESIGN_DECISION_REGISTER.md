@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-002 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | **Checkpoint B approved by the owner (2026-12-20, PROMPT-013)**: B-01, DD-01, DD-02, DD-04, DD-06, DD-07, DD-10 approved. Open: none of the design decisions; DD-05, DD-09 remain proposals; DD-03, DD-08, DD-11 applied as part of the approved design |
 | Last updated | 2026-12-20 |
 | Task | TASK-012 (PROMPT-012), TASK-012.1 (PROMPT-012.1), TASK-012.2 (PROMPT-012.2), TASK-013 (PROMPT-013) |
@@ -28,6 +28,21 @@ Design decisions use the `DD-` prefix. A decision is **Approved** only when the 
 | DD-10 | Accessibility corrections to the Concept C tokens | Keep Concept C values · correct values that fail WCAG non-text contrast | Control border `#8A8A93` light / `#6A6A76` dark (≥ 3:1); light focus ring `#1E5AA8` (6.29:1 on the light canvas) | **Approved — owner, 2026-12-20 (PROMPT-013 §3).** Values to be verified against the implemented backgrounds and states (see the implementation record) | WCAG 1.4.11; PDV2-011 §2.4 | Tokens, all form components |
 | DD-11 | Release boundary in website and admin tables | Multi-row stock save and CSV export · per-row stock save, no export | Per-row save; no export | Applied — follows approved RD-L04 (bulk stock R1.1, FR-INV-019; CSV export R2). Earlier drafts of SW-04, SW-06 and AD-08 were corrected in this task | RD-L04; PDV2-017 §3 | SW-04, SW-06, AD-08 |
 
+## 1a. Refinements made during implementation (under B-01, TASK-013)
+
+Recorded for owner review. None changes a business rule.
+
+| ID | Refinement | Reason |
+|---|---|---|
+| RF-01 | The stock state and filter are called "Enough stock"; the quantity column stays "In stock" | One term for one meaning (review finding) |
+| RF-02 | "Alert at N or less" instead of "Alert below N" (PRV-014) | The rule includes N |
+| RF-03 | The publication section is called "Go live"; the archive confirmation says "Yes, archive permanently" | Plain words for the result |
+| RF-04 | Light control border `#86868F` instead of `#8A8A93` (DD-10) | The verification required by DD-10 measured 2.97:1 on the muted surface; now 3.13:1 there and 3.33:1 on the page |
+| RF-05 | Disabled text `#5B5B63` instead of `#6E6E77` | Readable on the disabled surface |
+| RF-06 | Toasts and buttons do not fade | Text was below 4.5:1 during the fade |
+| RF-07 | The native bottom, secondary and settings buttons are built but unused (DD-07) | No current customer screen qualifies |
+| RF-08 | Forms with payment, delivery or administrator reasons are locked while a password or code is asked for | What is shown is what is saved |
+
 ## 2. Escalations
 
 None. Batches A–N changed no approved business decision, requirement or business rule. DD-07 is recorded as an owner question, not as a conflict.
@@ -40,3 +55,4 @@ None. Batches A–N changed no approved business decision, requirement or busine
 | 1.1.0 | 2026-12-20 | TASK-012.1 | Owner feedback on A/B recorded; DD-01 adds Concept C (proposed); DD-03 aligned with C; DD-07 to DD-09 added. |
 | 1.2.0 | 2026-12-20 | TASK-012.2 | DD-01 approved by the owner (PROMPT-012.2); DD-03, DD-08 follow from it; DD-04 partly resolved; DD-02, DD-06, DD-07 applied pending confirmation; DD-10 and DD-11 added. |
 | 1.3.0 | 2026-12-20 | TASK-013 | Checkpoint B recorded: B-01 added; DD-02, DD-04, DD-06, DD-07, DD-10 approved by the owner (PROMPT-013 §3); OI-077 resolved. |
+| 1.4.0 | 2026-12-20 | TASK-013 | §1a: refinements RF-01 to RF-08 made during implementation; DD-10 verified with RF-04. |

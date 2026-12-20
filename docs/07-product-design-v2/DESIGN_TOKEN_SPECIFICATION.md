@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-011 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — awaiting owner approval at Checkpoint B |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 |
@@ -24,8 +24,8 @@ The existing `--tc-*` names are kept, so components and tests keep working (DS2 
 | `--tc-color-raised` *(new)* | — | `#FFFFFF` | Floating tab bar, popovers (with shadow) |
 | `--tc-color-surface-muted` | `#f1f5f9` | **`#EFEFEC`** | Neutral icon tiles, hover |
 | `--tc-color-border` | `#e2e8f0` | **`#E7E7E4`** | Dividers and hairlines only |
-| `--tc-color-control-border` *(new)* | — | **`#8A8A93`** | Input, stepper, switch-off boundaries (3.42:1 on white) |
-| `--tc-color-border-strong` | `#7b8798` | `#8A8A93` (alias of control border) | — |
+| `--tc-color-control-border` *(new)* | — | **`#86868F`** | Input, stepper, switch-off boundaries (3.61:1 on white, 3.13:1 on the muted surface) |
+| `--tc-color-border-strong` | `#7b8798` | `#86868F` (alias of control border) | — |
 | `--tc-color-text` | `#0f172a` | **`#111113`** | Primary text |
 | `--tc-color-text-muted` | `#475569` | **`#5B5B63`** | Secondary text |
 | `--tc-color-text-subtle` | `#64748b` | **`#6E6E77`** | Muted text, placeholders |
@@ -126,3 +126,4 @@ Computed from the hex values with the WCAG relative-luminance formula. Real rend
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial token specification with V1 → V2 mapping and contrast measurements. |
+| 1.0.1 | 2026-12-20 | TASK-013 | Light control border corrected to `#86868F` (RF-04). |

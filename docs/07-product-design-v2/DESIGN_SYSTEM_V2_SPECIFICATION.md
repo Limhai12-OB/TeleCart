@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-010 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — **awaiting owner approval at Checkpoint B** |
 | Last updated | 2026-12-20 |
 | Task | TASK-012.2 (PROMPT-012.2; PROMPT-012 Batches B, C, H, I, J) |
@@ -35,7 +35,7 @@ Semantic tokens, light and dark, are defined in [PDV2-011 §2](DESIGN_TOKEN_SPEC
 
 - Dark is its own palette, not an inversion. Surfaces step up in lightness: canvas → surface → raised.
 - Inside the Mini Apps, Telegram supplies `bg_color`, `secondary_bg_color` and `text_color`, mapped to canvas, surface and ink (DD-06). TeleCart keeps its own muted text, borders, status and primary colours, because Telegram's illustrative hint and button colours measured below 4.5:1 (PDV2-001).
-- Form controls use the **control border** token (`#8A8A93` light, `#6A6A76` dark), which meets the 3:1 non-text contrast required by WCAG 1.4.11. The hairline (`#E7E7E4`) is reserved for dividers. This correction was made during TASK-012.2 after the hairline measured 1.24:1 on white.
+- Form controls use the **control border** token (`#86868F` light, `#6A6A76` dark), which meets the 3:1 non-text contrast required by WCAG 1.4.11. The hairline (`#E7E7E4`) is reserved for dividers. This correction was made during TASK-012.2 after the hairline measured 1.24:1 on white.
 - Focus ring: **`#1E5AA8` in light themes (6.29:1 on canvas)** and `#229ED9` in dark themes (6.47:1). The Concept C sky focus ring measured 2.79:1 on the light canvas, so it is used only in dark themes (DD-10). The artboards' shared CSS still shows the sky ring. The token value above is authoritative.
 
 ## 4. Typography
@@ -125,3 +125,4 @@ The interaction rules are in [PDV2-015 §3](INTERACTION_AND_PROTOTYPE_SPECIFICAT
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012.2 | Initial specification based on approved Concept C; control-border and focus corrections. |
+| 1.0.1 | 2026-12-20 | TASK-013 | Light control border corrected to `#86868F` (RF-04). |
