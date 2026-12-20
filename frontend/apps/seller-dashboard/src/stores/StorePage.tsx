@@ -20,7 +20,7 @@ import type {
   PublicationChecklist,
   Store,
 } from '@telecart/api-client';
-import { useTranslation } from '@telecart/i18n';
+import { formatDateTime, useTranslation } from '@telecart/i18n';
 import {
   Alert,
   Button,
@@ -968,7 +968,7 @@ function PoliciesTab({ store }: { store: Store }) {
                     <div>
                       {t('policy.summary', {
                         days: p.returnWindowDays,
-                        date: new Date(p.effectiveFrom).toLocaleString(i18n.language),
+                        date: formatDateTime(p.effectiveFrom, i18n.language),
                       })}
                     </div>
                     <div>{localized(p.returnConditions, i18n.language)}</div>

@@ -1,5 +1,5 @@
 import { ApiError, type InventoryBalance, type Money } from '@telecart/api-client';
-import type { useTranslation } from '@telecart/i18n';
+import { formatMoney, type useTranslation } from '@telecart/i18n';
 import { errorText } from '../../auth/errors';
 import { localized } from '../actions';
 
@@ -24,12 +24,9 @@ export function validAmount(amount: string, currency: string): boolean {
   return !!rule && rule.test(amount.trim());
 }
 
-/** Display only (the amount string is exact): $12.50 or 4,000 ៛. */
+/** Display only: "$12.50" and "៛4,000", the same format as in the customer store (PRV-014 §4). */
 export function moneyText(money: Money | undefined | null): string {
-  if (!money) return '—';
-  const [whole = '0', fraction] = money.amount.split('.');
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return money.currency === 'KHR' ? `${grouped} ៛` : `$${grouped}${fraction ? `.${fraction}` : ''}`;
+  return money ? formatMoney(money) : '—';
 }
 
 /** Drops empty languages so the server gets only real content. */

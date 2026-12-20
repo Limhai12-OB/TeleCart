@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowLeft, Boxes, History, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import type { InventoryBalance, InventoryPage, LowStockSettings, Store } from '@telecart/api-client';
-import { useTranslation } from '@telecart/i18n';
+import { formatDateTime, useTranslation } from '@telecart/i18n';
 import {
   Button,
   Card,
@@ -541,11 +541,6 @@ export function HistoryTab({ store }: { store: Store }) {
     };
   }, [store.storeId, skuId, cursor, key, handleAuthError]);
 
-  const time = new Intl.DateTimeFormat(i18n.language === 'km' ? 'km-KH' : 'en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Phnom_Penh',
-  });
   type Movement = NonNullable<typeof page>['items'][number];
   const columns: DataColumn<Movement>[] = [
     {
@@ -557,7 +552,7 @@ export function HistoryTab({ store }: { store: Store }) {
       key: 'when',
       header: t('inventory.historyColumns.when'),
       compact: 'inline',
-      render: (m) => time.format(new Date(m.occurredAt)),
+      render: (m) => formatDateTime(m.occurredAt, i18n.language),
     },
     {
       key: 'type',

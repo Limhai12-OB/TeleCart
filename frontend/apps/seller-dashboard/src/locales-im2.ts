@@ -129,7 +129,6 @@ export const im2En = {
     status: status.en,
   },
   store: {
-    tabs: 'Store sections',
     tab: {
       profile: 'Store details',
       payments: 'Payments',
@@ -242,7 +241,6 @@ export const im2En = {
   },
   publish: {
     title: 'Before you go live',
-    text: 'Your store can go live when every item is complete.',
     progress: '{{done}} of {{total}} ready',
     item: {
       SELLER_VERIFIED: 'Seller verified',
@@ -353,7 +351,6 @@ export const im2Km = {
     status: status.km,
   },
   store: {
-    tabs: 'ផ្នែកហាង',
     tab: {
       profile: 'ព័ត៌មានហាង',
       payments: 'ការទូទាត់',
@@ -466,7 +463,6 @@ export const im2Km = {
   },
   publish: {
     title: 'មុនពេលបើកហាង',
-    text: 'ហាងរបស់អ្នកអាចដាក់ឱ្យដំណើរការនៅពេលធាតុទាំងអស់រួចរាល់។',
     progress: 'រួចរាល់ {{done}} ក្នុងចំណោម {{total}}',
     item: {
       SELLER_VERIFIED: 'អ្នកលក់បានផ្ទៀងផ្ទាត់',

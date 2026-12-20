@@ -46,7 +46,7 @@ describe('prices (FR-PRICE-001, -003)', () => {
 
   it('formats exact amount strings for display', () => {
     expect(moneyText({ amount: '1234567.50', currency: 'USD' })).toBe('$1,234,567.50');
-    expect(moneyText({ amount: '4000', currency: 'KHR' })).toBe('4,000 ៛');
+    expect(moneyText({ amount: '4000', currency: 'KHR' })).toBe('៛4,000');
     expect(moneyText(undefined)).toBe('—');
   });
 
