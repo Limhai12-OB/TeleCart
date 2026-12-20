@@ -1,0 +1,340 @@
+/*
+ * Design System V2 components added in PROMPT-013.1 (PDV2-012): lists, disclosure, search, filter
+ * chips, sticky form actions, toast and offline banner. Loaded by index.ts after tokens.css.
+ */
+
+/* ---------- List rows (DS2-03): hairlines, no boxes ---------- */
+.tc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--tc-color-border);
+}
+.tc-list-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-3);
+  min-height: 68px;
+  padding: var(--tc-space-3) 0;
+  border-bottom: 1px solid var(--tc-color-border);
+}
+.tc-list-row__media,
+.tc-list-row__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: var(--tc-color-surface-muted);
+}
+.tc-list-row__media {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.tc-list-row__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tc-list-row__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--tc-color-text-muted);
+}
+.tc-list-row__icon--brand {
+  background: var(--tc-color-primary-subtle);
+  color: var(--tc-color-link);
+}
+.tc-list-row__icon--success {
+  background: var(--tc-color-success-bg);
+  color: var(--tc-color-success);
+}
+.tc-list-row__icon--warning {
+  background: var(--tc-color-warning-bg);
+  color: var(--tc-color-warning);
+}
+.tc-list-row__icon--danger {
+  background: var(--tc-color-danger-bg);
+  color: var(--tc-color-danger);
+}
+.tc-list-row__text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+.tc-list-row__title {
+  color: var(--tc-color-text);
+  font-size: var(--tc-font-size-row);
+  font-weight: var(--tc-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.tc-list-row__link {
+  text-decoration: none;
+}
+/* The link target covers the row; trailing controls sit above it. */
+.tc-list-row__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--tc-radius-sm);
+}
+.tc-list-row__link:focus-visible {
+  outline: none;
+}
+.tc-list-row__link:focus-visible::after {
+  outline: 2px solid var(--tc-color-focus);
+  outline-offset: -2px;
+}
+.tc-list-row:has(.tc-list-row__link:hover) {
+  background: color-mix(in srgb, var(--tc-color-text) 3%, transparent);
+}
+.tc-list-row__meta {
+  width: 100%;
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+  overflow-wrap: anywhere;
+}
+.tc-list-row__trailing {
+  flex: none;
+  max-width: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tc-space-2);
+  font-variant-numeric: tabular-nums;
+}
+.tc-list-row__trailing :is(a, button, input, select) {
+  position: relative;
+  z-index: 1;
+}
+.tc-list-row__chevron {
+  flex: none;
+  color: var(--tc-color-text-subtle);
+}
+.tc-list-row .tc-skeleton {
+  flex: none;
+}
+.tc-list-row[aria-hidden='true'] .tc-list-row__text {
+  gap: var(--tc-space-2);
+}
+/* Below 360 px the trailing content moves under the text, so the title keeps its width. */
+@media (max-width: 359px) {
+  .tc-list-row {
+    flex-wrap: wrap;
+  }
+  .tc-list-row__text {
+    flex-basis: 8rem;
+  }
+  .tc-list-row__trailing {
+    order: 1;
+    flex: 1 0 100%;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .tc-list-row:has(> .tc-list-row__media, > .tc-list-row__icon) > .tc-list-row__trailing {
+    padding-left: 56px;
+  }
+}
+
+/* ---------- Disclosure (DS2-08) ---------- */
+.tc-disclosure {
+  border-top: 1px solid var(--tc-color-border);
+  border-bottom: 1px solid var(--tc-color-border);
+}
+.tc-disclosure__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tc-space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--tc-space-3) 0;
+  border: 0;
+  background: transparent;
+  color: var(--tc-color-text);
+  font: inherit;
+  font-size: var(--tc-font-size-row);
+  font-weight: var(--tc-font-weight-semibold);
+  text-align: start;
+  cursor: pointer;
+}
+.tc-disclosure__button svg {
+  flex: none;
+  color: var(--tc-color-text-muted);
+  transition: transform var(--tc-motion-base) var(--tc-easing);
+}
+.tc-disclosure__button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.tc-disclosure__preview {
+  margin: calc(-1 * var(--tc-space-3)) 0 0;
+  padding-bottom: var(--tc-space-3);
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+.tc-disclosure__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tc-space-4);
+  padding: var(--tc-space-2) 0 var(--tc-space-5);
+}
+.tc-disclosure__content[hidden] {
+  display: none;
+}
+
+/* ---------- Search ---------- */
+.tc-search .tc-input {
+  border-radius: var(--tc-radius-full);
+}
+.tc-search .tc-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* ---------- Filter chips (DS2-05) ---------- */
+.tc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tc-space-2);
+}
+.tc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tc-touch-target);
+  padding: 0 var(--tc-space-4);
+  border: 1px solid var(--tc-color-control-border);
+  border-radius: var(--tc-radius-full);
+  background: var(--tc-color-surface);
+  color: var(--tc-color-text);
+  font: inherit;
+  font-size: var(--tc-font-size-sm);
+  font-weight: var(--tc-font-weight-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--tc-motion-fast) var(--tc-easing),
+    color var(--tc-motion-fast) var(--tc-easing);
+}
+.tc-chip:hover {
+  background: var(--tc-color-surface-muted);
+}
+.tc-chip[aria-pressed='true'] {
+  background: var(--tc-color-selected);
+  border-color: var(--tc-color-selected);
+  color: var(--tc-color-on-selected);
+}
+.tc-chip__count {
+  font-weight: var(--tc-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1024px) {
+  .tc-chip {
+    min-height: var(--tc-control-sm);
+  }
+}
+
+/* ---------- Sticky form actions ---------- */
+.tc-form-actions__note {
+  flex: 1 1 auto;
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+/* Out of the flow but still in the accessibility tree, so its first text is announced. */
+.tc-form-actions__note:empty {
+  position: absolute;
+}
+.tc-form-actions--sticky {
+  position: sticky;
+  /* AppShell sets --tc-tabbar-space while its floating tab bar is shown. */
+  bottom: calc(var(--tc-tabbar-space, var(--tc-safe-bottom)) + var(--tc-space-2));
+  z-index: 5;
+  justify-content: flex-end;
+  padding: var(--tc-space-3) var(--tc-space-4);
+  border-radius: var(--tc-radius-lg);
+  background: var(--tc-color-raised);
+  box-shadow: var(--tc-shadow-raised);
+}
+
+/* ---------- Toast ---------- */
+.tc-toast-region {
+  position: fixed;
+  inset: auto var(--tc-space-4)
+    calc(var(--tc-tabbar-space, var(--tc-safe-bottom)) + var(--tc-space-4) + var(--tc-toast-lift, 0px));
+  z-index: var(--tc-z-toast);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.tc-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-space-3);
+  width: min(100%, 440px);
+  min-height: 52px;
+  padding: 4px 4px 4px var(--tc-space-4);
+  border-radius: var(--tc-radius-md);
+  background: var(--tc-color-selected);
+  color: var(--tc-color-on-selected);
+  box-shadow: var(--tc-shadow-raised);
+  pointer-events: auto;
+  animation: tc-toast-in var(--tc-motion-base) var(--tc-easing-decelerate);
+}
+.tc-toast > svg {
+  flex: none;
+}
+.tc-toast__text {
+  flex: 1;
+  min-width: 0;
+  padding: var(--tc-space-2) 0;
+  font-size: var(--tc-font-size-row);
+  font-weight: var(--tc-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.tc-toast__action,
+.tc-toast__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: var(--tc-touch-target);
+  min-height: var(--tc-touch-target);
+  border: 0;
+  border-radius: var(--tc-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tc-toast__action {
+  padding: 0 var(--tc-space-2);
+  font-size: var(--tc-font-size-sm);
+  font-weight: var(--tc-font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+/* The page's focus colour is too close to the inverted surface. */
+.tc-toast :focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}
+@keyframes tc-toast-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+/* Above a sticky form bar, not on top of its buttons. */
+:root:has(.tc-form-actions--sticky) {
+  --tc-toast-lift: 76px;
+}
+
+/* ---------- Offline banner ---------- */
+/* Out of the flow but still in the accessibility tree, so its first text is announced. */
+.tc-offline:empty {
+  position: absolute;
+}
