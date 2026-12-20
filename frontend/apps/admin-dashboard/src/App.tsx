@@ -1,32 +1,30 @@
-import { useState, type ReactNode } from 'react';
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router';
+import { useCallback, type ReactNode } from 'react';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
-  BadgeCheck,
+  ChevronRight,
   FileCheck2,
-  FileSearch,
   LayoutDashboard,
-  LockKeyhole,
   LogOut,
-  Menu,
   ShieldCheck,
   Store,
   UserCheck,
   Users,
-  X,
   type LucideIcon,
 } from 'lucide-react';
+import type { PaymentConfigReview, VerificationSubmission } from '@telecart/api-client';
 import {
-  AuthLayout,
+  AppShell,
   Avatar,
   Brand,
+  BrandMark,
   Button,
-  Card,
   EmptyState,
   ErrorMessage,
   LoadingIndicator,
-  StatusBadge,
+  NavItem,
 } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
+import { api } from './api';
 import { ServiceStatus } from './ServiceStatus';
 import { AdminAuthProvider } from './auth/AdminAuthProvider';
 import { useAdminAuth } from './auth/useAdminAuth';
@@ -41,91 +39,128 @@ import { VerificationReviewPage } from './admin/VerificationReviewPage';
 import { SellersAdminPage } from './admin/SellersAdminPage';
 import { StoresAdminPage } from './admin/StoresAdminPage';
 import { PaymentReviewsPage } from './admin/PaymentReviewsPage';
+import { useAdminList } from './admin/useAdminList';
 
-const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon; planned?: boolean }> = [
+/** Only built destinations (UX-10). Audit history, moderation and legal records are not built (OI-070). */
+const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon }> = [
   { to: '/', key: 'overview', icon: LayoutDashboard },
   { to: '/verification', key: 'verification', icon: UserCheck },
   { to: '/sellers', key: 'sellers', icon: Users },
   { to: '/stores', key: 'stores', icon: Store },
   { to: '/payment-reviews', key: 'payments', icon: FileCheck2 },
-  { to: '/audit', key: 'audit', icon: FileSearch, planned: true },
   { to: '/security', key: 'security', icon: ShieldCheck },
 ];
 
+/**
+ * The only deployment fact this app really has is its own build mode; no endpoint or setting tells
+ * it the environment name. The label therefore names the build, never a guessed environment.
+ */
+const BUILD = import.meta.env.DEV ? 'development' : 'release';
+
+type Queue = ReturnType<typeof useAdminList>;
+
+/** A work queue: real link, and the number waiting from the first page of the existing queue list. */
+function QueueCard({
+  to,
+  icon: Icon,
+  title,
+  queue,
+}: {
+  to: string;
+  icon: LucideIcon;
+  title: string;
+  queue: Queue;
+}) {
+  const { t } = useTranslation();
+  const count = queue.items?.length ?? 0;
+  const text = queue.error
+    ? t('page.queueUnavailable')
+    : !queue.items
+      ? t('auth.common.loading')
+      : queue.hasMore
+        ? t('page.queueMore', { count })
+        : count
+          ? t('page.queueCount', { count })
+          : t('page.queueEmpty');
+  return (
+    <li>
+      <Link to={to} className="admin-queue">
+        <span className="admin-queue__icon" aria-hidden="true">
+          <Icon size={20} />
+        </span>
+        <span className="admin-queue__title">{title}</span>
+        <span className="admin-queue__meta" aria-live="polite">
+          {text}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+const loadVerifications = () => api.admin.verificationQueue('PENDING_REVIEW');
+const loadPaymentReviews = () => api.admin.paymentReviews('FLAGGED');
+
+/** AD-02: what waits for an administrator, from the two review queues that exist (AUD-14). */
 function Overview() {
   const { t } = useTranslation();
   const { state } = useAdminAuth();
+  const verifications = useAdminList<VerificationSubmission>(loadVerifications);
+  const payments = useAdminList<PaymentConfigReview>(loadPaymentReviews);
   return (
     <div className="tc-stack tc-stack--lg">
       <header className="tc-page-header">
-        <span className="tc-page-header__eyebrow">{t('page.overviewTitle')}</span>
         <h1>{t('page.welcome', { username: state?.username ?? '' })}</h1>
         <p className="tc-page-header__description">{t('page.welcomeText')}</p>
       </header>
-      <div className="admin-grid">
-        <Card title={t('page.sessionTitle')} icon={BadgeCheck} subtitle={t('page.sessionText')}>
-          <StatusBadge tone="success">{t('page.mfaVerified')}</StatusBadge>
-        </Card>
-        <Card title={t('page.toolsTitle')} icon={LockKeyhole} subtitle={t('page.toolsText')}>
-          <div className="tc-stack tc-stack--sm">
-            <Link className="dash-card-link" to="/verification">
-              {t('nav.verification')}
-            </Link>
-            <Link className="dash-card-link" to="/payment-reviews">
-              {t('nav.payments')}
-            </Link>
-          </div>
-        </Card>
-      </div>
-      <section className="dash-system" aria-label={t('page.systemTitle')}>
+      <section className="tc-stack" aria-labelledby="queues-title">
+        <h2 id="queues-title">{t('page.queuesTitle')}</h2>
+        <ul className="admin-queues">
+          <QueueCard
+            to="/verification"
+            icon={UserCheck}
+            title={t('nav.verification')}
+            queue={verifications}
+          />
+          <QueueCard to="/payment-reviews" icon={FileCheck2} title={t('nav.payments')} queue={payments} />
+        </ul>
+      </section>
+      <section className="tc-stack" aria-labelledby="directory-title">
+        <h2 id="directory-title">{t('page.directoryTitle')}</h2>
+        <ul className="admin-links">
+          {(['sellers', 'stores'] as const).map((key) => (
+            <li key={key}>
+              <Link to={`/${key}`}>
+                <span className="admin-row">
+                  <span className="admin-row__title">{t(`nav.${key}`)}</span>
+                  <span className="admin-row__meta">{t(`page.${key}Link`)}</span>
+                </span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="admin-system" aria-label={t('page.systemTitle')}>
         <ServiceStatus />
-        <p className="app-muted">{t('foundation.notice')}</p>
       </section>
     </div>
   );
 }
 
-function Planned({ titleKey }: { titleKey: string }) {
-  const { t } = useTranslation();
-  return (
-    <div className="tc-card">
-      <EmptyState title={t(titleKey)} icon={LockKeyhole}>
-        <p>{t('page.notBuilt')}</p>
-      </EmptyState>
-    </div>
-  );
-}
-
+/** Signed-out administrator pages (AD-01): one centred card, no marketing panel. */
 function PublicShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <AuthLayout
-      tone="secure"
-      brand={<Brand suffix={t('brandSuffix')} />}
-      top={<LanguageSwitcher />}
-      panel={
-        <div>
-          <h2 className="tc-auth__panel-title">{t('panel.title')}</h2>
-          <ul className="tc-auth__panel-points">
-            <li>
-              <ShieldCheck size={20} aria-hidden="true" />
-              <span>{t('panel.point1')}</span>
-            </li>
-            <li>
-              <LockKeyhole size={20} aria-hidden="true" />
-              <span>{t('panel.point2')}</span>
-            </li>
-            <li>
-              <FileSearch size={20} aria-hidden="true" />
-              <span>{t('panel.point3')}</span>
-            </li>
-          </ul>
-          <p className="tc-auth__panel-note">{t('panel.note')}</p>
-        </div>
-      }
-    >
-      {children}
-    </AuthLayout>
+    <div className="admin-auth" data-app="admin">
+      <header className="admin-auth__top">
+        <Brand suffix={t('brandSuffix')} />
+        <LanguageSwitcher />
+      </header>
+      <main className="admin-auth__main" id="main">
+        <div className="admin-auth__card">{children}</div>
+        <p className="admin-auth__note">{t('panel.note')}</p>
+      </main>
+    </div>
   );
 }
 
@@ -191,74 +226,81 @@ export function App() {
 function Dashboard() {
   const { t } = useTranslation();
   const { state, signOut } = useAdminAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const leave = useCallback(() => void signOut().then(() => navigate('/')), [signOut, navigate]);
   return (
-    <div className="dash-shell admin-shell" data-app="admin">
-      <header className="dash-header">
-        <Button
-          variant="ghost"
-          className="dash-menu-toggle"
-          icon={menuOpen ? X : Menu}
-          aria-expanded={menuOpen}
-          aria-controls="dash-nav"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span className="dash-btn-label">{t('page.menu')}</span>
-        </Button>
-        <Link to="/" className="dash-brand" aria-label={t('appName')}>
-          <Brand suffix={t('brandSuffix')} />
-        </Link>
-        <div className="dash-header__actions">
-          <LanguageSwitcher />
-          <span className="dash-account">
-            <Avatar name={state?.username} size={34} />
-            <span className="dash-user">{state?.username}</span>
+    <AppShell
+      app="admin"
+      brand={
+        <Link to="/" className="admin-brand">
+          <BrandMark size={30} />
+          <span className="admin-brand__text">
+            <span className="admin-brand__name">TeleCart {t('brandSuffix')}</span>
+            <span className={`admin-brand__build admin-brand__build--${BUILD}`}>
+              {t(`page.build.${BUILD}`)}
+            </span>
           </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={LogOut}
-            onClick={() => void signOut().then(() => navigate('/'))}
-          >
-            <span className="dash-btn-label">{t('auth.common.signOut')}</span>
-          </Button>
-        </div>
-      </header>
-      <nav
-        id="dash-nav"
-        className={`dash-nav${menuOpen ? ' dash-nav--open' : ''}`}
-        aria-label={t('page.navigation')}
-      >
-        <div className="dash-nav__brand">
-          <Brand suffix={t('brandSuffix')} />
-        </div>
+        </Link>
+      }
+      navLabel={t('page.navigation')}
+      menuLabel={t('page.menu')}
+      routeKey={pathname}
+      nav={
         <ul>
-          {NAV.map(({ to, key, icon: Icon, planned }) => (
+          {NAV.map(({ to, key, icon }) => (
             <li key={to}>
-              <NavLink to={to} end onClick={() => setMenuOpen(false)}>
-                <Icon size={18} aria-hidden="true" />
-                <span>{t(`nav.${key}`)}</span>
-                {planned ? <span className="dash-nav__soon">{t('page.soon')}</span> : null}
-              </NavLink>
+              <Link
+                to={to}
+                className={`tc-nav__link${pathname === to ? ' active' : ''}`}
+                aria-current={pathname === to ? 'page' : undefined}
+              >
+                <NavItem icon={icon} label={t(`nav.${key}`)} />
+              </Link>
             </li>
           ))}
         </ul>
-      </nav>
-      <main className="dash-main" id="main">
-        <Routes>
-          <Route path="/" element={<Overview />} />
-          <Route path="/security" element={<AdminSecurityPage />} />
-          <Route path="/verification" element={<VerificationReviewPage />} />
-          <Route path="/sellers" element={<SellersAdminPage />} />
-          <Route path="/stores" element={<StoresAdminPage />} />
-          <Route path="/payment-reviews" element={<PaymentReviewsPage />} />
-          {NAV.filter((item) => item.planned).map((item) => (
-            <Route key={item.to} path={item.to} element={<Planned titleKey={`nav.${item.key}`} />} />
-          ))}
-          <Route path="*" element={<EmptyState title={t('error.pageNotFound')} />} />
-        </Routes>
-      </main>
-    </div>
+      }
+      sidebarFooter={
+        <>
+          <span className="tc-account">
+            <Avatar name={state?.username} size={34} />
+            <span className="tc-account__text">
+              <span className="tc-account__name">{state?.username}</span>
+              <span className="tc-account__meta">{t('page.mfaVerified')}</span>
+            </span>
+          </span>
+          <div className="tc-shell__footer-row">
+            <LanguageSwitcher />
+            <Button variant="ghost" size="sm" icon={LogOut} onClick={leave}>
+              {t('auth.common.signOut')}
+            </Button>
+          </div>
+        </>
+      }
+    >
+      <Routes>
+        <Route path="/" element={<Overview />} />
+        <Route path="/security" element={<AdminSecurityPage />} />
+        <Route path="/verification" element={<VerificationReviewPage />} />
+        <Route path="/sellers" element={<SellersAdminPage />} />
+        <Route path="/stores" element={<StoresAdminPage />} />
+        <Route path="/payment-reviews" element={<PaymentReviewsPage />} />
+        <Route
+          path="*"
+          element={
+            <EmptyState
+              headingLevel={1}
+              title={t('error.pageNotFound')}
+              action={
+                <Link className="tc-button tc-button--secondary" to="/">
+                  {t('page.backToOverview')}
+                </Link>
+              }
+            />
+          }
+        />
+      </Routes>
+    </AppShell>
   );
 }

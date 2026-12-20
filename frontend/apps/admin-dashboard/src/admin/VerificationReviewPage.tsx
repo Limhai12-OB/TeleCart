@@ -1,49 +1,46 @@
-import { useEffect, useState } from 'react';
-import { UserCheck } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { CheckCircle2, CircleDashed, UserCheck } from 'lucide-react';
 import type { VerificationSubmission } from '@telecart/api-client';
-import { useTranslation } from '@telecart/i18n';
+import { formatDateTime, useTranslation } from '@telecart/i18n';
 import {
   Button,
-  Card,
-  EmptyState,
-  ErrorMessage,
-  LoadingIndicator,
+  DataTable,
   PageHeader,
-  Select,
+  SegmentedControl,
   StatusBadge,
   TextArea,
+  toneFor,
 } from '@telecart/ui';
 import { api } from '../api';
-import { useAdminAuth } from '../auth/useAdminAuth';
-import { errorText } from '../auth/errors';
 import { AdminFeedback } from './hooks';
+import { DetailPanel, Facts, ListState, OpenButton, ReviewLayout, RowTitle } from './review';
 import { useAdminAction } from './useAdminAction';
+import { useAdminList } from './useAdminList';
 
 const STATUSES = ['PENDING_REVIEW', 'APPROVED', 'REJECTED', 'REVOKED'] as const;
+type Status = (typeof STATUSES)[number];
+
+/** One identity check: text and icon, never colour alone. */
+function Check({ done, title, meta }: { done: boolean; title: string; meta: string }) {
+  const Icon = done ? CheckCircle2 : CircleDashed;
+  return (
+    <li>
+      <Icon className={done ? 'admin-checks__done' : undefined} size={20} aria-hidden="true" />
+      <RowTitle title={title} meta={meta} />
+    </li>
+  );
+}
 
 /** SCR-ADM-004 and SCR-ADM-005: seller verification queue and decision (FR-ADMIN-001, FR-ONB-004). */
 export function VerificationReviewPage() {
   const { t, i18n } = useTranslation();
-  const { handleAuthError } = useAdminAuth();
   const action = useAdminAction();
-  const [status, setStatus] = useState<(typeof STATUSES)[number]>('PENDING_REVIEW');
-  const [items, setItems] = useState<VerificationSubmission[] | null>(null);
-  const [error, setError] = useState<unknown>(null);
+  const [status, setStatus] = useState<Status>('PENDING_REVIEW');
+  const list = useAdminList<VerificationSubmission>(
+    useCallback(() => api.admin.verificationQueue(status), [status]),
+  );
   const [selected, setSelected] = useState<VerificationSubmission | null>(null);
   const [note, setNote] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    api.admin
-      .verificationQueue(status)
-      .then((page) => active && setItems(page.items))
-      .catch((e: unknown) => {
-        if (active && !handleAuthError(e)) setError(e);
-      });
-    return () => {
-      active = false;
-    };
-  }, [status, handleAuthError]);
 
   async function decide(decision: 'APPROVE' | 'REJECT') {
     if (!selected) return;
@@ -56,115 +53,133 @@ export function VerificationReviewPage() {
           note.trim() || undefined,
         );
         setSelected(result);
-        setItems((await api.admin.verificationQueue(status)).items);
+        await list.reload();
         setNote('');
       },
       t('review.decided'),
     );
   }
 
-  const when = (v?: string) => (v ? new Date(v).toLocaleString(i18n.language) : '—');
+  const when = (v?: string) => (v ? formatDateTime(v, i18n.language) : '—');
+  const badge = (value: string) => (
+    <StatusBadge tone={toneFor(value)}>{t(`review.status.${value}`)}</StatusBadge>
+  );
+
   return (
     <div className="tc-stack tc-stack--lg">
-      <PageHeader eyebrow={t('nav.verification')} title={t('review.title')} description={t('review.text')} />
-      <div className="dash-filter">
-        <Select
-          label={t('review.filter')}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as (typeof STATUSES)[number])}
-          options={STATUSES.map((s) => ({ value: s, label: t(`review.status.${s}`) }))}
-        />
-      </div>
-      {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-      {!items ? (
-        <LoadingIndicator label={t('auth.common.loading')} />
-      ) : items.length === 0 ? (
-        <div className="tc-card">
-          <EmptyState title={t('review.empty')} icon={UserCheck} />
-        </div>
-      ) : (
-        <ul className="dash-list">
-          {items.map((s) => (
-            <li key={s.submissionId}>
-              <div className="dash-list__main">
-                <span className="dash-list__title">{s.username ?? s.sellerId}</span>
-                <span className="dash-list__meta">
-                  {t('review.submittedAt', { when: when(s.submittedAt) })}
-                </span>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setSelected(s);
-                  setNote('');
-                }}
-              >
-                {t('review.open')}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {selected ? (
-        <Card
-          title={selected.username ?? selected.sellerId}
-          icon={UserCheck}
-          actions={<StatusBadge tone="info">{t(`review.status.${selected.status}`)}</StatusBadge>}
-        >
-          <dl className="tc-facts">
-            <dt>{t('review.telegram')}</dt>
-            <dd>{when(selected.telegramVerifiedAt)}</dd>
-            <dt>{t('review.phone')}</dt>
-            <dd>
-              {selected.phoneMasked ? `${selected.phoneMasked} · ${when(selected.phoneVerifiedAt)}` : '—'}
-            </dd>
-            <dt>{t('review.method')}</dt>
-            <dd>
-              {selected.phoneMethod
-                ? t(`review.methods.${selected.phoneMethod}`, { defaultValue: selected.phoneMethod })
-                : '—'}
-            </dd>
-            <dt>{t('review.statusLabel')}</dt>
-            <dd>{t(`review.status.${selected.status}`)}</dd>
-            <dt>{t('review.submitted')}</dt>
-            <dd>{when(selected.submittedAt)}</dd>
-            {selected.rejectionReason ? (
-              <>
-                <dt>{t('review.reason')}</dt>
-                <dd>{selected.rejectionReason}</dd>
-              </>
-            ) : null}
-          </dl>
-          <AdminFeedback action={action} />
-          {selected.status === 'PENDING_REVIEW' ? (
-            <div className="tc-stack">
-              <TextArea
-                label={t('review.note')}
-                hint={t('review.noteHint')}
-                optionalLabel={t('review.noteOptional')}
-                rows={3}
-                maxLength={4000}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
+      <PageHeader title={t('review.title')} description={t('review.text')} />
+      <SegmentedControl
+        label={t('review.filter')}
+        hideLabel
+        value={status}
+        onChange={setStatus}
+        options={STATUSES.map((s) => ({ value: s, label: t(`review.status.${s}`) }))}
+      />
+      <ReviewLayout
+        list={
+          <ListState list={list} empty={t('review.empty')} icon={UserCheck}>
+            <DataTable
+              caption={t('review.title')}
+              rows={list.items ?? []}
+              rowKey={(s) => s.submissionId}
+              columns={[
+                {
+                  key: 'seller',
+                  header: t('review.seller'),
+                  render: (s) => (
+                    <RowTitle
+                      title={s.username ?? s.sellerId}
+                      meta={t('review.submittedAt', { when: when(s.submittedAt) })}
+                    />
+                  ),
+                },
+                { key: 'status', header: t('review.statusLabel'), render: (s) => badge(s.status) },
+                {
+                  key: 'open',
+                  header: t('review.details'),
+                  render: (s) => (
+                    <OpenButton
+                      selected={s.submissionId === selected?.submissionId}
+                      onClick={() => {
+                        setSelected(s);
+                        setNote('');
+                      }}
+                    />
+                  ),
+                },
+              ]}
+            />
+          </ListState>
+        }
+        detail={
+          selected ? (
+            <DetailPanel
+              itemId={selected.submissionId}
+              title={selected.username ?? selected.sellerId}
+              subtitle={t('review.submittedAt', { when: when(selected.submittedAt) })}
+              status={badge(selected.status)}
+            >
+              <Facts
+                items={[
+                  [t('review.statusLabel'), t(`review.status.${selected.status}`)],
+                  [t('review.phoneNumber'), selected.phoneMasked ?? '—'],
+                  [
+                    t('review.method'),
+                    selected.phoneMethod
+                      ? t(`review.methods.${selected.phoneMethod}`, { defaultValue: selected.phoneMethod })
+                      : '—',
+                  ],
+                  selected.rejectionReason ? [t('review.reason'), selected.rejectionReason] : null,
+                ]}
               />
-              <div className="dash-inline">
-                <Button loading={action.busy === 'APPROVE'} onClick={() => void decide('APPROVE')}>
-                  {t('review.approve')}
-                </Button>
-                <Button
-                  variant="danger"
-                  disabled={!note.trim()}
-                  loading={action.busy === 'REJECT'}
-                  onClick={() => void decide('REJECT')}
-                >
-                  {t('review.reject')}
-                </Button>
+              <div className="tc-stack tc-stack--sm">
+                <h3>{t('review.checks')}</h3>
+                <ul className="admin-checks">
+                  <Check
+                    done={Boolean(selected.telegramVerifiedAt)}
+                    title={t('review.telegram')}
+                    meta={when(selected.telegramVerifiedAt)}
+                  />
+                  <Check
+                    done={Boolean(selected.phoneVerifiedAt)}
+                    title={t('review.phone')}
+                    meta={when(selected.phoneVerifiedAt)}
+                  />
+                </ul>
+                <p className="app-muted">{t('review.checksNote')}</p>
               </div>
-            </div>
-          ) : null}
-        </Card>
-      ) : null}
+              <AdminFeedback action={action} />
+              {selected.status === 'PENDING_REVIEW' ? (
+                <div className="admin-decision">
+                  <TextArea
+                    label={t('review.note')}
+                    hint={t('review.noteHint')}
+                    optionalLabel={t('review.noteOptional')}
+                    rows={3}
+                    maxLength={4000}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                  <p className="app-muted">{t('review.decisionNote')}</p>
+                  <div className="admin-actions">
+                    <Button loading={action.busy === 'APPROVE'} onClick={() => void decide('APPROVE')}>
+                      {t('review.approve')}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      disabled={!note.trim()}
+                      loading={action.busy === 'REJECT'}
+                      onClick={() => void decide('REJECT')}
+                    >
+                      {t('review.reject')}
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+            </DetailPanel>
+          ) : null
+        }
+      />
     </div>
   );
 }

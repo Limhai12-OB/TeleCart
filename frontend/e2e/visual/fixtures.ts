@@ -194,6 +194,7 @@ const submission = {
   telegramVerifiedAt: FIXED,
   phoneVerifiedAt: FIXED,
   phoneMasked: '+855•••678',
+  phoneMethod: 'TELEGRAM_CONTACT',
   submittedAt: FIXED,
 };
 const adminSeller = {
