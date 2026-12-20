@@ -61,7 +61,7 @@ const status = {
 };
 
 export const im2En = {
-  form: { optional: 'optional' },
+  form: { optional: 'optional', leaveText: 'Your changes on this page have not been saved.' },
   upload: { choose: 'Choose file', replace: 'Replace file', drop: 'or drag a file here' },
   switcher: { label: 'Active store', choose: 'Choose a store', create: 'Create a store' },
   lang: { km: 'Khmer', en: 'English' },
@@ -284,7 +284,7 @@ export const im2En = {
 };
 
 export const im2Km = {
-  form: { optional: 'មិនចាំបាច់' },
+  form: { optional: 'មិនចាំបាច់', leaveText: 'ការផ្លាស់ប្តូររបស់អ្នកនៅទំព័រនេះមិនទាន់ត្រូវបានរក្សាទុកទេ។' },
   upload: { choose: 'ជ្រើសរើសឯកសារ', replace: 'ប្តូរឯកសារ', drop: 'ឬអូសឯកសារមកទីនេះ' },
   switcher: { label: 'ហាងសកម្ម', choose: 'ជ្រើសរើសហាង', create: 'បង្កើតហាង' },
   lang: { km: 'ខ្មែរ', en: 'អង់គ្លេស' },

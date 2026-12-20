@@ -70,7 +70,7 @@ export function CategoriesTab({ store }: { store: Store }) {
         setForm({ name: {}, parentId: '' });
         await load();
       },
-      t('catalog.categoryCreated'),
+      { success: t('catalog.categoryCreated') },
     );
   }
 
@@ -128,7 +128,7 @@ export function CategoriesTab({ store }: { store: Store }) {
               ]}
             />
             <FormActions>
-              <Button type="submit" icon={Plus} loading={action.busy === 'create'}>
+              <Button type="submit" icon={Plus} disabled={action.running} loading={action.busy === 'create'}>
                 {t('catalog.addCategory')}
               </Button>
             </FormActions>
@@ -156,6 +156,7 @@ export function CategoriesTab({ store }: { store: Store }) {
             <>
               <Button
                 variant="destructive"
+                disabled={action.running}
                 loading={action.busy === 'delete'}
                 onClick={() =>
                   void action.run(
@@ -165,7 +166,7 @@ export function CategoriesTab({ store }: { store: Store }) {
                       await load();
                       setDeleting(null);
                     },
-                    t('catalog.categoryDeleted'),
+                    { success: t('catalog.categoryDeleted') },
                   )
                 }
               >
@@ -206,6 +207,7 @@ function RenameDialog({
       footer={
         <>
           <Button
+            disabled={action.running}
             loading={action.busy === 'save'}
             onClick={() =>
               void action.run('save', async () => {

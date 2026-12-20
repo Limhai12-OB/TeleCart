@@ -22,6 +22,7 @@ import { errorText, fieldError } from '../auth/errors';
 import { useAction } from './actions';
 import { ActionFeedback } from './hooks';
 import { LoadError } from './LoadError';
+import { useFormGuard } from './unsaved';
 import { useRetry } from './useRetry';
 import { LocalizedInputs } from './catalog/common';
 import { compact, type Text } from './catalog/format';
@@ -43,6 +44,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
     terms: {} as Text,
     showRegistration: false,
   });
+  const saved = useFormGuard(form);
 
   useEffect(() => {
     let active = true;
@@ -51,12 +53,14 @@ export function DisclosuresTab({ store }: { store: Store }) {
       .then((d) => {
         if (!active) return;
         setView(d);
-        setForm({
+        const loaded = {
           publicSellerName: d.publicSellerName ?? '',
           privacyNotice: d.privacyNotice ?? {},
           terms: d.terms ?? {},
           showRegistration: d.showRegistration,
-        });
+        };
+        setForm(loaded);
+        saved(loaded);
       })
       .catch((e: unknown) => {
         if (active && !handleAuthError(e)) setError(e);
@@ -64,7 +68,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, handleAuthError, attempt]);
+  }, [store.storeId, handleAuthError, attempt, saved]);
 
   if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!view) return <LoadingIndicator label={t('auth.common.loading')} />;
@@ -77,7 +81,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
     if (!view) return;
     await action.run(
       'save',
-      async () =>
+      async () => {
         setView(
           await api.seller.updateDisclosures(store.storeId, view.version, {
             ...(form.publicSellerName.trim() ? { publicSellerName: form.publicSellerName.trim() } : {}),
@@ -85,8 +89,10 @@ export function DisclosuresTab({ store }: { store: Store }) {
             terms: compact(form.terms),
             showRegistration: form.showRegistration,
           }),
-        ),
-      t('disclosure.saved'),
+        );
+        saved(form);
+      },
+      { success: t('disclosure.saved'), label: `${t('disclosure.save')}: ${store.name}` },
     );
   }
 
@@ -167,7 +173,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
           ) : null}
           {!readOnly ? (
             <FormActions>
-              <Button type="submit" loading={action.busy === 'save'}>
+              <Button type="submit" disabled={action.running} loading={action.busy === 'save'}>
                 {t('disclosure.save')}
               </Button>
             </FormActions>

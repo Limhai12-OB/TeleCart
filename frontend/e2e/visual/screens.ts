@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { URLS } from '../support';
-import { IDS, type Variant } from './fixtures';
+import { balances, IDS, type Variant } from './fixtures';
 
 /** Every implemented screen (from the three routers), with the fixture state it needs. */
 export type Screen = {
@@ -12,6 +12,34 @@ export type Screen = {
   ready: string | RegExp;
   /** Optional interaction after loading (opens a detail panel). */
   act?: (page: Page) => Promise<void>;
+};
+
+const refuse = (status: number, code: string) => ({
+  status,
+  contentType: 'application/problem+json',
+  body: JSON.stringify({ type: 'urn:x', title: code, status, code, correlationId: 'fixture' }),
+});
+
+/**
+ * Two typed stock numbers; saving the first one is refused because its stock changed elsewhere, and
+ * the second row is no longer in the list. Leaves the dialog with the new number open.
+ */
+const stockMoved = async (page: Page) => {
+  const more = page.getByRole('button', { name: /^(One more|បន្ថែម)/ });
+  await more.nth(0).click();
+  await more.nth(1).click();
+  const items = balances
+    .filter((_, i) => i !== 1)
+    .map((b, i) => (i ? b : { ...b, onHand: 30, available: 30, version: 3 }));
+  await page.route('**/inventory/adjustments', (route) => route.fulfill(refuse(412, 'VERSION_CONFLICT')));
+  await page.route(/\/inventory\?/, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items }) }),
+  );
+  await page.getByRole('button', { name: /^(Save|រក្សាទុក)\s*TEE-S-BLA/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel(/^(Reason|មូលហេតុ)/).fill('Supplier delivery');
+  await dialog.getByRole('button', { name: /^(Save adjustment|រក្សាទុកការកែតម្រូវ)$/ }).click();
+  await dialog.getByRole('alert').waitFor();
 };
 
 const open = async (page: Page) => {
@@ -145,6 +173,20 @@ export const SCREENS: Screen[] = [
     ready: /Logo|ឡូហ្គោ/,
   },
   {
+    // The password prompt names the command that it confirms.
+    id: 'seller-store-confirm',
+    app: 'seller',
+    path: `/stores/${IDS.store}`,
+    variant: { seller: 'active' },
+    ready: /Logo|ឡូហ្គោ/,
+    act: async (page) => {
+      await page.route('**/slug', (route) => route.fulfill(refuse(403, 'REAUTHENTICATION_REQUIRED')));
+      await page.getByLabel(/^(Link name|ឈ្មោះតំណ)/).fill('dara-tea');
+      await page.getByRole('button', { name: /^(Change link name|ប្តូរឈ្មោះតំណ)/ }).click();
+      await page.getByRole('dialog').waitFor();
+    },
+  },
+  {
     id: 'seller-store-payments',
     app: 'seller',
     path: `/stores/${IDS.store}/payments`,
@@ -257,6 +299,30 @@ export const SCREENS: Screen[] = [
         .first()
         .click();
       await page.getByRole('button', { name: /^(Save|រក្សាទុក)\s*TEE-S-BLA/ }).waitFor();
+    },
+  },
+  {
+    id: 'seller-inventory-moved',
+    app: 'seller',
+    path: `/stores/${IDS.store}/inventory`,
+    variant: { seller: 'active' },
+    ready: /SCARF-SILK-RED/,
+    act: stockMoved,
+  },
+  {
+    // After cancelling: the row says that its stock changed, and the hidden row is announced.
+    id: 'seller-inventory-unsaved',
+    app: 'seller',
+    path: `/stores/${IDS.store}/inventory`,
+    variant: { seller: 'active' },
+    ready: /SCARF-SILK-RED/,
+    act: async (page) => {
+      await stockMoved(page);
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: /^(Cancel|បោះបង់)$/ })
+        .click();
+      await page.getByText(/hidden by the search|លាក់ដោយការស្វែងរក/).waitFor();
     },
   },
   {

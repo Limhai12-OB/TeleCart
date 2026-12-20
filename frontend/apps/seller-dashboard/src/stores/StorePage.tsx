@@ -55,6 +55,8 @@ import { HistoryTab, InventoryTab } from './inventory/InventoryTab';
 import { DisclosuresTab } from './DisclosuresTab';
 import { checklistLink } from './checklist';
 import { LoadError } from './LoadError';
+import { UnsavedChangesProvider } from './UnsavedChanges';
+import { useFormGuard } from './unsaved';
 import { useRetry } from './useRetry';
 
 type Text = { km?: string; en?: string };
@@ -106,7 +108,11 @@ function LocalizedFields({
 export function StorePage() {
   const { storeId = '' } = useParams();
   // One instance per store: nothing typed or loaded for one store can appear in another one.
-  return <StoreWorkspace key={storeId} storeId={storeId} />;
+  return (
+    <UnsavedChangesProvider key={storeId}>
+      <StoreWorkspace storeId={storeId} />
+    </UnsavedChangesProvider>
+  );
 }
 
 function StoreWorkspace({ storeId }: { storeId: string }) {
@@ -260,6 +266,9 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
   const [slug, setSlug] = useState(store.slug);
   const [uploaded, setUploaded] = useState<Record<string, string>>({});
   const readOnly = store.status === 'CLOSED';
+  const profile = { name, description, contact, themeColor };
+  const profileSaved = useFormGuard(profile);
+  const slugSaved = useFormGuard(slug);
   const colourInvalid = themeColor.trim() !== '' && !COLOUR.test(themeColor.trim());
 
   async function save(event: FormEvent) {
@@ -276,8 +285,9 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             themeColor: themeColor.trim(),
           }),
         );
+        profileSaved(profile);
       },
-      t('store.saved'),
+      { success: t('store.saved'), label: `${t('store.save')}: ${store.name}` },
     );
   }
 
@@ -289,7 +299,10 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
         setUploaded((u) => ({ ...u, [kind]: file.name }));
         onChange(await api.seller.store(store.storeId));
       },
-      t('store.uploaded'),
+      {
+        success: t('store.uploaded'),
+        label: `${t(kind === 'LOGO' ? 'store.logo' : 'store.banner')}: ${store.name}`,
+      },
     );
   }
 
@@ -367,7 +380,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             </div>
           </FormGrid>
           <FormActions>
-            <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
+            <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
               {t('store.save')}
             </Button>
           </FormActions>
@@ -397,7 +410,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
                   busy={action.busy === kind}
                   busyLabel={t('pay.uploading')}
                   fileName={uploaded[kind]}
-                  disabled={readOnly}
+                  disabled={action.running || readOnly}
                   onFile={(file) => upload(kind, file)}
                 />
               </div>
@@ -412,8 +425,14 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             e.preventDefault();
             void action.run(
               'slug',
-              async () => onChange(await api.seller.changeSlug(store.storeId, slug)),
-              t('store.slugChanged'),
+              async () => {
+                onChange(await api.seller.changeSlug(store.storeId, slug));
+                slugSaved(slug);
+              },
+              {
+                success: t('store.slugChanged'),
+                label: `${t('store.changeSlug')}: ${store.name}`,
+              },
             );
           }}
           noValidate
@@ -434,7 +453,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
               type="submit"
               variant="secondary"
               loading={action.busy === 'slug'}
-              disabled={readOnly || slug === store.slug}
+              disabled={action.running || readOnly || slug === store.slug}
             >
               {t('store.changeSlug')}
             </Button>
@@ -514,6 +533,8 @@ function PaymentMethodCard({
   const [accountNumber, setAccountNumber] = useState('');
   const [khqrImageId, setKhqrImageId] = useState<string | undefined>(setting.khqrImageId);
   const [files, setFiles] = useState<Record<string, string>>({});
+  const method = { enabled, accountName, bankName, khqrImageId };
+  const saved = useFormGuard({ ...method, accountNumber });
   const readOnly = store.status === 'CLOSED';
 
   async function save(event: FormEvent) {
@@ -528,8 +549,9 @@ function PaymentMethodCard({
           : { enabled };
         onChange(await api.seller.updatePayment(store.storeId, setting.method, setting.version, body));
         setAccountNumber('');
+        saved({ ...method, accountNumber: '' });
       },
-      t('pay.saved'),
+      { success: t('pay.saved'), label: `${t('pay.save')}: ${t(`pay.method.${setting.method}`)}` },
     );
   }
 
@@ -604,12 +626,16 @@ function PaymentMethodCard({
                   busyLabel={t('pay.uploading')}
                   fileName={files.khqr}
                   error={fieldError(t, action.error, 'khqrImageId')}
-                  disabled={readOnly}
+                  disabled={action.running || readOnly}
                   onFile={(file) =>
-                    void action.run('khqr', async () => {
-                      setKhqrImageId((await api.seller.uploadKhqr(store.storeId, file)).mediaId);
-                      setFiles((f) => ({ ...f, khqr: file.name }));
-                    })
+                    void action.run(
+                      'khqr',
+                      async () => {
+                        setKhqrImageId((await api.seller.uploadKhqr(store.storeId, file)).mediaId);
+                        setFiles((f) => ({ ...f, khqr: file.name }));
+                      },
+                      { label: `${t('pay.khqrImage')}: ${store.name}` },
+                    )
                   }
                 />
               </div>
@@ -617,7 +643,7 @@ function PaymentMethodCard({
           </FormGrid>
         ) : null}
         <FormActions>
-          <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
+          <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
             {t('pay.save')}
           </Button>
         </FormActions>
@@ -631,6 +657,7 @@ function PaymentMethodCard({
             accept="image/jpeg,image/png,application/pdf"
             buttonLabel={t('upload.choose')}
             dropLabel={t('upload.drop')}
+            disabled={action.running}
             busy={action.busy === 'evidence'}
             busyLabel={t('pay.uploading')}
             fileName={files.evidence}
@@ -641,7 +668,10 @@ function PaymentMethodCard({
                   await api.seller.uploadOwnershipEvidence(store.storeId, setting.method, file);
                   setFiles((f) => ({ ...f, evidence: file.name }));
                 },
-                t('pay.evidenceUploaded'),
+                {
+                  success: t('pay.evidenceUploaded'),
+                  label: `${t('pay.evidenceLabel')}: ${t(`pay.method.${setting.method}`)}`,
+                },
               )
             }
           />
@@ -655,6 +685,13 @@ function PaymentMethodCard({
 
 type ZoneDraft = { zoneId?: string; name: Text; fee: string; estimatedPeriod: Text; active: boolean };
 
+/** What the seller can change on this page, compared to know whether something is unsaved. */
+const deliveryValues = (s: FulfillmentSettings | null, zones: ZoneDraft[]) => ({
+  delivery: s?.deliveryEnabled,
+  pickup: { ...s?.pickup, enabled: s?.pickupEnabled },
+  zones,
+});
+
 function DeliveryTab({ store }: { store: Store }) {
   const { t } = useTranslation();
   const { handleAuthError } = useAuth();
@@ -664,18 +701,23 @@ function DeliveryTab({ store }: { store: Store }) {
   const [error, setError] = useState<unknown>(null);
   const { attempt, retry } = useRetry(setError);
 
-  const apply = useCallback((s: FulfillmentSettings) => {
-    setSettings(s);
-    setZones(
-      (s.zones ?? []).map((z) => ({
+  const saved = useFormGuard(deliveryValues(settings, zones));
+
+  const apply = useCallback(
+    (s: FulfillmentSettings) => {
+      const loaded = (s.zones ?? []).map((z) => ({
         zoneId: z.zoneId,
         name: z.name,
         fee: z.fee.amount,
         estimatedPeriod: z.estimatedPeriod ?? {},
         active: z.active,
-      })),
-    );
-  }, []);
+      }));
+      setSettings(s);
+      setZones(loaded);
+      saved(deliveryValues(s, loaded));
+    },
+    [saved],
+  );
 
   useEffect(() => {
     let active = true;
@@ -716,7 +758,7 @@ function DeliveryTab({ store }: { store: Store }) {
           }),
         );
       },
-      t('delivery.saved'),
+      { success: t('delivery.saved'), label: `${t('delivery.save')}: ${store.name}` },
     );
   }
 
@@ -830,7 +872,7 @@ function DeliveryTab({ store }: { store: Store }) {
         />
       </Card>
       <FormActions>
-        <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
+        <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
           {t('delivery.save')}
         </Button>
       </FormActions>
@@ -854,6 +896,7 @@ function PoliciesTab({ store }: { store: Store }) {
     deliveryFeeRefundable: 'NO' as 'YES' | 'NO' | 'CONDITIONAL',
     disclosures: {} as Text,
   });
+  const saved = useFormGuard(form);
 
   useEffect(() => {
     let active = true;
@@ -864,13 +907,15 @@ function PoliciesTab({ store }: { store: Store }) {
         setList(l);
         const current = l.items[0];
         if (current) {
-          setForm({
+          const published = {
             returnWindowDays: String(current.returnWindowDays),
             returnConditions: current.returnConditions ?? {},
             deliveryFeeRefundTreatment: current.deliveryFeeRefundTreatment ?? {},
             deliveryFeeRefundable: current.deliveryFeeRefundable,
             disclosures: current.disclosures ?? {},
-          });
+          };
+          setForm(published);
+          saved(published);
         }
       })
       .catch((e: unknown) => {
@@ -879,7 +924,7 @@ function PoliciesTab({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, handleAuthError, attempt]);
+  }, [store.storeId, handleAuthError, attempt, saved]);
 
   if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!list) return <LoadingIndicator label={t('auth.common.loading')} />;
@@ -894,9 +939,10 @@ function PoliciesTab({ store }: { store: Store }) {
           ...form,
           returnWindowDays: Number(form.returnWindowDays),
         });
+        saved(form);
         setList(await api.seller.policies(store.storeId));
       },
-      t('policy.published'),
+      { success: t('policy.published'), label: `${t('policy.publish')}: ${store.name}` },
     );
   }
 
@@ -950,7 +996,7 @@ function PoliciesTab({ store }: { store: Store }) {
             disabled={readOnly}
           />
           <FormActions>
-            <Button type="submit" loading={action.busy === 'publish'} disabled={readOnly}>
+            <Button type="submit" loading={action.busy === 'publish'} disabled={action.running || readOnly}>
               {t('policy.publish')}
             </Button>
           </FormActions>
@@ -1051,10 +1097,12 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
           {store.status === 'DRAFT' ? (
             <Button
               icon={Rocket}
-              disabled={!checklist.ready}
+              disabled={action.running || !checklist.ready}
               loading={action.busy === 'publish'}
               onClick={() =>
-                void action.run('publish', async () => onChange(await api.seller.publish(store.storeId)))
+                void action.run('publish', async () => onChange(await api.seller.publish(store.storeId)), {
+                  label: `${t('publish.publish')}: ${store.name}`,
+                })
               }
             >
               {t('publish.publish')}
@@ -1062,10 +1110,12 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
           ) : null}
           {store.status === 'PAUSED' ? (
             <Button
-              disabled={!checklist.ready}
+              disabled={action.running || !checklist.ready}
               loading={action.busy === 'resume'}
               onClick={() =>
-                void action.run('resume', async () => onChange(await api.seller.resume(store.storeId)))
+                void action.run('resume', async () => onChange(await api.seller.resume(store.storeId)), {
+                  label: `${t('publish.resume')}: ${store.name}`,
+                })
               }
             >
               {t('publish.resume')}
@@ -1100,11 +1150,13 @@ function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Stor
           <FormActions>
             <Button
               variant="secondary"
-              disabled={!pauseReason.trim()}
+              disabled={action.running || !pauseReason.trim()}
               loading={action.busy === 'pause'}
               onClick={() =>
-                void action.run('pause', async () =>
-                  onChange(await api.seller.pause(store.storeId, pauseReason.trim())),
+                void action.run(
+                  'pause',
+                  async () => onChange(await api.seller.pause(store.storeId, pauseReason.trim())),
+                  { label: `${t('publish.pause')}: ${store.name}` },
                 )
               }
             >
@@ -1131,13 +1183,19 @@ function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Stor
             className="tc-stack"
             onSubmit={(e) => {
               e.preventDefault();
-              void action.run('close', async () => {
-                onChange(
-                  store.status === 'CLOSING'
-                    ? await api.seller.finalizeClosure(store.storeId, confirmSlug)
-                    : await api.seller.requestClosure(store.storeId, confirmSlug),
-                );
-              });
+              void action.run(
+                'close',
+                async () => {
+                  onChange(
+                    store.status === 'CLOSING'
+                      ? await api.seller.finalizeClosure(store.storeId, confirmSlug)
+                      : await api.seller.requestClosure(store.storeId, confirmSlug),
+                  );
+                },
+                {
+                  label: `${store.status === 'CLOSING' ? t('publish.finalize') : t('publish.close')}: ${store.name}`,
+                },
+              );
             }}
             noValidate
           >
@@ -1156,7 +1214,7 @@ function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Stor
               <Button
                 type="submit"
                 variant="danger"
-                disabled={confirmSlug.trim() !== store.slug || !understood}
+                disabled={action.running || confirmSlug.trim() !== store.slug || !understood}
                 loading={action.busy === 'close'}
               >
                 {store.status === 'CLOSING' ? t('publish.finalize') : t('publish.close')}

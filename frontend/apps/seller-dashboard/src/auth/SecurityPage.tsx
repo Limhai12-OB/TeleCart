@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
-  Alert,
   Button,
   Card,
   ErrorMessage,
@@ -15,119 +14,23 @@ import {
 } from '@telecart/ui';
 import { KeyRound, LogOut, Mail, MonitorSmartphone, UserRound } from 'lucide-react';
 import { formatDateTime, useTranslation } from '@telecart/i18n';
-import { ApiError, type SellerAccount, type SessionList } from '@telecart/api-client';
+import type { SellerAccount, SessionList } from '@telecart/api-client';
 import { api } from '../api';
 import { useAuth } from './useAuth';
 import { errorText, fieldError } from './errors';
+import { useAction } from '../stores/actions';
+import { ActionFeedback } from '../stores/hooks';
 import { LoadError } from '../stores/LoadError';
-
-/** Asks for the password when the server requires recent re-authentication, then retries. */
-function useReauthentication() {
-  const [pending, setPending] = useState<null | (() => Promise<void>)>(null);
-  const run = useCallback(async (action: () => Promise<void>) => {
-    try {
-      await action();
-    } catch (e) {
-      if (e instanceof ApiError && e.code === 'REAUTHENTICATION_REQUIRED') {
-        setPending(() => action);
-        return;
-      }
-      throw e;
-    }
-  }, []);
-  return { pending, clear: () => setPending(null), run };
-}
-
-export function ReauthenticationPrompt({
-  onDone,
-  onCancel,
-}: {
-  onDone: () => Promise<void>;
-  onCancel: () => void;
-}) {
-  const { t } = useTranslation();
-  const { apply } = useAuth();
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      apply(await api.seller.reauthenticate(password));
-      await onDone();
-    } catch (e) {
-      setError(e);
-      setPassword('');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  // Dialog focus management (UI-030): focus moves into the dialog when it opens; Escape cancels.
-  const dialog = useRef<HTMLElement>(null);
-  useEffect(() => {
-    dialog.current?.querySelector<HTMLInputElement>('input')?.focus();
-  }, []);
-  useEffect(() => {
-    const element = dialog.current;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
-    };
-    element?.addEventListener('keydown', onKey);
-    return () => element?.removeEventListener('keydown', onKey);
-  }, [onCancel]);
-
-  return (
-    <section
-      ref={dialog}
-      className="tc-dialog auth-reauth"
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="reauth-title"
-      tabIndex={-1}
-    >
-      <h2 id="reauth-title" className="tc-card__title">
-        {t('auth.reauth.title')}
-      </h2>
-      <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
-        <p>{t('auth.reauth.intro')}</p>
-        {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-        <PasswordField
-          label={t('auth.fields.password')}
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          showLabel={t('auth.common.showPassword')}
-          hideLabel={t('auth.common.hidePassword')}
-        />
-        <div className="auth-actions">
-          <Button type="submit" loading={busy}>
-            {t('auth.reauth.submit')}
-          </Button>
-          <Button variant="secondary" onClick={onCancel}>
-            {t('auth.common.cancel')}
-          </Button>
-        </div>
-      </form>
-    </section>
-  );
-}
 
 export function SecurityPage() {
   const { t, i18n } = useTranslation();
   const { handleAuthError, refresh } = useAuth();
-  const reauth = useReauthentication();
+  const action = useAction();
   const [account, setAccount] = useState<SellerAccount | null>(null);
   const [sessions, setSessions] = useState<SessionList | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [passwords, setPasswords] = useState({ current: '', next: '' });
   const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -155,23 +58,15 @@ export function SecurityPage() {
     };
   }, [handleAuthError]);
 
-  async function perform(name: string, action: () => Promise<void>, success: string) {
-    setBusy(name);
-    setError(null);
-    setNotice(null);
-    try {
-      await reauth.run(async () => {
-        await action();
-        setNotice(success);
-        reauth.clear();
+  const perform = (name: string, command: () => Promise<void>, success: string, label: string) =>
+    action.run(
+      name,
+      async () => {
+        await command();
         await load();
-      });
-    } catch (e) {
-      if (!handleAuthError(e)) setError(e);
-    } finally {
-      setBusy(null);
-    }
-  }
+      },
+      { success, label },
+    );
 
   function changePassword(event: FormEvent) {
     event.preventDefault();
@@ -182,6 +77,7 @@ export function SecurityPage() {
         setPasswords({ current: '', next: '' });
       },
       t('auth.security.passwordChanged'),
+      t('auth.security.changePassword'),
     );
   }
 
@@ -194,6 +90,7 @@ export function SecurityPage() {
         setEmail('');
       },
       t('auth.security.emailChanged'),
+      t('auth.security.changeEmail'),
     );
   }
 
@@ -217,9 +114,8 @@ export function SecurityPage() {
   return (
     <div className="tc-stack tc-stack--lg seller-form">
       <PageHeader title={t('auth.security.title')} description={t('auth.security.description')} />
-      {notice ? <Alert tone="success" title={notice} /> : null}
+      <ActionFeedback action={action} />
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-      {reauth.pending ? <ReauthenticationPrompt onDone={reauth.pending} onCancel={reauth.clear} /> : null}
       <Card title={t('auth.security.account')} icon={UserRound}>
         <dl className="auth-facts">
           <dt>{t('auth.fields.username')}</dt>
@@ -237,9 +133,15 @@ export function SecurityPage() {
         {!account.recoveryEmailVerified ? (
           <Button
             variant="secondary"
-            loading={busy === 'resend'}
+            disabled={action.running}
+            loading={action.busy === 'resend'}
             onClick={() =>
-              void perform('resend', () => api.seller.resendVerification(), t('auth.security.resent'))
+              void perform(
+                'resend',
+                () => api.seller.resendVerification(),
+                t('auth.security.resent'),
+                t('auth.security.resend'),
+              )
             }
           >
             {t('auth.security.resend')}
@@ -266,14 +168,14 @@ export function SecurityPage() {
             hint={t('auth.register.passwordHint')}
             autoComplete="new-password"
             value={passwords.next}
-            error={fieldError(t, error, 'newPassword')}
+            error={fieldError(t, action.error, 'newPassword')}
             onChange={(e) => setPasswords({ ...passwords, next: e.target.value })}
             required
             showLabel={t('auth.common.showPassword')}
             hideLabel={t('auth.common.hidePassword')}
           />
           <FormActions>
-            <Button type="submit" loading={busy === 'password'}>
+            <Button type="submit" disabled={action.running} loading={action.busy === 'password'}>
               {t('auth.security.changePassword')}
             </Button>
           </FormActions>
@@ -286,12 +188,12 @@ export function SecurityPage() {
             type="email"
             autoComplete="email"
             value={email}
-            error={fieldError(t, error, 'recoveryEmail')}
+            error={fieldError(t, action.error, 'recoveryEmail')}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
           <FormActions>
-            <Button type="submit" loading={busy === 'email'}>
+            <Button type="submit" disabled={action.running} loading={action.busy === 'email'}>
               {t('auth.security.changeEmail')}
             </Button>
           </FormActions>
@@ -318,12 +220,14 @@ export function SecurityPage() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    loading={busy === s.sessionId}
+                    disabled={action.running}
+                    loading={action.busy === s.sessionId}
                     onClick={() =>
                       void perform(
                         s.sessionId,
                         () => api.seller.revokeSession(s.sessionId),
                         t('auth.security.revoked'),
+                        `${t('auth.security.revoke')}: ${s.deviceLabel ?? t('auth.security.unknownDevice')}`,
                       )
                     }
                   >
@@ -338,17 +242,17 @@ export function SecurityPage() {
           <Button
             variant="danger"
             icon={LogOut}
-            loading={busy === 'all'}
+            disabled={action.running}
+            loading={action.busy === 'all'}
             onClick={() =>
-              void (async () => {
-                setBusy('all');
-                try {
+              void action.run(
+                'all',
+                async () => {
                   await api.seller.logoutEverywhere();
-                } finally {
-                  setBusy(null);
                   await refresh();
-                }
-              })()
+                },
+                { label: t('auth.security.logoutEverywhere') },
+              )
             }
           >
             {t('auth.security.logoutEverywhere')}

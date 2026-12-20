@@ -40,8 +40,8 @@ test.describe('@catalog IM3 inventory states', () => {
     await app.open(`/stores/${storeId}/inventory`);
     const expected: [string, string, string][] = [
       ['QA-XS-BLACK', '0', 'Sold out'],
-      ['QA-S-BLACK', '15', 'In stock'],
-      ['QA-S-WHITE', '8', 'In stock'],
+      ['QA-S-BLACK', '15', 'Enough stock'],
+      ['QA-S-WHITE', '8', 'Enough stock'],
       ['QA-M-BLACK', '3', 'Running low'],
     ];
     const check = async () => {
@@ -82,7 +82,7 @@ test.describe('@catalog IM3 inventory states', () => {
     await expect(state('Boundary 0').getByText('Sold out', { exact: true })).toBeVisible();
     await expect(state('Boundary 1').getByText('Running low', { exact: true })).toBeVisible();
     await expect(state('Boundary 5').getByText('Running low', { exact: true })).toBeVisible();
-    await expect(state('Boundary 6').getByText('In stock', { exact: true })).toBeVisible();
+    await expect(state('Boundary 6').getByText('Enough stock', { exact: true })).toBeVisible();
   });
 });
 

@@ -31,6 +31,8 @@ type HomeData = {
 
 /** Only these states have setup steps left; the other states are explained on their own. */
 const WITH_SETUP = ['DRAFT', 'PAUSED'];
+/** A suspended or closing store needs something else first, so "Add product" is not offered. */
+const SELLING = ['DRAFT', 'PUBLISHED', 'PAUSED'];
 const STORE_ROW_TONE: Record<string, ListRowTone> = {
   DRAFT: 'brand',
   PUBLISHED: 'success',
@@ -90,7 +92,7 @@ export function HomePage() {
       <PageHeader
         title={t('page.welcome', { username: session?.username ?? '' })}
         actions={
-          editable ? (
+          store && SELLING.includes(store.status) ? (
             <Link className="tc-button tc-button--primary" to={`${base}/products/new`}>
               <Plus size={18} aria-hidden="true" />
               {t('home.addProduct')}

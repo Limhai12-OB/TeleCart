@@ -242,6 +242,7 @@ describe('store settings', () => {
     const name = await screen.findByLabelText(/^Store name/);
     await userEvent.type(name, ' changed');
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Active store' }), SID2);
+    await userEvent.click(await screen.findByRole('button', { name: 'Leave without saving' }));
     await waitFor(() => expect(screen.getByLabelText(/^Store name/)).toHaveValue('Second Shop'));
   });
 

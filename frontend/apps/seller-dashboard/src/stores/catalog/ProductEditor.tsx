@@ -270,8 +270,10 @@ function DetailsForm({
           : {}),
     };
     if (!product) {
-      await action.run('save', async () => {
+      await action.run('save', async (isCurrent) => {
         const created = await api.seller.createProduct(store.storeId, { ...body, type: form.type });
+        // The seller may have left meanwhile: a late answer never moves them to another page.
+        if (!isCurrent()) return;
         report('details', false);
         void navigate(`/stores/${store.storeId}/products/${created.productId}`);
       });
@@ -289,7 +291,7 @@ function DetailsForm({
         onChange?.(updated);
         setForm(formOf(updated));
       },
-      t('catalog.saved'),
+      { success: t('catalog.saved') },
     );
   }
 
@@ -383,7 +385,12 @@ function DetailsForm({
                 {t('catalog.discard')}
               </Button>
             ) : null}
-            <Button type="submit" loading={action.busy === 'save'} icon={product ? undefined : Plus}>
+            <Button
+              type="submit"
+              disabled={action.running}
+              loading={action.busy === 'save'}
+              icon={product ? undefined : Plus}
+            >
               {product ? t('catalog.save') : t('catalog.create')}
             </Button>
           </FormActions>
@@ -412,7 +419,7 @@ function StatusCard({
     action.run(
       a,
       async () => onChange(await api.seller.transitionProduct(store.storeId, product.productId, a)),
-      t('catalog.transitioned'),
+      { success: t('catalog.transitioned') },
     );
   const closed = store.status === 'CLOSED';
   // The server names the missing part in `variants` (a price, or something for sale).
@@ -439,6 +446,7 @@ function StatusCard({
           {product.status === 'DRAFT' ? (
             <Button
               icon={Rocket}
+              disabled={action.running}
               loading={action.busy === 'ACTIVATE'}
               onClick={() => void transition('ACTIVATE')}
             >
@@ -449,6 +457,7 @@ function StatusCard({
             <Button
               variant="secondary"
               icon={EyeOff}
+              disabled={action.running}
               loading={action.busy === 'HIDE'}
               onClick={() => void transition('HIDE')}
             >
@@ -459,6 +468,7 @@ function StatusCard({
             <Button
               variant="secondary"
               icon={Eye}
+              disabled={action.running}
               loading={action.busy === 'UNHIDE'}
               onClick={() => void transition('UNHIDE')}
             >
@@ -485,16 +495,18 @@ function StatusCard({
             <>
               <Button
                 variant="destructive"
+                disabled={action.running}
                 loading={action.busy === confirm}
                 onClick={() =>
                   void action
-                    .run(confirm, async () => {
+                    .run(confirm, async (isCurrent) => {
                       if (confirm === 'ARCHIVE') {
                         onChange(
                           await api.seller.transitionProduct(store.storeId, product.productId, 'ARCHIVE'),
                         );
                       } else {
                         await api.seller.deleteProduct(store.storeId, product.productId);
+                        if (!isCurrent()) return;
                         onDeleted();
                         void navigate(`/stores/${store.storeId}/products`);
                       }
@@ -607,7 +619,7 @@ function VariantDialog({
         <>
           <Button
             loading={action.busy === 'save'}
-            disabled={!!priceError}
+            disabled={action.running || !!priceError}
             onClick={() =>
               void action.run('save', async () => {
                 await api.seller.updateVariant(
@@ -738,7 +750,7 @@ function VariantsCard({
         });
         await reload();
       },
-      t('catalog.attributesSaved'),
+      { success: t('catalog.attributesSaved') },
     );
   }
 
@@ -756,7 +768,7 @@ function VariantsCard({
         await reload();
         setPreview(false);
       },
-      t('catalog.generated', { count: toCreate.length }),
+      { success: t('catalog.generated', { count: toCreate.length }) },
     );
   }
 
@@ -885,6 +897,7 @@ function VariantsCard({
             </Button>
             <Button
               variant={dirty ? 'primary' : 'secondary'}
+              disabled={action.running}
               loading={action.busy === 'attributes'}
               onClick={() => void saveAttributes()}
             >
@@ -927,7 +940,7 @@ function VariantsCard({
             <>
               <Button
                 icon={Wand2}
-                disabled={toCreate.length === 0}
+                disabled={action.running || toCreate.length === 0}
                 loading={action.busy === 'generate'}
                 onClick={() => void generate()}
               >
@@ -1022,6 +1035,7 @@ function ImagesCard({
                       variant="secondary"
                       size="sm"
                       icon={Star}
+                      disabled={action.running}
                       loading={action.busy === `primary-${image.mediaId}`}
                       onClick={() =>
                         void action.run(`primary-${image.mediaId}`, async () => {
@@ -1044,6 +1058,7 @@ function ImagesCard({
                     variant="ghost"
                     size="sm"
                     icon={Trash2}
+                    disabled={action.running}
                     loading={action.busy === `delete-${image.mediaId}`}
                     onClick={() =>
                       void action.run(
@@ -1056,7 +1071,7 @@ function ImagesCard({
                           );
                           await reload();
                         },
-                        t('catalog.imageDeleted'),
+                        { success: t('catalog.imageDeleted') },
                       )
                     }
                   >
@@ -1075,6 +1090,7 @@ function ImagesCard({
           accept="image/jpeg,image/png"
           buttonLabel={t('catalog.upload')}
           dropLabel={t('catalog.uploadDrop')}
+          disabled={action.running}
           busy={action.busy === 'upload'}
           busyLabel={t('catalog.uploading')}
           fileName={fileName}
@@ -1086,7 +1102,7 @@ function ImagesCard({
                 await api.seller.uploadProductImage(store.storeId, product.productId, file);
                 await reload();
               },
-              t('catalog.imageUploaded'),
+              { success: t('catalog.imageUploaded') },
             );
           }}
         />

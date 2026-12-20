@@ -40,9 +40,12 @@ describe('Home (SW-01, S-7, S-9, S-12, S-13)', () => {
     const { count } = backend({}, [{ ...STORE, status }]);
     await renderAt('/');
     expect(await screen.findByRole('link', { name: title })).toHaveAttribute('href', href);
-    // Only a store that can still go live has setup steps; a closed store cannot get products.
+    // Only a store that can still go live has setup steps. A suspended, closing or closed store is
+    // not offered "Add product" as its main action (L-6).
     expect(count(CHECKLIST)).toBe(['DRAFT', 'PAUSED'].includes(status) ? 1 : 0);
-    expect(screen.queryAllByRole('link', { name: 'Add product' })).toHaveLength(status === 'CLOSED' ? 0 : 1);
+    expect(screen.queryAllByRole('link', { name: 'Add product' })).toHaveLength(
+      ['SUSPENDED', 'CLOSING', 'CLOSED'].includes(status) ? 0 : 1,
+    );
   });
 
   it('shows the next step that waits for the seller, never an internal code', async () => {
