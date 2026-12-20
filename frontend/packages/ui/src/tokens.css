@@ -411,8 +411,8 @@ a:hover {
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
+  /* Not the background: a button that becomes usable would show white text on grey for a moment. */
   transition:
-    background-color var(--tc-motion-fast) var(--tc-easing),
     border-color var(--tc-motion-fast) var(--tc-easing),
     box-shadow var(--tc-motion-fast) var(--tc-easing),
     transform var(--tc-motion-fast) var(--tc-easing);
