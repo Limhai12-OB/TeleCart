@@ -32,15 +32,18 @@ export function SellersAdminPage() {
     setSearch(query.trim());
   }
 
-  function transition(sellerId: string, kind: string) {
+  function transition({ sellerId, username }: AdminSeller, kind: string) {
     void action.run(
       kind,
-      async () => {
-        setSelected(await api.admin.changeSellerRestriction(sellerId, kind, reason.trim()));
-        setReason('');
+      async (isCurrent) => {
+        const updated = await api.admin.changeSellerRestriction(sellerId, kind, reason.trim());
+        if (isCurrent()) {
+          setSelected(updated);
+          setReason('');
+        }
         await list.reload();
       },
-      t('sellers.changed'),
+      { success: t('sellers.changed'), label: `${t(`sellers.action.${kind}`)}: ${username}` },
     );
   }
 
@@ -97,8 +100,9 @@ export function SellersAdminPage() {
                   render: (s) => (
                     <OpenButton
                       selected={s.sellerId === selected?.sellerId}
+                      disabled={action.deciding}
                       onClick={() => {
-                        action.clearPending(); // never confirm a decision about another seller
+                        action.reset(); // never confirm a decision about another seller
                         setSelected(s);
                         setReason('');
                       }}
@@ -141,9 +145,9 @@ export function SellersAdminPage() {
                     <Button
                       key={kind}
                       variant={kind === 'REINSTATE' ? 'primary' : 'danger'}
-                      disabled={!reason.trim()}
+                      disabled={!reason.trim() || (action.deciding && action.busy !== kind)}
                       loading={action.busy === kind}
-                      onClick={() => transition(selected.sellerId, kind)}
+                      onClick={() => transition(selected, kind)}
                     >
                       {t(`sellers.action.${kind}`)}
                     </Button>
@@ -164,16 +168,21 @@ export function SellersAdminPage() {
                   />
                   <Button
                     variant="secondary"
-                    disabled={!reason.trim() || !Number(limit)}
+                    disabled={
+                      !reason.trim() || !Number(limit) || (action.deciding && action.busy !== 'limit')
+                    }
                     loading={action.busy === 'limit'}
                     onClick={() =>
                       void action.run(
                         'limit',
-                        async () => {
+                        async (isCurrent) => {
                           await api.admin.grantStoreLimit(selected.sellerId, Number(limit), reason.trim());
-                          setReason('');
+                          if (isCurrent()) setReason('');
                         },
-                        t('sellers.limitGranted'),
+                        {
+                          success: t('sellers.limitGranted'),
+                          label: `${t('sellers.limitButton')} (${limit}): ${selected.username}`,
+                        },
                       )
                     }
                   >

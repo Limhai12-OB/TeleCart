@@ -15,7 +15,7 @@ import {
 import { api } from '../api';
 import { AdminFeedback } from './hooks';
 import { DetailPanel, Facts, ListState, OpenButton, ReviewLayout, RowTitle } from './review';
-import { useAdminAction } from './useAdminAction';
+import { OPEN, useAdminAction } from './useAdminAction';
 import { useAdminList } from './useAdminList';
 
 const STATUSES = ['FLAGGED', 'VERIFIED', 'KEPT_DISABLED', 'REVERTED'] as const;
@@ -33,8 +33,10 @@ export function PaymentReviewsPage() {
   const [reason, setReason] = useState('');
 
   const open = (reviewId: string) =>
-    void action.run('open', async () => {
-      setSelected(await api.admin.paymentReview(reviewId));
+    void action.run(OPEN, async (isCurrent) => {
+      const item = await api.admin.paymentReview(reviewId);
+      if (!isCurrent()) return;
+      setSelected(item);
       setReason('');
     });
 
@@ -90,6 +92,7 @@ export function PaymentReviewsPage() {
                     render: (r) => (
                       <OpenButton
                         selected={r.reviewId === selected?.reviewId}
+                        disabled={action.deciding}
                         onClick={() => open(r.reviewId)}
                       />
                     ),
@@ -164,17 +167,25 @@ export function PaymentReviewsPage() {
                       <Button
                         key={d}
                         variant={d === 'VERIFY' ? 'primary' : d === 'REVERT' ? 'danger' : 'secondary'}
-                        disabled={!reason.trim() || (d === 'VERIFY' && evidence.length === 0)}
+                        disabled={
+                          !reason.trim() ||
+                          (d === 'VERIFY' && evidence.length === 0) ||
+                          (action.deciding && action.busy !== d)
+                        }
                         loading={action.busy === d}
                         onClick={() =>
                           void action.run(
                             d,
-                            async () => {
+                            async (isCurrent) => {
                               await api.admin.decidePaymentReview(selected.reviewId, d, reason.trim());
-                              setSelected(await api.admin.paymentReview(selected.reviewId));
+                              const updated = await api.admin.paymentReview(selected.reviewId);
+                              if (isCurrent()) setSelected(updated);
                               await list.reload();
                             },
-                            t('review.decided'),
+                            {
+                              success: t('review.decided'),
+                              label: `${t(`payReview.decision.${d}`)}: ${[detail.storeName, method(selected)].filter(Boolean).join(' · ')}`,
+                            },
                           )
                         }
                       >

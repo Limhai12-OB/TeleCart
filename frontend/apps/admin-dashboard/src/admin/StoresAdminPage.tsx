@@ -15,7 +15,7 @@ import {
 import { api } from '../api';
 import { AdminFeedback } from './hooks';
 import { DetailPanel, Facts, ListState, OpenButton, ReviewLayout, RowTitle } from './review';
-import { useAdminAction } from './useAdminAction';
+import { OPEN, useAdminAction } from './useAdminAction';
 import { useAdminList } from './useAdminList';
 
 const ACTIONS: Record<string, string[]> = {
@@ -40,8 +40,10 @@ export function StoresAdminPage() {
   }
 
   function open(storeId: string) {
-    void action.run('open', async () => {
-      setSelected(await api.admin.store(storeId));
+    void action.run(OPEN, async (isCurrent) => {
+      const item = await api.admin.store(storeId);
+      if (!isCurrent()) return;
+      setSelected(item);
       setReason('');
     });
   }
@@ -88,6 +90,7 @@ export function StoresAdminPage() {
                     render: (s) => (
                       <OpenButton
                         selected={s.storeId === selected?.storeId}
+                        disabled={action.deciding}
                         onClick={() => open(s.storeId)}
                       />
                     ),
@@ -138,19 +141,27 @@ export function StoresAdminPage() {
                       <Button
                         key={kind}
                         variant={kind === 'SUSPEND' ? 'danger' : 'secondary'}
-                        disabled={!reason.trim()}
+                        disabled={!reason.trim() || (action.deciding && action.busy !== kind)}
                         loading={action.busy === kind}
                         onClick={() =>
                           void action.run(
                             kind,
-                            async () => {
-                              setSelected(
-                                await api.admin.changeStoreLifecycle(selected.storeId, kind, reason.trim()),
+                            async (isCurrent) => {
+                              const updated = await api.admin.changeStoreLifecycle(
+                                selected.storeId,
+                                kind,
+                                reason.trim(),
                               );
+                              if (isCurrent()) {
+                                setSelected(updated);
+                                setReason('');
+                              }
                               await list.reload();
-                              setReason('');
                             },
-                            t('adminStores.changed'),
+                            {
+                              success: t('adminStores.changed'),
+                              label: `${t(`adminStores.action.${kind}`)}: ${selected.name}`,
+                            },
                           )
                         }
                       >

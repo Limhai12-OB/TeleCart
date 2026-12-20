@@ -48,7 +48,7 @@ const DETAIL = {
   },
 };
 
-function backend(routes: Record<string, (init: RequestInit) => Response>) {
+function backend(routes: Record<string, (init: RequestInit) => Response | Promise<Response>>) {
   const calls: { key: string; init: RequestInit }[] = [];
   const fetchImpl = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = new URL(String(input), 'http://localhost');
@@ -136,6 +136,108 @@ describe('administrator lists (Design System V2)', () => {
     await userEvent.click(openSecond);
     expect(screen.queryByRole('heading', { name: stepUp })).not.toBeInTheDocument();
     expect(calls.filter((c) => c.key.startsWith('POST /admin/sellers'))).toHaveLength(1);
+  });
+
+  const open = (button: HTMLElement | undefined) => {
+    if (!button) throw new Error('an Open button is missing');
+    return button;
+  };
+  /** An answer the test releases when it wants to. */
+  function later() {
+    let send: (r: Response) => void = () => undefined;
+    const answer = new Promise<Response>((resolve) => (send = resolve));
+    return { answer, send: (r: Response) => send(r) };
+  }
+  const other = { ...SELLER, sellerId: 'x2', username: 'riel.market' };
+  const RESTRICT = 'POST /admin/sellers/x1/restriction-transitions';
+
+  it('while a decision is sent nothing else can be opened or decided; the prompt names it', async () => {
+    const slow = later();
+    const { fetchImpl, calls } = backend({
+      'GET /admin/sellers': () => json({ items: [SELLER, other] }),
+      [RESTRICT]: () => slow.answer,
+    });
+    await renderAt('/sellers', fetchImpl);
+    const [openFirst, openSecond] = await screen.findAllByRole('button', { name: /Open/ });
+    await userEvent.click(open(openFirst));
+    await userEvent.type(screen.getByLabelText(/Reason/), 'Policy');
+    await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
+    expect(openSecond).toBeDisabled();
+    for (const name of [/lockdown/i, /Revoke/i, /limit/i])
+      expect(screen.getByRole('button', { name })).toBeDisabled();
+    await userEvent.click(open(openSecond));
+    slow.send(problem(403, 'MFA_STEP_UP_REQUIRED'));
+    expect(await screen.findByText('Restrict: sokha.crafts')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'sokha.crafts' })).toBeInTheDocument();
+    expect(calls.filter((c) => c.init.method === 'POST')).toHaveLength(1);
+  });
+
+  it('a code still being checked when another seller is opened sends nothing', async () => {
+    const check = later();
+    const { fetchImpl, calls } = backend({
+      'GET /admin/sellers': () => json({ items: [SELLER, other] }),
+      [RESTRICT]: () => problem(403, 'MFA_STEP_UP_REQUIRED'),
+      'POST /admin/auth/mfa-verification': () => check.answer,
+    });
+    await renderAt('/sellers', fetchImpl);
+    const [openFirst, openSecond] = await screen.findAllByRole('button', { name: /Open/ });
+    await userEvent.click(open(openFirst));
+    await userEvent.type(screen.getByLabelText(/Reason/), 'Policy');
+    await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
+    const prompt = await screen.findByRole('region', { name: /authenticator code/ });
+    await userEvent.type(within(prompt).getByRole('textbox'), '123456');
+    await userEvent.click(within(prompt).getByRole('button'));
+    await waitFor(() => expect(calls.some((c) => c.key.includes('mfa'))).toBe(true));
+    await userEvent.click(open(openSecond));
+    check.send(json(ACTIVE));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('heading', { level: 2, name: 'riel.market' })).toBeInTheDocument();
+    expect(calls.filter((c) => c.key === RESTRICT)).toHaveLength(1);
+  });
+
+  it('a correct code sends the named decision once more', async () => {
+    let attempts = 0;
+    const { fetchImpl, calls } = backend({
+      'GET /admin/sellers': () => json({ items: [SELLER] }),
+      [RESTRICT]: () =>
+        ++attempts === 1
+          ? problem(403, 'MFA_STEP_UP_REQUIRED')
+          : json({ ...SELLER, restriction: 'RESTRICTED' }),
+      'POST /admin/auth/mfa-verification': () => json(ACTIVE),
+    });
+    await renderAt('/sellers', fetchImpl);
+    await userEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    await userEvent.type(screen.getByLabelText(/Reason/), 'Policy');
+    await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
+    const prompt = await screen.findByRole('region', { name: /authenticator code/ });
+    await userEvent.type(within(prompt).getByRole('textbox'), '123456');
+    await userEvent.click(within(prompt).getByRole('button'));
+    expect(await screen.findByText('Seller updated.')).toBeInTheDocument();
+    expect(calls.filter((c) => c.key === RESTRICT)).toHaveLength(2);
+  });
+
+  it('the store opened last is shown, whatever answer arrives last', async () => {
+    const store = (storeId: string) => ({
+      storeId,
+      ownerSellerId: 'x1',
+      name: `Store ${storeId}`,
+      slug: storeId,
+      status: 'PUBLISHED',
+    });
+    const slow = later();
+    const { fetchImpl } = backend({
+      'GET /admin/stores': () => json({ items: [store('a'), store('b')] }),
+      'GET /admin/stores/a': () => slow.answer,
+      'GET /admin/stores/b': () => json(store('b')),
+    });
+    await renderAt('/stores', fetchImpl);
+    const [openA, openB] = await screen.findAllByRole('button', { name: /Open/ });
+    await userEvent.click(open(openA));
+    await userEvent.click(open(openB));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Store b' })).toBeInTheDocument();
+    slow.send(json(store('a')));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('heading', { level: 2, name: 'Store b' })).toBeInTheDocument();
   });
 
   it('overview counts come from the review queues; a failed queue shows no number (AUD-14)', async () => {

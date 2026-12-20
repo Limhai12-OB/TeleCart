@@ -6,21 +6,16 @@ import type { AdminAction } from './useAdminAction';
 
 export function AdminFeedback({ action }: { action: AdminAction }) {
   const { t } = useTranslation();
+  const { pending } = action;
   return (
     <>
       {action.error ? <ErrorMessage title={errorText(t, action.error)} /> : null}
       {action.notice ? <Alert tone="success" title={action.notice} /> : null}
-      {action.pending ? (
+      {pending ? (
         <section className="tc-dialog tc-stack" aria-labelledby="admin-stepup-title">
           <h3 id="admin-stepup-title">{t('stepUp.title')}</h3>
-          <MfaForm
-            compact
-            onVerified={() => {
-              const retry = action.pending;
-              action.clearPending();
-              void retry?.().catch((e: unknown) => action.setError(e));
-            }}
-          />
+          {pending.label ? <p>{pending.label}</p> : null}
+          <MfaForm compact onVerified={() => action.confirm(pending)} />
         </section>
       ) : null}
     </>

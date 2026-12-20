@@ -61,10 +61,25 @@ export function RowTitle({ title, meta }: { title: string; meta?: ReactNode }) {
 }
 
 /** Opens a row; the opened row stays marked (colour plus aria-current). */
-export function OpenButton({ selected, onClick }: { selected: boolean; onClick: () => void }) {
+export function OpenButton({
+  selected,
+  disabled,
+  onClick,
+}: {
+  selected: boolean;
+  /** While a decision is being sent, so its result always belongs to the open item. */
+  disabled?: boolean;
+  onClick: () => void;
+}) {
   const { t } = useTranslation();
   return (
-    <Button variant="secondary" size="sm" aria-current={selected ? 'true' : undefined} onClick={onClick}>
+    <Button
+      variant="secondary"
+      size="sm"
+      aria-current={selected ? 'true' : undefined}
+      disabled={disabled}
+      onClick={onClick}
+    >
       {t('review.open')}
     </Button>
   );

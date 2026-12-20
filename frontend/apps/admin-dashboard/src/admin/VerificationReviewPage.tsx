@@ -46,17 +46,22 @@ export function VerificationReviewPage() {
     if (!selected) return;
     await action.run(
       decision,
-      async () => {
+      async (isCurrent) => {
         const result = await api.admin.decideVerification(
           selected.submissionId,
           decision,
           note.trim() || undefined,
         );
-        setSelected(result);
+        if (isCurrent()) {
+          setSelected(result);
+          setNote('');
+        }
         await list.reload();
-        setNote('');
       },
-      t('review.decided'),
+      {
+        success: t('review.decided'),
+        label: `${t(decision === 'APPROVE' ? 'review.approve' : 'review.reject')}: ${selected.username ?? selected.sellerId}`,
+      },
     );
   }
 
@@ -100,8 +105,9 @@ export function VerificationReviewPage() {
                   render: (s) => (
                     <OpenButton
                       selected={s.submissionId === selected?.submissionId}
+                      disabled={action.deciding}
                       onClick={() => {
-                        action.clearPending(); // never confirm a decision about another seller
+                        action.reset(); // never confirm a decision about another seller
                         setSelected(s);
                         setNote('');
                       }}
@@ -163,12 +169,16 @@ export function VerificationReviewPage() {
                   />
                   <p className="app-muted">{t('review.decisionNote')}</p>
                   <div className="admin-actions">
-                    <Button loading={action.busy === 'APPROVE'} onClick={() => void decide('APPROVE')}>
+                    <Button
+                      disabled={action.busy === 'REJECT'}
+                      loading={action.busy === 'APPROVE'}
+                      onClick={() => void decide('APPROVE')}
+                    >
                       {t('review.approve')}
                     </Button>
                     <Button
                       variant="danger"
-                      disabled={!note.trim()}
+                      disabled={!note.trim() || action.busy === 'APPROVE'}
                       loading={action.busy === 'REJECT'}
                       onClick={() => void decide('REJECT')}
                     >
