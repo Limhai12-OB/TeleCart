@@ -215,6 +215,12 @@
     display: flex;
     min-width: 0;
   }
+  .tc-shell__topbar-end {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 320px;
+    margin-left: auto;
+  }
   .tc-shell__sidebar {
     position: fixed;
     inset: var(--tc-topbar-space) auto 0 0;
@@ -285,6 +291,17 @@
     scroll-padding-bottom: calc(
       var(--tc-tabbar-height) + var(--tc-tabbar-inset) + var(--tc-safe-bottom) + var(--tc-space-4)
     );
+  }
+}
+/* Phones: beside a store switcher the brand is its mark; the name stays for screen readers. */
+@media (max-width: 599px) {
+  .tc-shell__topbar--end .tc-shell__topbar-brand .tc-brand__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 @keyframes tc-drawer-in {

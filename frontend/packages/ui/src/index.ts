@@ -41,3 +41,4 @@ export type { ListRowLinkProps, ListRowTone } from './lists';
 export { ChipGroup, SearchField } from './filters';
 export { OfflineBanner, Toast } from './feedback';
 export { useOnline } from './useOnline';
+export { SubNav } from './subnav';
