@@ -101,6 +101,7 @@ export function VerificationReviewPage() {
                     <OpenButton
                       selected={s.submissionId === selected?.submissionId}
                       onClick={() => {
+                        action.clearPending(); // never confirm a decision about another seller
                         setSelected(s);
                         setNote('');
                       }}

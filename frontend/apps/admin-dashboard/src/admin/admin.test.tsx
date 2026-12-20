@@ -119,6 +119,25 @@ const tone = (text: string) => screen.getByText(text).className;
 describe('administrator lists (Design System V2)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('opening another seller drops a decision that still waits for the authenticator code', async () => {
+    const other = { ...SELLER, sellerId: 'x2', username: 'riel.market' };
+    const { fetchImpl, calls } = backend({
+      'GET /admin/sellers': () => json({ items: [SELLER, other] }),
+      'POST /admin/sellers/x1/restriction-transitions': () => problem(403, 'MFA_STEP_UP_REQUIRED'),
+    });
+    await renderAt('/sellers', fetchImpl);
+    const [openFirst, openSecond] = await screen.findAllByRole('button', { name: /Open/ });
+    if (!openFirst || !openSecond) throw new Error('two sellers expected');
+    await userEvent.click(openFirst);
+    await userEvent.type(screen.getByLabelText(/Reason/), 'Policy');
+    await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
+    const stepUp = 'Confirm with your authenticator code to continue';
+    expect(await screen.findByRole('heading', { name: stepUp })).toBeInTheDocument();
+    await userEvent.click(openSecond);
+    expect(screen.queryByRole('heading', { name: stepUp })).not.toBeInTheDocument();
+    expect(calls.filter((c) => c.key.startsWith('POST /admin/sellers'))).toHaveLength(1);
+  });
+
   it('overview counts come from the review queues; a failed queue shows no number (AUD-14)', async () => {
     const { fetchImpl, calls } = backend({
       'GET /admin/verification-submissions': () =>

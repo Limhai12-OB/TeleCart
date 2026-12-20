@@ -98,6 +98,7 @@ export function SellersAdminPage() {
                     <OpenButton
                       selected={s.sellerId === selected?.sellerId}
                       onClick={() => {
+                        action.clearPending(); // never confirm a decision about another seller
                         setSelected(s);
                         setReason('');
                       }}
