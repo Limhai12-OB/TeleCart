@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.18.0 |
+| Version | 1.19.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,19 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.19.0] — 2026-12-20 — Checkpoint B approved; PROMPT-013 started and paused (TASK-013)
+
+### Added
+- TC-GOV-005 [PROMPT-013 Checkpoint](handover/PROMPT_013_CHECKPOINT.md): task status, modified files, test results, defects, dependencies, continuation point and sub-agent work streams.
+
+### Changed
+- PDV2-002 Design Decision Register 1.3.0: owner approval B-01 (Concept C and Product Design V2 as the implementation baseline) and approval of DD-02, DD-04, DD-06, DD-07 and DD-10. B-01 does not accept IM2, IM3, TASK-011 or open legal and security requirements.
+- TC-DISC-011 Risks and Assumptions 1.14.0: OI-077 (Figma) resolved by DD-04.
+- PROJECT_STATUS 1.19.0 and DOCUMENTATION_INDEX 1.19.0.
+
+### Not complete
+- PROMPT-013 is paused, not complete. Implementation work so far is on the local branch `feat/prompt-013-design-system-v2` (see the checkpoint).
 
 ## [1.18.0] — 2026-12-20 — Concept C approved; complete Product Design V2 (TASK-012.2)
 

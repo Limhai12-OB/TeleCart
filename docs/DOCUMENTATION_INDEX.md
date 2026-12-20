@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.18.0 |
+| Version | 1.19.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -16,10 +16,11 @@
 |---|---|---|---|---|
 | TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.9.0 | Draft — Pending Product Owner Review |
 | TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.2 | Draft — Pending Product Owner Review |
-| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.18.0 | Draft — Pending Product Owner Review |
+| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.19.0 | Draft — Pending Product Owner Review |
 | TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.1 | Current — project resumed 2026-12-20 |
-| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.15.0 | Draft — Pending Product Owner Review |
-| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.18.0 | Draft — Pending Product Owner Review |
+| TC-GOV-005 | PROMPT-013 Checkpoint | [PROMPT_013_CHECKPOINT.md](handover/PROMPT_013_CHECKPOINT.md) | 1.0.0 | Current — PROMPT-013 paused, not complete |
+| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.19.0 | Draft — Pending Product Owner Review |
+| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.19.0 | Draft — Pending Product Owner Review |
 | TC-DISC-008 | Business Decisions Register | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | TC-DISC-003 | Business Model | [BUSINESS_MODEL.md](00-discovery/BUSINESS_MODEL.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-002 | Business Overview | [BUSINESS_OVERVIEW.md](00-discovery/BUSINESS_OVERVIEW.md) | 1.2.0 | Draft — Pending Product Owner Review |
@@ -28,7 +29,7 @@
 | TC-DISC-009 | MVP Roadmap | [MVP_ROADMAP.md](00-discovery/MVP_ROADMAP.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-006 | Product Scope | [PRODUCT_SCOPE.md](00-discovery/PRODUCT_SCOPE.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-001 | Product Vision | [PRODUCT_VISION.md](00-discovery/PRODUCT_VISION.md) | 1.2.0 | Draft — Pending Product Owner Review |
-| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.13.0 | Draft — Pending Product Owner Review |
+| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.14.0 | Draft — Pending Product Owner Review |
 | TC-DISC-010 | Success Metrics | [SUCCESS_METRICS.md](00-discovery/SUCCESS_METRICS.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-004 | Target Market | [TARGET_MARKET.md](00-discovery/TARGET_MARKET.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | BRD-001 | Business Requirements | [BUSINESS_REQUIREMENTS.md](01-requirements/BUSINESS_REQUIREMENTS.md) | 1.3.0 | Draft — Pending Product Owner Review |
@@ -152,7 +153,7 @@
 | PRV-020 | Screenshot Evidence Index | [SCREENSHOT_EVIDENCE_INDEX.md](06-product-revision/SCREENSHOT_EVIDENCE_INDEX.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PDV2-000 | Product Design V2 folder overview | [README.md](07-product-design-v2/README.md) | 1.2.0 | Draft — Checkpoint B pending |
 | PDV2-001 | Design Direction Concepts A and B | [DESIGN_DIRECTION_CONCEPTS.md](07-product-design-v2/DESIGN_DIRECTION_CONCEPTS.md) | 1.0.1 | Historical — not approved; preserved |
-| PDV2-002 | Design Decision Register | [DESIGN_DECISION_REGISTER.md](07-product-design-v2/DESIGN_DECISION_REGISTER.md) | 1.2.0 | DD-01 approved; others pending Checkpoint B |
+| PDV2-002 | Design Decision Register | [DESIGN_DECISION_REGISTER.md](07-product-design-v2/DESIGN_DECISION_REGISTER.md) | 1.3.0 | Checkpoint B approved (B-01; DD-01, DD-02, DD-04, DD-06, DD-07, DD-10) |
 | PDV2-003 | Figma Workspace Index | [FIGMA_WORKSPACE_INDEX.md](07-product-design-v2/FIGMA_WORKSPACE_INDEX.md) | 1.1.0 | Draft — no Figma file exists; canvas mapping |
 | PDV2-004 | Concept C — Modern Premium Commerce | [CONCEPT_C_MODERN_PREMIUM.md](07-product-design-v2/CONCEPT_C_MODERN_PREMIUM.md) | 1.1.0 | **Approved** visual direction (DD-01, 2026-12-20) |
 | PDV2-010 | Design System V2 Specification | [DESIGN_SYSTEM_V2_SPECIFICATION.md](07-product-design-v2/DESIGN_SYSTEM_V2_SPECIFICATION.md) | 1.0.0 | Draft — awaiting Checkpoint B |
@@ -375,3 +376,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.16.0 | 2026-12-20 | TASK-012 | PDV2-000 to PDV2-003 added (docs/07-product-design-v2); namespaces PDV2 and DD. |
 | 1.17.0 | 2026-12-20 | TASK-012.1 | PDV2-004 added; PDV2 versions refreshed. |
 | 1.18.0 | 2026-12-20 | TASK-012.2 | PDV2-010 to PDV2-019 added; PDV2-000 to PDV2-004 refreshed. |
+| 1.19.0 | 2026-12-20 | TASK-013 | TC-GOV-005 PROMPT-013 Checkpoint added; Risks 1.14.0; Design Decision Register 1.3.0 (Checkpoint B approved). |
