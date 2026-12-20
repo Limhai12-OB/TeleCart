@@ -126,7 +126,7 @@
   --tc-color-text-muted: #5b5b63;
   --tc-color-text-subtle: #6e6e77;
   --tc-color-border: #e7e7e4;
-  --tc-color-control-border: #8a8a93;
+  --tc-color-control-border: #86868f;
   --tc-color-border-strong: var(--tc-color-control-border);
   --tc-color-primary: #1e5aa8;
   --tc-color-primary-hover: #174a8c;
@@ -1077,7 +1077,7 @@ a:hover {
 :lang(km) .tc-button {
   max-width: 100%;
   white-space: normal;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 .tc-button svg {
   flex: none;

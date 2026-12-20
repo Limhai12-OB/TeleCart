@@ -207,6 +207,10 @@ describe('SubNav', () => {
     const nav = screen.getByRole('navigation', { name: 'Store settings' });
     // Right edge 590, shown inside 320 px with 24 px to spare.
     expect(nav.scrollLeft).toBe(590 - 320 + 24);
+    // A link reached with Tab is shown completely too.
+    screen.getByRole('link', { name: 'Details' }).focus();
+    expect(nav.scrollLeft).toBe(-24);
+    nav.scrollLeft = 590 - 320 + 24;
     rerender(view(1));
     await waitFor(() => expect(nav.scrollLeft).toBe(150 - 24));
     expect(intoView).not.toHaveBeenCalled();

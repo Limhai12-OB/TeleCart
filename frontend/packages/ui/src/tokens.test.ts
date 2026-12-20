@@ -76,6 +76,7 @@ const TEXT: ReadonlyArray<readonly [string, string]> = [
 const NON_TEXT: ReadonlyArray<readonly [string, string]> = [
   ['color-control-border', 'color-bg'],
   ['color-control-border', 'color-surface'],
+  ['color-control-border', 'color-surface-muted'],
   ['color-border-strong', 'color-surface'],
   ['color-focus', 'color-bg'],
   ['color-focus', 'color-surface'],
@@ -99,7 +100,7 @@ describe.each(['light', 'dark'])('token contrast, %s theme', (name) => {
 describe('token palette', () => {
   it('reproduces the approved reference ratios', () => {
     expect(ratio('#ffffff', '#1e5aa8')).toBeCloseTo(6.81, 1);
-    expect(ratio(hex(light, 'color-control-border'), hex(light, 'color-bg'))).toBeCloseTo(3.16, 1);
+    expect(ratio(hex(light, 'color-control-border'), hex(light, 'color-bg'))).toBeCloseTo(3.33, 1);
     expect(ratio(hex(light, 'color-focus'), hex(light, 'color-bg'))).toBeCloseTo(6.29, 1);
   });
 
