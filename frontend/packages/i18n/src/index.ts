@@ -62,30 +62,83 @@ export async function createI18n(
   return instance;
 }
 
-const LOCALE: Record<Language, string> = { km: 'km-KH', en: 'en-US' };
+/**
+ * Khmer month names. Written out because Chromium ships without Khmer calendar data and silently
+ * falls back to US month/day/year dates (AUD-22). PROVISIONAL, native review pending (RD-K07).
+ */
+const KHMER_MONTHS = [
+  'មករា',
+  'កុម្ភៈ',
+  'មីនា',
+  'មេសា',
+  'ឧសភា',
+  'មិថុនា',
+  'កក្កដា',
+  'សីហា',
+  'កញ្ញា',
+  'តុលា',
+  'វិច្ឆិកា',
+  'ធ្នូ',
+] as const;
+const ENGLISH_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
 
-/** Formats an instant in Cambodia time (FR-LOC-006); timestamps are stored and sent in UTC. */
-export function formatDateTime(isoInstant: string, language: Language): string {
-  return new Intl.DateTimeFormat(LOCALE[language], {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: CAMBODIA_TIME_ZONE,
-  }).format(new Date(isoInstant));
+const DATE_PARTS = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'numeric',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: CAMBODIA_TIME_ZONE,
+});
+
+function dateParts(isoInstant: string, language: string) {
+  const parts = DATE_PARTS.formatToParts(new Date(isoInstant));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
+  const months = language.toLowerCase().startsWith('km') ? KHMER_MONTHS : ENGLISH_MONTHS;
+  const month = months[Number(part('month')) - 1] ?? '';
+  return { date: `${part('day')} ${month} ${part('year')}`, time: `${part('hour')}:${part('minute')}` };
 }
 
 /**
- * Formats an API money value ({ amount: decimal string, currency }) without converting currencies.
- * USD shows 2 decimals, KHR whole riel (RD-C05). The amount string is not parsed as binary float
- * for arithmetic; display formatting only.
+ * Formats a day in Cambodia time, day first in both languages: "19 Dec 2026" (PRV-014 §4, AUD-22).
+ * `language` accepts i18n.language directly.
  */
-export function formatMoney(money: { amount: string; currency: 'USD' | 'KHR' }, language: Language): string {
+export function formatDate(isoInstant: string, language: string): string {
+  return dateParts(isoInstant, language).date;
+}
+
+/** Day and 24-hour time in Cambodia time (FR-LOC-006): "19 Dec 2026, 14:30". Instants stay in UTC. */
+export function formatDateTime(isoInstant: string, language: string): string {
+  const { date, time } = dateParts(isoInstant, language);
+  return `${date}, ${time}`;
+}
+
+/**
+ * Formats an API money value ({ amount: decimal string, currency }) without converting currencies:
+ * "$12.50" and "៛50,000" in both languages (PRV-014 §4). USD shows 2 decimals, KHR whole riel
+ * (RD-C05). The amount string is used for display only, never for arithmetic.
+ */
+export function formatMoney(money: { amount: string; currency: 'USD' | 'KHR' }): string {
   const digits = money.currency === 'KHR' ? 0 : 2;
-  return new Intl.NumberFormat(LOCALE[language], {
-    style: 'currency',
-    currency: money.currency,
+  const number = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(Number(money.amount));
+  return `${money.currency === 'KHR' ? '៛' : '$'}${number}`;
 }
 
 export { LanguageSwitcher } from './LanguageSwitcher';

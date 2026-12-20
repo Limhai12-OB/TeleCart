@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Clock3, MapPin, MessageCircle, RotateCcw, Store, Truck } from 'lucide-react';
+import { Info, MapPin, MessageCircle, RefreshCw, RotateCcw, Store, Truck } from 'lucide-react';
 import { ApiError, type PublicStore, type PublicStorePolicies } from '@telecart/api-client';
-import { useTranslation } from '@telecart/i18n';
-import { EmptyState, LoadingIndicator } from '@telecart/ui';
+import { formatMoney, useTranslation } from '@telecart/i18n';
+import { Button, EmptyState, LoadingIndicator } from '@telecart/ui';
 import { api } from './api';
-import { CustomerStatus } from './customer/CustomerStatus';
 
 function pick(value: { km?: string; en?: string } | undefined, language: string) {
   if (!value) return '';
@@ -20,6 +19,7 @@ export function StorePage() {
   const navigate = useNavigate();
   const [store, setStore] = useState<PublicStore | null>(null);
   const [policies, setPolicies] = useState<PublicStorePolicies | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
 
   useEffect(() => {
@@ -47,36 +47,43 @@ export function StorePage() {
     return () => {
       active = false;
     };
-  }, [slug, navigate, i18n.language]);
+  }, [slug, navigate, i18n.language, attempt]);
 
-  if (state === 'loading') {
-    return (
-      <div className="mini-stack">
-        <CustomerStatus />
-        <LoadingIndicator label={t('shop.loading')} />
-      </div>
-    );
-  }
+  if (state === 'loading') return <LoadingIndicator label={t('shop.loading')} />;
   if (state !== 'ready' || !store) {
+    const missing = state === 'missing';
+    const retry = () => {
+      setState('loading');
+      setAttempt((n) => n + 1);
+    };
     return (
-      <div className="mini-stack">
-        <CustomerStatus />
-        <div className="mini-card">
-          <EmptyState title={state === 'missing' ? t('store.title') : t('shop.error')} icon={Store}>
-            <p>{state === 'missing' ? t('shop.missing') : t('shop.errorText')}</p>
-            <Link to="/">{t('store.home')}</Link>
-          </EmptyState>
-        </div>
+      <div className="mini-card" role={missing ? undefined : 'alert'}>
+        <EmptyState
+          headingLevel={1}
+          icon={Store}
+          title={missing ? t('store.title') : t('shop.error')}
+          action={
+            <div className="mini-actions">
+              {missing ? null : (
+                <Button icon={RefreshCw} onClick={retry}>
+                  {t('shop.retry')}
+                </Button>
+              )}
+              <Link className="tc-button tc-button--secondary" to="/">
+                {t('store.home')}
+              </Link>
+            </div>
+          }
+        >
+          <p>{missing ? t('shop.missing') : t('shop.errorText')}</p>
+        </EmptyState>
       </div>
     );
   }
 
   const contact = policies?.contact;
-  const money = (amount: string, currency: string) =>
-    currency === 'KHR' ? `${Number(amount).toLocaleString(i18n.language)} ៛` : `$${amount}`;
   return (
     <div className="mini-stack">
-      <CustomerStatus />
       <section
         className="mini-card mini-shop"
         style={store.themeColor ? { boxShadow: `inset 0 4px 0 ${store.themeColor}` } : undefined}
@@ -97,7 +104,7 @@ export function StorePage() {
         {store.description ? <p>{store.description}</p> : null}
       </section>
       <section className="mini-note" aria-live="polite">
-        <Clock3 size={20} aria-hidden="true" />
+        <Info size={20} aria-hidden="true" />
         <div>
           <h2 className="mini-note__title">
             {store.status === 'PAUSED' ? t('shop.pausedTitle') : t('shop.notOrderingTitle')}
@@ -129,7 +136,7 @@ export function StorePage() {
                 </span>
                 <span>
                   {policies.deliveryZones
-                    .map((z) => `${pick(z.name, i18n.language)} — ${money(z.fee.amount, z.fee.currency)}`)
+                    .map((z) => `${pick(z.name, i18n.language)} — ${formatMoney(z.fee)}`)
                     .join(' · ')}
                 </span>
               </li>

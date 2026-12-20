@@ -1,3 +1,18 @@
+import { applyTelegramTheme, onTelegramThemeChange } from './theme';
+import { attempt, type TelegramWebApp } from './webapp';
+
+export { bindBackButton, bindMainButton, bindSecondaryButton, bindSettingsButton } from './buttons';
+export type { BottomButtonOptions } from './buttons';
+export { telegramCapabilities } from './capabilities';
+export type { TelegramCapabilities } from './capabilities';
+export { hapticImpact, hapticNotify, hapticSelection } from './haptics';
+export { applyTelegramTheme, contrastRatio, onTelegramThemeChange, telegramSurfaces } from './theme';
+export type { TelegramSurfaces } from './theme';
+export { readTelegramViewport, watchTelegramViewport } from './viewport';
+export type { TelegramViewport } from './viewport';
+export { supportsVersion } from './webapp';
+export type { TelegramBottomButton, TelegramImpact, TelegramInsets, TelegramWebApp } from './webapp';
+
 /**
  * Telegram Mini App environment abstraction (TD-020 §5). It reports whether the page runs inside
  * Telegram and exposes presentation hints. It performs NO authentication: the raw init data is
@@ -59,11 +74,13 @@ const TELEGRAM_SCRIPT = 'https://telegram.org/js/telegram-web-app.js';
 
 /**
  * Loads the official Telegram WebApp script only when Telegram launched the page (it passes
- * tgWebAppData in the URL fragment). Outside Telegram no third-party script is loaded.
+ * tgWebAppData in the URL fragment). Outside Telegram no third-party script is loaded. A blocked or
+ * stalled script never blocks the app: it starts as in a browser after `timeoutMs`.
  */
 export function loadTelegramWebApp(
   doc: Document = document,
   location: Location = window.location,
+  timeoutMs = 8000,
 ): Promise<void> {
   const launched = /[#&]tgWebAppData=/.test(location.hash) || /[?&]tgWebAppData=/.test(location.search);
   const already = (globalThis as { Telegram?: { WebApp?: unknown } }).Telegram?.WebApp;
@@ -71,38 +88,15 @@ export function loadTelegramWebApp(
   return new Promise((resolve) => {
     const script = doc.createElement('script');
     script.src = TELEGRAM_SCRIPT;
-    script.onload = () => resolve();
-    script.onerror = () => resolve();
+    const timer = setTimeout(resolve, timeoutMs);
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    script.onload = done;
+    script.onerror = done;
     doc.head.appendChild(script);
   });
-}
-
-/** Subset of Telegram.WebApp used by TeleCart; every member is optional (older clients). */
-export interface TelegramWebApp {
-  initData?: string;
-  version?: string;
-  platform?: string;
-  colorScheme?: 'light' | 'dark';
-  isExpanded?: boolean;
-  themeParams?: Record<string, string | undefined>;
-  ready?: () => void;
-  expand?: () => void;
-  close?: () => void;
-  isVersionAtLeast?: (version: string) => boolean;
-  setHeaderColor?: (color: string) => void;
-  setBackgroundColor?: (color: string) => void;
-  onEvent?: (event: string, handler: (...args: unknown[]) => void) => void;
-  offEvent?: (event: string, handler: (...args: unknown[]) => void) => void;
-  BackButton?: {
-    show: () => void;
-    hide: () => void;
-    onClick: (handler: () => void) => void;
-    offClick: (handler: () => void) => void;
-  };
-  HapticFeedback?: {
-    notificationOccurred: (type: 'error' | 'success' | 'warning') => void;
-    selectionChanged: () => void;
-  };
 }
 
 export function getTelegramWebApp(source: unknown = globalThis): TelegramWebApp | null {
@@ -110,28 +104,9 @@ export function getTelegramWebApp(source: unknown = globalThis): TelegramWebApp 
   return webApp && typeof webApp.initData === 'string' && webApp.initData.length > 0 ? webApp : null;
 }
 
-/** Feature detection by Bot API version (isVersionAtLeast exists from 6.1). */
-export function supportsVersion(webApp: TelegramWebApp, version: string): boolean {
-  try {
-    return typeof webApp.isVersionAtLeast === 'function' && webApp.isVersionAtLeast(version);
-  } catch {
-    return false;
-  }
-}
-
-/** Mirrors Telegram's light/dark scheme onto data-theme; surfaces follow --tg-theme-* in CSS. */
-export function applyTelegramTheme(webApp: TelegramWebApp, root: HTMLElement = document.documentElement) {
-  root.dataset.theme = webApp.colorScheme === 'dark' ? 'dark' : 'light';
-  root.dataset.telegram = 'true';
-  if (supportsVersion(webApp, '6.1')) {
-    try {
-      webApp.setHeaderColor?.('secondary_bg_color');
-      const bg = webApp.themeParams?.secondary_bg_color ?? webApp.themeParams?.bg_color;
-      if (bg) webApp.setBackgroundColor?.(bg);
-    } catch {
-      // unsupported on this client: keep Telegram defaults
-    }
-  }
+/** Closes the Mini App. False when the client offers no way to do it (browser). */
+export function closeTelegramApp(webApp: TelegramWebApp | null): boolean {
+  return typeof webApp?.close === 'function' && attempt(() => webApp.close?.());
 }
 
 /**
@@ -145,49 +120,7 @@ export function startTelegramApp(
 ) {
   if (!webApp) return { ready: () => undefined, cleanup: () => undefined };
   applyTelegramTheme(webApp, root);
-  const onTheme = () => applyTelegramTheme(webApp, root);
-  webApp.onEvent?.('themeChanged', onTheme);
-  if (!webApp.isExpanded) {
-    try {
-      webApp.expand?.();
-    } catch {
-      // older clients
-    }
-  }
-  return {
-    ready: () => {
-      try {
-        webApp.ready?.();
-      } catch {
-        // older clients
-      }
-    },
-    cleanup: () => webApp.offEvent?.('themeChanged', onTheme),
-  };
-}
-
-/** Haptic feedback for meaningful outcomes only (Bot API 6.1+); silently ignored elsewhere. */
-export function hapticNotify(webApp: TelegramWebApp | null, type: 'error' | 'success' | 'warning') {
-  if (!webApp || !supportsVersion(webApp, '6.1')) return;
-  try {
-    webApp.HapticFeedback?.notificationOccurred(type);
-  } catch {
-    // ignore
-  }
-}
-
-/** Shows Telegram's native back button while `onBack` is set (Bot API 6.1+). Returns cleanup. */
-export function bindBackButton(webApp: TelegramWebApp | null, onBack: (() => void) | null): () => void {
-  const button = webApp && supportsVersion(webApp, '6.1') ? webApp.BackButton : undefined;
-  if (!button) return () => undefined;
-  if (!onBack) {
-    button.hide();
-    return () => undefined;
-  }
-  button.onClick(onBack);
-  button.show();
-  return () => {
-    button.offClick(onBack);
-    button.hide();
-  };
+  const cleanup = onTelegramThemeChange(webApp, () => applyTelegramTheme(webApp, root));
+  if (!webApp.isExpanded) attempt(() => webApp.expand?.());
+  return { ready: () => void attempt(() => webApp.ready?.()), cleanup };
 }

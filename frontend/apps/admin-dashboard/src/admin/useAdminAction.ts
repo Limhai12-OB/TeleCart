@@ -15,6 +15,9 @@ export function useAdminAction() {
       setBusy(key);
       setError(null);
       setNotice(null);
+      // A new command replaces one that still waits for the authenticator code, so a later code can
+      // never confirm a decision about another item.
+      setPending(null);
       try {
         await action();
         if (success) setNotice(success);

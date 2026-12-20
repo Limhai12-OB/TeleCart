@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
@@ -103,5 +103,156 @@ describe('administrator payment reviews (IM2)', () => {
     // A7: focus moves to the authenticator code field of the step-up form.
     await waitFor(() => expect(document.activeElement?.tagName).toBe('INPUT'));
     expect(document.activeElement?.closest('form')).not.toBeNull();
+  });
+});
+
+const SELLER = {
+  sellerId: 'x1',
+  username: 'sokha.crafts',
+  verification: 'APPROVED',
+  restriction: 'ACTIVE',
+  storeCount: 2,
+  createdAt: '2026-12-18T18:30:00Z', // 19 December in Phnom Penh
+};
+const tone = (text: string) => screen.getByText(text).className;
+
+describe('administrator lists (Design System V2)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('opening another seller drops a decision that still waits for the authenticator code', async () => {
+    const other = { ...SELLER, sellerId: 'x2', username: 'riel.market' };
+    const { fetchImpl, calls } = backend({
+      'GET /admin/sellers': () => json({ items: [SELLER, other] }),
+      'POST /admin/sellers/x1/restriction-transitions': () => problem(403, 'MFA_STEP_UP_REQUIRED'),
+    });
+    await renderAt('/sellers', fetchImpl);
+    const [openFirst, openSecond] = await screen.findAllByRole('button', { name: /Open/ });
+    if (!openFirst || !openSecond) throw new Error('two sellers expected');
+    await userEvent.click(openFirst);
+    await userEvent.type(screen.getByLabelText(/Reason/), 'Policy');
+    await userEvent.click(screen.getByRole('button', { name: 'Restrict' }));
+    const stepUp = 'Confirm with your authenticator code to continue';
+    expect(await screen.findByRole('heading', { name: stepUp })).toBeInTheDocument();
+    await userEvent.click(openSecond);
+    expect(screen.queryByRole('heading', { name: stepUp })).not.toBeInTheDocument();
+    expect(calls.filter((c) => c.key.startsWith('POST /admin/sellers'))).toHaveLength(1);
+  });
+
+  it('overview counts come from the review queues; a failed queue shows no number (AUD-14)', async () => {
+    const { fetchImpl, calls } = backend({
+      'GET /admin/verification-submissions': () =>
+        json({ items: [{ submissionId: 'v1' }, { submissionId: 'v2' }], nextCursor: 'more' }),
+      'GET /admin/payment-configuration-reviews': () => problem(500, 'INTERNAL_ERROR'),
+    });
+    await renderAt('/', fetchImpl);
+    await screen.findByRole('heading', { name: /^Welcome/ });
+    const main = screen.getByRole('main');
+    expect(await within(main).findByText('More than 2 waiting')).toBeInTheDocument();
+    expect(await within(main).findByText(/Could not be loaded/)).toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: /Seller verification/ })).toHaveAttribute(
+      'href',
+      '/verification',
+    );
+    expect(within(main).getByRole('link', { name: /Payment reviews/ })).toHaveAttribute(
+      'href',
+      '/payment-reviews',
+    );
+    expect(calls.some((c) => c.init.method === 'POST')).toBe(false);
+  });
+
+  it('store statuses use the shared tones (AUD-13)', async () => {
+    const store = (storeId: string, status: string) => ({
+      storeId,
+      ownerSellerId: 'x1',
+      name: `Store ${storeId}`,
+      slug: storeId,
+      status,
+    });
+    const { fetchImpl } = backend({
+      'GET /admin/stores': () =>
+        json({
+          items: [
+            store('a', 'PUBLISHED'),
+            store('b', 'PAUSED'),
+            store('c', 'SUSPENDED'),
+            store('d', 'DRAFT'),
+          ],
+        }),
+    });
+    await renderAt('/stores', fetchImpl);
+    await screen.findByText('Published');
+    expect(tone('Published')).toContain('tc-status--success');
+    expect(tone('Paused')).toContain('tc-status--warning');
+    expect(tone('Suspended')).toContain('tc-status--danger');
+    expect(tone('Draft')).toContain('tc-status--neutral');
+  });
+
+  it('sellers show toned badges and day-first dates in Khmer (AUD-13, AUD-22)', async () => {
+    const { fetchImpl } = backend({ 'GET /admin/sellers': () => json({ items: [SELLER] }) });
+    await renderAt('/sellers', fetchImpl);
+    expect(await screen.findByText('Active stores: 2 · since 19 Dec 2026')).toBeInTheDocument();
+    expect(tone('Approved')).toContain('tc-status--success');
+    await userEvent.click(screen.getByRole('button', { name: 'ខ្មែរ' }));
+    expect(await screen.findByText(/19 ធ្នូ 2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/12\/19\/2026/)).not.toBeInTheDocument();
+  });
+
+  it('opens a seller beside the list, moves focus to the details and requires a reason', async () => {
+    const { fetchImpl, calls } = backend({
+      'GET /admin/sellers': () => json({ items: [SELLER] }),
+      'POST /admin/sellers/x1/restriction-transitions': () => json({ ...SELLER, restriction: 'RESTRICTED' }),
+    });
+    await renderAt('/sellers', fetchImpl);
+    const openButton = await screen.findByRole('button', { name: 'Open' });
+    await userEvent.click(openButton);
+    expect(screen.getByRole('heading', { level: 2, name: 'sokha.crafts' })).toHaveFocus();
+    expect(openButton).toHaveAttribute('aria-current', 'true');
+    const restrict = screen.getByRole('button', { name: 'Restrict' });
+    expect(restrict).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/Reason/), 'Policy check');
+    await userEvent.click(restrict);
+    expect(await screen.findByText('Seller updated.')).toBeInTheDocument();
+    const sent = calls.find((c) => c.key === 'POST /admin/sellers/x1/restriction-transitions');
+    expect(JSON.parse(String(sent?.init.body))).toEqual({ action: 'RESTRICT', reason: 'Policy check' });
+  });
+
+  it('a failed list explains the problem and can be retried', async () => {
+    let attempts = 0;
+    const { fetchImpl } = backend({
+      'GET /admin/stores': () => (++attempts === 1 ? problem(500, 'INTERNAL_ERROR') : json({ items: [] })),
+    });
+    await renderAt('/stores', fetchImpl);
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('No stores found')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('approving a verification sends the decision and refreshes the queue', async () => {
+    const submission = {
+      submissionId: 'v1',
+      sellerId: 'x1',
+      username: 'sokha.crafts',
+      status: 'PENDING_REVIEW',
+      submittedAt: '2026-12-18T03:00:00Z',
+      telegramVerifiedAt: '2026-12-18T02:00:00Z',
+      phoneMasked: '+855•••678',
+    };
+    let decided = false;
+    const { fetchImpl, calls } = backend({
+      'GET /admin/verification-submissions': () => json({ items: decided ? [] : [submission] }),
+      'POST /admin/verification-submissions/v1/decision': () => {
+        decided = true;
+        return json({ ...submission, status: 'APPROVED' });
+      },
+    });
+    await renderAt('/verification', fetchImpl);
+    await userEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByText('Decision recorded.')).toBeInTheDocument();
+    expect(screen.getByText('Approved', { selector: 'dd' })).toBeInTheDocument();
+    expect(screen.getByText('Nothing to review')).toBeInTheDocument();
+    const sent = calls.find((c) => c.key === 'POST /admin/verification-submissions/v1/decision');
+    expect((sent?.init.headers as Record<string, string>)['Idempotency-Key']).toBeTruthy();
   });
 });

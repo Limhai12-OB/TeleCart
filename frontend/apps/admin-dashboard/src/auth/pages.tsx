@@ -4,7 +4,6 @@ import { Check, Copy, KeyRound, ShieldCheck, Smartphone } from 'lucide-react';
 import {
   Alert,
   Button,
-  Card,
   Checkbox,
   ErrorMessage,
   LoadingIndicator,
@@ -364,30 +363,42 @@ export function AdminSecurityPage() {
     <div className="tc-stack tc-stack--lg">
       <PageHeader title={t('auth.security.title')} description={t('auth.security.description')} />
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-      <div className="admin-grid">
-        <Card title={t('auth.security.mfaTitle')} icon={ShieldCheck} subtitle={t('auth.security.mfaText')}>
+      <ul className="admin-settings">
+        <li>
+          <span className="admin-settings__icon admin-settings__icon--on" aria-hidden="true">
+            <ShieldCheck size={20} />
+          </span>
+          <div className="admin-settings__text">
+            <h2>{t('auth.security.mfaTitle')}</h2>
+            <p className="app-muted">{t('auth.security.mfaText')}</p>
+          </div>
           <StatusBadge tone="success">{t('auth.security.mfaOn')}</StatusBadge>
-        </Card>
-        <Card title={t('auth.security.recoveryCodes')} icon={KeyRound}>
-          <div className="tc-stack">
+        </li>
+        <li>
+          <span className="admin-settings__icon" aria-hidden="true">
+            <KeyRound size={20} />
+          </span>
+          <div className="admin-settings__text">
+            <h2>{t('auth.security.recoveryCodes')}</h2>
             <p>
               <StatusBadge tone={remaining <= 3 ? 'warning' : 'neutral'}>
                 {t('auth.security.remaining', { count: remaining })}
               </StatusBadge>
             </p>
-            {stepUp ? (
-              <section className="tc-dialog tc-stack" aria-labelledby="stepup-title">
-                <h3 id="stepup-title">{t('auth.security.stepUp')}</h3>
-                <MfaForm compact onVerified={() => void regenerate()} />
-              </section>
-            ) : (
-              <Button variant="secondary" loading={busy} onClick={() => void regenerate()}>
-                {t('auth.security.regenerate')}
-              </Button>
-            )}
           </div>
-        </Card>
-      </div>
+          {stepUp ? null : (
+            <Button variant="secondary" loading={busy} onClick={() => void regenerate()}>
+              {t('auth.security.regenerate')}
+            </Button>
+          )}
+          {stepUp ? (
+            <section className="tc-dialog tc-stack admin-settings__wide" aria-labelledby="stepup-title">
+              <h3 id="stepup-title">{t('auth.security.stepUp')}</h3>
+              <MfaForm compact onVerified={() => void regenerate()} />
+            </section>
+          ) : null}
+        </li>
+      </ul>
     </div>
   );
 }

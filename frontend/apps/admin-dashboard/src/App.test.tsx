@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
@@ -29,12 +29,12 @@ function backend(routes: Record<string, Handler>) {
   return { fetchImpl, calls };
 }
 
-async function renderApp(fetchImpl: typeof fetch) {
+async function renderApp(fetchImpl: typeof fetch, path = '/') {
   vi.stubGlobal('fetch', fetchImpl);
   const i18n = await createI18n('en', resources);
   render(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
     </I18nextProvider>,
@@ -141,13 +141,67 @@ describe('admin-dashboard authentication', () => {
     await renderApp(fetchImpl);
     expect(await screen.findByRole('heading', { name: /^Welcome/ })).toBeInTheDocument();
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: /Audit log/ }));
-    expect(screen.getByText(/planned for a later milestone/)).toBeInTheDocument();
+    // Only built destinations: nothing planned, no audit, moderation or legal records (UX-10, OI-070).
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Overview', 'Seller verification', 'Sellers', 'Stores', 'Payment reviews', 'Security']);
+    expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByText('Soon')).not.toBeInTheDocument();
+    // the honest scope statement stays (QA-D08)
+    expect(
+      screen.getByText('Early build. Orders and payments arrive in a later release.'),
+    ).toBeInTheDocument();
     const toggle = screen.getByRole('button', { name: 'Menu' });
+    expect(toggle).toHaveAttribute('aria-controls', 'dash-nav');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(within(nav).getByRole('link', { name: 'Stores' }));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(screen.getByRole('button', { name: 'ខ្មែរ' }));
-    expect(await screen.findByRole('heading', { name: 'កំណត់ហេតុសវនកម្ម' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'ហាង' })).toBeInTheDocument();
+  });
+
+  it('uses the shared shell and names the build in every header (D-01, AUD-15)', async () => {
+    const { fetchImpl } = backend({ 'GET /admin/auth/session': () => json(ACTIVE) });
+    await renderApp(fetchImpl);
+    await screen.findByRole('heading', { name: /^Welcome/ });
+    expect(document.querySelector('.tc-shell')).toHaveAttribute('data-app', 'admin');
+    expect(document.querySelector('.dash-shell')).toBeNull();
+    const header = screen.getByRole('button', { name: 'Menu' }).closest('header') ?? document.body;
+    // one row on phones: the language, account and sign-out controls live in the menu
+    expect(within(header).getByText('Development build')).toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  });
+
+  it('shows the sign-in page and requests no administrator data on any route when signed out', async () => {
+    for (const path of ['/', '/verification', '/sellers', '/stores', '/payment-reviews', '/security']) {
+      const { fetchImpl, calls } = backend({
+        'GET /admin/auth/session': () => json({ state: 'ANONYMOUS', csrfToken: 'c1' }),
+      });
+      await renderApp(fetchImpl, path);
+      expect(await screen.findByRole('heading', { name: 'Administrator sign-in' })).toBeInTheDocument();
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+      expect(calls.map((c) => c.key)).toEqual(['GET /admin/auth/session']);
+      cleanup();
+    }
+  });
+
+  it('keeps administrator data hidden until the authenticator step is done', async () => {
+    const { fetchImpl, calls } = backend({
+      'GET /admin/auth/session': () => json({ state: 'MFA_REQUIRED', username: 'ops.admin', csrfToken: 'c' }),
+    });
+    await renderApp(fetchImpl, '/sellers');
+    expect(await screen.findByRole('heading', { name: 'Two-step verification' })).toBeInTheDocument();
+    expect(calls.map((c) => c.key)).toEqual(['GET /admin/auth/session']);
+  });
+
+  it('shows one level-1 heading for an unknown address (AUD-21)', async () => {
+    const { fetchImpl } = backend({ 'GET /admin/auth/session': () => json(ACTIVE) });
+    await renderApp(fetchImpl, '/audit');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
   });
 
   it('shows that the password step is done and the authenticator step is current', async () => {
