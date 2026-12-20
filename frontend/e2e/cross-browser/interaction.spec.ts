@@ -338,7 +338,8 @@ test.describe('motion, zoom and Khmer', () => {
             (f) => f.type !== 'inconsistent-control-heights',
           );
           expect(findings, where).toEqual([]);
-          expect(await singleLineHeights(page), where).toHaveLength(1);
+          // At most one height: a page without controls (the customer store) has none to compare.
+          expect((await singleLineHeights(page)).length, where).toBeLessThanOrEqual(1);
           expect(await clippedText(page), where).toEqual([]);
           await page.unrouteAll({ behavior: 'ignoreErrors' });
         }

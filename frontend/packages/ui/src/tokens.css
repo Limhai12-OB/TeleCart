@@ -1162,8 +1162,15 @@ a:hover {
   align-items: stretch;
 }
 .tc-copy-field .tc-input {
+  flex: 1 1 0;
+  min-width: 0;
   font-family: var(--tc-font-mono);
   font-size: var(--tc-font-size-sm);
+}
+/* The button keeps its label on one line: Firefox and WebKit otherwise squeeze it beside the input. */
+.tc-copy-field .tc-button {
+  flex: none;
+  white-space: nowrap;
 }
 /* File upload: the native input stays in the DOM (keyboard and screen readers); the label is the control. */
 .tc-upload {
