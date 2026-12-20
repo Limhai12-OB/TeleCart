@@ -125,7 +125,7 @@ test('administrator enrols TOTP, receives recovery codes once and signs in with 
   test.setTimeout(120_000);
   const password = process.env.TELECART_E2E_ADMIN_PASSWORD;
   test.skip(!password, 'TELECART_E2E_ADMIN_PASSWORD not set (provision e2e administrators first)');
-  const username = `${process.env.TELECART_E2E_ADMIN_PREFIX ?? 'e2e.admin.'}${testInfo.project.name}`;
+  const username = `${process.env.TELECART_E2E_ADMIN_PREFIX ?? 'e2e.admin.'}${testInfo.project.name.replace('-', '.')}`;
   await page.goto(URLS.admin);
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password ?? '');

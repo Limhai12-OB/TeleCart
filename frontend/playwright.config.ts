@@ -19,8 +19,34 @@ const app = (name: string, port: number, portVariable: string) => ({
   timeout: 60_000,
 });
 
+/**
+ * Opt-in browsers (TASK-013.2): `TELECART_E2E_BROWSERS=firefox,webkit` adds one desktop and one phone
+ * size per engine and includes e2e/cross-browser. Unset, the projects and suites are as before.
+ * The browser builds come from the Playwright container: run e2e/cross-browser/run.sh.
+ * Playwright WebKit is not Safari (see the Manual Browser Checklist).
+ */
+const extraBrowsers = (process.env.TELECART_E2E_BROWSERS ?? '').split(',').filter(Boolean);
+const extraProjects = {
+  firefox: [
+    { name: 'firefox-desktop', use: { ...devices['Desktop Firefox'] } },
+    {
+      // Firefox has no mobile emulation in Playwright: a phone-sized window with touch.
+      name: 'firefox-phone',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 390, height: 844 }, hasTouch: true },
+    },
+  ],
+  webkit: [
+    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'] } },
+    { name: 'webkit-phone', use: { ...devices['iPhone 15'] } },
+  ],
+};
+for (const name of extraBrowsers) {
+  if (!(name in extraProjects)) throw new Error(`TELECART_E2E_BROWSERS: unknown browser "${name}"`);
+}
+
 export default defineConfig({
   testDir: 'e2e',
+  testIgnore: extraBrowsers.length ? [] : ['cross-browser/**'],
   // Visual baselines (e2e/visual/visual.spec.ts) are platform-neutral names, generated on Linux.
   snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
   fullyParallel: false,
@@ -47,5 +73,9 @@ export default defineConfig({
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'], browserName: 'chromium' } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    ...extraBrowsers
+      .flatMap((name) => extraProjects[name as keyof typeof extraProjects])
+      // Screenshot baselines are Chromium images and the nine-viewport sweep runs once, in Chromium.
+      .map((project) => ({ ...project, grepInvert: /screenshot: |viewports: / })),
   ],
 });

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { sizeClass } from '../support';
 import { stubApi } from './fixtures';
 import { baseUrl, layoutFindings, SCREENS, type Screen } from './screens';
 
@@ -128,7 +129,10 @@ const stateProject = (id: string) => (id === 'seller-drawer' ? 'mobile' : 'deskt
 test.describe('keyboard focus', () => {
   for (const screen of SCREENS) {
     test(`focus: ${screen.id}`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== stateProject(screen.id), 'keyboard focus runs once per screen');
+      test.skip(
+        sizeClass(testInfo.project.name) !== stateProject(screen.id),
+        'keyboard focus runs once per screen',
+      );
       for (const theme of ['light', 'dark'] as const) {
         await load(page, screen, theme, 'en');
         const findings: string[] = [];
@@ -165,7 +169,7 @@ test.describe('keyboard focus', () => {
 test.describe('accessibility', () => {
   for (const screen of SCREENS) {
     test(`a11y: ${screen.id}`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== stateProject(screen.id), 'axe runs once per screen');
+      test.skip(sizeClass(testInfo.project.name) !== stateProject(screen.id), 'axe runs once per screen');
       for (const theme of ['light', 'dark'] as const) {
         await load(page, screen, theme, theme === 'light' ? 'en' : 'km');
         const results = await new AxeBuilder({ page })
