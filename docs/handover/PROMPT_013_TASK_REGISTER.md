@@ -12,7 +12,7 @@ Only agents that were actually launched are listed as running or done.
 
 | Task | Agent | Scope | Depends on | Owned files | Status | Verification | Commits | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| T-01 | A Design System | Close Batch B/C: token contrast test, missing shell CSS, needed components, component tests | — | `frontend/packages/ui/**` | Running (wave 1) | Unit, typecheck, lint | — | — |
+| T-01 | A Design System | Close Batch B/C: token contrast test, missing shell CSS, needed components, component tests | — | `frontend/packages/ui/**` | Round 1 merged (19 stubbed visual failures, all routed); round 2 running: QA findings U-1 to U-10 | Unit, typecheck, lint | `1e21f5a` `584e9ad` `9711d97` `eaad828` | — |
 | T-02 | C Admin + Customer | D-01 admin shell, AUD-13/14/15/22; D-03, AUD-17/18/21; Batch G Telegram foundations | `AppShell` (stable) | `apps/admin-dashboard/**`, `apps/customer-miniapp/**`, `packages/telegram/**`, `packages/i18n/**` | Running (wave 1) | Unit, stubbed visual and layout checks | — | — |
 | T-03 | D QA | Re-run the 3 baseline failures in isolation; regression plan; independent review of the existing seller and UI commits | — | none (report only) | Done: all 3 pass in isolation (A-1 closed); 10 UI and 16 seller findings routed | Isolated QA at `22852de` | — | — |
 | T-04 | B Seller | D-02, remaining Batch E, seller e2e selectors | Existing stable API; merges T-01 before finishing | `apps/seller-dashboard/**`, seller e2e specs | Running (wave 1, independent defects first) | Unit, stubbed visual and layout checks | — | T-01 |
