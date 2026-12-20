@@ -1,0 +1,48 @@
+import { useEffect } from 'react';
+import { useBlocker } from 'react-router';
+import { useTranslation } from '@telecart/i18n';
+import { Button, Dialog } from '@telecart/ui';
+
+/**
+ * Asks before typed changes are lost: links, the store switcher and the browser's back button open
+ * our dialog; closing or reloading the tab shows the browser's own question.
+ * `isDirty` is read at the moment of leaving, so saving and then navigating never asks.
+ * Signing out and the session lock are never held up: the lock replaces the whole screen without
+ * navigating, and sign-out navigates with the `leaveNow` state.
+ */
+export function UnsavedChanges({ dirty, isDirty }: { dirty: boolean; isDirty: () => boolean }) {
+  const { t } = useTranslation();
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      currentLocation.pathname !== nextLocation.pathname &&
+      (nextLocation.state as { leaveNow?: boolean } | null)?.leaveNow !== true &&
+      isDirty(),
+  );
+
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [dirty]);
+
+  if (blocker.state !== 'blocked') return null;
+  return (
+    <Dialog
+      title={t('catalog.leaveTitle')}
+      description={t('catalog.leaveText')}
+      closeLabel={t('catalog.close')}
+      onClose={() => blocker.reset()}
+      footer={
+        <>
+          <Button onClick={() => blocker.reset()}>{t('catalog.stay')}</Button>
+          <Button variant="secondary" onClick={() => blocker.proceed()}>
+            {t('catalog.leave')}
+          </Button>
+        </>
+      }
+    >
+      {null}
+    </Dialog>
+  );
+}

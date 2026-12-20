@@ -1,24 +1,27 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Package, Plus, Search } from 'lucide-react';
+import { Package, Plus } from 'lucide-react';
 import type { CategoryList, SellerProduct, SellerProductPage, Store } from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
 import {
+  Button,
+  ChipGroup,
   DataTable,
+  Disclosure,
   EmptyState,
-  ErrorMessage,
-  LoadingIndicator,
+  FormGrid,
+  ListSkeleton,
   Pagination,
+  SearchField,
   Select,
   StatusBadge,
-  TextField,
-  Toolbar,
   toneFor,
   type DataColumn,
 } from '@telecart/ui';
 import { api } from '../../api';
 import { useAuth } from '../../auth/useAuth';
 import { localized } from '../actions';
+import { LoadError } from '../LoadError';
 import { catalogError, moneyText } from './format';
 
 /** SCR-SEL-018 product list (FR-CAT-014): server-side search, filters, stable sort and cursor pages. */
@@ -32,9 +35,10 @@ export function ProductsTab({ store }: { store: Store }) {
     null,
   );
   const [categories, setCategories] = useState<CategoryList['items']>([]);
+  const [attempt, setAttempt] = useState(0);
   const cursor = cursors[cursors.length - 1];
   // Results are keyed by their request, so a stale page is never shown as current.
-  const key = JSON.stringify({ ...query, cursor });
+  const key = JSON.stringify({ ...query, cursor, attempt });
   const current = result?.key === key ? result : null;
   const page = current?.page ?? null;
   const error = current?.error ?? null;
@@ -70,12 +74,14 @@ export function ProductsTab({ store }: { store: Store }) {
     return () => clearTimeout(timer);
   }, [search, query.q]);
 
-  const set = (key: keyof typeof query) => (e: { target: { value: string } }) => {
+  const choose = (key: keyof typeof query, value: string) => {
     setCursors([]);
-    setQuery({ ...query, [key]: e.target.value });
+    setQuery({ ...query, [key]: value });
   };
+  const set = (key: keyof typeof query) => (e: { target: { value: string } }) => choose(key, e.target.value);
   const base = `/stores/${store.storeId}`;
   const filtered = !!(query.q || query.categoryId || query.status || query.availability);
+  const readOnly = store.status === 'CLOSED';
   const name = (p: SellerProduct) => localized(p.name, i18n.language);
   const columns: DataColumn<SellerProduct>[] = [
     {
@@ -90,11 +96,11 @@ export function ProductsTab({ store }: { store: Store }) {
           )}
           <span className="tc-cell-product__text">
             <Link to={`${base}/products/${p.productId}`}>{name(p)}</Link>
-            <span className="tc-cell-product__meta">
-              {p.type === 'SIMPLE' && p.variants[0]
-                ? p.variants[0].skuCode
-                : t('catalog.skuCount', { count: p.variants.length })}
-            </span>
+            {p.type === 'VARIABLE' ? (
+              <span className="tc-cell-product__meta">
+                {t('catalog.skuCount', { count: p.variants.length })}
+              </span>
+            ) : null}
           </span>
         </span>
       ),
@@ -102,6 +108,7 @@ export function ProductsTab({ store }: { store: Store }) {
     {
       key: 'status',
       header: t('catalog.columns.status'),
+      compact: 'inline',
       render: (p) => (
         <StatusBadge tone={toneFor(p.status)}>
           {p.moderationHidden ? t('catalog.moderated') : t(`catalog.status.${p.status}`)}
@@ -112,6 +119,7 @@ export function ProductsTab({ store }: { store: Store }) {
       key: 'price',
       header: t('catalog.columns.price'),
       numeric: true,
+      compact: 'inline',
       render: (p) => moneyText(p.basePrice),
     },
     {
@@ -119,95 +127,86 @@ export function ProductsTab({ store }: { store: Store }) {
       header: t('catalog.columns.stock'),
       render: (p) => (
         <span className="dash-inline">
-          <StatusBadge tone={toneFor(p.availability ?? 'OUT_OF_STOCK')}>
-            {t(`catalog.availability.${p.availability ?? 'OUT_OF_STOCK'}`)}
-          </StatusBadge>
           <span>{p.availableQuantity ?? 0}</span>
+          {/* Only a problem needs a badge; "In stock" is already said by the number. */}
+          {p.availability !== 'IN_STOCK' ? (
+            <StatusBadge tone={toneFor(p.availability ?? 'OUT_OF_STOCK')}>
+              {t(`catalog.availability.${p.availability ?? 'OUT_OF_STOCK'}`)}
+            </StatusBadge>
+          ) : null}
         </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: t('catalog.columns.actions'),
-      render: (p) => (
-        <Link className="tc-button tc-button--secondary tc-button--sm" to={`${base}/products/${p.productId}`}>
-          {t('catalog.edit')}
-          <span className="tc-visually-hidden"> {name(p)}</span>
-        </Link>
       ),
     },
   ];
 
   return (
     <div className="tc-stack tc-stack--lg">
-      <div className="dash-section-head">
-        <p className="app-muted">
-          {page?.total !== undefined ? t('catalog.total', { count: page.total }) : null}
-        </p>
-        {store.status !== 'CLOSED' ? (
-          <Link className="tc-button tc-button--primary" to={`${base}/products/new`}>
-            <Plus size={18} aria-hidden="true" />
-            {t('catalog.newProduct')}
-          </Link>
-        ) : null}
-      </div>
-      <Toolbar role="search">
-        <TextField
+      <div className="seller-filters">
+        <SearchField
           label={t('catalog.search')}
-          type="search"
-          leadingIcon={Search}
+          clearLabel={t('catalog.clearSearch')}
           value={search}
           maxLength={100}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={setSearch}
         />
-        <Select
+        <ChipGroup
           label={t('catalog.filterStatus')}
           value={query.status}
-          onChange={set('status')}
-          options={[
-            { value: '', label: t('catalog.allActive') },
-            ...(['DRAFT', 'ACTIVE', 'HIDDEN', 'ARCHIVED'] as const).map((s) => ({
-              value: s,
-              label: t(`catalog.status.${s}`),
-            })),
-          ]}
-        />
-        <Select
-          label={t('catalog.filterCategory')}
-          value={query.categoryId}
-          onChange={set('categoryId')}
+          onChange={(status) => choose('status', status)}
           options={[
             { value: '', label: t('catalog.all') },
-            ...categories.map((c) => ({
-              value: c.categoryId,
-              label: `${c.parentId ? '— ' : ''}${localized(c.name, i18n.language)}`,
+            ...(['ACTIVE', 'DRAFT', 'HIDDEN', 'ARCHIVED'] as const).map((s) => ({
+              value: s as string,
+              label: t(`catalog.chips.${s}`),
             })),
           ]}
         />
-        <Select
-          label={t('catalog.filterAvailability')}
-          value={query.availability}
-          onChange={set('availability')}
-          options={[
-            { value: '', label: t('catalog.all') },
-            ...(['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'] as const).map((s) => ({
+      </div>
+      <Disclosure
+        label={t('catalog.filters')}
+        preview={[t('catalog.filterCategory'), t('catalog.filterAvailability'), t('catalog.sort')]}
+      >
+        <FormGrid>
+          <Select
+            label={t('catalog.filterCategory')}
+            value={query.categoryId}
+            onChange={set('categoryId')}
+            options={[
+              { value: '', label: t('catalog.all') },
+              ...categories.map((c) => ({
+                value: c.categoryId,
+                label: `${c.parentId ? '— ' : ''}${localized(c.name, i18n.language)}`,
+              })),
+            ]}
+          />
+          <Select
+            label={t('catalog.filterAvailability')}
+            value={query.availability}
+            onChange={set('availability')}
+            options={[
+              { value: '', label: t('catalog.all') },
+              ...(['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'] as const).map((s) => ({
+                value: s,
+                label: t(`catalog.availability.${s}`),
+              })),
+            ]}
+          />
+          <Select
+            label={t('catalog.sort')}
+            value={query.sort}
+            onChange={set('sort')}
+            options={(['NEWEST', 'OLDEST', 'NAME', 'PRICE_ASC', 'PRICE_DESC'] as const).map((s) => ({
               value: s,
-              label: t(`catalog.availability.${s}`),
-            })),
-          ]}
-        />
-        <Select
-          label={t('catalog.sort')}
-          value={query.sort}
-          onChange={set('sort')}
-          options={(['NEWEST', 'OLDEST', 'NAME', 'PRICE_ASC', 'PRICE_DESC'] as const).map((s) => ({
-            value: s,
-            label: t(`catalog.sorts.${s}`),
-          }))}
-        />
-      </Toolbar>
-      {error ? <ErrorMessage title={catalogError(t, error)} /> : null}
-      {!page && !error ? <LoadingIndicator label={t('auth.common.loading')} /> : null}
+              label: t(`catalog.sorts.${s}`),
+            }))}
+          />
+        </FormGrid>
+      </Disclosure>
+      {page?.total !== undefined && page.items.length > 0 ? (
+        <p className="app-muted">{t('catalog.total', { count: page.total })}</p>
+      ) : null}
+      {error ? <LoadError message={catalogError(t, error)} onRetry={() => setAttempt((n) => n + 1)} /> : null}
+      {!page && !error ? <ListSkeleton label={t('auth.common.loading')} rows={5} /> : null}
       {page ? (
         <DataTable
           caption={t('catalog.tableCaption')}
@@ -215,7 +214,29 @@ export function ProductsTab({ store }: { store: Store }) {
           rows={page.items}
           rowKey={(p) => p.productId}
           empty={
-            <EmptyState icon={Package} title={filtered ? t('catalog.noMatch') : t('catalog.empty')}>
+            <EmptyState
+              icon={Package}
+              title={filtered ? t('catalog.noMatch') : t('catalog.empty')}
+              action={
+                filtered ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSearch('');
+                      setCursors([]);
+                      setQuery({ q: '', categoryId: '', status: '', availability: '', sort: query.sort });
+                    }}
+                  >
+                    {t('catalog.clearFilters')}
+                  </Button>
+                ) : readOnly ? undefined : (
+                  <Link className="tc-button tc-button--secondary" to={`${base}/products/new`}>
+                    <Plus size={18} aria-hidden="true" />
+                    {t('catalog.addFirst')}
+                  </Link>
+                )
+              }
+            >
               {!filtered ? <p className="app-muted">{t('catalog.emptyText')}</p> : null}
             </EmptyState>
           }

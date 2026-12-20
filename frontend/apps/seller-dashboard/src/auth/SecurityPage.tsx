@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
+  Alert,
   Button,
   Card,
   ErrorMessage,
+  FormActions,
+  List,
+  ListRow,
   LoadingIndicator,
   PageHeader,
   PasswordField,
@@ -15,6 +19,7 @@ import { ApiError, type SellerAccount, type SessionList } from '@telecart/api-cl
 import { api } from '../api';
 import { useAuth } from './useAuth';
 import { errorText, fieldError } from './errors';
+import { LoadError } from '../stores/LoadError';
 
 /** Asks for the password when the server requires recent re-authentication, then retries. */
 function useReauthentication() {
@@ -194,20 +199,25 @@ export function SecurityPage() {
 
   if (!account || !sessions) {
     return error ? (
-      <ErrorMessage title={errorText(t, error)} />
+      <div className="tc-stack tc-stack--lg">
+        <PageHeader title={t('auth.security.title')} />
+        <LoadError
+          message={errorText(t, error)}
+          onRetry={() => {
+            setError(null);
+            void load();
+          }}
+        />
+      </div>
     ) : (
       <LoadingIndicator label={t('auth.common.loading')} />
     );
   }
   const language = i18n.language === 'en' ? 'en' : 'km';
   return (
-    <div className="tc-stack">
+    <div className="tc-stack tc-stack--lg seller-form">
       <PageHeader title={t('auth.security.title')} description={t('auth.security.description')} />
-      {notice ? (
-        <p role="status" className="auth-notice">
-          {notice}
-        </p>
-      ) : null}
+      {notice ? <Alert tone="success" title={notice} /> : null}
       {error ? <ErrorMessage title={errorText(t, error)} /> : null}
       {reauth.pending ? <ReauthenticationPrompt onDone={reauth.pending} onCancel={reauth.clear} /> : null}
       <Card title={t('auth.security.account')} icon={UserRound}>
@@ -262,9 +272,11 @@ export function SecurityPage() {
             showLabel={t('auth.common.showPassword')}
             hideLabel={t('auth.common.hidePassword')}
           />
-          <Button type="submit" loading={busy === 'password'}>
-            {t('auth.security.changePassword')}
-          </Button>
+          <FormActions>
+            <Button type="submit" loading={busy === 'password'}>
+              {t('auth.security.changePassword')}
+            </Button>
+          </FormActions>
         </form>
       </Card>
       <Card title={t('auth.security.changeEmail')} icon={Mail} subtitle={t('auth.security.reauthNote')}>
@@ -278,61 +290,70 @@ export function SecurityPage() {
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-          <Button type="submit" loading={busy === 'email'}>
-            {t('auth.security.changeEmail')}
-          </Button>
+          <FormActions>
+            <Button type="submit" loading={busy === 'email'}>
+              {t('auth.security.changeEmail')}
+            </Button>
+          </FormActions>
         </form>
       </Card>
       <Card title={t('auth.security.sessions')} icon={MonitorSmartphone}>
-        <ul className="auth-sessions">
+        <List label={t('auth.security.sessions')}>
           {sessions.items.map((s) => (
-            <li key={s.sessionId}>
-              <span className="auth-session__device">
-                {s.deviceLabel ?? t('auth.security.unknownDevice')}
-                {s.current ? <StatusBadge tone="info">{t('auth.security.thisDevice')}</StatusBadge> : null}
-                {s.remembered ? (
-                  <StatusBadge tone="neutral">{t('auth.security.remembered')}</StatusBadge>
-                ) : null}
-              </span>
-              <span className="app-muted">
-                {t('auth.security.lastActive', { time: formatDateTime(s.lastActivityAt, language) })}
-              </span>
-              {!s.current ? (
-                <Button
-                  variant="secondary"
-                  loading={busy === s.sessionId}
-                  onClick={() =>
-                    void perform(
-                      s.sessionId,
-                      () => api.seller.revokeSession(s.sessionId),
-                      t('auth.security.revoked'),
-                    )
-                  }
-                >
-                  {t('auth.security.revoke')}
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        <Button
-          variant="danger"
-          icon={LogOut}
-          loading={busy === 'all'}
-          onClick={() =>
-            void (async () => {
-              setBusy('all');
-              try {
-                await api.seller.logoutEverywhere();
-              } finally {
-                setBusy(null);
-                await refresh();
+            <ListRow
+              key={s.sessionId}
+              icon={MonitorSmartphone}
+              title={s.deviceLabel ?? t('auth.security.unknownDevice')}
+              meta={
+                <span className="dash-inline">
+                  {t('auth.security.lastActive', { time: formatDateTime(s.lastActivityAt, language) })}
+                  {s.current ? <StatusBadge tone="info">{t('auth.security.thisDevice')}</StatusBadge> : null}
+                  {s.remembered ? (
+                    <StatusBadge tone="neutral">{t('auth.security.remembered')}</StatusBadge>
+                  ) : null}
+                </span>
               }
-            })()
-          }
-        >
-          {t('auth.security.logoutEverywhere')}
-        </Button>
+              trailing={
+                s.current ? undefined : (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={busy === s.sessionId}
+                    onClick={() =>
+                      void perform(
+                        s.sessionId,
+                        () => api.seller.revokeSession(s.sessionId),
+                        t('auth.security.revoked'),
+                      )
+                    }
+                  >
+                    {t('auth.security.revoke')}
+                  </Button>
+                )
+              }
+            />
+          ))}
+        </List>
+        <FormActions>
+          <Button
+            variant="danger"
+            icon={LogOut}
+            loading={busy === 'all'}
+            onClick={() =>
+              void (async () => {
+                setBusy('all');
+                try {
+                  await api.seller.logoutEverywhere();
+                } finally {
+                  setBusy(null);
+                  await refresh();
+                }
+              })()
+            }
+          >
+            {t('auth.security.logoutEverywhere')}
+          </Button>
+        </FormActions>
       </Card>
     </div>
   );

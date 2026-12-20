@@ -21,6 +21,18 @@ const open = async (page: Page) => {
     .click();
 };
 
+/** Opens the main navigation where it is behind the Menu button (below 1024 px). */
+const openDrawer = async (page: Page) => {
+  const menu = page.getByRole('button', { name: /^(Menu|ម៉ឺនុយ)$/ });
+  if (!(await menu.isVisible())) return;
+  await menu.click();
+  await page.locator('#dash-nav').getByRole('link').first().waitFor();
+  // The drawer slides in (one frame with reduced motion): measure it where it comes to rest.
+  await page.waitForFunction(
+    () => (document.getElementById('dash-nav')?.getBoundingClientRect().left ?? -1) >= 0,
+  );
+};
+
 export const SCREENS: Screen[] = [
   { id: 'customer-home', app: 'customer', path: '/', variant: {}, ready: /Telegram/ },
   { id: 'customer-store', app: 'customer', path: '/s/sokha-crafts', variant: {}, ready: 'Sokha Crafts' },
@@ -88,7 +100,29 @@ export const SCREENS: Screen[] = [
     variant: { seller: 'locked' },
     ready: /locked|ចាក់សោ|Unlock|password/i,
   },
-  { id: 'seller-overview', app: 'seller', path: '/', variant: { seller: 'active' }, ready: /sokha\.crafts/ },
+  // Several stores and none remembered: Home asks which one to work on (S-13).
+  {
+    id: 'seller-overview',
+    app: 'seller',
+    path: '/',
+    variant: { seller: 'active' },
+    ready: /Choose a store to work on|ជ្រើសរើសហាងដែលត្រូវធ្វើការ/,
+  },
+  {
+    id: 'seller-home-store',
+    app: 'seller',
+    path: '/',
+    variant: { seller: 'active', rememberedStore: IDS.store },
+    ready: /Store setup|ការរៀបចំហាង/,
+  },
+  {
+    id: 'seller-drawer',
+    app: 'seller',
+    path: '/',
+    variant: { seller: 'active', rememberedStore: IDS.store },
+    ready: /Store setup|ការរៀបចំហាង/,
+    act: openDrawer,
+  },
   {
     id: 'seller-verification',
     app: 'seller',
@@ -136,7 +170,14 @@ export const SCREENS: Screen[] = [
     app: 'seller',
     path: `/stores/${IDS.store}/publication`,
     variant: { seller: 'active' },
-    ready: /OI-019/,
+    ready: /Waiting for TeleCart|កំពុងរង់ចាំ TeleCart/,
+  },
+  {
+    id: 'seller-store-pause-or-close',
+    app: 'seller',
+    path: `/stores/${IDS.store}/pause-or-close`,
+    variant: { seller: 'active' },
+    ready: /sokha-crafts/,
   },
   {
     id: 'seller-products',
@@ -158,6 +199,21 @@ export const SCREENS: Screen[] = [
     path: `/stores/${IDS.store}/products/${IDS.product}`,
     variant: { seller: 'active' },
     ready: /TEE-M-BLA/,
+  },
+  {
+    id: 'seller-product-unsaved',
+    app: 'seller',
+    path: `/stores/${IDS.store}/products/${IDS.product}`,
+    variant: { seller: 'active' },
+    ready: /TEE-M-BLA/,
+    act: async (page) => {
+      await page
+        .getByLabel(/^(Product name|ឈ្មោះផលិតផល) \(/)
+        .first()
+        .fill('Synthetic new name');
+      await page.getByRole('link', { name: /Back to products|ត្រឡប់ទៅផលិតផល/ }).click();
+      await page.getByRole('dialog').waitFor();
+    },
   },
   {
     id: 'seller-categories',
@@ -189,6 +245,21 @@ export const SCREENS: Screen[] = [
     },
   },
   {
+    // One more in the first row: the row offers Save (stock is saved one row at a time).
+    id: 'seller-inventory-changed',
+    app: 'seller',
+    path: `/stores/${IDS.store}/inventory`,
+    variant: { seller: 'active' },
+    ready: /SCARF-SILK-RED/,
+    act: async (page) => {
+      await page
+        .getByRole('button', { name: /^(One more|បន្ថែម)/ })
+        .first()
+        .click();
+      await page.getByRole('button', { name: /^(Save|រក្សាទុក)\s*TEE-S-BLA/ }).waitFor();
+    },
+  },
+  {
     id: 'seller-inventory-history',
     app: 'seller',
     path: `/stores/${IDS.store}/inventory/history`,
@@ -200,7 +271,7 @@ export const SCREENS: Screen[] = [
     app: 'seller',
     path: `/stores/${IDS.store}/disclosures`,
     variant: { seller: 'active' },
-    ready: /OI-019|We use your phone/,
+    ready: /We use your phone/,
   },
   {
     id: 'seller-security',
@@ -210,11 +281,11 @@ export const SCREENS: Screen[] = [
     ready: /Chrome on macOS/,
   },
   {
-    id: 'seller-planned',
+    id: 'seller-not-found',
     app: 'seller',
     path: '/orders',
     variant: { seller: 'active' },
-    ready: /later|ក្រោយ/,
+    ready: /Page not found|រកមិនឃើញទំព័រ/,
   },
   { id: 'admin-login', app: 'admin', path: '/', variant: { admin: 'anonymous' }, ready: /sign-in|ចូល/i },
   { id: 'admin-mfa', app: 'admin', path: '/', variant: { admin: 'mfa' }, ready: /verification|ផ្ទៀងផ្ទាត់/i },

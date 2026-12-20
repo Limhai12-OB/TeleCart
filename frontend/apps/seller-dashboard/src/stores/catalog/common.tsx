@@ -1,16 +1,16 @@
 import { useTranslation } from '@telecart/i18n';
 import { Alert, ErrorMessage, FormGrid, TextArea, TextField } from '@telecart/ui';
-import { catalogError } from './format';
+import { catalogError, type Limit } from './format';
 import type { Action } from '../actions';
 
 export type { Text } from './format';
 import type { Text } from './format';
 
-export function CatalogFeedback({ action }: { action: Action }) {
+export function CatalogFeedback({ action, limit }: { action: Action; limit?: Limit }) {
   const { t } = useTranslation();
   return (
     <>
-      {action.error ? <ErrorMessage title={catalogError(t, action.error)} /> : null}
+      {action.error ? <ErrorMessage title={catalogError(t, action.error, limit)} /> : null}
       {action.notice ? <Alert tone="success" title={action.notice} /> : null}
     </>
   );
@@ -23,7 +23,6 @@ export function LocalizedInputs({
   onChange,
   multiline,
   maxLength,
-
   disabled,
   error,
 }: {
@@ -32,7 +31,6 @@ export function LocalizedInputs({
   onChange: (v: Text) => void;
   multiline?: boolean;
   maxLength: number;
-
   disabled?: boolean;
   error?: string;
 }) {

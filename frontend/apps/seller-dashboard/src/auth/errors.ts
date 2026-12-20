@@ -17,9 +17,14 @@ export function errorText(t: TFunction, error: unknown): string {
   return t('auth.errors.GENERIC');
 }
 
-/** Message for one field from a 422 response, if any. */
-export function fieldError(t: TFunction, error: unknown, field: string): string | undefined {
+/**
+ * Message for one field from a 422 response, if any. Specific codes have their own text; the general
+ * VALIDATION_FAILED is explained by field. The server's English text is never shown to sellers.
+ */
+export function fieldError(t: TFunction, error: unknown, field: string, text = field): string | undefined {
   if (!(error instanceof ApiError)) return undefined;
   const found = error.fieldErrors.find((e) => e.field === field);
-  return found ? t(`auth.fields.${found.code}`, { defaultValue: found.message }) : undefined;
+  if (!found) return undefined;
+  const key = text.replace(/\[\d+\]/g, '').replace(/\./g, '_');
+  return t([`auth.fields.${found.code}`, `auth.fields.field.${key}`, 'auth.fields.field.GENERIC']);
 }

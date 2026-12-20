@@ -39,10 +39,10 @@ test.describe('@catalog IM3 inventory states', () => {
     const { storeId } = await tshirtStore(seller);
     await app.open(`/stores/${storeId}/inventory`);
     const expected: [string, string, string][] = [
-      ['QA-XS-BLACK', '0', 'Out of stock'],
-      ['QA-S-BLACK', '15', 'Enough stock'],
-      ['QA-S-WHITE', '8', 'Enough stock'],
-      ['QA-M-BLACK', '3', 'Low stock'],
+      ['QA-XS-BLACK', '0', 'Sold out'],
+      ['QA-S-BLACK', '15', 'In stock'],
+      ['QA-S-WHITE', '8', 'In stock'],
+      ['QA-M-BLACK', '3', 'Running low'],
     ];
     const check = async () => {
       for (const [sku, available, state] of expected) {
@@ -55,10 +55,11 @@ test.describe('@catalog IM3 inventory states', () => {
     await page.reload();
     await check();
 
-    await page.getByLabel('Availability').selectOption('LOW_STOCK');
+    const level = page.getByRole('group', { name: 'Stock level' });
+    await level.getByRole('button', { name: 'Running low' }).click();
     await expect(app.inventoryRow('QA-M-BLACK')).toBeVisible();
     await expect(app.inventoryRow('QA-S-BLACK')).toHaveCount(0);
-    await page.getByLabel('Availability').selectOption('');
+    await level.getByRole('button', { name: 'All' }).click();
     await page.getByLabel('Search products or product codes').fill('qa-s-white');
     await expect(app.inventoryRow('QA-S-WHITE')).toBeVisible();
     await expect(app.inventoryRow('QA-S-BLACK')).toHaveCount(0);
@@ -78,10 +79,10 @@ test.describe('@catalog IM3 inventory states', () => {
     }
     await app.open(`/stores/${storeId}/inventory`);
     const state = (name: string) => app.page.getByRole('row').filter({ hasText: name });
-    await expect(state('Boundary 0').getByText('Out of stock', { exact: true })).toBeVisible();
-    await expect(state('Boundary 1').getByText('Low stock', { exact: true })).toBeVisible();
-    await expect(state('Boundary 5').getByText('Low stock', { exact: true })).toBeVisible();
-    await expect(state('Boundary 6').getByText('Enough stock', { exact: true })).toBeVisible();
+    await expect(state('Boundary 0').getByText('Sold out', { exact: true })).toBeVisible();
+    await expect(state('Boundary 1').getByText('Running low', { exact: true })).toBeVisible();
+    await expect(state('Boundary 5').getByText('Running low', { exact: true })).toBeVisible();
+    await expect(state('Boundary 6').getByText('In stock', { exact: true })).toBeVisible();
   });
 });
 
@@ -97,7 +98,7 @@ test.describe('@catalog IM3 stock history', () => {
     await dialog.getByRole('button', { name: 'Save adjustment' }).click();
     await expect(page.getByText('Stock updated.')).toBeVisible();
     // M / Black after restock: 5 available → still low stock (5 ≤ 5).
-    await expect(app.inventoryRow('QA-M-BLACK').getByText('Low stock', { exact: true })).toBeVisible();
+    await expect(app.inventoryRow('QA-M-BLACK').getByText('Running low', { exact: true })).toBeVisible();
 
     dialog = await app.adjust('QA-M-BLACK', 'LOST', '6', 'Count');
     await expect(dialog.getByText(/Not possible/)).toBeVisible();
@@ -126,7 +127,7 @@ test.describe('@catalog IM3 product editing', () => {
     await expect(row.getByText('$13.00')).toBeVisible();
     await row.getByRole('button', { name: /^Edit/ }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByLabel(/^Price override/).fill('');
+    await dialog.getByLabel(/^Price for this option/).fill('');
     await dialog.getByRole('button', { name: 'Save option' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(row.getByText('$12.50 · Product price')).toBeVisible();
@@ -179,7 +180,7 @@ test.describe('@catalog IM3 publication readiness', () => {
     const storeId = String((await seller.store('USD')).storeId);
     const product = await seller.simple(storeId, 'Readiness tea', '3.00');
     const item = () =>
-      page.getByRole('listitem').filter({ hasText: 'At least one active product with a price' });
+      page.getByRole('listitem').filter({ hasText: 'At least one product in your store with a price' });
     await app.open(`/stores/${storeId}/publication`);
     await expect(item().getByText('To do')).toBeVisible();
     await seller.transition(storeId, id(product), 'ACTIVATE');
@@ -188,9 +189,7 @@ test.describe('@catalog IM3 publication readiness', () => {
     await seller.transition(storeId, id(product), 'ARCHIVE');
     await page.reload();
     await expect(item().getByText('To do')).toBeVisible();
-    const legal = page
-      .getByRole('listitem')
-      .filter({ hasText: 'Legal approval of disclosures (by TeleCart)' });
+    const legal = page.getByRole('listitem').filter({ hasText: 'Legal check by TeleCart' });
     await expect(
       legal.getByText('Waiting for TeleCart — we are completing legal checks. Nothing to do on your side.'),
     ).toBeVisible();

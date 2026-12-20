@@ -1,11 +1,6 @@
-import { BrowserRouter } from 'react-router';
+import { createBrowserRouter, RouterProvider } from 'react-router';
 import { bootstrap } from './bootstrap';
-import { App } from './App';
 import { resources } from './locales';
+import { routes } from './router';
 
-void bootstrap(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>,
-  resources,
-);
+void bootstrap(<RouterProvider router={createBrowserRouter(routes)} />, resources);

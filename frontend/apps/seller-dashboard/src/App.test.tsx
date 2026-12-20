@@ -1,8 +1,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
-import { App } from './App';
+import { routes } from './router';
 import { resources } from './locales';
 
 type Handler = (body: unknown, init: RequestInit) => Response;
@@ -54,9 +54,7 @@ async function renderAt(path: string, fetchImpl: typeof fetch) {
   const i18n = await createI18n('en', resources);
   render(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
+      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
     </I18nextProvider>,
   );
 }

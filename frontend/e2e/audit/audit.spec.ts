@@ -181,6 +181,13 @@ async function enrolAdmin(page: Page) {
   await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
 }
 
+/** The store workspace is titled by its section; the store name is shown above the title (IA V2). */
+async function expectStorePage(page: Page, section: string, storeName: string) {
+  const title = page.getByRole('heading', { level: 1, name: section, exact: true });
+  await expect(title).toBeVisible();
+  await expect(page.locator('header').filter({ has: title })).toContainText(storeName);
+}
+
 async function shot(page: Page, app: string, name: string, theme: string, lang: string) {
   const dir = path.join(
     OUT,
@@ -363,7 +370,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   await t.fill(page.getByLabel('Link name'), `${username}-a`.slice(0, 32).replace(/-+$/, ''));
   await t.select(page.getByLabel('Currency'), 'USD');
   await t.tap(page.getByRole('button', { name: 'Create store' }));
-  await expect(page.getByRole('heading', { level: 1, name: 'Sokha Audit Crafts' })).toBeVisible();
+  await expectStorePage(page, 'Store settings', 'Sokha Audit Crafts');
   state.store = new URL(page.url()).pathname.split('/')[2] ?? '';
   const S = `${URLS.seller}/stores/${state.store}`;
 
@@ -394,7 +401,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
     'We use your phone number only to deliver your order.',
   );
   await t.fill(page.getByLabel('Store terms (English)'), 'Orders are confirmed by the seller.');
-  await t.tap(page.getByRole('button', { name: 'Save disclosures' }));
+  await t.tap(page.getByRole('button', { name: 'Save business details' }));
   await t.tap(page.getByRole('link', { name: 'Go live' }));
   await shot(page, 'seller', 'publication-before-product', 'light', 'en');
 
@@ -407,8 +414,8 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   await t.tap(page.getByRole('button', { name: 'Save as draft' }));
   await expect(page.getByRole('heading', { name: 'Product details' })).toBeVisible();
   state.simple = new URL(page.url()).pathname.split('/').pop() ?? '';
-  await t.upload(page.getByLabel('Product image'), 'krama.png');
-  await expect(page.getByText('Image uploaded.')).toBeVisible();
+  await t.upload(page.getByLabel('Product photo'), 'krama.png');
+  await expect(page.getByText('Photo uploaded.')).toBeVisible();
   await t.tap(page.getByRole('button', { name: 'Show in store' }));
   await t.tap(page.getByRole('link', { name: 'Stock', exact: true }));
   await t.tap(
@@ -441,7 +448,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   t.dialog('generate variants');
   await t.tap(page.getByRole('dialog').getByRole('button', { name: /^Create \d+ options?$/ }));
   await expect(page.getByText(/options? created/)).toBeVisible();
-  await t.upload(page.getByLabel('Product image'), 'tee.png');
+  await t.upload(page.getByLabel('Product photo'), 'tee.png');
   await t.tap(page.getByRole('button', { name: 'Show in store' }));
   await t.tap(page.getByRole('link', { name: 'Stock', exact: true }));
   for (const sku of ['Cotton T-shirt — S / Black', 'Cotton T-shirt — M / Black']) {
@@ -481,11 +488,13 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   await expect(page.getByText('Stock updated.')).toBeVisible();
 
   t = new Tracker(page, 'J09', 'Create a category and assign a product to it');
+  await t.tap(page.getByRole('link', { name: 'Products', exact: true }).last());
   await t.tap(page.getByRole('link', { name: 'Categories' }));
   await t.fill(page.getByLabel('Category name (English)'), 'Scarves');
   await t.tap(page.getByRole('button', { name: 'Add category' }));
   await t.tap(page.getByRole('link', { name: 'Products', exact: true }).last());
   await t.tap(page.getByRole('link', { name: 'Handwoven Krama Scarf', exact: true }));
+  await t.tap(page.getByRole('button', { name: /^More details/ }));
   await t.select(page.getByLabel(/^Category/), { label: 'Scarves' });
   await t.tap(page.getByRole('button', { name: 'Save changes' }));
 
@@ -505,7 +514,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   await t.tap(page.getByRole('button', { name: 'Archive permanently', exact: true }));
   t.dialog('archive confirmation');
   await shot(page, 'seller', 'archive-dialog', 'light', 'en');
-  await t.tap(page.getByRole('button', { name: 'Archive permanently' }));
+  await t.tap(page.getByRole('dialog').getByRole('button', { name: 'Yes, archive permanently' }));
 
   // J12 — publish (legal gate opened in the isolated database to reach the real publish path)
   legalGate(true);
@@ -518,7 +527,11 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   // J13 — share the store link
   t = new Tracker(page, 'J13', 'Share the store link (copy)');
   await t.goto(`${URLS.seller}/`);
-  await t.tap(page.getByRole('link', { name: 'Stores' }).first());
+  // "My stores" is in the drawer on phones.
+  await t.tap(page.getByRole('button', { name: 'Menu' }));
+  await t.tap(
+    page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Stores' }),
+  );
   await t.tap(page.getByRole('link', { name: 'Sokha Audit Crafts', exact: true }).first());
   await t.tap(page.getByRole('button', { name: /Copy link/ }).first());
   t.j.notes.push('Copies the t.me link from the store profile; no share-to-chat or QR action exists.');
@@ -539,7 +552,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   t = new Tracker(page, 'J14', 'Switch to another store and open its products');
   await t.goto(`${S}/products`);
   await t.select(page.getByRole('combobox', { name: 'Active store' }), state.store2);
-  await expect(page.getByRole('heading', { level: 1, name: 'Riel Audit Market' })).toBeVisible();
+  await expectStorePage(page, 'Products', 'Riel Audit Market');
   state.slug = String((await api(page, 'GET', `/seller/stores/${state.store}`)).slug);
   await page.context().storageState({ path: path.join(OUT, 'seller-state.json') });
   mkdirSync(OUT, { recursive: true });
@@ -584,7 +597,7 @@ test('capture: seller routes', async ({ browser }, testInfo) => {
       { name: '16-inventory-history', path: `${S}/inventory/history` },
       { name: '17-disclosures', path: `${S}/disclosures` },
       { name: '18-publication', path: `${S}/publication` },
-      { name: '19-planned-orders', path: '/orders' },
+      { name: '19-not-found', path: '/orders' },
       { name: '20-store-empty-products', path: `/stores/${state.store2}/products` },
     ],
     async (ctx, lang) => {

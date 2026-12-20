@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { NavLink, Route, Routes, useLocation, useParams } from 'react-router';
-import { CreditCard, FileText, ImageUp, Link2, Plus, Rocket, Trash2, Truck } from 'lucide-react';
+import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router';
+import {
+  CreditCard,
+  FileText,
+  History,
+  ImageUp,
+  Link2,
+  PauseCircle,
+  Plus,
+  Rocket,
+  Trash2,
+  Truck,
+} from 'lucide-react';
 import type {
   FulfillmentSettings,
   PaymentMethodSetting,
@@ -9,22 +20,24 @@ import type {
   PublicationChecklist,
   Store,
 } from '@telecart/api-client';
-import { useTranslation } from '@telecart/i18n';
+import { formatDateTime, useTranslation } from '@telecart/i18n';
 import {
   Alert,
   Button,
   Card,
   Checkbox,
   CopyField,
-  ErrorMessage,
   FileUpload,
   FormActions,
   FormGrid,
   ImagePreview,
+  List,
+  ListRow,
   LoadingIndicator,
   PageHeader,
   Select,
   StatusBadge,
+  SubNav,
   TextArea,
   TextField,
   toneFor,
@@ -40,6 +53,9 @@ import { ProductEditor } from './catalog/ProductEditor';
 import { CategoriesTab } from './catalog/CategoriesTab';
 import { HistoryTab, InventoryTab } from './inventory/InventoryTab';
 import { DisclosuresTab } from './DisclosuresTab';
+import { checklistLink } from './checklist';
+import { LoadError } from './LoadError';
+import { useRetry } from './useRetry';
 
 type Text = { km?: string; en?: string };
 
@@ -89,11 +105,17 @@ function LocalizedFields({
 /** SCR-SEL-011 to SCR-SEL-016: one store's workspace (FR-STORE-005 to FR-STORE-014, FR-PAY-001 to FR-PAY-005, FR-FUL-001 to FR-FUL-004). */
 export function StorePage() {
   const { storeId = '' } = useParams();
+  // One instance per store: nothing typed or loaded for one store can appear in another one.
+  return <StoreWorkspace key={storeId} storeId={storeId} />;
+}
+
+function StoreWorkspace({ storeId }: { storeId: string }) {
   const location = useLocation();
   const { t } = useTranslation();
   const { handleAuthError } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setError);
 
   useEffect(() => {
     let active = true;
@@ -110,14 +132,22 @@ export function StorePage() {
     return () => {
       active = false;
     };
-  }, [storeId, handleAuthError]);
+  }, [storeId, handleAuthError, attempt]);
 
-  if (error) return <ErrorMessage title={errorText(t, error)} />;
-  if (!store) return <LoadingIndicator label={t('auth.common.loading')} />;
-  const base = `/stores/${store.storeId}`;
-  const sub = location.pathname.slice(base.length).split('/')[1] ?? '';
+  const base = `/stores/${storeId}`;
+  const [, sub = '', detail = ''] = location.pathname.slice(base.length).split('/');
   const area: 'catalog' | 'stock' | 'settings' =
     sub === 'products' || sub === 'categories' ? 'catalog' : sub === 'inventory' ? 'stock' : 'settings';
+  const titleKey = area === 'catalog' ? 'nav.products' : area === 'stock' ? 'nav.stock' : 'nav.store';
+  if (error) {
+    return (
+      <div className="tc-stack tc-stack--lg">
+        <PageHeader title={t(titleKey)} />
+        <LoadError message={errorText(t, error)} onRetry={retry} />
+      </div>
+    );
+  }
+  if (!store) return <LoadingIndicator label={t('auth.common.loading')} />;
   // One navigation model (IA V2, AUD-03, UX-01): products and stock are main destinations; the store
   // settings are a list (a column on wide screens, one scrolling row on phones). No wrapping tabs.
   const sections: Record<typeof area, ReadonlyArray<readonly [string, string, boolean]>> = {
@@ -128,28 +158,42 @@ export function StorePage() {
       ['/policies', 'policies', true],
       ['/disclosures', 'disclosures', true],
       ['/publication', 'publication', true],
+      ['/pause-or-close', 'pauseOrClose', true],
     ],
-    catalog: [
-      ['/products', 'products', false],
-      ['/categories', 'categories', true],
-    ],
+    // The product editor is one calm page: no section row above it, only "Back to products".
+    catalog: detail
+      ? []
+      : [
+          ['/products', 'products', false],
+          ['/categories', 'categories', true],
+        ],
     stock: [],
   };
-  const titleKey = area === 'catalog' ? 'nav.products' : area === 'stock' ? 'nav.stock' : 'nav.store';
   const subnav =
     sections[area].length > 0 ? (
-      <nav className="tc-subnav" aria-label={t(`storeArea.${area === 'catalog' ? 'catalog' : 'settings'}`)}>
-        <ul>
-          {sections[area].map(([path, key, end]) => (
-            <li key={key}>
-              <NavLink to={`${base}${path}`} end={end}>
-                {t(`store.tab.${key}`)}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SubNav label={t(`storeArea.${area === 'catalog' ? 'catalog' : 'settings'}`)}>
+        {sections[area].map(([path, key, end]) => (
+          <li key={key}>
+            <NavLink to={`${base}${path}`} end={end}>
+              {t(`store.tab.${key}`)}
+            </NavLink>
+          </li>
+        ))}
+      </SubNav>
     ) : null;
+  // One main action per page, beside its title (SW-02, SW-04).
+  const actions =
+    sub === 'products' && !detail && store.status !== 'CLOSED' ? (
+      <Link className="tc-button tc-button--primary" to={`${base}/products/new`}>
+        <Plus size={18} aria-hidden="true" />
+        {t('catalog.newProduct')}
+      </Link>
+    ) : sub === 'inventory' && !detail ? (
+      <Link className="tc-button tc-button--secondary" to={`${base}/inventory/history`}>
+        <History size={18} aria-hidden="true" />
+        {t('inventory.historyLink')}
+      </Link>
+    ) : undefined;
 
   const routes = (
     <Routes>
@@ -164,6 +208,7 @@ export function StorePage() {
       <Route path="inventory/history" element={<HistoryTab store={store} />} />
       <Route path="disclosures" element={<DisclosuresTab store={store} />} />
       <Route path="publication" element={<PublicationTab store={store} onChange={setStore} />} />
+      <Route path="pause-or-close" element={<PauseOrCloseTab store={store} onChange={setStore} />} />
     </Routes>
   );
 
@@ -172,6 +217,7 @@ export function StorePage() {
       <PageHeader
         eyebrow={store.name}
         title={t(titleKey)}
+        actions={actions}
         description={
           <span className="dash-inline">
             <StatusBadge tone={toneFor(store.status)}>{t(`stores.status.${store.status}`)}</StatusBadge>
@@ -182,7 +228,7 @@ export function StorePage() {
       {area === 'settings' ? (
         <div className="tc-settings-layout">
           {subnav}
-          <div className="tc-stack tc-stack--lg">{routes}</div>
+          <div className="seller-settings">{routes}</div>
         </div>
       ) : (
         <>
@@ -195,6 +241,10 @@ export function StorePage() {
 }
 
 // ---------------------------------------------------------------- profile, branding, slug, link
+
+const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+/** What browsers show in a colour input without a value. */
+const NO_COLOUR = '#000000';
 
 function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) => void }) {
   const { t } = useTranslation();
@@ -210,9 +260,11 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
   const [slug, setSlug] = useState(store.slug);
   const [uploaded, setUploaded] = useState<Record<string, string>>({});
   const readOnly = store.status === 'CLOSED';
+  const colourInvalid = themeColor.trim() !== '' && !COLOUR.test(themeColor.trim());
 
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (colourInvalid) return;
     await action.run(
       'save',
       async () => {
@@ -221,7 +273,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             name,
             description,
             contact,
-            themeColor,
+            themeColor: themeColor.trim(),
           }),
         );
       },
@@ -250,7 +302,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             label={t('stores.name')}
             value={name}
             maxLength={80}
-            error={fieldError(t, action.error, 'name')}
+            error={fieldError(t, action.error, 'name', 'storeName')}
             onChange={(e) => setName(e.target.value)}
             disabled={readOnly}
             required
@@ -284,18 +336,35 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
               label={t('store.address')}
               optionalLabel={t('form.optional')}
               value={contact.address}
+              error={fieldError(t, action.error, 'contact.address')}
               onChange={(e) => setContact({ ...contact, address: e.target.value })}
               disabled={readOnly}
             />
-            <TextField
-              label={t('store.themeColor')}
-              hint={t('store.themeColorHint')}
-              optionalLabel={t('form.optional')}
-              value={themeColor}
-              error={fieldError(t, action.error, 'themeColor')}
-              onChange={(e) => setThemeColor(e.target.value)}
-              disabled={readOnly}
-            />
+            <div className="seller-colour">
+              <TextField
+                label={t('store.themeColor')}
+                hint={t('store.themeColorHint')}
+                optionalLabel={t('form.optional')}
+                value={themeColor}
+                maxLength={7}
+                error={
+                  colourInvalid
+                    ? t('auth.fields.field.themeColor')
+                    : fieldError(t, action.error, 'themeColor')
+                }
+                onChange={(e) => setThemeColor(e.target.value)}
+                disabled={readOnly}
+              />
+              {/* The picker and the text show the same value; the text stays for exact brand codes. */}
+              <input
+                type="color"
+                className="tc-input seller-colour__picker"
+                aria-label={t('store.themeColorPick')}
+                value={COLOUR.test(themeColor.trim()) ? themeColor.trim().toLowerCase() : NO_COLOUR}
+                onChange={(e) => setThemeColor(e.target.value.toUpperCase())}
+                disabled={readOnly}
+              />
+            </div>
           </FormGrid>
           <FormActions>
             <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
@@ -400,6 +469,7 @@ function PaymentsTab({ store }: { store: Store }) {
   const { handleAuthError } = useAuth();
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setError);
 
   useEffect(() => {
     let active = true;
@@ -412,9 +482,9 @@ function PaymentsTab({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, handleAuthError]);
+  }, [store.storeId, handleAuthError, attempt]);
 
-  if (error) return <ErrorMessage title={errorText(t, error)} />;
+  if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!settings) return <LoadingIndicator label={t('auth.common.loading')} />;
   return (
     <div className="tc-stack tc-stack--lg">
@@ -592,6 +662,7 @@ function DeliveryTab({ store }: { store: Store }) {
   const [settings, setSettings] = useState<FulfillmentSettings | null>(null);
   const [zones, setZones] = useState<ZoneDraft[]>([]);
   const [error, setError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setError);
 
   const apply = useCallback((s: FulfillmentSettings) => {
     setSettings(s);
@@ -617,9 +688,9 @@ function DeliveryTab({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, handleAuthError, apply]);
+  }, [store.storeId, handleAuthError, attempt, apply]);
 
-  if (error) return <ErrorMessage title={errorText(t, error)} />;
+  if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!settings) return <LoadingIndicator label={t('auth.common.loading')} />;
   const pickup = settings.pickup ?? { enabled: false };
   const readOnly = store.status === 'CLOSED';
@@ -649,6 +720,7 @@ function DeliveryTab({ store }: { store: Store }) {
     );
   }
 
+  const zonesError = fieldError(t, action.error, 'zones');
   const setPickup = (p: Partial<typeof pickup>) => setSettings({ ...settings, pickup: { ...pickup, ...p } });
   const setZone = (i: number, z: Partial<ZoneDraft>) =>
     setZones(zones.map((x, j) => (j === i ? { ...x, ...z } : x)));
@@ -666,6 +738,7 @@ function DeliveryTab({ store }: { store: Store }) {
           onChange={(e) => setSettings({ ...settings, deliveryEnabled: e.target.checked })}
           disabled={readOnly}
         />
+        {zonesError ? <Alert tone="danger" title={zonesError} /> : null}
         {zones.map((z, i) => (
           <fieldset key={z.zoneId ?? `new-${i}`} className="dash-zone">
             <legend className="tc-field__label">{t('delivery.zone', { number: i + 1 })}</legend>
@@ -741,6 +814,7 @@ function DeliveryTab({ store }: { store: Store }) {
             label={t('delivery.collectionHours')}
             inputMode="numeric"
             value={pickup.collectionPeriodHours?.toString() ?? ''}
+            error={fieldError(t, action.error, 'pickup.collectionPeriodHours')}
             onChange={(e) =>
               setPickup({ collectionPeriodHours: e.target.value ? Number(e.target.value) : undefined })
             }
@@ -772,6 +846,7 @@ function PoliciesTab({ store }: { store: Store }) {
   const action = useAction();
   const [list, setList] = useState<PolicyVersionList | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setError);
   const [form, setForm] = useState({
     returnWindowDays: '7',
     returnConditions: {} as Text,
@@ -804,9 +879,9 @@ function PoliciesTab({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, handleAuthError]);
+  }, [store.storeId, handleAuthError, attempt]);
 
-  if (error) return <ErrorMessage title={errorText(t, error)} />;
+  if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!list) return <LoadingIndicator label={t('auth.common.loading')} />;
   const readOnly = store.status === 'CLOSED';
 
@@ -883,22 +958,25 @@ function PoliciesTab({ store }: { store: Store }) {
       </Card>
       {list.items.length ? (
         <Card title={t('policy.history')}>
-          <ul className="dash-list" aria-label={t('policy.history')}>
+          <List label={t('policy.history')}>
             {list.items.map((p) => (
-              <li key={p.policyVersionId}>
-                <div className="dash-list__main">
-                  <span className="dash-list__title">{t('policy.version', { number: p.versionNumber })}</span>
-                  <span className="dash-list__meta">
-                    {t('policy.summary', {
-                      days: p.returnWindowDays,
-                      date: new Date(p.effectiveFrom).toLocaleString(i18n.language),
-                    })}
-                  </span>
-                  <span className="dash-list__meta">{localized(p.returnConditions, i18n.language)}</span>
-                </div>
-              </li>
+              <ListRow
+                key={p.policyVersionId}
+                title={t('policy.version', { number: p.versionNumber })}
+                meta={
+                  <>
+                    <div>
+                      {t('policy.summary', {
+                        days: p.returnWindowDays,
+                        date: formatDateTime(p.effectiveFrom, i18n.language),
+                      })}
+                    </div>
+                    <div>{localized(p.returnConditions, i18n.language)}</div>
+                  </>
+                }
+              />
             ))}
-          </ul>
+          </List>
         </Card>
       ) : null}
     </div>
@@ -913,9 +991,7 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
   const action = useAction();
   const [checklist, setChecklist] = useState<PublicationChecklist | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const [confirmSlug, setConfirmSlug] = useState('');
-  const [understood, setUnderstood] = useState(false);
-  const [pauseReason, setPauseReason] = useState('');
+  const { attempt, retry } = useRetry(setError);
 
   useEffect(() => {
     let active = true;
@@ -928,40 +1004,49 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
     return () => {
       active = false;
     };
-  }, [store.storeId, store.status, handleAuthError]);
+  }, [store.storeId, store.status, handleAuthError, attempt]);
 
-  if (error) return <ErrorMessage title={errorText(t, error)} />;
+  if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
   if (!checklist) return <LoadingIndicator label={t('auth.common.loading')} />;
   const done = checklist.items.filter((i) => i.satisfied).length;
 
   return (
     <div className="tc-stack tc-stack--lg">
       <ActionFeedback action={action} />
+      {store.status === 'PUBLISHED' ? <Alert tone="success" title={t('publish.liveNotice')} /> : null}
+      {store.status === 'SUSPENDED' ? <Alert tone="warning" title={t('publish.suspendedNotice')} /> : null}
+      {store.status === 'CLOSING' ? <Alert tone="warning" title={t('publish.closingNotice')} /> : null}
+      {store.status === 'CLOSED' ? <Alert tone="info" title={t('publish.closedNotice')} /> : null}
       <Card
         title={t('publish.title')}
         icon={Rocket}
         subtitle={t('publish.progress', { done, total: checklist.items.length })}
       >
-        <ul className="dash-list">
-          {checklist.items.map((item) => (
-            <li key={item.code}>
-              <div className="dash-list__main">
-                <span className="dash-list__title">
-                  {t(`publish.item.${item.code}`, { defaultValue: item.code })}
-                </span>
-                {item.blockedBy ? <span className="dash-list__meta">{t('publish.blockedBy')}</span> : null}
-              </div>
-              <StatusBadge tone={item.satisfied ? 'success' : item.blockedBy ? 'neutral' : 'warning'}>
-                {item.satisfied
-                  ? t('publish.done')
-                  : item.blockedBy
-                    ? t('publish.notYetAvailable')
-                    : t('publish.todo')}
-              </StatusBadge>
-            </li>
-          ))}
-        </ul>
-        {!checklist.ready ? <p className="app-muted">{t('publish.notReady')}</p> : null}
+        <List label={t('publish.title')}>
+          {checklist.items.map((item) => {
+            const to = checklistLink(item, store.storeId);
+            return (
+              <ListRow
+                key={item.code}
+                title={t(`publish.item.${item.code}`, { defaultValue: t('publish.item.OTHER') })}
+                meta={item.blockedBy && !item.satisfied ? t('publish.blockedBy') : undefined}
+                renderLink={to ? (p) => <Link to={to} {...p} /> : undefined}
+                trailing={
+                  <StatusBadge tone={item.satisfied ? 'success' : item.blockedBy ? 'neutral' : 'warning'}>
+                    {item.satisfied
+                      ? t('publish.done')
+                      : item.blockedBy
+                        ? t('publish.notYetAvailable')
+                        : t('publish.todo')}
+                  </StatusBadge>
+                }
+              />
+            );
+          })}
+        </List>
+        {!checklist.ready && ['DRAFT', 'PAUSED'].includes(store.status) ? (
+          <p className="app-muted">{t('publish.notReady')}</p>
+        ) : null}
         <FormActions>
           {store.status === 'DRAFT' ? (
             <Button
@@ -988,8 +1073,24 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
           ) : null}
         </FormActions>
       </Card>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- pause or close (AUD-05)
+
+/** Pausing and closing live on their own page, away from "Go live" (same requests and confirmations). */
+function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Store) => void }) {
+  const { t } = useTranslation();
+  const action = useAction();
+  const [confirmSlug, setConfirmSlug] = useState('');
+  const [understood, setUnderstood] = useState(false);
+  const [pauseReason, setPauseReason] = useState('');
+  return (
+    <div className="tc-stack tc-stack--lg">
+      <ActionFeedback action={action} />
       {store.status === 'PUBLISHED' ? (
-        <Card title={t('publish.pauseTitle')}>
+        <Card title={t('publish.pauseTitle')} icon={PauseCircle} subtitle={t('publish.pauseText')}>
           <TextField
             label={t('publish.pauseReason')}
             value={pauseReason}
@@ -1012,6 +1113,13 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
           </FormActions>
         </Card>
       ) : null}
+      {store.status === 'DRAFT' ? <p className="app-muted">{t('publish.pauseUnavailable')}</p> : null}
+      {store.status === 'PAUSED' ? (
+        <Alert tone="info" title={t('publish.pausedNotice')}>
+          <Link to={`/stores/${store.storeId}/publication`}>{t('store.tab.publication')}</Link>
+        </Alert>
+      ) : null}
+      {store.status === 'SUSPENDED' ? <Alert tone="warning" title={t('publish.suspendedNotice')} /> : null}
       {store.status === 'CLOSING' ? <Alert tone="warning" title={t('publish.closingNotice')} /> : null}
       {['DRAFT', 'PUBLISHED', 'PAUSED', 'CLOSING'].includes(store.status) ? (
         <Card

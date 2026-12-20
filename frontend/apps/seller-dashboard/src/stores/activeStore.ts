@@ -17,3 +17,18 @@ export function activeStore(): string | null {
 export function forgetActiveStore() {
   globalThis.localStorage?.removeItem(KEY);
 }
+
+type StoreChoice = { storeId: string; status: string };
+
+/**
+ * The store that Home, Products, Stock and Store settings work on: the remembered one, or the only
+ * one that is not closed. Undefined means the seller has to choose (or create) a store.
+ */
+export function currentStore<S extends StoreChoice>(stores: ReadonlyArray<S>): S | undefined {
+  const remembered = activeStore();
+  const known = stores.find((s) => s.storeId === remembered);
+  if (known) return known;
+  const open = stores.filter((s) => s.status !== 'CLOSED');
+  if (open.length === 1) return open[0];
+  return stores.length === 1 ? stores[0] : undefined;
+}

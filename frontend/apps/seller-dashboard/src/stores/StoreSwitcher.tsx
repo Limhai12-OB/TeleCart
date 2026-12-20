@@ -54,7 +54,9 @@ export function StoreSwitcher() {
         onChange={(e) => {
           const id = e.target.value;
           if (!id) return;
-          rememberActiveStore(id);
+          // A store page remembers its store itself once it opens, so a switch that the seller
+          // cancels (unsaved changes) does not change the active store.
+          if (!routeStore) rememberActiveStore(id);
           const section = location.pathname.match(/^\/stores\/[0-9a-f-]{36}(\/[a-z]+)?/)?.[1] ?? '';
           void navigate(`/stores/${id}${section}`);
         }}

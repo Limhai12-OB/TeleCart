@@ -25,38 +25,6 @@
   align-items: center;
   overflow-wrap: anywhere;
 }
-.auth-sessions {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 var(--tc-space-4);
-  display: grid;
-  gap: 0;
-}
-.auth-sessions li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tc-space-3);
-  justify-content: space-between;
-  padding: var(--tc-space-3) 0;
-  border-bottom: 1px solid var(--tc-color-border);
-}
-.auth-sessions li:last-child {
-  border-bottom: 0;
-}
-.auth-session__device {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tc-space-2);
-  font-weight: var(--tc-font-weight-semibold);
-}
-.auth-notice {
-  padding: var(--tc-space-3) var(--tc-space-4);
-  border-radius: var(--tc-radius-md);
-  background: var(--tc-color-success-bg);
-  color: var(--tc-color-text);
-}
 .auth-reauth {
   border-color: var(--tc-color-primary);
 }
@@ -67,5 +35,162 @@
   }
   .auth-facts dd {
     margin-bottom: var(--tc-space-3);
+  }
+}
+
+/* ---------- Seller pages (Design System V2) ---------- */
+.seller-section-title {
+  margin: 0;
+  font-size: var(--tc-font-size-lg);
+}
+.seller-product-title {
+  margin: 0;
+  font-size: var(--tc-font-size-xl);
+  overflow-wrap: anywhere;
+}
+/* Forms read best in one narrow column (SW-07: at most 640 px). */
+.seller-form,
+.seller-settings {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--tc-content-form);
+}
+.seller-code {
+  overflow-wrap: anywhere;
+}
+.seller-option-name {
+  font-weight: var(--tc-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.seller-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tc-space-3);
+}
+.seller-filters > .tc-field {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+/* SW-03: fields on the left, status and photos on the right when there is room. */
+.seller-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tc-space-6);
+  align-items: start;
+}
+@media (min-width: 1280px) {
+  .seller-editor {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+.seller-progress {
+  display: flex;
+  gap: 4px;
+}
+.seller-progress > span {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--tc-radius-full);
+  background: var(--tc-color-border);
+}
+.seller-progress > span[data-done='true'] {
+  background: var(--tc-color-primary);
+}
+.seller-home-note {
+  display: grid;
+  gap: var(--tc-space-2);
+  padding-top: var(--tc-space-4);
+  border-top: 1px solid var(--tc-color-border);
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+.seller-home-note p {
+  margin: 0;
+}
+.seller-colour {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tc-space-2);
+}
+.seller-colour > .tc-field {
+  flex: 1;
+}
+.seller-colour > .seller-colour__picker {
+  flex: none;
+  width: 56px;
+  padding: 4px;
+  /* Level with the text input, below its label. */
+  margin-top: calc(var(--tc-font-size-sm) * 1.5 + var(--tc-space-2));
+  cursor: pointer;
+}
+.seller-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.seller-stepper > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tc-touch-target);
+  height: var(--tc-touch-target);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tc-color-text);
+  cursor: pointer;
+}
+.seller-stepper > button:hover:not(:disabled) {
+  background: var(--tc-color-surface-muted);
+}
+.seller-stepper > button:disabled {
+  color: var(--tc-color-text-muted);
+  opacity: 0.5;
+  cursor: default;
+}
+.seller-stepper > .tc-input {
+  width: 5.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* Seven columns and a stepper need a tighter table until the page is wide (cards up to 720 px). */
+.seller-stock .tc-table .tc-button {
+  white-space: nowrap;
+}
+@media (max-width: 1279px) {
+  .seller-stepper > .tc-input {
+    width: 4.25rem;
+    padding-inline: var(--tc-space-1);
+  }
+  .seller-stock .tc-table th {
+    white-space: normal;
+  }
+}
+@media (min-width: 721px) and (max-width: 1279px) {
+  .seller-stock .tc-table th,
+  .seller-stock .tc-table td {
+    padding-inline: var(--tc-space-2);
+  }
+}
+/* The field being typed in stays above the save bar (and the tab bar below it). */
+:root:has(.tc-form-actions--sticky) {
+  scroll-padding-bottom: calc(var(--tc-tabbar-space, 0px) + 120px);
+}
+@media (max-width: 479px) {
+  /* The save bar stays two lines high on phones: the note, then both buttons side by side. */
+  .seller-editor .tc-form-actions--sticky,
+  .seller-form .tc-form-actions--sticky {
+    gap: var(--tc-space-2);
+    padding: var(--tc-space-2) var(--tc-space-3);
+  }
+  .seller-editor .tc-form-actions--sticky > .tc-form-actions__note,
+  .seller-form .tc-form-actions--sticky > .tc-form-actions__note {
+    flex: 1 0 100%;
+  }
+  .seller-editor .tc-form-actions--sticky > .tc-button,
+  .seller-form .tc-form-actions--sticky > .tc-button {
+    flex: 1 1 auto;
+    padding-inline: var(--tc-space-3);
   }
 }

@@ -26,7 +26,7 @@ test.describe('@seller business profile, stores and selector', () => {
     await expect(page.getByLabel(/^Business address/)).toHaveValue('Synthetic street 1');
     // The private legal name and address never appear on the disclosures screen.
     await app.open(`/stores/${storeId}/disclosures`);
-    await expect(page.getByText('Customer disclosures')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Business details shown to customers' })).toBeVisible();
     await expect(page.getByText('Synthetic QA Person')).toHaveCount(0);
     await expect(page.getByText('Synthetic street 1')).toHaveCount(0);
     await app.axeClean();
@@ -51,9 +51,9 @@ test.describe('@seller business profile, stores and selector', () => {
     await expect(selector).toHaveValue(String(second.storeId));
     await app.open('/');
     await app.navigate('Products');
-    await expect(page.getByRole('heading', { level: 1, name: 'QA Store Two' })).toBeVisible();
+    await app.expectStorePage('Products', 'QA Store Two');
     await selector.selectOption(String(first.storeId));
-    await expect(page.getByRole('heading', { level: 1, name: 'QA Store One' })).toBeVisible();
+    await app.expectStorePage('Products', 'QA Store One');
     await expect(page).toHaveURL(new RegExp(`/stores/${String(first.storeId)}/products$`));
   });
 
@@ -63,10 +63,16 @@ test.describe('@seller business profile, stores and selector', () => {
     await page.getByLabel('Store name').fill('QA Slug Test');
     await page.getByLabel('Link name').fill('Bad Slug!');
     await page.getByRole('button', { name: 'Create store' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'QA Slug Test' })).toHaveCount(0);
+    await expect(page.getByLabel('Link name')).toHaveAttribute('aria-invalid', 'true');
     await page.getByLabel('Link name').fill(String(existing.slug));
     await page.getByRole('button', { name: 'Create store' }).click();
     await expect(page.getByText('This link name is not available. Choose another one.')).toBeVisible();
+    // Neither attempt created a store: still on the list, which has only the first store.
+    await expect(page).toHaveURL(/\/stores$/);
+    await page.reload();
+    await expect(page.getByText('1 of 3 stores used')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'QA Slug Owner' })).toBeVisible();
+    await expect(page.getByText('QA Slug Test')).toHaveCount(0);
   });
 
   test('the overview no longer says that selling tools arrive later (QA-D01)', async ({

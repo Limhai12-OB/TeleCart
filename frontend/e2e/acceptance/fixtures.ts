@@ -155,6 +155,13 @@ export class SellerApp {
     await nav.getByRole('link', { name }).click();
   }
 
+  /** The store workspace is titled by its section; the store name is shown above the title (IA V2). */
+  async expectStorePage(section: string, storeName: string) {
+    const title = this.page.getByRole('heading', { level: 1, name: section, exact: true });
+    await expect(title).toBeVisible();
+    await expect(this.page.locator('header').filter({ has: title })).toContainText(storeName);
+  }
+
   inventoryRow(skuCode: string) {
     return this.page.getByRole('row').filter({ hasText: skuCode });
   }

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { useRouteError } from 'react-router';
 
 interface Props {
   fallback: ReactNode;
@@ -20,4 +21,9 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
   override render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
+}
+
+/** Hands rendering errors to the ErrorBoundary above the router instead of the router's default page. */
+export function RethrowRouteError(): never {
+  throw useRouteError();
 }

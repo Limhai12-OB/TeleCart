@@ -270,6 +270,8 @@ const publicPolicies = {
 
 export type Variant = {
   seller?: 'active' | 'anonymous' | 'locked';
+  /** The store this browser remembers as the active one (seller dashboard). */
+  rememberedStore?: string;
   admin?: 'active' | 'anonymous' | 'mfa' | 'enrolment';
   /** Customer Mini App inside a stubbed Telegram client (not a device): the sign-in answer. */
   telegram?: 'signed-in' | 'refused';
@@ -660,6 +662,12 @@ async function stubTelegram(page: Page) {
 export async function stubApi(page: Page, variant: Variant) {
   const routes = routesFor(variant);
   if (variant.telegram) await stubTelegram(page);
+  if (variant.rememberedStore) {
+    await page.addInitScript(
+      (id) => localStorage.setItem('telecart.seller.activeStore', id),
+      variant.rememberedStore,
+    );
+  }
   await page.route('**/api/v1/**', async (route: Route) => {
     const request = route.request();
     const url = new URL(request.url());

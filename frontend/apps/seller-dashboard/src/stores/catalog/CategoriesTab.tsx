@@ -9,6 +9,8 @@ import {
   EmptyState,
   ErrorMessage,
   FormActions,
+  List,
+  ListRow,
   LoadingIndicator,
   Select,
 } from '@telecart/ui';
@@ -16,6 +18,8 @@ import { api } from '../../api';
 import { useAuth } from '../../auth/useAuth';
 import { fieldError } from '../../auth/errors';
 import { localized, useAction } from '../actions';
+import { LoadError } from '../LoadError';
+import { useRetry } from '../useRetry';
 import { CatalogFeedback, LocalizedInputs } from './common';
 import { catalogError, compact, type Text } from './format';
 
@@ -26,6 +30,7 @@ export function CategoriesTab({ store }: { store: Store }) {
   const action = useAction();
   const [items, setItems] = useState<Category[] | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const { attempt, retry } = useRetry(setError);
   const [form, setForm] = useState<{ name: Text; parentId: string }>({ name: {}, parentId: '' });
   const [renaming, setRenaming] = useState<Category | null>(null);
   const [deleting, setDeleting] = useState<Category | null>(null);
@@ -45,9 +50,9 @@ export function CategoriesTab({ store }: { store: Store }) {
     return () => {
       active = false;
     };
-  }, [store.storeId, handleAuthError]);
+  }, [store.storeId, handleAuthError, attempt]);
 
-  if (error) return <ErrorMessage title={catalogError(t, error)} />;
+  if (error) return <LoadError message={catalogError(t, error)} onRetry={retry} />;
   if (!items) return <LoadingIndicator label={t('auth.common.loading')} />;
   const readOnly = store.status === 'CLOSED';
   const top = items.filter((c) => !c.parentId);
@@ -70,39 +75,37 @@ export function CategoriesTab({ store }: { store: Store }) {
   }
 
   const row = (c: Category) => (
-    <li key={c.categoryId}>
-      <div className="dash-list__main">
-        <span className="dash-list__title">
-          {c.parentId ? '— ' : ''}
-          {label(c)}
-        </span>
-        <span className="dash-list__meta">{t('catalog.productCount', { count: c.productCount ?? 0 })}</span>
-      </div>
-      {!readOnly ? (
-        <span className="tc-gallery__actions">
-          <Button variant="secondary" size="sm" icon={Pencil} onClick={() => setRenaming(c)}>
-            {t('catalog.rename')}
-            <span className="tc-visually-hidden"> {label(c)}</span>
-          </Button>
-          <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setDeleting(c)}>
-            {t('catalog.deleteCategory')}
-            <span className="tc-visually-hidden"> {label(c)}</span>
-          </Button>
-        </span>
-      ) : null}
-    </li>
+    <ListRow
+      key={c.categoryId}
+      title={`${c.parentId ? '— ' : ''}${label(c)}`}
+      meta={t('catalog.productCount', { count: c.productCount ?? 0 })}
+      trailing={
+        readOnly ? undefined : (
+          <>
+            <Button variant="ghost" size="sm" icon={Pencil} onClick={() => setRenaming(c)}>
+              {t('catalog.rename')}
+              <span className="tc-visually-hidden"> {label(c)}</span>
+            </Button>
+            <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setDeleting(c)}>
+              {t('catalog.deleteCategory')}
+              <span className="tc-visually-hidden"> {label(c)}</span>
+            </Button>
+          </>
+        )
+      }
+    />
   );
 
   return (
-    <div className="tc-stack tc-stack--lg">
+    <div className="tc-stack tc-stack--lg seller-form">
       <CatalogFeedback action={action} />
       <Card title={t('catalog.categoriesTitle')} icon={FolderTree} subtitle={t('catalog.categoriesText')}>
         {items.length === 0 ? (
           <EmptyState icon={FolderTree} title={t('catalog.noCategories')} />
         ) : (
-          <ul className="dash-list">
+          <List label={t('catalog.categoriesTitle')}>
             {top.flatMap((c) => [row(c), ...items.filter((s) => s.parentId === c.categoryId).map(row)])}
-          </ul>
+          </List>
         )}
       </Card>
       {!readOnly ? (
@@ -152,7 +155,7 @@ export function CategoriesTab({ store }: { store: Store }) {
           footer={
             <>
               <Button
-                variant="danger"
+                variant="destructive"
                 loading={action.busy === 'delete'}
                 onClick={() =>
                   void action.run(
