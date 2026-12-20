@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-011 |
-| Version | 1.13.0 |
+| Version | 1.14.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Business Decisions](BUSINESS_DECISIONS.md), [Business Policies](BUSINESS_POLICIES.md), [Market Validation Plan](MARKET_VALIDATION_PLAN.md), [MVP Roadmap](MVP_ROADMAP.md), [Project Status](../PROJECT_STATUS.md) |
@@ -231,7 +231,7 @@ Updated in TASK-003. An issue is marked **Resolved** only when no decision, lega
 | OI-074 | Bulk stock adjustment, per-SKU low-stock thresholds and image-to-variant linking exist in the API but have no seller screen yet. | FR-INV-014, FR-INV-019, FR-CAT-011 | Product Owner | Prioritize the screens | Before pilot | Open | — | API tested |
 | OI-075 | The proposed Telegram-first seller experience needs seller sign-in from validated Telegram identity, which conflicts with the approved RD-B01 (seller login is username and password only; FR-AUTH-004 and FR-AUTH-011 superseded). | B1-A1, RD-B01, FR-AUTH-004 | Product Owner | Decide PR-01 (product revision checkpoint) | Before the seller Mini App design | **Resolved 2026-12-19 (RD-L01, B1-A2)**: RD-B01 superseded in part; FR-AUTH-020 to FR-AUTH-026 | — | TASK-010 |
 | OI-076 | Choosing or capturing photos inside a Telegram Mini App (file input) is not stated in the official Mini App documentation; the seller product flow depends on it. | ADD-04, FR-CAT-010 | Technical Lead | Spike S-1 on Telegram Android, iOS and Desktop; fallback via sending photos to the bot | Before Figma approval | **Partly investigated 2026-12-19**: browser engines pass (desktop and Android-emulated Chrome); Telegram clients unverified — owner checklist in the Telegram Feasibility Report | — | TASK-010 |
-| OI-077 | PROMPT-012 asks for an owner-approved Figma file built through an authorized Figma integration; no Figma integration is available in the agent environment (verified 2026-12-20), so Figma variables, components and prototypes cannot be created by the agent. | PROMPT-012 Batch K, PRV-017 | Product Owner | Decide DD-04: connect a Figma integration, have a designer build the file from the specifications, or accept the claude.ai design canvas plus repository specifications as source of record | Before Checkpoint B | Open — PROMPT-012.2 instructed continuing in the existing canvas workspace (DD-04 partly resolved); Figma re-checked 2026-12-20, still unavailable; whether a Figma file is needed later remains the owner's decision | — | TASK-012, TASK-012.2 |
+| OI-077 | PROMPT-012 asks for an owner-approved Figma file built through an authorized Figma integration; no Figma integration is available in the agent environment (verified 2026-12-20), so Figma variables, components and prototypes cannot be created by the agent. | PROMPT-012 Batch K, PRV-017 | Product Owner | Decide DD-04: connect a Figma integration, have a designer build the file from the specifications, or accept the claude.ai design canvas plus repository specifications as source of record | Before Checkpoint B | **Resolved** — owner decision 2026-12-20 (PROMPT-013, DD-04): Figma is optional; the existing design workspace, repository sources, previews and developer handoff are the source of record | 2026-12-20 | TASK-012, TASK-012.2, TASK-013 |
 
 TASK-005: OD-022 to OD-024 resolved by RD-G01 to RD-G03; OD-025 remains open (conditionally addressed by RD-G04). New product owner decisions raised in TASK-003 (OD-022 pickup not collected, OD-023 dispatch with a pending cancellation request, OD-024 delivery fee in return refunds, and OD-025 cancellation-request invalidation conditions from TASK-004) are in [Requirements Validation §5](../01-requirements/REQUIREMENTS_VALIDATION.md#5-open-decision-register).
 
@@ -303,3 +303,4 @@ TASK-005: OD-022 to OD-024 resolved by RD-G01 to RD-G03; OD-025 remains open (co
 | 1.11.0 | 2026-12-19 | TASK-011 | OI-069 and OI-075 resolved (RD-L05, RD-L01); OI-072 decided (dual approval, not implemented); OI-070 open (RD-L07); OI-076 investigated (browser-tested; real clients pending). |
 | 1.12.0 | 2026-12-20 | TASK-012 | OI-077 added (Figma integration unavailable). |
 | 1.13.0 | 2026-12-20 | TASK-012.2 | OI-077 updated (canvas workspace continued; Figma still unavailable). |
+| 1.14.0 | 2026-12-20 | TASK-013 | OI-077 resolved (owner: Figma optional, DD-04). |
