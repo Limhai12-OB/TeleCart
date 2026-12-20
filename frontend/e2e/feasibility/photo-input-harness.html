@@ -3,7 +3,8 @@
   TeleCart OI-076 feasibility harness (PROMPT-011 Batch J) — TEST-ONLY, disposable.
   Checks photo selection, multiple selection, camera capture, cancel detection and upload failure
   recovery, and reports the Telegram Mini App environment. No backend: "upload" is simulated in the
-  page. For a real Telegram client test the page must be served over HTTPS and opened as a Mini App
+  page. The environment record says browser, emulated, android, ios or desktop and never claims that a
+  device was verified. For a real Telegram client test the page must be served over HTTPS and opened as a Mini App
   from a TEST bot (see docs/06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md); it never uses the
   owner's production bot configuration and sends nothing anywhere.
 -->
@@ -126,26 +127,75 @@
       document.getElementById('upload').addEventListener('click', upload);
       document.getElementById('retry').addEventListener('click', upload);
       const tg = window.Telegram && window.Telegram.WebApp;
-      const env = tg
-        ? {
-            inTelegram: Boolean(tg.initData),
-            platform: tg.platform,
-            version: tg.version,
+      /*
+       * Where this run happened: browser, emulated, android, ios or desktop. It is derived from what
+       * the client reports, so it is a label for the record and never proof of a device: only a
+       * person who ran the checklist on a named device can confirm that (deviceVerified stays false).
+       */
+      const classify = () => {
+        const inTelegram = Boolean(tg && tg.initData);
+        const mobileAgent = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent);
+        const computer = /^(Mac|Win|Linux x86)/.test(navigator.platform) && navigator.maxTouchPoints < 2;
+        if (navigator.webdriver ? inTelegram || mobileAgent : mobileAgent && computer) return 'emulated';
+        if (!inTelegram) return 'browser';
+        if (/^android/.test(tg.platform)) return 'android';
+        if (tg.platform === 'ios') return 'ios';
+        if (['tdesktop', 'macos', 'unigram'].includes(tg.platform)) return 'desktop';
+        return 'browser'; // Telegram Web (web, weba, webk) and unknown clients
+      };
+      const supports = (version) => Boolean(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(version));
+      const report = () => {
+        // Never add initData or initDataUnsafe here: the record is shared and they identify a person.
+        const env = {
+          environment: classify(),
+          deviceVerified: false,
+          automated: Boolean(navigator.webdriver),
+          inTelegram: Boolean(tg && tg.initData),
+          platform: tg ? tg.platform : null,
+          version: tg ? tg.version : null,
+          userAgent: navigator.userAgent,
+          window: { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio },
+        };
+        if (tg) {
+          Object.assign(env, {
             colorScheme: tg.colorScheme,
             viewportHeight: tg.viewportHeight,
             viewportStableHeight: tg.viewportStableHeight,
             isExpanded: tg.isExpanded,
             safeAreaInset: tg.safeAreaInset,
             contentSafeAreaInset: tg.contentSafeAreaInset,
+            backButton: supports('6.1') && Boolean(tg.BackButton),
+            mainButton: Boolean(tg.MainButton),
+            settingsButton: supports('7.0') && Boolean(tg.SettingsButton),
+            secondaryButton: supports('7.10') && Boolean(tg.SecondaryButton),
+            bottomBarColor: supports('7.10') && typeof tg.setBottomBarColor === 'function',
+            haptics: supports('6.1') && Boolean(tg.HapticFeedback),
             shareMessage: typeof tg.shareMessage,
             switchInlineQuery: typeof tg.switchInlineQuery,
             openTelegramLink: typeof tg.openTelegramLink,
             requestContact: typeof tg.requestContact,
             downloadFile: typeof tg.downloadFile,
             secureStorage: typeof tg.SecureStorage,
-          }
-        : { inTelegram: false, note: 'telegram-web-app.js not loaded (outside Telegram or blocked)' };
-      document.getElementById('env').textContent = JSON.stringify(env, null, 2);
+          });
+        } else {
+          env.note = 'telegram-web-app.js not loaded (outside Telegram or blocked)';
+        }
+        document.getElementById('env').textContent = JSON.stringify(env, null, 2);
+      };
+      report();
+      if (tg && tg.onEvent) {
+        for (const event of [
+          'viewportChanged',
+          'safeAreaChanged',
+          'contentSafeAreaChanged',
+          'themeChanged',
+        ]) {
+          tg.onEvent(event, () => {
+            log(event);
+            report();
+          });
+        }
+      }
       if (tg) {
         try {
           tg.ready();

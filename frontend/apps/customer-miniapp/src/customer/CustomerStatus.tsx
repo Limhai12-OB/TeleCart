@@ -1,7 +1,13 @@
-import { RefreshCw, ShieldCheck, UserRound, X } from 'lucide-react';
+import { RefreshCw, UserRound, X } from 'lucide-react';
 import { Alert, Avatar, Button, Skeleton, StatusBadge } from '@telecart/ui';
 import { useTranslation } from '@telecart/i18n';
 import { useCustomer } from './useCustomer';
+
+/** A failed sign-in, with its way out. Also shown on store pages, which have no identity card (AUD-17). */
+export function SignInProblem() {
+  const { status } = useCustomer();
+  return status === 'failed' ? <CustomerStatus /> : null;
+}
 
 /** The customer's sign-in state on the home screen (validated identity only). */
 export function CustomerStatus() {
@@ -33,7 +39,6 @@ export function CustomerStatus() {
             </h2>
             <StatusBadge tone="success">{t('customer.verified')}</StatusBadge>
           </div>
-          <ShieldCheck className="mini-account__shield" size={22} aria-hidden="true" />
         </section>
       );
     case 'failed': {

@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
  * OI-076 feasibility (PROMPT-011 Batch J) — TEST-ONLY. Proves what an ordinary browser engine does
@@ -16,6 +16,11 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC',
   'base64',
 );
+/** The harness's own record of where it ran. */
+async function environment(page: Page): Promise<Record<string, unknown>> {
+  return JSON.parse((await page.locator('#env').textContent()) ?? '{}') as Record<string, unknown>;
+}
+
 const results: Record<string, unknown> = {};
 
 test.beforeEach(async ({ page }) => {
@@ -65,11 +70,58 @@ test('a failed upload keeps the selection and can be retried', async ({ page }) 
   await expect(page.getByRole('status')).toHaveText('Uploaded 1 file(s).');
 });
 
+test('a stubbed Telegram client is recorded as emulated, never as a device, and without its sign-in data', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const handlers: Record<string, () => void> = {};
+    Object.assign(window, {
+      fireTelegram: (event: string) => handlers[event]?.(),
+      Telegram: {
+        WebApp: {
+          initData: 'auth_date=1&hash=synthetic-marker',
+          initDataUnsafe: { user: { first_name: 'Synthetic Person' } },
+          platform: 'android',
+          version: '8.0',
+          isVersionAtLeast: (v: string) => v !== '9.0',
+          safeAreaInset: { top: 24, bottom: 0 },
+          BackButton: {},
+          onEvent: (event: string, handler: () => void) => (handlers[event] = handler),
+          ready: () => undefined,
+          expand: () => undefined,
+        },
+      },
+    });
+  });
+  await page.goto(PAGE);
+  expect(await environment(page)).toMatchObject({
+    environment: 'emulated',
+    deviceVerified: false,
+    inTelegram: true,
+    platform: 'android',
+    backButton: true,
+    secondaryButton: false,
+    safeAreaInset: { top: 24, bottom: 0 },
+  });
+  await page.evaluate(() =>
+    (window as unknown as { fireTelegram: (e: string) => void }).fireTelegram('safeAreaChanged'),
+  );
+  await expect(page.getByTestId('log')).toContainText('safeAreaChanged');
+  await expect(page.locator('body')).not.toContainText('synthetic-marker');
+  await expect(page.locator('body')).not.toContainText('Synthetic Person');
+});
+
 test('outside Telegram the page reports that no Telegram environment exists', async ({ page }, testInfo) => {
-  await expect(page.locator('#env')).toContainText('"inTelegram": false');
+  const env = await environment(page);
+  expect(env).toMatchObject({
+    inTelegram: false,
+    automated: true,
+    deviceVerified: false,
+    environment: testInfo.project.name === 'mobile-android-chrome' ? 'emulated' : 'browser',
+  });
   results[testInfo.project.name] = {
     ...(results[testInfo.project.name] as object),
-    userAgent: await page.evaluate(() => navigator.userAgent),
+    environment: env,
   };
   const dir = path.resolve(HERE, '../../qa-reports/feasibility');
   mkdirSync(dir, { recursive: true });

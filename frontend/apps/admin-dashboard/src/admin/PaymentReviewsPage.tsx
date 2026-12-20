@@ -1,50 +1,36 @@
-import { useEffect, useState } from 'react';
-import { FileCheck2, FileText } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { FileCheck2, FileText, LockKeyhole } from 'lucide-react';
 import type { PaymentConfigReview } from '@telecart/api-client';
-import { useTranslation } from '@telecart/i18n';
+import { formatDateTime, useTranslation } from '@telecart/i18n';
 import {
   Alert,
   Button,
-  Card,
-  EmptyState,
-  ErrorMessage,
-  LoadingIndicator,
+  DataTable,
   PageHeader,
-  Select,
+  SegmentedControl,
   StatusBadge,
   TextArea,
+  toneFor,
 } from '@telecart/ui';
 import { api } from '../api';
-import { useAdminAuth } from '../auth/useAdminAuth';
-import { errorText } from '../auth/errors';
 import { AdminFeedback } from './hooks';
+import { DetailPanel, Facts, ListState, OpenButton, ReviewLayout, RowTitle } from './review';
 import { useAdminAction } from './useAdminAction';
+import { useAdminList } from './useAdminList';
 
 const STATUSES = ['FLAGGED', 'VERIFIED', 'KEPT_DISABLED', 'REVERTED'] as const;
+type Status = (typeof STATUSES)[number];
 
 /** SCR-ADM-009: payment configuration reviews with five-minute evidence links (TOD-07, RD-J02, RD-J08). */
 export function PaymentReviewsPage() {
   const { t, i18n } = useTranslation();
-  const { handleAuthError } = useAdminAuth();
   const action = useAdminAction();
-  const [status, setStatus] = useState<(typeof STATUSES)[number]>('FLAGGED');
-  const [items, setItems] = useState<PaymentConfigReview[] | null>(null);
-  const [error, setError] = useState<unknown>(null);
+  const [status, setStatus] = useState<Status>('FLAGGED');
+  const list = useAdminList<PaymentConfigReview>(
+    useCallback(() => api.admin.paymentReviews(status), [status]),
+  );
   const [selected, setSelected] = useState<PaymentConfigReview | null>(null);
   const [reason, setReason] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    api.admin
-      .paymentReviews(status)
-      .then((page) => active && setItems(page.items))
-      .catch((e: unknown) => {
-        if (active && !handleAuthError(e)) setError(e);
-      });
-    return () => {
-      active = false;
-    };
-  }, [status, handleAuthError]);
 
   const open = (reviewId: string) =>
     void action.run('open', async () => {
@@ -52,141 +38,158 @@ export function PaymentReviewsPage() {
       setReason('');
     });
 
+  const method = (review: PaymentConfigReview) =>
+    t(`payReview.method.${review.method}`, { defaultValue: review.method });
+  const flags = (review: PaymentConfigReview) =>
+    (review.flagReasons ?? []).map((x) => t(`payReview.flag.${x}`, { defaultValue: x })).join(' · ');
+  const badge = (value: string) => (
+    <StatusBadge tone={toneFor(value)}>{t(`payReview.status.${value}`)}</StatusBadge>
+  );
   const detail = selected?.detail;
+  const evidence = detail?.evidence ?? [];
+
   return (
     <div className="tc-stack tc-stack--lg">
-      <PageHeader
-        eyebrow={t('nav.payments')}
-        title={t('payReview.title')}
-        description={t('payReview.text')}
+      <PageHeader title={t('payReview.title')} description={t('payReview.text')} />
+      <SegmentedControl
+        label={t('review.filter')}
+        hideLabel
+        value={status}
+        onChange={setStatus}
+        options={STATUSES.map((s) => ({ value: s, label: t(`payReview.status.${s}`) }))}
       />
-      <div className="dash-filter">
-        <Select
-          label={t('review.filter')}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as (typeof STATUSES)[number])}
-          options={STATUSES.map((s) => ({ value: s, label: t(`payReview.status.${s}`) }))}
-        />
-      </div>
-      {error ? <ErrorMessage title={errorText(t, error)} /> : null}
-      {!items ? (
-        <LoadingIndicator label={t('auth.common.loading')} />
-      ) : items.length === 0 ? (
-        <div className="tc-card">
-          <EmptyState title={t('payReview.empty')} icon={FileCheck2} />
-        </div>
-      ) : (
-        <ul className="dash-list">
-          {items.map((r) => (
-            <li key={r.reviewId}>
-              <div className="dash-list__main">
-                <span className="dash-list__title">
-                  {t(`payReview.method.${r.method}`, { defaultValue: r.method })}
-                </span>
-                <span className="dash-list__meta">
-                  {(r.flagReasons ?? [])
-                    .map((x) => t(`payReview.flag.${x}`, { defaultValue: x }))
-                    .join(' · ')}
-                </span>
-                <span className="dash-list__meta">{new Date(r.flaggedAt).toLocaleString(i18n.language)}</span>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => open(r.reviewId)}>
-                {t('review.open')}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {selected && detail ? (
-        <Card
-          title={`${detail.storeName ?? ''} · ${t(`payReview.method.${selected.method}`, { defaultValue: selected.method })}`}
-          icon={FileCheck2}
-          actions={<StatusBadge tone="info">{t(`payReview.status.${selected.status}`)}</StatusBadge>}
-        >
-          <AdminFeedback action={action} />
-          <dl className="auth-facts">
-            <dt>{t('payReview.accountName')}</dt>
-            <dd>{detail.accountName ?? '—'}</dd>
-            {detail.previousVerifiedAccountName ? (
-              <>
-                <dt>{t('payReview.previousName')}</dt>
-                <dd>{detail.previousVerifiedAccountName}</dd>
-              </>
-            ) : null}
-            {detail.bankName ? (
-              <>
-                <dt>{t('payReview.bank')}</dt>
-                <dd>{detail.bankName}</dd>
-              </>
-            ) : null}
-            {detail.accountNumberMasked ? (
-              <>
-                <dt>{t('payReview.number')}</dt>
-                <dd>{detail.accountNumberMasked}</dd>
-              </>
-            ) : null}
-          </dl>
+      <ReviewLayout
+        list={
           <div className="tc-stack">
-            <strong>{t('payReview.evidence')}</strong>
-            {(detail.evidence ?? []).length === 0 ? (
-              <Alert tone="warning" title={t('payReview.noEvidence')} />
-            ) : null}
-            <ul className="dash-list">
-              {(detail.evidence ?? []).map((e) => (
-                <li key={e.evidenceId}>
-                  <div className="dash-list__main">
-                    <span className="dash-list__title">{e.contentType}</span>
-                    <span className="dash-list__meta">{t('payReview.scan', { status: e.scanStatus })}</span>
-                  </div>
-                  {e.url ? (
-                    <a className="dash-card-link" href={e.url} target="_blank" rel="noopener noreferrer">
-                      <FileText size={16} aria-hidden="true" /> {t('payReview.download')}
-                    </a>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            <p className="app-muted">{t('payReview.linkNote')}</p>
-          </div>
-          {selected.status === 'FLAGGED' ? (
-            <div className="tc-stack">
-              <TextArea
-                label={t('sellers.reason')}
-                rows={3}
-                required
-                maxLength={4000}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
+            {!(selected && detail) ? <AdminFeedback action={action} /> : null}
+            <ListState list={list} empty={t('payReview.empty')} icon={FileCheck2}>
+              <DataTable
+                caption={t('payReview.title')}
+                rows={list.items ?? []}
+                rowKey={(r) => r.reviewId}
+                columns={[
+                  {
+                    key: 'method',
+                    header: t('payReview.methodLabel'),
+                    render: (r) => (
+                      <RowTitle
+                        title={method(r)}
+                        meta={
+                          <>
+                            {flags(r) ? <span>{flags(r)}</span> : null}
+                            <span>{formatDateTime(r.flaggedAt, i18n.language)}</span>
+                          </>
+                        }
+                      />
+                    ),
+                  },
+                  { key: 'status', header: t('payReview.statusLabel'), render: (r) => badge(r.status) },
+                  {
+                    key: 'open',
+                    header: t('review.details'),
+                    render: (r) => (
+                      <OpenButton
+                        selected={r.reviewId === selected?.reviewId}
+                        onClick={() => open(r.reviewId)}
+                      />
+                    ),
+                  },
+                ]}
               />
-              <div className="dash-inline">
-                {(['VERIFY', 'KEEP_DISABLED', 'REVERT'] as const).map((d) => (
-                  <Button
-                    key={d}
-                    variant={d === 'VERIFY' ? 'primary' : d === 'REVERT' ? 'danger' : 'secondary'}
-                    disabled={!reason.trim() || (d === 'VERIFY' && (detail.evidence ?? []).length === 0)}
-                    loading={action.busy === d}
-                    onClick={() =>
-                      void action.run(
-                        d,
-                        async () => {
-                          await api.admin.decidePaymentReview(selected.reviewId, d, reason.trim());
-                          setSelected(await api.admin.paymentReview(selected.reviewId));
-                          setItems((await api.admin.paymentReviews(status)).items);
-                        },
-                        t('review.decided'),
-                      )
-                    }
-                  >
-                    {t(`payReview.decision.${d}`)}
-                  </Button>
-                ))}
+            </ListState>
+          </div>
+        }
+        detail={
+          selected && detail ? (
+            <DetailPanel
+              itemId={selected.reviewId}
+              title={[detail.storeName, method(selected)].filter(Boolean).join(' · ')}
+              subtitle={flags(selected)}
+              status={badge(selected.status)}
+            >
+              <AdminFeedback action={action} />
+              <Facts
+                items={[
+                  [t('payReview.accountName'), detail.accountName ?? '—'],
+                  detail.previousVerifiedAccountName
+                    ? [t('payReview.previousName'), detail.previousVerifiedAccountName]
+                    : null,
+                  detail.bankName ? [t('payReview.bank'), detail.bankName] : null,
+                  detail.accountNumberMasked ? [t('payReview.number'), detail.accountNumberMasked] : null,
+                ]}
+              />
+              <div className="tc-stack tc-stack--sm">
+                <h3>{t('payReview.evidence')}</h3>
+                {evidence.length === 0 ? (
+                  <Alert tone="warning" title={t('payReview.noEvidence')} />
+                ) : (
+                  <ul className="admin-checks">
+                    {evidence.map((e) => (
+                      <li key={e.evidenceId}>
+                        <FileText size={20} aria-hidden="true" />
+                        <RowTitle
+                          title={t(`payReview.fileType.${e.contentType}`, { defaultValue: e.contentType })}
+                          meta={t(`payReview.scan.${e.scanStatus}`, { defaultValue: e.scanStatus })}
+                        />
+                        {e.url ? (
+                          <a
+                            className="dash-card-link"
+                            href={e.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <LockKeyhole size={16} aria-hidden="true" />
+                            {t('payReview.download')}
+                          </a>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="app-muted">{t('payReview.linkNote')}</p>
               </div>
-            </div>
-          ) : (
-            <p className="app-muted">{detail.decisionReason}</p>
-          )}
-        </Card>
-      ) : null}
+              {selected.status === 'FLAGGED' ? (
+                <div className="admin-decision">
+                  <TextArea
+                    label={t('sellers.reason')}
+                    rows={3}
+                    required
+                    maxLength={4000}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                  <p className="app-muted">{t('review.decisionNote')}</p>
+                  <div className="admin-actions">
+                    {(['VERIFY', 'KEEP_DISABLED', 'REVERT'] as const).map((d) => (
+                      <Button
+                        key={d}
+                        variant={d === 'VERIFY' ? 'primary' : d === 'REVERT' ? 'danger' : 'secondary'}
+                        disabled={!reason.trim() || (d === 'VERIFY' && evidence.length === 0)}
+                        loading={action.busy === d}
+                        onClick={() =>
+                          void action.run(
+                            d,
+                            async () => {
+                              await api.admin.decidePaymentReview(selected.reviewId, d, reason.trim());
+                              setSelected(await api.admin.paymentReview(selected.reviewId));
+                              await list.reload();
+                            },
+                            t('review.decided'),
+                          )
+                        }
+                      >
+                        {t(`payReview.decision.${d}`)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ) : detail.decisionReason ? (
+                <p className="app-muted">{detail.decisionReason}</p>
+              ) : null}
+            </DetailPanel>
+          ) : null
+        }
+      />
     </div>
   );
 }

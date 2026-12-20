@@ -1,4 +1,4 @@
-import { createI18n, detectLanguage, formatDateTime, formatMoney } from './index';
+import { createI18n, detectLanguage, formatDate, formatDateTime, formatMoney } from './index';
 import en from './locales/en/common.json';
 import km from './locales/km/common.json';
 
@@ -31,9 +31,17 @@ describe('i18n', () => {
     expect(i18n.t('status.connected')).toBe('Connected to TeleCart');
   });
 
-  it('formats dates in Cambodia time and money without conversion', () => {
-    expect(formatDateTime('2026-12-17T17:30:00Z', 'en')).toContain('Dec 18, 2026');
-    expect(formatMoney({ amount: '12.5', currency: 'USD' }, 'en')).toBe('$12.50');
-    expect(formatMoney({ amount: '12000', currency: 'KHR' }, 'en')).toMatch(/12,000/);
+  it('formats dates day first in Cambodia time, in both languages (AUD-22)', () => {
+    const instant = '2026-12-17T17:30:00Z'; // 18 December, 00:30 in Phnom Penh
+    expect(formatDate(instant, 'en')).toBe('18 Dec 2026');
+    expect(formatDateTime(instant, 'en')).toBe('18 Dec 2026, 00:30');
+    expect(formatDate(instant, 'km')).toBe('18 ធ្នូ 2026');
+    expect(formatDateTime(instant, 'km')).toBe('18 ធ្នូ 2026, 00:30');
+    for (const language of ['en', 'km']) expect(formatDate(instant, language)).not.toMatch(/12\/1[78]/);
+  });
+
+  it('formats money with one currency sign and without conversion', () => {
+    expect(formatMoney({ amount: '12.5', currency: 'USD' })).toBe('$12.50');
+    expect(formatMoney({ amount: '50000', currency: 'KHR' })).toBe('៛50,000');
   });
 });

@@ -13,11 +13,17 @@ const inside = {
   version: '10.1',
   colorScheme: 'light',
   languageCode: 'en',
-  startParam: 'demo-store',
+  startParam: null, // opened without a store: home, where the identity card lives (AUD-17)
 } as const;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+const refused = (code: string) =>
+  new Response(JSON.stringify({ type: 'urn:x', title: 'x', status: 401, code }), {
+    status: 401,
+    headers: { 'Content-Type': 'application/problem+json' },
+  });
 
 function backend(sessionResponse: () => Response) {
   const calls: { key: string; init: RequestInit }[] = [];
@@ -36,14 +42,18 @@ function backend(sessionResponse: () => Response) {
   return { fetchImpl, calls };
 }
 
-async function renderWith(initData: string | null, fetchImpl: typeof fetch) {
+async function renderWith(
+  initData: string | null,
+  fetchImpl: typeof fetch,
+  startParam: string | null = null,
+) {
   vi.stubGlobal('fetch', fetchImpl);
   const i18n = await createI18n('en', resources);
   render(
     <I18nextProvider i18n={i18n}>
       <MemoryRouter>
         <CustomerProvider initData={initData} startParam="demo-store">
-          <App telegram={inside} />
+          <App telegram={{ ...inside, startParam }} />
         </CustomerProvider>
       </MemoryRouter>
     </I18nextProvider>,
@@ -165,5 +175,64 @@ describe('customer Telegram sign-in', () => {
       'aria-busy',
       'true',
     );
+  });
+
+  it('trusts only the server for identity and never logs or stores the Telegram payload', async () => {
+    const payload = 'auth_date=4&user=%7B%22first_name%22%3A%22Client+Claim%22%7D&hash=payload-marker';
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => undefined),
+    );
+    vi.stubGlobal('Telegram', {
+      WebApp: { initData: payload, initDataUnsafe: { user: { first_name: 'Client Claim' } } },
+    });
+    const { fetchImpl, calls } = backend(() =>
+      json(
+        {
+          accessToken: 'memory-only-token',
+          expiresAt: '2026-12-19T00:00:00Z',
+          customer: { customerId: 'c1', displayName: 'Server Name', language: 'en' },
+        },
+        201,
+      ),
+    );
+    await renderWith(payload, fetchImpl);
+    expect(await screen.findByRole('heading', { name: 'Hi, Server Name' })).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('Client Claim');
+    const logged = JSON.stringify(spies.flatMap((s) => s.mock.calls));
+    const stored = JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]);
+    for (const secret of ['payload-marker', 'memory-only-token']) {
+      expect(logged).not.toContain(secret);
+      expect(stored).not.toContain(secret);
+      expect(window.location.href).not.toContain(secret);
+    }
+    expect(
+      calls.filter((c) => String(c.init.body ?? '').includes('payload-marker')).map((c) => c.key),
+    ).toEqual(['POST /customer/auth/telegram-sessions']);
+    spies.forEach((s) => s.mockRestore());
+  });
+
+  it('a refused payload leaves the customer a guest, whatever the client claims', async () => {
+    const { fetchImpl } = backend(() => refused('TELEGRAM_INIT_DATA_INVALID'));
+    await renderWith('auth_date=5&hash=forged', fetchImpl);
+    expect(await screen.findByRole('alert')).toHaveTextContent('could not be verified');
+    expect(screen.queryByText('Verified with Telegram')).not.toBeInTheDocument();
+  });
+
+  it('a store link opens the store once; the way home stays open and sign-in problems are shown', async () => {
+    const { fetchImpl } = backend(() => refused('TELEGRAM_INIT_DATA_EXPIRED'));
+    const answer = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).includes('/public/stores/')
+        ? json({ status: 404, code: 'NOT_FOUND', title: 'x' }, 404)
+        : fetchImpl(input, init),
+    );
+    await renderWith('auth_date=6&hash=link', answer, 'demo-store');
+    expect(await screen.findByRole('heading', { name: 'This store is not open yet' })).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sign-in timed out');
+    await userEvent.click(screen.getAllByRole('link', { name: 'Back to home' })[0] as HTMLElement);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Open a store link to start' }),
+    ).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('heading', { level: 1, name: 'Open a store link to start' })).toBeInTheDocument();
   });
 });

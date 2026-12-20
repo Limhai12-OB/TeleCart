@@ -152,6 +152,7 @@ test('administrator enrols TOTP, receives recovery codes once and signs in with 
   const seller = await page.request.get(`${URLS.admin}/api/v1/seller/account`);
   expect(seller.status()).toBe(401);
 
+  await toggleNav(page); // sign-out lives in the menu on narrow screens (AUD-15)
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password ?? '');
@@ -161,6 +162,7 @@ test('administrator enrols TOTP, receives recovery codes once and signs in with 
   await page.getByLabel('Authenticator code or recovery code').fill(codes[0] ?? '');
   await page.getByRole('button', { name: 'Verify' }).click();
   await expect(page.getByRole('heading', { name: /^Welcome/ })).toBeVisible();
+  await toggleNav(page); // sign-out lives in the menu on narrow screens (AUD-15)
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(password ?? '');
