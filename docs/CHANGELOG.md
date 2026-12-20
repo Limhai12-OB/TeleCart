@@ -20,11 +20,11 @@ All notable changes to TeleCart documentation are recorded here. Versions follow
 
 ### Changed
 - PDV2-002 1.4.0: refinements RF-01 to RF-08 under B-01, for owner review. PDV2-010 and PDV2-011 1.0.1: light control border `#86868F`.
-- PDV2-019 1.1.0, implementation roadmap 1.6.0, PRV-007 1.1.0, PRV-016 1.1.0, IMP-013 1.1.1; checkpoint TC-GOV-005 marked historical.
+- PDV2-019 1.1.0, implementation roadmap 1.6.0, PRV-007 1.1.0, PRV-016 1.1.0, IMP-013 1.1.2 (QA-D09); checkpoint TC-GOV-005 marked historical.
 - 25 visual reference images replaced after inspecting each pair; 3 added.
 
 ### Not changed
-- No backend code, database migration, API contract or dependency. No later milestone was started.
+- No backend product code (one backend test was corrected, QA-D09), database migration, API contract or dependency. No later milestone was started.
 
 ## [1.19.0] — 2026-12-20 — Checkpoint B approved; PROMPT-013 started and paused (TASK-013)
 

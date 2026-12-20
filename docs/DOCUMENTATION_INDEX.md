@@ -127,7 +127,7 @@
 | IMP-010 | IM3 Automated Verification Report | [IM3_AUTOMATED_VERIFICATION_REPORT.md](05-implementation-planning/IM3_AUTOMATED_VERIFICATION_REPORT.md) | 1.0.1 | Draft — Pending Technical and Product Owner Review |
 | IMP-011 | Acceptance Test Coverage Matrix (IM0–IM3) | [ACCEPTANCE_TEST_COVERAGE_MATRIX.md](05-implementation-planning/ACCEPTANCE_TEST_COVERAGE_MATRIX.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-012 | Automated Test Execution Guide | [AUTOMATED_TEST_EXECUTION_GUIDE.md](05-implementation-planning/AUTOMATED_TEST_EXECUTION_GUIDE.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
-| IMP-013 | QA Defect Register | [QA_DEFECT_REGISTER.md](05-implementation-planning/QA_DEFECT_REGISTER.md) | 1.1.1 | Draft — Pending Technical and Product Owner Review |
+| IMP-013 | QA Defect Register | [QA_DEFECT_REGISTER.md](05-implementation-planning/QA_DEFECT_REGISTER.md) | 1.1.2 | Draft — Pending Technical and Product Owner Review |
 | IMP-014 | Manual Verification Requirements | [MANUAL_VERIFICATION_REQUIREMENTS.md](05-implementation-planning/MANUAL_VERIFICATION_REQUIREMENTS.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | PRV-001 | Product Vision V2 and Telegram-First Strategy | [PRODUCT_VISION_V2.md](06-product-revision/PRODUCT_VISION_V2.md) | 1.0.0 | Approved (RD-L01 to RD-L08) |
 | PRV-003 | Product Scope Revision | [PRODUCT_SCOPE_REVISION.md](06-product-revision/PRODUCT_SCOPE_REVISION.md) | 1.0.0 | Approved with revisions (RD-L04) |

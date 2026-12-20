@@ -170,7 +170,7 @@ Final code: `a2da822`; `e9f7ae8` adds documents only. Browser runs used an isola
 | API contract | `74bf7bc` (contract unchanged since) | Valid: 208 operations, 77 implemented; generated types current |
 | Secret scan, full history (gitleaks) | `e9f7ae8` | No leaks |
 | Known vulnerabilities (OSV-Scanner, pnpm audit) | Unchanged lockfile and `pom.xml` | None in 453 frontend and 108 backend packages |
-| Remote CI | — | See [Project Status](../PROJECT_STATUS.md) |
+| Remote CI (GitHub Actions run 50610395259) | `5e155e2` | **All 5 jobs passed.** The earlier run on `b23add0` failed on QA-D09, a test fault already present at `22852de`; the fix changes one backend test and no product code |
 
 Chromium only. No Safari, Firefox, screen reader or real Telegram client was used.
 

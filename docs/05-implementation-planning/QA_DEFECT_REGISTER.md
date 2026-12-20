@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-013 |
-| Version | 1.1.1 |
+| Version | 1.1.2 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-20 |
 | Task | TASK-009.1 (PROMPT-009.1) |
@@ -21,6 +21,7 @@ Defects found by the automated acceptance work in IM0–IM3 scope. No approved b
 | QA-D06 | Low | Accessibility | The "Soon" label inside the active navigation item failed contrast in light theme | WCAG 2.1 AA contrast | `visual.spec.ts` › `a11y: seller-planned` (since TASK-013 `a11y: seller-not-found`; the planned pages and "Soon" items were removed) | Muted text colour on the active item | Fixed, verified |
 | QA-D07 | Low | Seller UI text | The publication checklist said "Products arrive in the next release, so stores cannot be published yet" although products exist and stores can be published | Text matches the implemented scope | `catalog.acceptance.spec.ts` › publication readiness (no "arrive in the next release") | Text replaced in English and Khmer | Fixed; regression assertion added (run reported in TASK-011) |
 | QA-D08 | Low | Seller and admin UI text | The overview notice said "Early build (IM1) … shop and order features are not available yet" although stores, products and stock exist; shows an internal milestone name | Text matches the implemented scope; no internal identifiers (terminology guide) | `catalog.acceptance.spec.ts` › publication readiness (overview notice) | Shared notice replaced: "Early build. Orders and payments arrive in a later release." (English and provisional Khmer) | Fixed; regression assertion added (run reported in TASK-011) |
+| QA-D09 | Low | Test reliability | The ledger test sometimes failed on Linux (CI runs on `22852de` and `b23add0`) | A test result does not depend on the platform clock | `InventoryAcceptanceIntegrationTest` › `theLedgerRecordsType…` (the clock now always has a nanosecond part) | The test compared a nanosecond time with the microsecond time PostgreSQL stores. Test fixed; product unchanged | Fixed, verified |
 
 Test-infrastructure faults found and fixed while building the runner (not product defects): unquoted generated password in the runner environment file; empty argument array under macOS bash 3.2.
 
@@ -40,3 +41,4 @@ Test-infrastructure faults found and fixed while building the runner (not produc
 | 1.0.0 | 2026-12-18 | TASK-009.1 | Initial register (QA-D01 to QA-D06). |
 | 1.1.0 | 2026-12-19 | TASK-011 | QA-D07 and QA-D08 (obsolete texts found in the UX audit); OI-069 resolved. |
 | 1.1.1 | 2026-12-20 | TASK-013 | QA-D06 regression test name updated. |
+| 1.1.2 | 2026-12-20 | TASK-013 | QA-D09 added (timing fault in a backend test). |
