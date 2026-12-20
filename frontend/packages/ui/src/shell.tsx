@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Menu, X, type LucideIcon } from 'lucide-react';
 
 /**
@@ -41,24 +41,64 @@ export function AppShell({
   const [open, setOpen] = useState(false);
   const [lastRoute, setLastRoute] = useState(routeKey);
   const navId = 'dash-nav';
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLElement>(null);
+  const main = useRef<HTMLElement>(null);
+  // Where focus goes when the drawer closes: the Menu button, or the new page after navigation.
+  const navigated = useRef(false);
+
   // The drawer closes after navigation (state reset during render instead of an effect).
   if (routeKey !== lastRoute) {
     setLastRoute(routeKey);
     if (open) setOpen(false);
   }
+
   useEffect(() => {
     if (!open) return;
+    const panel = drawer.current;
+    const button = menuButton.current;
+    const page = main.current;
+    navigated.current = false;
+    (
+      panel?.querySelector<HTMLElement>('nav a[aria-current="page"]') ??
+      panel?.querySelector<HTMLElement>('nav a') ??
+      panel
+    )?.focus();
+    // The page behind the menu does not scroll (it is also inert, so it cannot be reached).
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
+    // A link to the page that is already open does not change the route but still closes the menu.
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest('a')) return;
+      navigated.current = true;
+      setOpen(false);
+    };
+    // The drawer only exists below 1024 px: growing the window must not leave the page inert.
+    const wide = window.matchMedia?.('(min-width: 1024px)');
+    const onWide = () => {
+      if (wide?.matches) setOpen(false);
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    panel?.addEventListener('click', onClick);
+    wide?.addEventListener?.('change', onWide);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      panel?.removeEventListener('click', onClick);
+      wide?.removeEventListener?.('change', onWide);
+      root.style.overflow = overflow;
+      (navigated.current ? page : button)?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   return (
     <div className={`tc-shell${tabs ? ' tc-shell--tabs' : ''}`} data-app={app}>
       <header className="tc-shell__topbar">
         <button
+          ref={menuButton}
           type="button"
           className="tc-icon-button"
           aria-expanded={open}
@@ -70,7 +110,12 @@ export function AppShell({
         </button>
         <span className="tc-shell__topbar-brand">{brand}</span>
       </header>
-      <aside className={`tc-shell__sidebar${open ? ' tc-shell__sidebar--open' : ''}`} id={navId}>
+      <aside
+        ref={drawer}
+        className={`tc-shell__sidebar${open ? ' tc-shell__sidebar--open' : ''}`}
+        id={navId}
+        tabIndex={open ? -1 : undefined}
+      >
         <div className="tc-shell__brand">{brand}</div>
         {sidebarTop ? <div className="tc-shell__top">{sidebarTop}</div> : null}
         <nav className="tc-nav" aria-label={navLabel}>
@@ -79,13 +124,13 @@ export function AppShell({
         {sidebarFooter ? <div className="tc-shell__footer">{sidebarFooter}</div> : null}
       </aside>
       {open ? <div className="tc-shell__scrim" aria-hidden="true" onClick={() => setOpen(false)} /> : null}
-      <div className="tc-shell__workspace">
-        <main className="tc-shell__main" id="main">
+      <div className="tc-shell__workspace" inert={open}>
+        <main ref={main} className="tc-shell__main" id="main" tabIndex={-1}>
           {children}
         </main>
       </div>
       {tabs ? (
-        <nav className="tc-tabbar" aria-label={tabsLabel ?? navLabel}>
+        <nav className="tc-tabbar" inert={open} aria-label={tabsLabel ?? navLabel}>
           {tabs}
         </nav>
       ) : null}
@@ -110,4 +155,18 @@ export function NavItem({
       {badge !== undefined && badge !== null ? <span className="tc-nav__badge">{badge}</span> : null}
     </>
   );
+}
+
+/**
+ * Environment label for the sidebar (administrator website, DD-08): the text comes from real
+ * configuration. `neutral` is for production, `warning` for every other environment.
+ */
+export function EnvironmentLabel({
+  children,
+  tone = 'warning',
+}: {
+  children: ReactNode;
+  tone?: 'warning' | 'neutral';
+}) {
+  return <span className={`tc-env-label tc-env-label--${tone}`}>{children}</span>;
 }
