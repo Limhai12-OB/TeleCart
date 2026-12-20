@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { NavLink, Route, Routes, useParams } from 'react-router';
+import { NavLink, Route, Routes, useLocation, useParams } from 'react-router';
 import { CreditCard, FileText, ImageUp, Link2, Plus, Rocket, Trash2, Truck } from 'lucide-react';
 import type {
   FulfillmentSettings,
@@ -89,6 +89,7 @@ function LocalizedFields({
 /** SCR-SEL-011 to SCR-SEL-016: one store's workspace (FR-STORE-005 to FR-STORE-014, FR-PAY-001 to FR-PAY-005, FR-FUL-001 to FR-FUL-004). */
 export function StorePage() {
   const { storeId = '' } = useParams();
+  const location = useLocation();
   const { t } = useTranslation();
   const { handleAuthError } = useAuth();
   const [store, setStore] = useState<Store | null>(null);
@@ -114,52 +115,81 @@ export function StorePage() {
   if (error) return <ErrorMessage title={errorText(t, error)} />;
   if (!store) return <LoadingIndicator label={t('auth.common.loading')} />;
   const base = `/stores/${store.storeId}`;
-  const tabs = [
-    ['', 'profile', true],
-    ['/products', 'products', false],
-    ['/categories', 'categories', true],
-    ['/inventory', 'inventory', false],
-    ['/payments', 'payments', true],
-    ['/delivery', 'delivery', true],
-    ['/policies', 'policies', true],
-    ['/disclosures', 'disclosures', true],
-    ['/publication', 'publication', true],
-  ] as const;
+  const sub = location.pathname.slice(base.length).split('/')[1] ?? '';
+  const area: 'catalog' | 'stock' | 'settings' =
+    sub === 'products' || sub === 'categories' ? 'catalog' : sub === 'inventory' ? 'stock' : 'settings';
+  // One navigation model (IA V2, AUD-03, UX-01): products and stock are main destinations; the store
+  // settings are a list (a column on wide screens, one scrolling row on phones). No wrapping tabs.
+  const sections: Record<typeof area, ReadonlyArray<readonly [string, string, boolean]>> = {
+    settings: [
+      ['', 'profile', true],
+      ['/payments', 'payments', true],
+      ['/delivery', 'delivery', true],
+      ['/policies', 'policies', true],
+      ['/disclosures', 'disclosures', true],
+      ['/publication', 'publication', true],
+    ],
+    catalog: [
+      ['/products', 'products', false],
+      ['/categories', 'categories', true],
+    ],
+    stock: [],
+  };
+  const titleKey = area === 'catalog' ? 'nav.products' : area === 'stock' ? 'nav.stock' : 'nav.store';
+  const subnav =
+    sections[area].length > 0 ? (
+      <nav className="tc-subnav" aria-label={t(`storeArea.${area === 'catalog' ? 'catalog' : 'settings'}`)}>
+        <ul>
+          {sections[area].map(([path, key, end]) => (
+            <li key={key}>
+              <NavLink to={`${base}${path}`} end={end}>
+                {t(`store.tab.${key}`)}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ) : null;
+
+  const routes = (
+    <Routes>
+      <Route index element={<ProfileTab store={store} onChange={setStore} />} />
+      <Route path="payments" element={<PaymentsTab store={store} />} />
+      <Route path="delivery" element={<DeliveryTab store={store} />} />
+      <Route path="policies" element={<PoliciesTab store={store} />} />
+      <Route path="products" element={<ProductsTab store={store} />} />
+      <Route path="products/:productId" element={<ProductEditor store={store} />} />
+      <Route path="categories" element={<CategoriesTab store={store} />} />
+      <Route path="inventory" element={<InventoryTab store={store} />} />
+      <Route path="inventory/history" element={<HistoryTab store={store} />} />
+      <Route path="disclosures" element={<DisclosuresTab store={store} />} />
+      <Route path="publication" element={<PublicationTab store={store} onChange={setStore} />} />
+    </Routes>
+  );
 
   return (
     <div className="tc-stack tc-stack--lg">
       <PageHeader
-        eyebrow={t('nav.stores')}
-        title={store.name}
+        eyebrow={store.name}
+        title={t(titleKey)}
         description={
           <span className="dash-inline">
             <StatusBadge tone={toneFor(store.status)}>{t(`stores.status.${store.status}`)}</StatusBadge>
-            <span>
-              {store.slug} · {store.primaryCurrency}
-            </span>
+            <span>{store.primaryCurrency}</span>
           </span>
         }
       />
-      <nav className="dash-tabs" aria-label={t('store.tabs')}>
-        {tabs.map(([path, key, end]) => (
-          <NavLink key={key} to={`${base}${path}`} end={end}>
-            {t(`store.tab.${key}`)}
-          </NavLink>
-        ))}
-      </nav>
-      <Routes>
-        <Route index element={<ProfileTab store={store} onChange={setStore} />} />
-        <Route path="payments" element={<PaymentsTab store={store} />} />
-        <Route path="delivery" element={<DeliveryTab store={store} />} />
-        <Route path="policies" element={<PoliciesTab store={store} />} />
-        <Route path="products" element={<ProductsTab store={store} />} />
-        <Route path="products/:productId" element={<ProductEditor store={store} />} />
-        <Route path="categories" element={<CategoriesTab store={store} />} />
-        <Route path="inventory" element={<InventoryTab store={store} />} />
-        <Route path="inventory/history" element={<HistoryTab store={store} />} />
-        <Route path="disclosures" element={<DisclosuresTab store={store} />} />
-        <Route path="publication" element={<PublicationTab store={store} onChange={setStore} />} />
-      </Routes>
+      {area === 'settings' ? (
+        <div className="tc-settings-layout">
+          {subnav}
+          <div className="tc-stack tc-stack--lg">{routes}</div>
+        </div>
+      ) : (
+        <>
+          {subnav}
+          {routes}
+        </>
+      )}
     </div>
   );
 }
@@ -919,9 +949,7 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
                 <span className="dash-list__title">
                   {t(`publish.item.${item.code}`, { defaultValue: item.code })}
                 </span>
-                {item.blockedBy ? (
-                  <span className="dash-list__meta">{t('publish.blockedBy', { by: item.blockedBy })}</span>
-                ) : null}
+                {item.blockedBy ? <span className="dash-list__meta">{t('publish.blockedBy')}</span> : null}
               </div>
               <StatusBadge tone={item.satisfied ? 'success' : item.blockedBy ? 'neutral' : 'warning'}>
                 {item.satisfied

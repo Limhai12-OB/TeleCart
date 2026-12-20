@@ -376,11 +376,11 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   const cash = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Cash on pickup' }) });
   await t.tap(cash.getByLabel('Offer this payment method'));
   await t.tap(cash.getByRole('button', { name: 'Save' }));
-  await t.tap(page.getByRole('link', { name: 'Delivery' }));
+  await t.tap(page.getByRole('link', { name: 'Delivery and pickup' }));
   await t.tap(page.getByLabel('Offer pickup'));
   await t.fill(page.getByLabel(/^Pickup location/), 'Old Market stall 12, Siem Reap (synthetic)');
   await t.tap(page.getByRole('button', { name: 'Save delivery settings' }));
-  await t.tap(page.getByRole('link', { name: 'Policies' }));
+  await t.tap(page.getByRole('link', { name: 'Returns and refunds' }));
   await t.fill(page.getByLabel('Return conditions (English)'), 'Unused items within 7 days.');
   await t.fill(page.getByLabel('Delivery fee refunds (English)'), 'Delivery fees are not refunded.');
   await t.tap(page.getByRole('button', { name: 'Publish new version' }));
@@ -395,7 +395,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   );
   await t.fill(page.getByLabel('Store terms (English)'), 'Orders are confirmed by the seller.');
   await t.tap(page.getByRole('button', { name: 'Save disclosures' }));
-  await t.tap(page.getByRole('link', { name: 'Publication' }));
+  await t.tap(page.getByRole('link', { name: 'Go live' }));
   await shot(page, 'seller', 'publication-before-product', 'light', 'en');
 
   // J05 — first simple product with photo, stock and activation
@@ -404,13 +404,13 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   await t.tap(page.getByRole('link', { name: 'Add product' }));
   await t.fill(page.getByLabel('Product name (English)'), 'Handwoven Krama Scarf');
   await t.fill(page.getByLabel(/^Price \(USD\)/), '12.50');
-  await t.tap(page.getByRole('button', { name: 'Create product' }));
+  await t.tap(page.getByRole('button', { name: 'Save as draft' }));
   await expect(page.getByRole('heading', { name: 'Product details' })).toBeVisible();
   state.simple = new URL(page.url()).pathname.split('/').pop() ?? '';
   await t.upload(page.getByLabel('Product image'), 'krama.png');
   await expect(page.getByText('Image uploaded.')).toBeVisible();
-  await t.tap(page.getByRole('button', { name: 'Activate' }));
-  await t.tap(page.getByRole('link', { name: 'Inventory' }));
+  await t.tap(page.getByRole('button', { name: 'Show in store' }));
+  await t.tap(page.getByRole('link', { name: 'Stock', exact: true }));
   await t.tap(
     page
       .getByRole('row')
@@ -425,25 +425,25 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   // J06 — variable product (T-shirt with sizes and colours)
   t = new Tracker(page, 'J06', 'Add a product with variants (sizes and colours) and stock');
   await t.goto(`${S}/products/new`);
-  await t.select(page.getByLabel('Product type'), 'VARIABLE');
+  await t.tap(page.getByRole('radio', { name: 'Yes, it has options' }));
   await t.fill(page.getByLabel('Product name (English)'), 'Cotton T-shirt');
   await t.fill(page.getByLabel(/^Price \(USD\)/), '9.00');
-  await t.tap(page.getByRole('button', { name: 'Create product' }));
-  await expect(page.getByRole('heading', { name: 'Variant attributes' })).toBeVisible();
+  await t.tap(page.getByRole('button', { name: 'Save as draft' }));
+  await expect(page.getByRole('heading', { name: 'Option types' })).toBeVisible();
   state.variable = new URL(page.url()).pathname.split('/').pop() ?? '';
   await t.select(page.getByLabel('Start from a template'), { label: 'Size' });
-  await t.fill(page.getByLabel('Values (comma-separated)').first(), 'S, M, L');
-  await t.tap(page.getByRole('button', { name: 'Add attribute' }));
-  await t.fill(page.getByLabel('Attribute name').nth(1), 'Colour');
-  await t.fill(page.getByLabel('Values (comma-separated)').nth(1), 'Black, White');
-  await t.tap(page.getByRole('button', { name: 'Save attributes' }));
-  await t.tap(page.getByRole('button', { name: 'Generate variants' }));
+  await t.fill(page.getByLabel('Choices, separated by commas').first(), 'S, M, L');
+  await t.tap(page.getByRole('button', { name: 'Add option type' }));
+  await t.fill(page.getByLabel('Option type', { exact: true }).nth(1), 'Colour');
+  await t.fill(page.getByLabel('Choices, separated by commas').nth(1), 'Black, White');
+  await t.tap(page.getByRole('button', { name: 'Save option types' }));
+  await t.tap(page.getByRole('button', { name: 'Create options' }));
   t.dialog('generate variants');
-  await t.tap(page.getByRole('dialog').getByRole('button', { name: /^Create \d+ variants$/ }));
-  await expect(page.getByText(/variants created/)).toBeVisible();
+  await t.tap(page.getByRole('dialog').getByRole('button', { name: /^Create \d+ options?$/ }));
+  await expect(page.getByText(/options? created/)).toBeVisible();
   await t.upload(page.getByLabel('Product image'), 'tee.png');
-  await t.tap(page.getByRole('button', { name: 'Activate' }));
-  await t.tap(page.getByRole('link', { name: 'Inventory' }));
+  await t.tap(page.getByRole('button', { name: 'Show in store' }));
+  await t.tap(page.getByRole('link', { name: 'Stock', exact: true }));
   for (const sku of ['Cotton T-shirt — S / Black', 'Cotton T-shirt — M / Black']) {
     await t.tap(
       page
@@ -467,7 +467,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
 
   t = new Tracker(page, 'J08', 'Update stock (new stock arrived)');
   await t.goto(`${S}/products`);
-  await t.tap(page.getByRole('link', { name: 'Inventory' }));
+  await t.tap(page.getByRole('link', { name: 'Stock', exact: true }));
   await t.tap(
     page
       .getByRole('row')
@@ -491,7 +491,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
 
   // J10 — hide; J11 — archive (on a third product)
   t = new Tracker(page, 'J10', 'Hide a product from the store and show it again');
-  await t.tap(page.getByRole('button', { name: 'Hide' }));
+  await t.tap(page.getByRole('button', { name: 'Hide from store' }));
   await t.tap(page.getByRole('button', { name: 'Show again' }));
   const spare = await api(
     page,
@@ -502,7 +502,7 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   );
   t = new Tracker(page, 'J11', 'Archive a product permanently');
   await t.goto(`${S}/products/${String(spare.productId)}`);
-  await t.tap(page.getByRole('button', { name: 'Archive' }));
+  await t.tap(page.getByRole('button', { name: 'Archive permanently', exact: true }));
   t.dialog('archive confirmation');
   await shot(page, 'seller', 'archive-dialog', 'light', 'en');
   await t.tap(page.getByRole('button', { name: 'Archive permanently' }));

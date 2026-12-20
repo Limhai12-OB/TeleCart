@@ -40,8 +40,8 @@ test.describe('@catalog IM3 inventory states', () => {
     await app.open(`/stores/${storeId}/inventory`);
     const expected: [string, string, string][] = [
       ['QA-XS-BLACK', '0', 'Out of stock'],
-      ['QA-S-BLACK', '15', 'In stock'],
-      ['QA-S-WHITE', '8', 'In stock'],
+      ['QA-S-BLACK', '15', 'Enough stock'],
+      ['QA-S-WHITE', '8', 'Enough stock'],
       ['QA-M-BLACK', '3', 'Low stock'],
     ];
     const check = async () => {
@@ -59,13 +59,13 @@ test.describe('@catalog IM3 inventory states', () => {
     await expect(app.inventoryRow('QA-M-BLACK')).toBeVisible();
     await expect(app.inventoryRow('QA-S-BLACK')).toHaveCount(0);
     await page.getByLabel('Availability').selectOption('');
-    await page.getByLabel('Search product or SKU').fill('qa-s-white');
+    await page.getByLabel('Search products or product codes').fill('qa-s-white');
     await expect(app.inventoryRow('QA-S-WHITE')).toBeVisible();
     await expect(app.inventoryRow('QA-S-BLACK')).toHaveCount(0);
-    await page.getByLabel('Search product or SKU').fill('cotton');
+    await page.getByLabel('Search products or product codes').fill('cotton');
     await expect(app.inventoryRow('QA-XS-BLACK')).toBeVisible();
-    await page.getByLabel('Search product or SKU').fill('nothing-matches-this');
-    await expect(page.getByText('No SKUs match these filters.')).toBeVisible();
+    await page.getByLabel('Search products or product codes').fill('nothing-matches-this');
+    await expect(page.getByText('Nothing matches these filters.')).toBeVisible();
     await app.axeClean();
   });
 
@@ -81,7 +81,7 @@ test.describe('@catalog IM3 inventory states', () => {
     await expect(state('Boundary 0').getByText('Out of stock', { exact: true })).toBeVisible();
     await expect(state('Boundary 1').getByText('Low stock', { exact: true })).toBeVisible();
     await expect(state('Boundary 5').getByText('Low stock', { exact: true })).toBeVisible();
-    await expect(state('Boundary 6').getByText('In stock', { exact: true })).toBeVisible();
+    await expect(state('Boundary 6').getByText('Enough stock', { exact: true })).toBeVisible();
   });
 });
 
@@ -127,7 +127,7 @@ test.describe('@catalog IM3 product editing', () => {
     await row.getByRole('button', { name: /^Edit/ }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel(/^Price override/).fill('');
-    await dialog.getByRole('button', { name: 'Save variant' }).click();
+    await dialog.getByRole('button', { name: 'Save option' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(row.getByText('$12.50 · Product price')).toBeVisible();
     await page.reload();
@@ -160,13 +160,13 @@ test.describe('@catalog IM3 product editing', () => {
     await expect(page.getByLabel(/^Category/)).toHaveValue('');
     await expect(page.getByLabel(/^Cost price/)).toHaveValue('');
 
-    await page.getByRole('button', { name: 'Generate variants' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Create 2 variants' }).click();
-    await expect(page.getByText('2 variants created.')).toBeVisible();
-    await page.getByRole('button', { name: 'Generate variants' }).click();
+    await page.getByRole('button', { name: 'Create options' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Create 2 options' }).click();
+    await expect(page.getByText('2 options created.')).toBeVisible();
+    await page.getByRole('button', { name: 'Create options' }).click();
     const again = page.getByRole('dialog');
     await expect(again.getByText('Every combination already exists.')).toBeVisible();
-    await expect(again.getByRole('button', { name: 'Create 0 variants' })).toBeDisabled();
+    await expect(again.getByRole('button', { name: 'Create 0 options' })).toBeDisabled();
   });
 });
 
@@ -191,7 +191,9 @@ test.describe('@catalog IM3 publication readiness', () => {
     const legal = page
       .getByRole('listitem')
       .filter({ hasText: 'Legal approval of disclosures (by TeleCart)' });
-    await expect(legal.getByText('Waiting for TeleCart (OI-019); nothing to do on your side')).toBeVisible();
+    await expect(
+      legal.getByText('Waiting for TeleCart — we are completing legal checks. Nothing to do on your side.'),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Publish store' })).toBeDisabled();
     // QA-D07: no obsolete "products arrive in the next release" message.
     await expect(page.getByText(/arrive in the next release/)).toHaveCount(0);

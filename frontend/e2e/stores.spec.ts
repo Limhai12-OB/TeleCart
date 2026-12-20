@@ -63,9 +63,11 @@ test('seller creates and sets up a store; publication waits for products and leg
   await page.getByRole('link', { name: 'Payments' }).click();
   await expect(page.getByText(/stay unavailable to customers until TeleCart has reviewed/)).toBeVisible();
 
-  await page.getByRole('link', { name: 'Publication' }).click();
+  await page.getByRole('link', { name: 'Go live' }).click();
   await expect(page.getByText('At least one active product with a price')).toBeVisible();
-  await expect(page.getByText('Waiting for TeleCart (OI-019); nothing to do on your side')).toBeVisible();
+  await expect(
+    page.getByText('Waiting for TeleCart — we are completing legal checks. Nothing to do on your side.'),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Publish store' })).toBeDisabled();
   await axeClean(page);
 

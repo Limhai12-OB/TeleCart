@@ -124,11 +124,11 @@ describe('seller catalog and inventory (IM3)', () => {
     const price = screen.getByLabelText(/^Price \(KHR\)/);
     await userEvent.type(price, '4000.50');
     expect(screen.getByText('Enter whole riel without decimals.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Create product' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
     expect(calls.some((c) => c.key === `POST ${BASE}/products`)).toBe(false);
     await userEvent.clear(price);
     await userEvent.type(price, '4000');
-    await userEvent.click(screen.getByRole('button', { name: 'Create product' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
     await waitFor(() => expect(calls.some((c) => c.key === `POST ${BASE}/products`)).toBe(true));
     const post = calls.find((c) => c.key === `POST ${BASE}/products`);
     expect(header(post?.init ?? {}, 'Idempotency-Key')).toBeTruthy();
@@ -146,14 +146,14 @@ describe('seller catalog and inventory (IM3)', () => {
       [`POST ${BASE}/products/p1/status-transitions`]: () => json({ ...PRODUCT, status: 'ARCHIVED' }),
     });
     await renderAt(`/stores/${SID}/products/p1`, fetchImpl);
-    await userEvent.click(await screen.findByRole('button', { name: 'Archive' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Archive permanently' }));
     const dialog = screen.getByRole('dialog', { name: 'Archive this product?' });
     expect(within(dialog).getByText(/cannot be restored/)).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(calls.some((c) => c.key.endsWith('/status-transitions'))).toBe(false);
-    await userEvent.click(screen.getByRole('button', { name: 'Archive' }));
     await userEvent.click(screen.getByRole('button', { name: 'Archive permanently' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, archive permanently' }));
     await waitFor(() =>
       expect(calls.find((c) => c.key.endsWith('/status-transitions'))?.body).toEqual({ action: 'ARCHIVE' }),
     );
@@ -176,12 +176,12 @@ describe('seller catalog and inventory (IM3)', () => {
       [`POST ${BASE}/products/p1/variants`]: () => json(SKU(2), 201),
     });
     await renderAt(`/stores/${SID}/products/p1`, fetchImpl);
-    await userEvent.click(await screen.findByRole('button', { name: 'Generate variants' }));
-    const dialog = screen.getByRole('dialog', { name: 'Generate variants' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Create options' }));
+    const dialog = screen.getByRole('dialog', { name: 'Create options' });
     expect(within(dialog).getByText(/1 new combination will be created/)).toBeInTheDocument();
-    await userEvent.type(within(dialog).getByLabelText(/SKU prefix/), 'tee');
+    await userEvent.type(within(dialog).getByLabelText(/Product code prefix/), 'tee');
     expect(within(dialog).getByText('TEE-M-BLACK')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Create 1 variants' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create 1 option' }));
     await waitFor(() =>
       expect(calls.filter((c) => c.key === `POST ${BASE}/products/p1/variants`)).toHaveLength(1),
     );

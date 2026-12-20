@@ -41,6 +41,7 @@ import {
   TextField,
   toneFor,
   type DataColumn,
+  SegmentedControl,
 } from '@telecart/ui';
 import { api } from '../../api';
 import { useAuth } from '../../auth/useAuth';
@@ -205,17 +206,20 @@ function DetailsForm({
     >
       <form className="tc-stack" onSubmit={(e) => void submit(e)} noValidate>
         <CatalogFeedback action={action} />
-        <Select
-          label={t('catalog.type')}
-          value={form.type}
-          hint={product ? t('catalog.typeFixed') : undefined}
-          disabled={!!product}
-          onChange={(e) => setForm({ ...form, type: e.target.value as 'SIMPLE' | 'VARIABLE' })}
-          options={(['SIMPLE', 'VARIABLE'] as const).map((v) => ({
-            value: v,
-            label: t(`catalog.types.${v}`),
-          }))}
-        />
+        {/* A plain question with Yes/No instead of a truncated select (UX-11, PRV-014). */}
+        <div className="tc-field">
+          <SegmentedControl
+            label={t('catalog.typeQuestion')}
+            value={form.type}
+            disabled={!!product}
+            onChange={(type) => setForm({ ...form, type })}
+            options={(['SIMPLE', 'VARIABLE'] as const).map((v) => ({
+              value: v,
+              label: t(`catalog.types.${v}`),
+            }))}
+          />
+          <p className="tc-field__hint">{product ? t('catalog.typeFixed') : t('catalog.variantsText')}</p>
+        </div>
         <LocalizedInputs
           label={t('catalog.name')}
           value={form.name}

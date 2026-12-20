@@ -1,6 +1,7 @@
 // App strings. Khmer is PROVISIONAL and not linguistically reviewed (TOD-16).
 import { im2En, im2ErrorsEn, im2ErrorsKm, im2Km } from './locales-im2';
 import { im3En, im3ErrorsEn, im3ErrorsKm, im3Km } from './locales-im3';
+import { v2En, v2Km } from './locales-v2';
 const errorsEn = {
   AUTHENTICATION_FAILED: 'The username or password is incorrect.',
   ACCOUNT_LOCKED_DOWN: 'This account is locked for a security review. Contact TeleCart support.',
@@ -46,15 +47,6 @@ export const resources = {
     },
     ...im2En,
     ...im3En,
-    nav: {
-      overview: 'Overview',
-      stores: 'Stores',
-      verification: 'Verification',
-      orders: 'Orders',
-      products: 'Products',
-      settings: 'Settings',
-      security: 'Security',
-    },
     page: {
       overviewTitle: 'Overview',
       notBuilt: 'This area is planned for a later milestone and is not available yet.',
@@ -185,6 +177,7 @@ export const resources = {
         logoutEverywhere: 'Sign out everywhere',
       },
     },
+    ...v2En,
   },
   km: {
     appName: 'TeleCart អ្នកលក់',
@@ -198,15 +191,6 @@ export const resources = {
     },
     ...im2Km,
     ...im3Km,
-    nav: {
-      overview: 'ទិដ្ឋភាពទូទៅ',
-      stores: 'ហាង',
-      verification: 'ការផ្ទៀងផ្ទាត់',
-      orders: 'ការបញ្ជាទិញ',
-      products: 'ផលិតផល',
-      settings: 'ការកំណត់',
-      security: 'សុវត្ថិភាព',
-    },
     page: {
       overviewTitle: 'ទិដ្ឋភាពទូទៅ',
       notBuilt: 'ផ្នែកនេះនឹងបង្កើតនៅដំណាក់កាលក្រោយ ហើយមិនទាន់អាចប្រើបានទេ។',
@@ -334,5 +318,6 @@ export const resources = {
         logoutEverywhere: 'ចាកចេញពីគ្រប់ទីកន្លែង',
       },
     },
+    ...v2Km,
   },
 };

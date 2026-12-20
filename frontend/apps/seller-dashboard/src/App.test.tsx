@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
@@ -15,6 +15,16 @@ const problem = (status: number, code: string) =>
     headers: { 'Content-Type': 'application/problem+json' },
   });
 
+const ACCOUNT = {
+  sellerId: '0190a0b0-0000-7000-8000-000000000001',
+  username: 'dara.shop',
+  recoveryEmailMasked: 'd***@example.test',
+  recoveryEmailVerified: false,
+  verification: 'NOT_SUBMITTED',
+  restriction: 'ACTIVE',
+  telegramVerified: false,
+  phoneVerified: false,
+};
 const ACTIVE = {
   state: 'ACTIVE',
   sellerId: '0190a0b0-0000-7000-8000-000000000001',
@@ -108,13 +118,16 @@ describe('seller-dashboard authentication', () => {
       'GET /seller/auth/session': () =>
         json({ state: 'LOCKED', username: 'dara.shop', csrfToken: 'csrf-lock' }),
       'POST /seller/auth/session/unlock': () => json(ACTIVE),
+      'GET /seller/account': () => json(ACCOUNT),
+      'GET /seller/auth/sessions': () => json({ items: [] }),
     });
-    await renderAt('/orders', fetchImpl);
+    await renderAt('/settings/security', fetchImpl);
     expect(await screen.findByRole('heading', { name: 'Session locked' })).toBeInTheDocument();
     expect(screen.getByText(/session for dara.shop was locked/)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Password'), 'lantern orbit cashew 2026');
     await userEvent.click(screen.getByRole('button', { name: 'Unlock' }));
-    expect(await screen.findByRole('heading', { name: 'Orders' })).toBeInTheDocument();
+    // Back on the page the seller was on.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account security' })).toBeInTheDocument();
     const unlock = calls.find((c) => c.key === 'POST /seller/auth/session/unlock');
     expect(unlock && header(unlock.init, 'X-CSRF-Token')).toBe('csrf-lock');
   });
@@ -231,19 +244,35 @@ describe('seller-dashboard authentication', () => {
     });
   });
 
-  it('keeps the dashboard shell: navigation, planned areas and language switch', async () => {
-    const { fetchImpl } = backend({ 'GET /seller/auth/session': () => json(ACTIVE) });
+  it('keeps the dashboard shell: navigation of built areas only and language switch', async () => {
+    const { fetchImpl } = backend({
+      'GET /seller/auth/session': () => json(ACTIVE),
+      'GET /seller/account': () => json(ACCOUNT),
+      'GET /seller/auth/sessions': () => json({ items: [] }),
+      'GET /seller/stores': () => json({ items: [] }),
+    });
     await renderAt('/', fetchImpl);
     expect(await screen.findByRole('heading', { name: 'Welcome, dara.shop' })).toBeInTheDocument();
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
+    // Home lists only real next steps: no store yet, so the first step is creating one.
+    expect(await screen.findByText('Create your first store')).toBeInTheDocument();
     expect(screen.getByText('Confirm your recovery email')).toBeInTheDocument(); // real state, emailVerified=false
-    await userEvent.click(screen.getByRole('link', { name: /Orders/ }));
-    expect(screen.getByText(/planned for a later milestone/)).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+    // Only destinations that work are offered; no "Soon" items (UX-10).
+    expect(within(nav).queryByRole('link', { name: /Orders/ })).not.toBeInTheDocument();
+    expect(within(nav).queryByText('Soon')).not.toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(within(nav).getByRole('link', { name: 'Security' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account security' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Security' })).toHaveAttribute('aria-current', 'page');
     const toggle = screen.getByRole('button', { name: 'Menu' });
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'ខ្មែរ' }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'ការបញ្ជាទិញ' })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'សុវត្ថិភាពគណនី' })).toBeInTheDocument(),
+    );
+    expect(within(nav).getByRole('link', { name: 'សុវត្ថិភាព' })).toBeInTheDocument();
   });
 
   it('offers a retry when the service cannot be reached', async () => {

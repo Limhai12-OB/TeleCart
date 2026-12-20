@@ -70,7 +70,7 @@ test('seller builds a catalog, manages stock and sees the publication gate', asy
   await page.getByLabel(/^Price \(USD\)/).fill('2.505');
   await expect(page.getByText('Enter an amount with at most 2 decimals.')).toBeVisible();
   await page.getByLabel(/^Price \(USD\)/).fill('2.50');
-  await page.getByRole('button', { name: 'Create product' }).click();
+  await page.getByRole('button', { name: 'Save as draft' }).click();
   await expect(page.getByRole('heading', { name: 'Product details' })).toBeVisible();
   await expect(page.getByText(/^SKU-[A-Z2-9]{8}$/)).toBeVisible();
 
@@ -81,26 +81,26 @@ test('seller builds a catalog, manages stock and sees the publication gate', asy
   await expect(page.getByText('Image uploaded.')).toBeVisible();
   await expect(page.getByText('Main image', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Activate' }).click();
+  await page.getByRole('button', { name: 'Show in store' }).click();
   await expect(page.getByText('Status updated.')).toBeVisible();
   await axeClean(page);
 
   // 8–10. A variable product with attributes from a template and generated variants.
   await page.goto(`${URLS.seller}/stores/${storeId}/products/new`);
-  await page.getByLabel('Product type').selectOption('VARIABLE');
+  await page.getByRole('radio', { name: 'Yes, it has options' }).check();
   await page.getByLabel('Product name (English)').fill('Cotton tee');
   await page.getByLabel(/^Price \(USD\)/).fill('12');
-  await page.getByRole('button', { name: 'Create product' }).click();
-  await expect(page.getByRole('heading', { name: 'Variant attributes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save as draft' }).click();
+  await expect(page.getByRole('heading', { name: 'Option types' })).toBeVisible();
   await page.getByLabel('Start from a template').selectOption({ label: 'Size' });
-  await page.getByLabel('Values (comma-separated)').fill('S, M');
-  await page.getByRole('button', { name: 'Save attributes' }).click();
+  await page.getByLabel('Choices, separated by commas').fill('S, M');
+  await page.getByRole('button', { name: 'Save option types' }).click();
   await expect(page.getByText('Attributes saved.')).toBeVisible();
-  await page.getByRole('button', { name: 'Generate variants' }).click();
-  const generate = page.getByRole('dialog', { name: 'Generate variants' });
+  await page.getByRole('button', { name: 'Create options' }).click();
+  const generate = page.getByRole('dialog', { name: 'Create options' });
   await expect(generate.getByText('2 new combinations will be created.', { exact: false })).toBeVisible();
-  await generate.getByLabel(/SKU prefix/).fill('tee');
-  await generate.getByRole('button', { name: 'Create 2 variants' }).click();
+  await generate.getByLabel(/Product code prefix/).fill('tee');
+  await generate.getByRole('button', { name: 'Create 2 options' }).click();
   await expect(page.getByText('TEE-S', { exact: true })).toBeVisible();
   await expect(page.getByText('TEE-M', { exact: true })).toBeVisible();
   await axeClean(page);

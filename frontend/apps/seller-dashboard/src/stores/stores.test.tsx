@@ -84,7 +84,9 @@ describe('seller stores and verification (IM2)', () => {
     await userEvent.type(screen.getByLabelText('Store name'), 'Dara Shop');
     expect(screen.getByLabelText('Link name')).toHaveValue('dara-shop');
     await userEvent.click(screen.getByRole('button', { name: 'Create store' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dara Shop' })).toBeInTheDocument();
+    // The store workspace is titled by its section; the store name is shown above it (IA V2).
+    const title = await screen.findByRole('heading', { level: 1, name: 'Store settings' });
+    expect(title.closest('header')).toHaveTextContent('Dara Shop');
     const create = calls.find((c) => c.key === 'POST /seller/stores');
     expect(header(create?.init ?? {}, 'Idempotency-Key')).toMatch(/.{8,}/);
     expect(create?.body).toEqual({ name: 'Dara Shop', slug: 'dara-shop', primaryCurrency: 'USD' });
@@ -131,7 +133,11 @@ describe('seller stores and verification (IM2)', () => {
     await renderAt(`/stores/${STORE.storeId}/publication`, fetchImpl);
     expect(await screen.findByText('At least one active product with a price')).toBeInTheDocument();
     expect(screen.getByText('Legal approval of disclosures (by TeleCart)')).toBeInTheDocument();
-    expect(screen.getByText('Waiting for TeleCart (OI-019); nothing to do on your side')).toBeInTheDocument();
+    expect(
+      screen.getByText('Waiting for TeleCart — we are completing legal checks. Nothing to do on your side.'),
+    ).toBeInTheDocument();
+    // Internal issue identifiers never reach sellers (UX-05).
+    expect(document.body).not.toHaveTextContent('OI-019');
     expect(screen.getByRole('button', { name: 'Publish store' })).toBeDisabled();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Close store' })).toBeDisabled());
   });
@@ -182,7 +188,9 @@ describe('seller stores and verification (IM2)', () => {
     const selector = await screen.findByRole('combobox', { name: 'Active store' });
     expect(selector).toHaveValue(STORE.storeId);
     await userEvent.selectOptions(selector, other.storeId);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Second Shop' })).toBeInTheDocument();
+    const title = await screen.findByRole('heading', { level: 1, name: 'Store settings' });
+    await waitFor(() => expect(title.closest('header')).toHaveTextContent('Second Shop'));
+    expect(screen.getByRole('link', { name: 'Returns and refunds' })).toHaveAttribute('aria-current', 'page');
     expect(localStorage.getItem('telecart.seller.activeStore')).toBe(other.storeId);
   });
 

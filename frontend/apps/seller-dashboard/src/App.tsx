@@ -1,28 +1,33 @@
-import { useState, type ReactNode } from 'react';
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
   BadgeCheck,
   CheckCircle2,
+  CircleDot,
   ClipboardList,
-  LayoutDashboard,
+  Clock3,
+  Home,
   LogOut,
-  Menu,
   Package,
-  Settings,
+  Plus,
   ShieldCheck,
+  SlidersHorizontal,
   Store,
-  X,
+  Warehouse,
   type LucideIcon,
 } from 'lucide-react';
+import type { PublicationChecklist, SellerAccount, StoreSummaryList } from '@telecart/api-client';
 import {
+  Alert,
+  AppShell,
   AuthLayout,
   Avatar,
   Brand,
   Button,
-  Card,
   EmptyState,
   ErrorMessage,
   LoadingIndicator,
+  NavItem,
 } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import { ServiceStatus } from './ServiceStatus';
@@ -41,76 +46,219 @@ import { VerificationPage } from './stores/VerificationPage';
 import { StoresPage } from './stores/StoresPage';
 import { StorePage } from './stores/StorePage';
 import { StoreSwitcher } from './stores/StoreSwitcher';
-import { ProductsEntry } from './stores/ProductsEntry';
+import { ActiveStoreEntry, ProductsEntry } from './stores/ProductsEntry';
+import { activeStore } from './stores/activeStore';
+import { api } from './api';
 
-const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon; planned?: boolean }> = [
-  { to: '/', key: 'overview', icon: LayoutDashboard },
-  { to: '/stores', key: 'stores', icon: Store },
-  { to: '/verification', key: 'verification', icon: BadgeCheck },
-  { to: '/orders', key: 'orders', icon: ClipboardList, planned: true },
-  { to: '/products', key: 'products', icon: Package },
-  { to: '/settings', key: 'settings', icon: Settings, planned: true },
-  { to: '/settings/security', key: 'security', icon: ShieldCheck },
+type NavEntry = {
+  to: string;
+  key: string;
+  icon: LucideIcon;
+  /** Whether the current path belongs to this destination (store sections live under /stores/:id). */
+  match: (path: string) => boolean;
+  tab?: boolean;
+};
+
+const STORE = /^\/stores\/[0-9a-f-]{36}/;
+const inStore = (path: string, sections: string[]) =>
+  STORE.test(path) && sections.some((s) => new RegExp(`^/stores/[0-9a-f-]{36}/${s}(/|$)`).test(path));
+
+/** Information Architecture V2 (PRV-012C): only built destinations; no "Soon" items (UX-10). */
+const NAV: ReadonlyArray<NavEntry> = [
+  { to: '/', key: 'overview', icon: Home, match: (p) => p === '/', tab: true },
+  {
+    to: '/products',
+    key: 'products',
+    icon: Package,
+    match: (p) => p === '/products' || inStore(p, ['products', 'categories']),
+    tab: true,
+  },
+  {
+    to: '/stock',
+    key: 'stock',
+    icon: Warehouse,
+    match: (p) => p === '/stock' || inStore(p, ['inventory']),
+    tab: true,
+  },
+  {
+    to: '/store',
+    key: 'store',
+    icon: SlidersHorizontal,
+    match: (p) => p === '/store' || (STORE.test(p) && !inStore(p, ['products', 'categories', 'inventory'])),
+    tab: true,
+  },
+  { to: '/stores', key: 'stores', icon: Store, match: (p) => p === '/stores' },
+  { to: '/verification', key: 'verification', icon: BadgeCheck, match: (p) => p === '/verification' },
+  { to: '/settings/security', key: 'security', icon: ShieldCheck, match: (p) => p === '/settings/security' },
 ];
 
+type HomeData = {
+  account?: SellerAccount;
+  store?: StoreSummaryList['items'][number];
+  storeCount?: number;
+  checklist?: PublicationChecklist;
+  failed?: boolean;
+};
+
+/** Home (SW-01 / SM-03): what needs attention, from real account and store data only. */
 function Overview() {
   const { t } = useTranslation();
-  const { session } = useAuth();
+  const { session, handleAuthError } = useAuth();
+  const [data, setData] = useState<HomeData | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const fail = (e: unknown) => {
+      handleAuthError(e);
+      return undefined;
+    };
+    void (async () => {
+      const [account, stores] = await Promise.all([
+        api.seller.account().catch(fail),
+        api.seller.stores().catch(fail),
+      ]);
+      const items = stores?.items ?? [];
+      const remembered = activeStore();
+      const store = items.find((s) => s.storeId === remembered) ?? items[0];
+      const checklist = store ? await api.seller.checklist(store.storeId).catch(fail) : undefined;
+      if (active)
+        setData({
+          account,
+          store,
+          storeCount: stores ? items.length : undefined,
+          checklist,
+          failed: !account || !stores,
+        });
+    })();
+    return () => {
+      active = false;
+    };
+  }, [handleAuthError]);
+
+  const emailVerified = data?.account?.recoveryEmailVerified ?? session?.emailVerified ?? false;
+  const verification = data?.account?.verification;
+  const items = data?.checklist?.items ?? [];
+  const done = items.filter((i) => i.satisfied).length;
+  const total = items.length;
+  const live = data?.store?.status === 'PUBLISHED';
+  const storeBase = data?.store ? `/stores/${data.store.storeId}` : null;
+
   return (
     <div className="tc-stack tc-stack--lg">
       <header className="tc-page-header">
-        <span className="tc-page-header__eyebrow">{t('page.overviewTitle')}</span>
         <h1>{t('page.welcome', { username: session?.username ?? '' })}</h1>
-        <p className="tc-page-header__description">{t('page.welcomeText')}</p>
       </header>
-      <div className="dash-grid">
-        <Card title={t('page.accountTitle')} icon={ShieldCheck} subtitle={t('page.accountText')}>
-          <ul className="dash-checklist">
-            <li>
-              <CheckCircle2 size={18} aria-hidden="true" className="dash-checklist__done" />
-              <span>{t('page.checkAccount')}</span>
-            </li>
-            <li>
-              {session?.emailVerified ? (
-                <CheckCircle2 size={18} aria-hidden="true" className="dash-checklist__done" />
-              ) : (
-                <span className="dash-checklist__todo" aria-hidden="true" />
-              )}
-              <span>{session?.emailVerified ? t('page.checkEmailDone') : t('page.checkEmail')}</span>
-            </li>
-          </ul>
-          <Link className="dash-card-link" to="/settings/security">
-            {t('page.manageSecurity')}
-          </Link>
-        </Card>
-        <Card title={t('page.onboardingTitle')} icon={BadgeCheck} subtitle={t('page.onboardingText')}>
-          <Link className="dash-card-link" to="/verification">
-            {t('page.openVerification')}
-          </Link>
-        </Card>
-        <Card title={t('page.storesTitle')} icon={Store} subtitle={t('page.storesText')}>
-          <Link className="dash-card-link" to="/stores">
-            {t('page.openStores')}
-          </Link>
-        </Card>
-      </div>
+      <section className="seller-home__section" aria-labelledby="home-next">
+        <h2 id="home-next">{t('home.attentionTitle')}</h2>
+        {!data ? <LoadingIndicator label={t('auth.common.loading')} /> : null}
+        {data?.failed ? <Alert tone="warning" title={t('home.loadError')} /> : null}
+        <ul className="seller-home__list">
+          <HomeRow
+            done={emailVerified}
+            title={emailVerified ? t('home.emailDone') : t('home.email')}
+            to={emailVerified ? undefined : '/settings/security'}
+          />
+          {verification ? (
+            <HomeRow
+              done={verification === 'APPROVED'}
+              waiting={verification === 'PENDING_REVIEW'}
+              title={
+                verification === 'APPROVED'
+                  ? t('home.verificationDone')
+                  : verification === 'PENDING_REVIEW'
+                    ? t('home.verificationPending')
+                    : t('home.verification')
+              }
+              meta={t(`verify.status.${verification}`)}
+              to={verification === 'APPROVED' ? undefined : '/verification'}
+            />
+          ) : null}
+          {data && data.storeCount === 0 ? (
+            <HomeRow done={false} title={t('home.createStore')} to="/stores" />
+          ) : null}
+          {data?.store && storeBase ? (
+            <HomeRow
+              done={live}
+              title={
+                live
+                  ? t('home.storeLive', { name: data.store.name })
+                  : t('home.storeSetup', { name: data.store.name })
+              }
+              meta={total ? t('home.storeProgress', { done, total }) : undefined}
+              progress={total ? done / total : undefined}
+              to={live ? undefined : `${storeBase}/publication`}
+            />
+          ) : null}
+        </ul>
+      </section>
+      {storeBase ? (
+        <section className="seller-home__section" aria-labelledby="home-quick">
+          <h2 id="home-quick">{t('home.quickTitle')}</h2>
+          <div className="seller-home__shortcuts">
+            <Link className="tc-button tc-button--secondary" to={`${storeBase}/products/new`}>
+              <Plus size={18} aria-hidden="true" />
+              {t('home.addProduct')}
+            </Link>
+            <Link className="tc-button tc-button--secondary" to={`${storeBase}/inventory`}>
+              <Warehouse size={18} aria-hidden="true" />
+              {t('home.updateStock')}
+            </Link>
+            <Link className="tc-button tc-button--secondary" to={storeBase}>
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              {t('home.storeSettings')}
+            </Link>
+          </div>
+        </section>
+      ) : null}
       <section className="dash-system" aria-label={t('page.systemTitle')}>
         <ServiceStatus />
-        <p className="app-muted">{t('foundation.notice')}</p>
       </section>
     </div>
   );
 }
 
-function Planned({ titleKey }: { titleKey: string }) {
+function HomeRow({
+  done,
+  waiting,
+  title,
+  meta,
+  progress,
+  to,
+}: {
+  done: boolean;
+  waiting?: boolean;
+  title: string;
+  meta?: string;
+  progress?: number;
+  to?: string;
+}) {
   const { t } = useTranslation();
+  const Icon = done ? CheckCircle2 : waiting ? Clock3 : CircleDot;
   return (
-    <div className="tc-card">
-      <EmptyState title={t(titleKey)} icon={Store}>
-        <p>{t('page.notBuilt')}</p>
-      </EmptyState>
-    </div>
+    <li className={`seller-home__row${done ? ' seller-home__row--done' : ''}`}>
+      <Icon size={20} aria-hidden="true" className="seller-home__icon" />
+      <span className="seller-home__text">
+        <span className="seller-home__title">{title}</span>
+        {meta ? <span className="seller-home__meta">{meta}</span> : null}
+        {progress !== undefined ? (
+          <span className="seller-home__progress" aria-hidden="true">
+            <span style={{ width: `${Math.round(progress * 100)}%` }} />
+          </span>
+        ) : null}
+      </span>
+      {to ? (
+        <Link className="tc-button tc-button--secondary tc-button--sm" to={to}>
+          {t('home.open')}
+          <span className="tc-visually-hidden">: {title}</span>
+        </Link>
+      ) : null}
+    </li>
   );
+}
+
+function NotFound() {
+  const { t } = useTranslation();
+  return <EmptyState title={t('error.pageNotFound')} headingLevel={1} />;
 }
 
 function PublicShell({ children }: { children: ReactNode }) {
@@ -210,76 +358,86 @@ export function App() {
 function Dashboard() {
   const { t } = useTranslation();
   const { session, signOut } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
-  return (
-    <div className="dash-shell" data-app="seller">
-      <header className="dash-header">
-        <Button
-          variant="ghost"
-          className="dash-menu-toggle"
-          icon={menuOpen ? X : Menu}
-          aria-expanded={menuOpen}
-          aria-controls="dash-nav"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span className="dash-btn-label">{t('page.menu')}</span>
-        </Button>
-        <Link to="/" className="dash-brand" aria-label={t('appName')}>
-          <Brand suffix={t('brandSuffix')} />
-        </Link>
-        <div className="dash-header__actions">
-          <StoreSwitcher />
-          <LanguageSwitcher />
-          <span className="dash-account">
-            <Avatar name={session?.username} size={34} />
-            <span className="dash-user">{session?.username}</span>
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={LogOut}
-            onClick={() => void signOut().then(() => navigate('/'))}
-          >
-            <span className="dash-btn-label">{t('auth.common.signOut')}</span>
-          </Button>
-        </div>
-      </header>
-      <nav
-        id="dash-nav"
-        className={`dash-nav${menuOpen ? ' dash-nav--open' : ''}`}
-        aria-label={t('page.navigation')}
+  const { pathname } = useLocation();
+  const link = (item: NavEntry, className: string) => {
+    const active = item.match(pathname);
+    return (
+      <Link
+        to={item.to}
+        className={`${className}${active ? ' active' : ''}`}
+        aria-current={active ? 'page' : undefined}
       >
-        <div className="dash-nav__brand">
-          <Brand suffix={t('brandSuffix')} />
-        </div>
+        <NavItem icon={item.icon} label={t(`nav.${item.key}`)} />
+      </Link>
+    );
+  };
+  return (
+    <AppShell
+      app="seller"
+      brand={
+        <Link to="/" className="tc-shell__home" aria-label={t('appName')}>
+          <Brand suffix={t('brandSuffix')} size={30} />
+        </Link>
+      }
+      navLabel={t('page.navigation')}
+      menuLabel={t('page.menu')}
+      routeKey={pathname}
+      sidebarTop={<StoreSwitcher />}
+      nav={
         <ul>
-          {NAV.map(({ to, key, icon: Icon, planned }) => (
-            <li key={to}>
-              <NavLink to={to} end onClick={() => setMenuOpen(false)}>
-                <Icon size={18} aria-hidden="true" />
-                <span>{t(`nav.${key}`)}</span>
-                {planned ? <span className="dash-nav__soon">{t('page.soon')}</span> : null}
-              </NavLink>
-            </li>
+          {NAV.map((item) => (
+            <li key={item.to}>{link(item, 'tc-nav__link')}</li>
           ))}
         </ul>
-      </nav>
-      <main className="dash-main" id="main">
-        <Routes>
-          <Route path="/" element={<Overview />} />
-          <Route path="/settings/security" element={<SecurityPage />} />
-          <Route path="/verification" element={<VerificationPage />} />
-          <Route path="/stores" element={<StoresPage />} />
-          <Route path="/stores/:storeId/*" element={<StorePage />} />
-          <Route path="/products" element={<ProductsEntry />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          {NAV.filter((item) => item.planned).map((item) => (
-            <Route key={item.to} path={item.to} element={<Planned titleKey={`nav.${item.key}`} />} />
-          ))}
-          <Route path="*" element={<EmptyState title={t('error.pageNotFound')} />} />
-        </Routes>
-      </main>
-    </div>
+      }
+      sidebarFooter={
+        <>
+          <span className="tc-account">
+            <Avatar name={session?.username} size={34} />
+            <span className="tc-account__text">
+              <span className="tc-account__name">{session?.username}</span>
+              <span className="tc-account__meta">{t('shell.account')}</span>
+            </span>
+          </span>
+          <div className="tc-shell__footer-row">
+            <LanguageSwitcher />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={LogOut}
+              onClick={() => void signOut().then(() => navigate('/'))}
+            >
+              {t('auth.common.signOut')}
+            </Button>
+          </div>
+        </>
+      }
+      tabsLabel={t('shell.tabs')}
+      tabs={NAV.filter((item) => item.tab).map((item) => (
+        <span key={item.to} className="tc-tabbar__item">
+          {link(item, 'tc-tabbar__link')}
+        </span>
+      ))}
+    >
+      <Routes>
+        <Route path="/" element={<Overview />} />
+        <Route path="/settings/security" element={<SecurityPage />} />
+        <Route path="/verification" element={<VerificationPage />} />
+        <Route path="/stores" element={<StoresPage />} />
+        <Route path="/stores/:storeId/*" element={<StorePage />} />
+        <Route path="/products" element={<ProductsEntry />} />
+        <Route
+          path="/stock"
+          element={<ActiveStoreEntry section="/inventory" titleKey="nav.stock" icon={Warehouse} />}
+        />
+        <Route
+          path="/store"
+          element={<ActiveStoreEntry section="" titleKey="nav.store" icon={SlidersHorizontal} />}
+        />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </AppShell>
   );
 }
