@@ -62,6 +62,9 @@ const MATRIX: ReadonlyArray<[string, 'light' | 'dark', 'en' | 'km', 'mobile' | '
   ['seller-inventory', 'light', 'en', 'mobile'],
   ['seller-inventory-adjust', 'light', 'en', 'mobile'],
   ['seller-disclosures', 'light', 'km', 'desktop'],
+  ['seller-home-store', 'light', 'en', 'desktop'],
+  ['seller-home-store', 'light', 'km', 'mobile'],
+  ['seller-drawer', 'light', 'en', 'mobile'],
 ];
 
 test.describe('screenshots', () => {
@@ -115,6 +118,9 @@ test.describe('responsive sweep', () => {
   }
 });
 
+/** Focus and axe run on desktop, except for the menu, which only opens on phones and tablets. */
+const stateProject = (id: string) => (id === 'seller-drawer' ? 'mobile' : 'desktop');
+
 /**
  * A7 keyboard reachability and focus styles: on every screen, Tab moves through visible controls and
  * each focused control shows a focus indicator (outline or focus ring), in both themes.
@@ -122,7 +128,7 @@ test.describe('responsive sweep', () => {
 test.describe('keyboard focus', () => {
   for (const screen of SCREENS) {
     test(`focus: ${screen.id}`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== 'desktop', 'keyboard focus is checked on desktop');
+      test.skip(testInfo.project.name !== stateProject(screen.id), 'keyboard focus runs once per screen');
       for (const theme of ['light', 'dark'] as const) {
         await load(page, screen, theme, 'en');
         const findings: string[] = [];
@@ -159,7 +165,7 @@ test.describe('keyboard focus', () => {
 test.describe('accessibility', () => {
   for (const screen of SCREENS) {
     test(`a11y: ${screen.id}`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== 'desktop', 'axe runs once per screen on desktop');
+      test.skip(testInfo.project.name !== stateProject(screen.id), 'axe runs once per screen');
       for (const theme of ['light', 'dark'] as const) {
         await load(page, screen, theme, theme === 'light' ? 'en' : 'km');
         const results = await new AxeBuilder({ page })

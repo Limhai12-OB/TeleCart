@@ -5,7 +5,7 @@ export const resources = {
     appName: 'TeleCart Administration',
     brandSuffix: 'Admin',
     panel: {
-      note: 'Authorized personnel only. Accounts are created by the platform operator.',
+      note: 'Authorized personnel only.',
     },
     ...adminIm2En,
     nav: {
@@ -115,7 +115,7 @@ export const resources = {
     appName: 'TeleCart រដ្ឋបាល',
     brandSuffix: 'រដ្ឋបាល',
     panel: {
-      note: 'សម្រាប់បុគ្គលិកដែលមានការអនុញ្ញាតតែប៉ុណ្ណោះ។ គណនីត្រូវបានបង្កើតដោយប្រតិបត្តិករវេទិកា។',
+      note: 'សម្រាប់បុគ្គលិកដែលមានការអនុញ្ញាតតែប៉ុណ្ណោះ។',
     },
     ...adminIm2Km,
     nav: {
