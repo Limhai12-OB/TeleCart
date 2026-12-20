@@ -271,6 +271,10 @@ const publicPolicies = {
 export type Variant = {
   seller?: 'active' | 'anonymous' | 'locked';
   admin?: 'active' | 'anonymous' | 'mfa' | 'enrolment';
+  /** Customer Mini App inside a stubbed Telegram client (not a device): the sign-in answer. */
+  telegram?: 'signed-in' | 'refused';
+  /** The public store request fails (connection problem). */
+  storeUnreachable?: boolean;
 };
 
 const S = `/seller/stores/${IDS.store}`;
@@ -612,9 +616,50 @@ const IMAGES: Record<string, Buffer> = {
   [IDS.image2]: SHIRT_BACK,
 };
 
+const customerSession = {
+  accessToken: 'synthetic-token',
+  expiresAt: FUTURE,
+  customer: { customerId: 'c1', displayName: 'Sokha', language: 'en' },
+};
+
+/**
+ * A stubbed Telegram client with Telegram's default theme colours, including the hint and link colours
+ * that fail AA (D-03), so the contrast checks prove that TeleCart does not use them.
+ */
+async function stubTelegram(page: Page) {
+  await page.addInitScript(() => {
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const themeParams = dark
+      ? { bg_color: '#212121', secondary_bg_color: '#181818', text_color: '#ffffff', hint_color: '#707579' }
+      : { bg_color: '#ffffff', secondary_bg_color: '#f4f4f5', text_color: '#000000', hint_color: '#999999' };
+    // Telegram's script sets these variables on <html>, which does not exist yet at this point.
+    document.addEventListener('readystatechange', () => {
+      const style = document.documentElement.style;
+      style.setProperty('--tg-theme-hint-color', themeParams.hint_color);
+      style.setProperty('--tg-theme-link-color', '#2481cc');
+      style.setProperty('--tg-content-safe-area-inset-top', '12px');
+    });
+    Object.assign(window, {
+      Telegram: {
+        WebApp: {
+          initData: 'auth_date=1&hash=synthetic',
+          initDataUnsafe: {},
+          platform: 'android',
+          version: '8.0',
+          isVersionAtLeast: () => true,
+          colorScheme: dark ? 'dark' : 'light',
+          themeParams: { ...themeParams, link_color: '#2481cc' },
+          close: () => undefined,
+        },
+      },
+    });
+  });
+}
+
 /** Answers every API request of {@code page} from the fixtures. */
 export async function stubApi(page: Page, variant: Variant) {
   const routes = routesFor(variant);
+  if (variant.telegram) await stubTelegram(page);
   await page.route('**/api/v1/**', async (route: Route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -622,6 +667,26 @@ export async function stubApi(page: Page, variant: Variant) {
     const media = path.match(/\/media\/([0-9a-f-]{36})$/);
     if (media && IMAGES[media[1] ?? '']) {
       return route.fulfill({ status: 200, contentType: 'image/png', body: IMAGES[media[1] ?? ''] });
+    }
+    if (variant.storeUnreachable && path.startsWith('/public/stores/'))
+      return route.abort('connectionrefused');
+    if (path === '/customer/auth/telegram-sessions') {
+      return variant.telegram === 'signed-in'
+        ? route.fulfill({
+            status: 201,
+            contentType: 'application/json',
+            body: JSON.stringify(customerSession),
+          })
+        : route.fulfill({
+            status: 401,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({
+              type: 'urn:x',
+              title: 'Unauthorized',
+              status: 401,
+              code: 'TELEGRAM_INIT_DATA_EXPIRED',
+            }),
+          });
     }
     const body = routes[`${request.method()} ${path}`];
     if (body !== undefined) {
