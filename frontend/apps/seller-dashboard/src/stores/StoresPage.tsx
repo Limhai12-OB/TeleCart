@@ -72,14 +72,18 @@ export function StoresPage() {
 
   async function create(event: FormEvent) {
     event.preventDefault();
-    await action.run('create', async () => {
-      const store = await api.seller.createStore({
-        name: form.name,
-        slug: form.slug,
-        primaryCurrency: form.primaryCurrency,
-      });
-      navigate(`/stores/${store.storeId}`);
-    });
+    await action.run(
+      'create',
+      async () => {
+        const store = await api.seller.createStore({
+          name: form.name,
+          slug: form.slug,
+          primaryCurrency: form.primaryCurrency,
+        });
+        navigate(`/stores/${store.storeId}`);
+      },
+      { label: `${t('stores.create')}: ${form.name}` },
+    );
   }
 
   return (
@@ -162,7 +166,7 @@ export function StoresPage() {
               type="submit"
               icon={Plus}
               loading={action.busy === 'create'}
-              disabled={full || !form.name.trim() || !form.slug}
+              disabled={action.running || full || !form.name.trim() || !form.slug}
             >
               {t('stores.create')}
             </Button>

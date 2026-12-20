@@ -372,7 +372,7 @@ function AdjustDialog({
         <>
           <Button
             loading={action.busy === 'save'}
-            disabled={!valid || !possible || reasonMissing}
+            disabled={action.running || !valid || !possible || reasonMissing}
             onClick={() => void submit()}
           >
             {t('inventory.save')}
@@ -463,7 +463,7 @@ function SettingsCard({ store }: { store: Store }) {
             soldOutDisplay: form.soldOutDisplay as 'SHOW' | 'HIDE',
           }),
         ),
-      t('inventory.settingsSaved'),
+      { success: t('inventory.settingsSaved') },
     );
   }
 
@@ -508,7 +508,7 @@ function SettingsCard({ store }: { store: Store }) {
           />
         </FormGrid>
         <FormActions>
-          <Button type="submit" loading={action.busy === 'save'}>
+          <Button type="submit" disabled={action.running} loading={action.busy === 'save'}>
             {t('inventory.saveSettings')}
           </Button>
         </FormActions>

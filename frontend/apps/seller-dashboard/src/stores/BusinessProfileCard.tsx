@@ -64,7 +64,7 @@ export function BusinessProfileCard() {
             province: opt(form.province),
           }),
         ),
-      t('profile.saved'),
+      { success: t('profile.saved'), label: t('profile.save') },
     );
   }
 
@@ -142,7 +142,7 @@ export function BusinessProfileCard() {
           {profile.phoneMasked ? ` ${t('profile.phone', { phone: profile.phoneMasked })}` : ''}
         </p>
         <FormActions>
-          <Button type="submit" loading={action.busy === 'save'}>
+          <Button type="submit" disabled={action.running} loading={action.busy === 'save'}>
             {t('profile.save')}
           </Button>
         </FormActions>

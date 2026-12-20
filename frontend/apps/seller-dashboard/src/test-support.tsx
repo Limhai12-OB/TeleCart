@@ -36,7 +36,17 @@ export const STORE = {
 export const OTHER = { ...STORE, storeId: SID2, name: 'Second Shop', slug: 'second-shop' };
 
 export type Call = { key: string; init: RequestInit; body: unknown };
-export type Handler = (body: unknown, calls: Call[]) => Response;
+export type Handler = (body: unknown, calls: Call[]) => Response | Promise<Response>;
+
+/** An answer the test sends when it wants to. */
+export function later() {
+  let send: (r: Response) => void = () => undefined;
+  const answer = new Promise<Response>((resolve) => (send = resolve));
+  return { answer, send: (r: Response) => send(r) };
+}
+
+/** Lets late answers and their effects finish before checking that nothing happened. */
+export const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
 /** Answers "METHOD /path"; the session, stores and checklist have defaults. */
 export function backend(handlers: Record<string, Handler>, stores: ReadonlyArray<typeof STORE> = [STORE]) {

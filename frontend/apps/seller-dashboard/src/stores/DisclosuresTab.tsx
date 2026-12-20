@@ -86,7 +86,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
             showRegistration: form.showRegistration,
           }),
         ),
-      t('disclosure.saved'),
+      { success: t('disclosure.saved'), label: `${t('disclosure.save')}: ${store.name}` },
     );
   }
 
@@ -167,7 +167,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
           ) : null}
           {!readOnly ? (
             <FormActions>
-              <Button type="submit" loading={action.busy === 'save'}>
+              <Button type="submit" disabled={action.running} loading={action.busy === 'save'}>
                 {t('disclosure.save')}
               </Button>
             </FormActions>

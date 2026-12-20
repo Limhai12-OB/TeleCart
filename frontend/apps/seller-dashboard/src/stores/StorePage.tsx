@@ -277,7 +277,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
           }),
         );
       },
-      t('store.saved'),
+      { success: t('store.saved'), label: `${t('store.save')}: ${store.name}` },
     );
   }
 
@@ -289,7 +289,10 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
         setUploaded((u) => ({ ...u, [kind]: file.name }));
         onChange(await api.seller.store(store.storeId));
       },
-      t('store.uploaded'),
+      {
+        success: t('store.uploaded'),
+        label: `${t(kind === 'LOGO' ? 'store.logo' : 'store.banner')}: ${store.name}`,
+      },
     );
   }
 
@@ -367,7 +370,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
             </div>
           </FormGrid>
           <FormActions>
-            <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
+            <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
               {t('store.save')}
             </Button>
           </FormActions>
@@ -397,7 +400,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
                   busy={action.busy === kind}
                   busyLabel={t('pay.uploading')}
                   fileName={uploaded[kind]}
-                  disabled={readOnly}
+                  disabled={action.running || readOnly}
                   onFile={(file) => upload(kind, file)}
                 />
               </div>
@@ -410,11 +413,10 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
           className="tc-stack"
           onSubmit={(e) => {
             e.preventDefault();
-            void action.run(
-              'slug',
-              async () => onChange(await api.seller.changeSlug(store.storeId, slug)),
-              t('store.slugChanged'),
-            );
+            void action.run('slug', async () => onChange(await api.seller.changeSlug(store.storeId, slug)), {
+              success: t('store.slugChanged'),
+              label: `${t('store.changeSlug')}: ${store.name}`,
+            });
           }}
           noValidate
         >
@@ -434,7 +436,7 @@ function ProfileTab({ store, onChange }: { store: Store; onChange: (s: Store) =>
               type="submit"
               variant="secondary"
               loading={action.busy === 'slug'}
-              disabled={readOnly || slug === store.slug}
+              disabled={action.running || readOnly || slug === store.slug}
             >
               {t('store.changeSlug')}
             </Button>
@@ -529,7 +531,7 @@ function PaymentMethodCard({
         onChange(await api.seller.updatePayment(store.storeId, setting.method, setting.version, body));
         setAccountNumber('');
       },
-      t('pay.saved'),
+      { success: t('pay.saved'), label: `${t('pay.save')}: ${t(`pay.method.${setting.method}`)}` },
     );
   }
 
@@ -604,12 +606,16 @@ function PaymentMethodCard({
                   busyLabel={t('pay.uploading')}
                   fileName={files.khqr}
                   error={fieldError(t, action.error, 'khqrImageId')}
-                  disabled={readOnly}
+                  disabled={action.running || readOnly}
                   onFile={(file) =>
-                    void action.run('khqr', async () => {
-                      setKhqrImageId((await api.seller.uploadKhqr(store.storeId, file)).mediaId);
-                      setFiles((f) => ({ ...f, khqr: file.name }));
-                    })
+                    void action.run(
+                      'khqr',
+                      async () => {
+                        setKhqrImageId((await api.seller.uploadKhqr(store.storeId, file)).mediaId);
+                        setFiles((f) => ({ ...f, khqr: file.name }));
+                      },
+                      { label: `${t('pay.khqrImage')}: ${store.name}` },
+                    )
                   }
                 />
               </div>
@@ -617,7 +623,7 @@ function PaymentMethodCard({
           </FormGrid>
         ) : null}
         <FormActions>
-          <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
+          <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
             {t('pay.save')}
           </Button>
         </FormActions>
@@ -631,6 +637,7 @@ function PaymentMethodCard({
             accept="image/jpeg,image/png,application/pdf"
             buttonLabel={t('upload.choose')}
             dropLabel={t('upload.drop')}
+            disabled={action.running}
             busy={action.busy === 'evidence'}
             busyLabel={t('pay.uploading')}
             fileName={files.evidence}
@@ -641,7 +648,10 @@ function PaymentMethodCard({
                   await api.seller.uploadOwnershipEvidence(store.storeId, setting.method, file);
                   setFiles((f) => ({ ...f, evidence: file.name }));
                 },
-                t('pay.evidenceUploaded'),
+                {
+                  success: t('pay.evidenceUploaded'),
+                  label: `${t('pay.evidenceLabel')}: ${t(`pay.method.${setting.method}`)}`,
+                },
               )
             }
           />
@@ -716,7 +726,7 @@ function DeliveryTab({ store }: { store: Store }) {
           }),
         );
       },
-      t('delivery.saved'),
+      { success: t('delivery.saved'), label: `${t('delivery.save')}: ${store.name}` },
     );
   }
 
@@ -830,7 +840,7 @@ function DeliveryTab({ store }: { store: Store }) {
         />
       </Card>
       <FormActions>
-        <Button type="submit" loading={action.busy === 'save'} disabled={readOnly}>
+        <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
           {t('delivery.save')}
         </Button>
       </FormActions>
@@ -896,7 +906,7 @@ function PoliciesTab({ store }: { store: Store }) {
         });
         setList(await api.seller.policies(store.storeId));
       },
-      t('policy.published'),
+      { success: t('policy.published'), label: `${t('policy.publish')}: ${store.name}` },
     );
   }
 
@@ -950,7 +960,7 @@ function PoliciesTab({ store }: { store: Store }) {
             disabled={readOnly}
           />
           <FormActions>
-            <Button type="submit" loading={action.busy === 'publish'} disabled={readOnly}>
+            <Button type="submit" loading={action.busy === 'publish'} disabled={action.running || readOnly}>
               {t('policy.publish')}
             </Button>
           </FormActions>
@@ -1051,10 +1061,12 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
           {store.status === 'DRAFT' ? (
             <Button
               icon={Rocket}
-              disabled={!checklist.ready}
+              disabled={action.running || !checklist.ready}
               loading={action.busy === 'publish'}
               onClick={() =>
-                void action.run('publish', async () => onChange(await api.seller.publish(store.storeId)))
+                void action.run('publish', async () => onChange(await api.seller.publish(store.storeId)), {
+                  label: `${t('publish.publish')}: ${store.name}`,
+                })
               }
             >
               {t('publish.publish')}
@@ -1062,10 +1074,12 @@ function PublicationTab({ store, onChange }: { store: Store; onChange: (s: Store
           ) : null}
           {store.status === 'PAUSED' ? (
             <Button
-              disabled={!checklist.ready}
+              disabled={action.running || !checklist.ready}
               loading={action.busy === 'resume'}
               onClick={() =>
-                void action.run('resume', async () => onChange(await api.seller.resume(store.storeId)))
+                void action.run('resume', async () => onChange(await api.seller.resume(store.storeId)), {
+                  label: `${t('publish.resume')}: ${store.name}`,
+                })
               }
             >
               {t('publish.resume')}
@@ -1100,11 +1114,13 @@ function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Stor
           <FormActions>
             <Button
               variant="secondary"
-              disabled={!pauseReason.trim()}
+              disabled={action.running || !pauseReason.trim()}
               loading={action.busy === 'pause'}
               onClick={() =>
-                void action.run('pause', async () =>
-                  onChange(await api.seller.pause(store.storeId, pauseReason.trim())),
+                void action.run(
+                  'pause',
+                  async () => onChange(await api.seller.pause(store.storeId, pauseReason.trim())),
+                  { label: `${t('publish.pause')}: ${store.name}` },
                 )
               }
             >
@@ -1131,13 +1147,19 @@ function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Stor
             className="tc-stack"
             onSubmit={(e) => {
               e.preventDefault();
-              void action.run('close', async () => {
-                onChange(
-                  store.status === 'CLOSING'
-                    ? await api.seller.finalizeClosure(store.storeId, confirmSlug)
-                    : await api.seller.requestClosure(store.storeId, confirmSlug),
-                );
-              });
+              void action.run(
+                'close',
+                async () => {
+                  onChange(
+                    store.status === 'CLOSING'
+                      ? await api.seller.finalizeClosure(store.storeId, confirmSlug)
+                      : await api.seller.requestClosure(store.storeId, confirmSlug),
+                  );
+                },
+                {
+                  label: `${store.status === 'CLOSING' ? t('publish.finalize') : t('publish.close')}: ${store.name}`,
+                },
+              );
             }}
             noValidate
           >
@@ -1156,7 +1178,7 @@ function PauseOrCloseTab({ store, onChange }: { store: Store; onChange: (s: Stor
               <Button
                 type="submit"
                 variant="danger"
-                disabled={confirmSlug.trim() !== store.slug || !understood}
+                disabled={action.running || confirmSlug.trim() !== store.slug || !understood}
                 loading={action.busy === 'close'}
               >
                 {store.status === 'CLOSING' ? t('publish.finalize') : t('publish.close')}

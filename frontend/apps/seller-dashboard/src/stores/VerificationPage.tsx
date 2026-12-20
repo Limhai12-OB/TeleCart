@@ -87,35 +87,43 @@ export function VerificationPage() {
       account.verification === 'REVOKED');
 
   function openDeepLink(kind: 'verify' | 'bot') {
-    void action.run(kind, async () => {
-      const link =
-        kind === 'verify' ? await api.seller.telegramVerificationLink() : await api.seller.botLinkToken();
-      window.open(link.url, '_blank', 'noopener,noreferrer');
-      setLinkOpened(true);
-    });
+    void action.run(
+      kind,
+      async () => {
+        const link =
+          kind === 'verify' ? await api.seller.telegramVerificationLink() : await api.seller.botLinkToken();
+        window.open(link.url, '_blank', 'noopener,noreferrer');
+        setLinkOpened(true);
+      },
+      { label: t(kind === 'verify' ? 'verify.telegramButton' : 'verify.botLink') },
+    );
   }
 
   async function startPhone(event: FormEvent) {
     event.preventDefault();
-    await action.run('phone', async () => {
-      try {
-        const started = await api.seller.startPhoneVerification(phone);
-        setCode('');
-        if (started.telegramLink) {
-          // RD-K01: the number is shared from the verified Telegram account in the bot.
-          setPhoneLink(started.telegramLink);
-          window.open(started.telegramLink, '_blank', 'noopener,noreferrer');
-        } else {
-          setChallenge(started.challengeId);
+    await action.run(
+      'phone',
+      async () => {
+        try {
+          const started = await api.seller.startPhoneVerification(phone);
+          setCode('');
+          if (started.telegramLink) {
+            // RD-K01: the number is shared from the verified Telegram account in the bot.
+            setPhoneLink(started.telegramLink);
+            window.open(started.telegramLink, '_blank', 'noopener,noreferrer');
+          } else {
+            setChallenge(started.challengeId);
+          }
+        } catch (e) {
+          if (e instanceof ApiError && e.code === 'PROVIDER_UNAVAILABLE') {
+            setPhoneUnavailable(true);
+            return;
+          }
+          throw e;
         }
-      } catch (e) {
-        if (e instanceof ApiError && e.code === 'PROVIDER_UNAVAILABLE') {
-          setPhoneUnavailable(true);
-          return;
-        }
-        throw e;
-      }
-    });
+      },
+      { label: t('verify.sendCode') },
+    );
   }
 
   async function confirmPhone(event: FormEvent) {
@@ -127,7 +135,7 @@ export function VerificationPage() {
         setAccount(await api.seller.confirmPhoneVerification(challenge, code.trim()));
         setChallenge(null);
       },
-      t('verify.phoneDone'),
+      { success: t('verify.phoneDone'), label: t('verify.confirm') },
     );
   }
 
@@ -161,7 +169,7 @@ export function VerificationPage() {
                 <Button
                   icon={Send}
                   loading={action.busy === 'verify'}
-                  disabled={locked}
+                  disabled={action.running || locked}
                   onClick={() => openDeepLink('verify')}
                 >
                   {t('verify.telegramButton')}
@@ -169,7 +177,12 @@ export function VerificationPage() {
               </FormActions>
               {linkOpened ? (
                 <FormActions>
-                  <Button variant="secondary" onClick={() => void action.run('reload', reload)}>
+                  <Button
+                    variant="secondary"
+                    disabled={action.running}
+                    loading={action.busy === 'reload'}
+                    onClick={() => void action.run('reload', reload, { label: t('verify.checkAgain') })}
+                  >
                     {t('verify.checkAgain')}
                   </Button>
                 </FormActions>
@@ -195,8 +208,9 @@ export function VerificationPage() {
                 </Button>
                 <Button
                   variant="secondary"
+                  disabled={action.running}
                   loading={action.busy === 'reload'}
-                  onClick={() => void action.run('reload', reload)}
+                  onClick={() => void action.run('reload', reload, { label: t('verify.checkAgain') })}
                 >
                   {t('verify.checkAgain')}
                 </Button>
@@ -220,7 +234,7 @@ export function VerificationPage() {
               />
               <div className="auth-actions">
                 <FormActions>
-                  <Button type="submit" loading={action.busy === 'code'}>
+                  <Button type="submit" disabled={action.running} loading={action.busy === 'code'}>
                     {t('verify.confirm')}
                   </Button>
                 </FormActions>
@@ -245,7 +259,11 @@ export function VerificationPage() {
                 required
               />
               <FormActions>
-                <Button type="submit" loading={action.busy === 'phone'} disabled={locked || !phone.trim()}>
+                <Button
+                  type="submit"
+                  loading={action.busy === 'phone'}
+                  disabled={action.running || locked || !phone.trim()}
+                >
                   {t('verify.sendCode')}
                 </Button>
               </FormActions>
@@ -283,14 +301,13 @@ export function VerificationPage() {
           ) : (
             <FormActions>
               <Button
-                disabled={!canSubmit}
+                disabled={action.running || !canSubmit}
                 loading={action.busy === 'submit'}
                 onClick={() =>
-                  void action.run(
-                    'submit',
-                    async () => setAccount(await api.seller.submitVerification()),
-                    t('verify.submitted'),
-                  )
+                  void action.run('submit', async () => setAccount(await api.seller.submitVerification()), {
+                    success: t('verify.submitted'),
+                    label: t('verify.submit'),
+                  })
                 }
               >
                 {t('verify.submit')}
@@ -308,12 +325,17 @@ export function VerificationPage() {
               <FormActions>
                 <Button
                   variant="secondary"
+                  disabled={action.running}
                   loading={action.busy === 'unlink'}
                   onClick={() =>
-                    void action.run('unlink', async () => {
-                      await api.seller.unlinkBot();
-                      setBot(await api.seller.botLink());
-                    })
+                    void action.run(
+                      'unlink',
+                      async () => {
+                        await api.seller.unlinkBot();
+                        setBot(await api.seller.botLink());
+                      },
+                      { label: t('verify.botUnlink') },
+                    )
                   }
                 >
                   {t('verify.botUnlink')}
@@ -326,7 +348,7 @@ export function VerificationPage() {
                 <Button
                   icon={Send}
                   variant="secondary"
-                  disabled={!account.telegramVerified}
+                  disabled={action.running || !account.telegramVerified}
                   loading={action.busy === 'bot'}
                   onClick={() => openDeepLink('bot')}
                 >
