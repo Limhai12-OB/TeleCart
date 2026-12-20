@@ -64,7 +64,7 @@ describe('Telegram-native helpers', () => {
       version,
       colorScheme: 'dark',
       isExpanded: false,
-      themeParams: { bg_color: '#17212b', secondary_bg_color: '#232e3c' },
+      themeParams: { bg_color: '#17212b', secondary_bg_color: '#232e3c', text_color: '#f5f5f5' },
       ready: vi.fn(),
       expand: vi.fn(),
       isVersionAtLeast: (v: string) => Number(version) >= Number(v),
@@ -85,8 +85,8 @@ describe('Telegram-native helpers', () => {
     const app = startTelegramApp(webApp, root);
     expect(root.dataset.theme).toBe('dark');
     expect(webApp.expand).toHaveBeenCalled();
-    expect(webApp.setHeaderColor).toHaveBeenCalledWith('secondary_bg_color');
-    expect(webApp.setBackgroundColor).toHaveBeenCalledWith('#232e3c');
+    expect(webApp.setHeaderColor).toHaveBeenCalledWith('bg_color');
+    expect(webApp.setBackgroundColor).toHaveBeenCalledWith('#17212b');
     webApp.colorScheme = 'light';
     handlers.get('themeChanged')?.();
     expect(root.dataset.theme).toBe('light');
