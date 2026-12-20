@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { FileCheck2, FileText, LockKeyhole } from 'lucide-react';
-import type { PaymentConfigReview } from '@telecart/api-client';
+import { ApiError, type PaymentConfigReview } from '@telecart/api-client';
 import { formatDateTime, useTranslation } from '@telecart/i18n';
 import {
   Alert,
@@ -32,9 +32,23 @@ export function PaymentReviewsPage() {
   const [selected, setSelected] = useState<PaymentConfigReview | null>(null);
   const [reason, setReason] = useState('');
 
+  /**
+   * A review that is not found any more was replaced when the seller changed the details. The old
+   * details are closed, so they cannot be decided again, and the list shows the current reviews.
+   */
+  const gone = async (error: unknown, isCurrent: () => boolean): Promise<never> => {
+    if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    if (isCurrent()) {
+      setSelected(null);
+      setReason('');
+      await list.reload();
+    }
+    throw new ApiError('problem', 404, 'PAYMENT_REVIEW_CHANGED', error.correlationId, error.message);
+  };
+
   const open = (reviewId: string) =>
     void action.run(OPEN, async (isCurrent) => {
-      const item = await api.admin.paymentReview(reviewId);
+      const item = await api.admin.paymentReview(reviewId).catch((e: unknown) => gone(e, isCurrent));
       if (!isCurrent()) return;
       setSelected(item);
       setReason('');
@@ -121,6 +135,11 @@ export function PaymentReviewsPage() {
                   detail.accountNumberMasked ? [t('payReview.number'), detail.accountNumberMasked] : null,
                 ]}
               />
+              {selected.method === 'KHQR' ? (
+                <Alert tone="warning" title={t('payReview.khqrHidden')}>
+                  <p>{t('payReview.khqrHiddenText')}</p>
+                </Alert>
+              ) : null}
               <div className="tc-stack tc-stack--sm">
                 <h3>{t('payReview.evidence')}</h3>
                 {evidence.length === 0 ? (
@@ -178,7 +197,9 @@ export function PaymentReviewsPage() {
                           void action.run(
                             d,
                             async (isCurrent) => {
-                              await api.admin.decidePaymentReview(selected.reviewId, d, reason.trim());
+                              await api.admin
+                                .decidePaymentReview(selected.reviewId, d, reason.trim())
+                                .catch((e: unknown) => gone(e, isCurrent));
                               const updated = await api.admin.paymentReview(selected.reviewId);
                               if (isCurrent()) setSelected(updated);
                               await list.reload();

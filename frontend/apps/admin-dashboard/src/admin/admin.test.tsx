@@ -104,6 +104,43 @@ describe('administrator payment reviews (IM2)', () => {
     await waitFor(() => expect(document.activeElement?.tagName).toBe('INPUT'));
     expect(document.activeElement?.closest('form')).not.toBeNull();
   });
+
+  it('closes a review whose details changed meanwhile and shows the current list', async () => {
+    let replaced = false;
+    const decision = 'POST /admin/payment-configuration-reviews/r1/decision';
+    const { fetchImpl, calls } = backend({
+      'GET /admin/payment-configuration-reviews': () =>
+        json({ items: [replaced ? { ...REVIEW, reviewId: 'r2', method: 'KHQR' } : REVIEW] }),
+      'GET /admin/payment-configuration-reviews/r1': () => json(DETAIL),
+      [decision]: () => {
+        replaced = true;
+        return problem(404, 'NOT_FOUND');
+      },
+    });
+    await renderAt('/payment-reviews', fetchImpl);
+    await userEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    await userEvent.type(await screen.findByLabelText(/Reason/), 'Statement matches');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify ownership' }));
+    expect(await screen.findByText(/details changed or this review is no longer open/)).toBeInTheDocument();
+    expect(screen.queryByText('SOK DARA')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Verify ownership' })).not.toBeInTheDocument();
+    expect(screen.getByText('KHQR')).toBeInTheDocument();
+    expect(calls.filter((c) => c.key === decision)).toHaveLength(1);
+  });
+
+  it.each([
+    ['KHQR', 1],
+    ['BANK_TRANSFER', 0],
+  ])('says that a KHQR image is not shown here: %s (S-3)', async (method, warnings) => {
+    const { fetchImpl } = backend({
+      'GET /admin/payment-configuration-reviews': () => json({ items: [{ ...REVIEW, method }] }),
+      'GET /admin/payment-configuration-reviews/r1': () => json({ ...DETAIL, method }),
+    });
+    await renderAt('/payment-reviews', fetchImpl);
+    await userEvent.click(await screen.findByRole('button', { name: 'Open' }));
+    expect(await screen.findByText('SOK DARA')).toBeInTheDocument();
+    expect(screen.queryAllByText('The KHQR image is not shown here')).toHaveLength(warnings);
+  });
 });
 
 const SELLER = {

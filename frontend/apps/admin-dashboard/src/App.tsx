@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
   ChevronRight,
@@ -22,6 +22,7 @@ import {
   ErrorMessage,
   LoadingIndicator,
   NavItem,
+  OfflineBanner,
 } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import { api } from './api';
@@ -30,11 +31,12 @@ import { AdminAuthProvider } from './auth/AdminAuthProvider';
 import { useAdminAuth } from './auth/useAdminAuth';
 import {
   AdminLoginPage,
-  AdminSecurityPage,
   EnrolmentPage,
   MfaChallengePage,
   RecoveryCodesNotice,
+  SignOutUnconfirmed,
 } from './auth/pages';
+import { AdminSecurityPage } from './auth/SecurityPage';
 import { VerificationReviewPage } from './admin/VerificationReviewPage';
 import { SellersAdminPage } from './admin/SellersAdminPage';
 import { StoresAdminPage } from './admin/StoresAdminPage';
@@ -193,6 +195,12 @@ function Gate() {
           </div>
         </PublicShell>
       );
+    case 'sign-out-unconfirmed':
+      return (
+        <PublicShell>
+          <SignOutUnconfirmed />
+        </PublicShell>
+      );
     case 'anonymous':
       return (
         <PublicShell>
@@ -229,7 +237,11 @@ function Dashboard() {
   const { state, signOut } = useAdminAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const leave = useCallback(() => void signOut().then(() => navigate('/')), [signOut, navigate]);
+  const [leaving, setLeaving] = useState(false);
+  const leave = useCallback(() => {
+    setLeaving(true);
+    void signOut().then(() => navigate('/'));
+  }, [signOut, navigate]);
   return (
     <AppShell
       app="admin"
@@ -273,13 +285,16 @@ function Dashboard() {
           </span>
           <div className="tc-shell__footer-row">
             <LanguageSwitcher />
-            <Button variant="ghost" size="sm" icon={LogOut} onClick={leave}>
+            <Button variant="ghost" size="sm" icon={LogOut} loading={leaving} onClick={leave}>
               {t('auth.common.signOut')}
             </Button>
           </div>
         </>
       }
     >
+      <OfflineBanner title={t('common:offline.title')}>
+        <p>{t('common:offline.text')}</p>
+      </OfflineBanner>
       <Routes>
         <Route path="/" element={<Overview />} />
         <Route path="/security" element={<AdminSecurityPage />} />

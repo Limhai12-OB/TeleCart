@@ -1,7 +1,9 @@
 import { createContext, useContext } from 'react';
 import type { AdminAuthState } from '@telecart/api-client';
 
-export type AdminStatus = 'loading' | 'unavailable' | 'anonymous' | 'mfa' | 'enrolment' | 'active';
+/** `sign-out-unconfirmed`: the server did not confirm the end of the session, so it may still exist. */
+export type AdminStatus =
+  'loading' | 'unavailable' | 'anonymous' | 'mfa' | 'enrolment' | 'active' | 'sign-out-unconfirmed';
 
 export interface AdminAuthContextValue {
   status: AdminStatus;
@@ -12,6 +14,7 @@ export interface AdminAuthContextValue {
   apply: (state: AdminAuthState) => void;
   refresh: () => Promise<void>;
   handleAuthError: (error: unknown) => boolean;
+  /** Ends in `anonymous`, or in `sign-out-unconfirmed` when the server did not confirm it. Never throws. */
   signOut: () => Promise<void>;
 }
 

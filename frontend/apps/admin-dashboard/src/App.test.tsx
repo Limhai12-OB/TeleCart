@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { createI18n, I18nextProvider } from '@telecart/i18n';
@@ -7,7 +7,7 @@ import { resources } from './locales';
 
 vi.mock('qrcode', () => ({ default: { toDataURL: vi.fn(async () => 'data:image/png;base64,AAAA') } }));
 
-type Handler = (body: unknown) => Response;
+type Handler = (body: unknown) => Response | Promise<Response>;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const problem = (status: number, code: string) =>
@@ -111,6 +111,100 @@ describe('admin-dashboard authentication', () => {
     await userEvent.type(screen.getByLabelText('Authenticator code or recovery code'), 'ABCD-EFGH-IJKL-MNOP');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     expect(await screen.findByRole('heading', { name: /^Welcome/ })).toBeInTheDocument();
+  });
+
+  describe('new recovery codes wait for a code (S-2)', () => {
+    const REGENERATE = 'POST /admin/auth/recovery-codes';
+    const VERIFY = 'POST /admin/auth/mfa-verification';
+    async function ask() {
+      let send: (r: Response) => void = () => undefined;
+      const answer = new Promise<Response>((resolve) => (send = resolve));
+      let out = false;
+      const { fetchImpl, calls } = backend({
+        'GET /admin/auth/session': () => json(out ? { state: 'ANONYMOUS', csrfToken: 'a' } : ACTIVE),
+        'POST /admin/auth/logout': () => {
+          out = true;
+          return new Response(null, { status: 204 });
+        },
+        [REGENERATE]: () => problem(403, 'MFA_STEP_UP_REQUIRED'),
+        [VERIFY]: () => answer,
+      });
+      await renderApp(fetchImpl);
+      await userEvent.click(await screen.findByRole('link', { name: /Security/ }));
+      await userEvent.click(screen.getByRole('button', { name: 'Create new recovery codes' }));
+      const code = await screen.findByLabelText('Authenticator code or recovery code');
+      return {
+        code,
+        count: (key: string) => calls.filter((c) => c.key === key).length,
+        submit: async () => {
+          await userEvent.type(code, '654321');
+          await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
+        },
+        late: async () => {
+          send(json(ACTIVE));
+          await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+        },
+      };
+    }
+
+    it('creates none when the administrator left the page before the answer', async () => {
+      const { submit, late, count } = await ask();
+      await submit();
+      expect(count(VERIFY)).toBe(1);
+      await userEvent.click(screen.getByRole('link', { name: /Overview/ }));
+      await late();
+      expect(count(REGENERATE)).toBe(1);
+    });
+
+    it('creates none when the prompt was cancelled', async () => {
+      const { submit, late, count, code } = await ask();
+      await submit();
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(code).not.toBeInTheDocument();
+      await late();
+      expect(count(REGENERATE)).toBe(1);
+    });
+
+    it('a late answer after signing out does not show the signed-in pages (S-5)', async () => {
+      const { submit, late } = await ask();
+      await submit();
+      await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+      await screen.findByLabelText(/^Password/);
+      await late();
+      expect(screen.getByLabelText(/^Password/)).toBeInTheDocument();
+    });
+  });
+
+  it('says when signing out was not confirmed, and can try again (B2)', async () => {
+    let fail = true;
+    const { fetchImpl } = backend({
+      'GET /admin/auth/session': () => json(fail ? ACTIVE : { state: 'ANONYMOUS', csrfToken: 'a' }),
+      'POST /admin/auth/logout': () =>
+        fail ? problem(500, 'INTERNAL_ERROR') : new Response(null, { status: 204 }),
+    });
+    await renderApp(fetchImpl);
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('heading', { name: 'Sign-out not confirmed' })).toBeInTheDocument();
+    expect(screen.queryByText(/ops\.admin/)).not.toBeInTheDocument();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out again' }));
+    expect(await screen.findByLabelText(/^Password/)).toBeInTheDocument();
+  });
+
+  it('can load the authenticator setup again after a failure (B2)', async () => {
+    let fail = true;
+    const { fetchImpl } = backend({
+      'GET /admin/auth/session': () => json({ state: 'MFA_ENROLMENT_REQUIRED', username: 'ops.admin' }),
+      'POST /admin/auth/mfa-enrolment': () =>
+        fail
+          ? problem(500, 'INTERNAL_ERROR')
+          : json({ otpauthUri: 'otpauth://totp/TeleCart:ops.admin?secret=SYNTHETICSECRET' }),
+    });
+    await renderApp(fetchImpl);
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+    fail = false;
+    await userEvent.click(retry);
+    expect(await screen.findByRole('img', { name: /QR/i })).toBeInTheDocument();
   });
 
   it('requests an MFA step-up before regenerating recovery codes', async () => {
