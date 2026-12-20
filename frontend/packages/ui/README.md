@@ -14,18 +14,21 @@ Compact mode is every width below 1024 px. Page margin: `--tc-page-margin` (16 p
 
 ## Shell and page structure
 
-| Component          | Props                                                                                                               | Use                                                                                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AppShell`         | `app`, `brand`, `navLabel`, `menuLabel`, `nav`, `sidebarTop?`, `sidebarFooter?`, `tabs?`, `tabsLabel?`, `routeKey?` | Signed-in dashboards. Sidebar from 1024 px; below that a top bar, menu drawer and, with `tabs`, a floating tab bar (max 488 px). Pass `routeKey={pathname}` so the drawer closes on navigation |
-| `NavItem`          | `icon`, `label`, `badge?`                                                                                           | Content of a `.tc-nav__link` or `.tc-tabbar__link`. Set `aria-current="page"` on the link. Badges only for real counts                                                                         |
-| `EnvironmentLabel` | `children`, `tone?: 'warning' \| 'neutral'`                                                                         | Environment name in the administrator sidebar                                                                                                                                                  |
-| `PageHeader`       | `title`, `eyebrow?`, `description?`, `actions?`                                                                     | The page's only `h1`; put the main action in `actions`                                                                                                                                         |
-| `AuthLayout`       | `brand`, `panel`, `top?`, `tone?`                                                                                   | Signed-out pages (header, main and complementary landmarks)                                                                                                                                    |
-| `Card`             | `title?`, `subtitle?`, `icon?`, `actions?`, `headingLevel?`                                                         | Settings group. Never nest cards; a nested one is drawn flat                                                                                                                                   |
+| Component          | Props                                                                                                                             | Use                                                                                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppShell`         | `app`, `brand`, `navLabel`, `menuLabel`, `nav`, `sidebarTop?`, `topbarEnd?`, `sidebarFooter?`, `tabs?`, `tabsLabel?`, `routeKey?` | Signed-in dashboards. Sidebar from 1024 px; below that a top bar, menu drawer and, with `tabs`, a floating tab bar (max 488 px). Pass `routeKey={pathname}` so the drawer closes on navigation |
+| `SubNav`           | `label`, `children` (`<li>` with the app's links)                                                                                 | Sections of one area (store settings). Column from 1024 px, one scrolling row below; keeps the `aria-current` item in view without scrolling the page                                          |
+| `NavItem`          | `icon`, `label`, `badge?`                                                                                                         | Content of a `.tc-nav__link` or `.tc-tabbar__link`. Set `aria-current="page"` on the link. Badges only for real counts                                                                         |
+| `EnvironmentLabel` | `children`, `tone?: 'warning' \| 'neutral'`                                                                                       | Environment name in the administrator sidebar                                                                                                                                                  |
+| `PageHeader`       | `title`, `eyebrow?`, `description?`, `actions?`                                                                                   | The page's only `h1`; put the main action in `actions`                                                                                                                                         |
+| `AuthLayout`       | `brand`, `panel`, `top?`, `tone?`                                                                                                 | Signed-out pages (header, main and complementary landmarks)                                                                                                                                    |
+| `Card`             | `title?`, `subtitle?`, `icon?`, `actions?`, `headingLevel?`                                                                       | Settings group. Never nest cards; a nested one is drawn flat                                                                                                                                   |
 
-Drawer behaviour: focus moves to the current link, the page behind is `inert` and does not scroll, Escape or the backdrop returns focus to Menu, and navigation moves focus to `#main`. Keep `#dash-nav` and `#main`; tests rely on them.
+`topbarEnd` (store switcher): the shell renders it once, in the top bar below 1024 px and at the top of the sidebar from 1024 px, so it is never twice in the accessibility tree. Pass it only there, not in `sidebarTop` as well. It remounts when the width crosses 1024 px, so keep its state in the app. On phones the brand shrinks to its mark beside it.
 
-Shell helper classes: `.tc-shell__home` (brand link), `.tc-tabbar__item` (optional wrapper around a tab link), `.tc-account*`, `.tc-shell__footer-row`, `.tc-shell__meta` (quiet session facts), `.tc-subnav` inside `.tc-settings-layout` (section list).
+Drawer behaviour: focus moves to the current link, Tab cycles through the drawer and the Menu button, the page behind is `inert` and does not scroll, Escape or the backdrop returns focus to Menu, and navigation moves focus to `#main`. Keep `#dash-nav` and `#main`; tests rely on them.
+
+Shell helper classes: `.tc-shell__home` (brand link), `.tc-tabbar__item` (optional wrapper around a tab link), `.tc-account*`, `.tc-shell__footer-row`, `.tc-shell__meta` (quiet session facts), `.tc-settings-layout` (holds `SubNav` and the content).
 
 ## Lists and tables
 
@@ -87,13 +90,13 @@ Brand: `Brand`, `BrandMark`, `Avatar` (initials only).
 
 ## Deprecated
 
-| Item                             | Use instead                                     |
-| -------------------------------- | ----------------------------------------------- |
-| `.dash-tabs`                     | `.tc-subnav`, `ChipGroup` or `SegmentedControl` |
-| `.dash-list*`                    | `List` and `ListRow`                            |
-| `.dash-form-grid`                | `FormGrid`                                      |
-| `.dash-select`, `.dash-textarea` | `Select`, `TextArea`                            |
-| `TextField` with `type="search"` | `SearchField`                                   |
+| Item                             | Use instead                                 |
+| -------------------------------- | ------------------------------------------- |
+| `.dash-tabs`                     | `SubNav`, `ChipGroup` or `SegmentedControl` |
+| `.dash-list*`                    | `List` and `ListRow`                        |
+| `.dash-form-grid`                | `FormGrid`                                  |
+| `.dash-select`, `.dash-textarea` | `Select`, `TextArea`                        |
+| `TextField` with `type="search"` | `SearchField`                               |
 
 They still work. Remove one only after no app uses it and the browser suites pass.
 
