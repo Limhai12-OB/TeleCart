@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-003 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — **no Figma file exists** |
 | Last updated | 2026-12-20 |
 | Task | TASK-012 (PROMPT-012, Batch K verification) |
@@ -23,7 +23,7 @@
 
 ## 2. Substitute used for Checkpoint A
 
-The concept previews are on a private claude.ai design canvas: https://claude.ai/artifact/SmbrHRizXWdLP38gd9Psfx. Their sources are in [`concepts/`](concepts/). The canvas offers artboards, editable text and comments. It has no Figma variables, component variants or Figma prototype links, so it does not meet PROMPT-012 Batch K as written. The owner decides the way forward (DD-04).
+The concept previews (A and B on page "Concepts A and B", C on page "Concept C — Modern premium") are on a private claude.ai design canvas: https://claude.ai/artifact/SmbrHRizXWdLP38gd9Psfx. Their sources are in [`concepts/`](concepts/). The canvas offers artboards, editable text and comments. It has no Figma variables, component variants or Figma prototype links, so it does not meet PROMPT-012 Batch K as written. The owner decides the way forward (DD-04).
 
 ## 3. Planned file structure (when a Figma file is approved)
 
@@ -49,3 +49,4 @@ File name: **TeleCart — Product Design V2**
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012 | Figma availability verified (not available); planned structure recorded. |
+| 1.0.1 | 2026-12-20 | TASK-012.1 | Canvas pages updated (Concept C added). Figma still not available. |

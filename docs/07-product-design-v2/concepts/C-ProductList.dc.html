@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept C — Product list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform 120ms cubic-bezier(.2,0,0,1),background-color 120ms,box-shadow 120ms}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #229ED9;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;display:flex;flex-direction:column;background:#F6F6F4;color:#111113;font-family:Inter,'Noto Sans Khmer',system-ui,sans-serif;overflow:hidden">
+  <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#F6F6F4;font-family:Inter,system-ui,sans-serif">
+  <span style="color:#2481CC;font-size:16px">Close</span>
+  <div style="display:flex;flex-direction:column;align-items:center"><span style="font-weight:600;font-size:16px;color:#111113">TeleCart</span><span style="font-size:12px;color:#6E6E77">mini app</span></div>
+  <span aria-hidden="true" style="width:28px;height:28px;border-radius:14px;border:1.5px solid #2481CC;display:flex;align-items:center;justify-content:center;color:#2481CC;font-size:13px">···</span>
+</div>
+  <main style="flex:1;display:flex;flex-direction:column;gap:14px;padding:4px 20px 0">
+    <div style="display:flex;align-items:center;gap:10px"><h1 style="margin:0;font-size:28px;line-height:1.2;letter-spacing:-0.025em;font-weight:700;flex:1">Products</h1>
+      <button style="height:38px;padding:0 14px 0 10px;border:0;border-radius:19px;background:#1E5AA8;color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
+    <label style="display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:14px;background:#FFFFFF;border:1px solid #E7E7E4;color:#6E6E77"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input aria-label="Search products" placeholder="Search 27 products" style="flex:1;border:0;background:transparent;font-size:16px;outline:none"></label>
+    <div role="toolbar" aria-label="Filter" style="display:flex;gap:6px;overflow:hidden;margin-right:-20px"><button aria-pressed="true" style="height:34px;padding:0 13px;border-radius:17px;flex:none;font-size:13px;font-weight:600;border:0;background:#111113;color:#FFFFFF">All <span style="opacity:.6;font-weight:500">27</span></button><button aria-pressed="false" style="height:34px;padding:0 13px;border-radius:17px;flex:none;font-size:13px;font-weight:600;border:1px solid #E7E7E4;background:#FFFFFF;color:#111113">In store <span style="opacity:.6;font-weight:500">22</span></button><button aria-pressed="false" style="height:34px;padding:0 13px;border-radius:17px;flex:none;font-size:13px;font-weight:600;border:1px solid #E7E7E4;background:#FFFFFF;color:#111113">Drafts <span style="opacity:.6;font-weight:500">2</span></button><button aria-pressed="false" style="height:34px;padding:0 13px;border-radius:17px;flex:none;font-size:13px;font-weight:600;border:1px solid #E7E7E4;background:#FFFFFF;color:#111113">Hidden <span style="opacity:.6;font-weight:500">3</span></button><button aria-pressed="false" style="height:34px;padding:0 13px;border-radius:17px;flex:none;font-size:13px;font-weight:600;border:1px solid #E7E7E4;background:#FFFFFF;color:#111113">Low stock <span style="opacity:.6;font-weight:500">3</span></button></div>
+    <div style="display:flex;flex-direction:column;border-top:1px solid #E7E7E4"><a href="#" style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #E7E7E4">
+        <img src="/_blob/3f037d27edb7a9e7d5d44d9ee6ed4bb9" alt="" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:15px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Indigo cotton T-shirt</span>
+          <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5B5B63"><b style="color:#111113;font-weight:600;font-variant-numeric:tabular-nums">$12.00</b>· 6 options</span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="font-size:13px;color:#5B5B63">48 in stock</span></span>
+        </span>
+        <span style="color:#6E6E77"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="#" style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #E7E7E4">
+        <img src="/_blob/1a56d98eed1465238609579e10e840b8" alt="" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:15px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Rattan round bag</span>
+          <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5B5B63"><b style="color:#111113;font-weight:600;font-variant-numeric:tabular-nums">$24.00</b></span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;background:#FDF3E3;color:#A65A00;font-size:12px;font-weight:600;white-space:nowrap"><span style="width:6px;height:6px;border-radius:3px;background:#A65A00"></span>Only 2 left</span></span>
+        </span>
+        <span style="color:#6E6E77"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="#" style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #E7E7E4">
+        <img src="/_blob/330e8e977f25c0dc1fac357cecefe66d" alt="" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:15px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Silk krama scarf</span>
+          <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5B5B63"><b style="color:#111113;font-weight:600;font-variant-numeric:tabular-nums">$9.50</b>· 3 colours</span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="font-size:13px;color:#5B5B63">25 in stock</span></span>
+        </span>
+        <span style="color:#6E6E77"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="#" style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #E7E7E4">
+        <img src="/_blob/56bb41409b2c773362281bb48ed28505" alt="" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:15px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Palm sugar, 500 g</span>
+          <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5B5B63"><b style="color:#111113;font-weight:600;font-variant-numeric:tabular-nums">$4.50</b></span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;background:#FDECEA;color:#B42318;font-size:12px;font-weight:600;white-space:nowrap"><span style="width:6px;height:6px;border-radius:3px;background:#B42318"></span>Sold out</span></span>
+        </span>
+        <span style="color:#6E6E77"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="#" style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #E7E7E4">
+        <img src="/_blob/1524803de9375f63cf621bf1e59c37b2" alt="" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:15px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Celadon tea cup</span>
+          <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5B5B63"><b style="color:#111113;font-weight:600;font-variant-numeric:tabular-nums">$7.00</b></span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="font-size:13px;color:#5B5B63">18 in stock</span></span>
+        </span>
+        <span style="color:#6E6E77"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="#" style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #E7E7E4">
+        <img src="/_blob/b4f91b931c7662b7fcd09627de549bb7" alt="" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none;opacity:.55">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:15px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Coconut soap, set of 3</span>
+          <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5B5B63"><b style="color:#111113;font-weight:600;font-variant-numeric:tabular-nums">$6.00</b></span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="font-size:13px;color:#5B5B63">60 in stock</span><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;background:#F6F6F4;color:#5B5B63;font-size:12px;font-weight:600;white-space:nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>Draft</span></span>
+        </span>
+        <span style="color:#6E6E77"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a><a href="#" style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #E7E7E4">
+        <img src="/_blob/2ebf291bd15897d77860940d1d7c9d42" alt="" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none;opacity:.55">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:15px;line-height:1.35;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Lotus soy candle</span>
+          <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5B5B63"><b style="color:#111113;font-weight:600;font-variant-numeric:tabular-nums">$11.00</b></span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="font-size:13px;color:#5B5B63">14 in stock</span><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;background:#F6F6F4;color:#5B5B63;font-size:12px;font-weight:600;white-space:nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.6 6.6C3.9 8.4 2.5 12 2.5 12s3.5 7 9.5 7a9 9 0 0 0 4.4-1.1"/></svg>Hidden</span></span>
+        </span>
+        <span style="color:#6E6E77"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></a></div>
+  </main>
+  <nav aria-label="Main" style="position:absolute;left:12px;right:12px;bottom:20px;height:66px;display:flex;align-items:center;padding:0 6px;border-radius:24px;background:#FFFFFF;box-shadow:0 10px 30px rgb(17 17 19 / 10%), 0 0 0 1px rgb(17 17 19 / 6%)">
+    <a href="#" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.3;font-weight:500;color:#5B5B63">
+      <span style="position:relative;width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#5B5B63"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</a><a href="#" aria-current="page" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.3;font-weight:600;color:#1E5AA8">
+      <span style="position:relative;width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:#EAF1FB;color:#1E5AA8"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>Products</a><a href="#" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.3;font-weight:500;color:#5B5B63">
+      <span style="position:relative;width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#5B5B63"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/></svg></span>Stock</a><a href="#" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.3;font-weight:500;color:#5B5B63">
+      <span style="position:relative;width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#5B5B63"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span style="position:absolute;top:-4px;right:-8px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#1E5AA8;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif">2</span></span>Orders</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

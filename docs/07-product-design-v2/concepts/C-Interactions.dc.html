@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept C — Micro-interactions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform 120ms cubic-bezier(.2,0,0,1),background-color 120ms,box-shadow 120ms}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #229ED9;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+.sz{transition:border-color 150ms,background-color 150ms}.bd{transition:transform 200ms cubic-bezier(.2,0,0,1)}.tb{transition:background-color 180ms,color 180ms}@media (prefers-reduced-motion: reduce){.sz,.bd,.tb{transition:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;display:flex;flex-direction:column;gap:22px;padding:28px 20px;box-sizing:border-box;background:#F6F6F4;color:#111113;font-family:Inter,system-ui,sans-serif;overflow:hidden">
+  <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:#1E5AA8">Concept C · try it</span><h1 style="margin:0;font-size:26px;letter-spacing:-0.025em;font-weight:700">Micro-interactions</h1><span style="font-size:13px;color:#5B5B63">Tap the controls. Motion is reduced when your device asks for it.</span></div>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:13px;font-weight:600">1 · Choose an option</span>
+    <div role="group" aria-label="Size" style="display:flex;gap:8px">
+      <sc-for list="{{sizes}}" as="z" hint-placeholder-count="4"><button class="sz" aria-pressed="{{z.selected}}" disabled="{{z.disabled}}" onClick="{{z.pick}}" style="min-width:56px;height:44px;padding:0 12px;border-radius:12px;background:#fff;font-size:15px;font-weight:600;border:{{z.border}};color:{{z.color}};text-decoration:{{z.deco}}">{{z.label}}</button></sc-for>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:13px;font-weight:600">2 · Add to cart</span>
+    <div style="display:flex;align-items:center;gap:12px">
+      <button onClick="{{add}}" style="flex:1;height:52px;border:0;border-radius:14px;background:{{addBg}};color:#fff;font-size:16px;font-weight:600">{{addLabel}}</button>
+      <span style="position:relative;width:48px;height:48px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px #E7E7E4;display:flex;align-items:center;justify-content:center" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg><span class="bd" style="position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#1E5AA8;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;transform:{{badgeScale}}">{{cart}}</span></span>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:13px;font-weight:600">3 · Update stock and save</span>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="display:flex;align-items:center;gap:14px;height:48px;padding:0 6px;border-radius:24px;box-shadow:0 0 0 1px #E7E7E4;background:#fff"><button aria-label="Decrease stock" onClick="{{dec}}" style="width:36px;height:36px;border-radius:18px;border:0;background:#F6F6F4;font-size:18px">−</button><span aria-live="polite" style="font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;min-width:28px;text-align:center">{{stock}}</span><button aria-label="Increase stock" onClick="{{inc}}" style="width:36px;height:36px;border-radius:18px;border:0;background:#F6F6F4;font-size:18px">+</button></span>
+      <button onClick="{{save}}" style="height:44px;padding:0 16px;border-radius:22px;border:1px solid #E7E7E4;background:#fff;font-size:14px;font-weight:600">Save stock</button>
+      <sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><span role="status" style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#127A3D"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Saved</span></sc-if>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:13px;font-weight:600">4 · Switch sections</span>
+    <nav aria-label="Demo tabs" style="height:66px;display:flex;align-items:center;padding:0 6px;border-radius:24px;background:#fff;box-shadow:0 10px 30px rgb(17 17 19 / 10%), 0 0 0 1px rgb(17 17 19 / 6%)">
+      <sc-for list="{{tabs}}" as="b" hint-placeholder-count="4"><button class="tb" aria-current="{{b.current}}" onClick="{{b.pick}}" style="flex:1;height:52px;border:0;border-radius:16px;background:{{b.bg}};color:{{b.color}};font-size:12px;font-weight:{{b.weight}}">{{b.label}}</button></sc-for>
+    </nav>
+  </section>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <span role="status" style="position:absolute;left:20px;right:20px;bottom:28px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#111113;color:#fff;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgb(17 17 19 / 18%)"><span style="width:22px;height:22px;border-radius:11px;background:#127A3D;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>Added to cart<span style="margin-left:auto;color:#8CB6FF;font-weight:600">View cart</span></span>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { added: false, cart: 1, bump: false, size: 'M', stock: 15, saved: false, tab: 0 }; }
+  renderVals() {
+    const s = this.state;
+    const sizes = ['S', 'M', 'L', 'XL'].map((x) => ({
+      label: x, disabled: x === 'XL', selected: s.size === x,
+      border: s.size === x ? '2px solid #111113' : '1px solid #E7E7E4',
+      color: x === 'XL' ? '#6E6E77' : '#111113', deco: x === 'XL' ? 'line-through' : 'none',
+      pick: () => { if (x !== 'XL') this.setState({ size: x }); }
+    }));
+    const tabs = ['Home', 'Products', 'Stock', 'Orders'].map((x, i) => ({
+      label: x, current: s.tab === i ? 'page' : undefined,
+      bg: s.tab === i ? '#EAF1FB' : 'transparent', color: s.tab === i ? '#1E5AA8' : '#5B5B63', weight: s.tab === i ? 600 : 500,
+      pick: () => this.setState({ tab: i })
+    }));
+    return {
+      sizes, tabs,
+      addLabel: s.added ? 'Added to cart' : 'Add to cart · $12.00',
+      addBg: s.added ? '#127A3D' : '#1E5AA8',
+      cart: s.cart, badgeScale: s.bump ? 'scale(1.25)' : 'scale(1)',
+      toast: s.added,
+      add: () => {
+        if (this.state.added) return;
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.setState({ added: true, cart: this.state.cart + 1, bump: !reduce });
+        setTimeout(() => this.setState({ bump: false }), 200);
+        setTimeout(() => this.setState({ added: false }), 2200);
+      },
+      stock: s.stock, saved: s.saved,
+      dec: () => this.setState({ stock: Math.max(0, this.state.stock - 1), saved: false }),
+      inc: () => this.setState({ stock: this.state.stock + 1, saved: false }),
+      save: () => { this.setState({ saved: true }); setTimeout(() => this.setState({ saved: false }), 2000); }
+    };
+  }
+}
+</script>
+</body>
+</html>

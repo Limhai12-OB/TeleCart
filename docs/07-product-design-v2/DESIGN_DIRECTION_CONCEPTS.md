@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-001 |
-| Version | 1.0.0 |
-| Status | Draft — **awaiting owner decision at Checkpoint A**. No direction approved. |
+| Version | 1.0.1 |
+| Status | Draft — reviewed by the owner 2026-12-20: **neither A nor B approved** (both felt dated and overly simple). Preserved for comparison; see [Concept C](CONCEPT_C_MODERN_PREMIUM.md) |
 | Last updated | 2026-12-20 |
 | Task | TASK-012 (PROMPT-012, Batch A) |
 | Inputs | [Figma brief](../06-product-revision/FIGMA_DESIGN_BRIEF.md), [Design System V2 requirements](../06-product-revision/DESIGN_SYSTEM_V2_REQUIREMENTS.md), [IA V2](../06-product-revision/INFORMATION_ARCHITECTURE_V2.md), [Seller Mini App navigation](../06-product-revision/NAV_SELLER_MINI_APP.md), [Customer Mini App navigation](../06-product-revision/NAV_CUSTOMER_MINI_APP.md), [Seller website navigation](../06-product-revision/NAV_SELLER_WEBSITE.md), [Journey specification](../06-product-revision/SIMPLIFIED_USER_JOURNEY_SPECIFICATION.md), [Terminology guide](../06-product-revision/CONTENT_AND_TERMINOLOGY_GUIDE.md), [Telegram feasibility](../06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md), [UX issue register](../06-product-revision/UX_ISSUE_REGISTER.md) |
@@ -135,3 +135,4 @@ Details and status: [Design decision register](DESIGN_DECISION_REGISTER.md).
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-012 | Two concepts, comparison, contrast measurements and recommendation for Checkpoint A. |
+| 1.0.1 | 2026-12-20 | TASK-012.1 | Owner feedback recorded in the status; superseded as recommendation by PDV2-004. |

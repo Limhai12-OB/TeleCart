@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.16.0 |
+| Version | 1.17.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-20 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,14 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.17.0] — 2026-12-20 — Concept C, modern premium commerce (TASK-012.1)
+
+- Owner feedback at Checkpoint A recorded: Concepts A and B not approved (dated, overly simple); both preserved.
+- Added PDV2-004 (Concept C): rationale, sample store, palette and contrast, micro-interactions, A/B/C comparison and recommendation (C), proposals DD-07 to DD-09, limitations.
+- Concept C artboards (`concepts/C-*.dc.html`) on a new canvas page; original synthetic product imagery (`concepts/assets/`); 2× JPEG previews (`concepts/previews/`); artboard generator (`concepts/generator/`).
+- Design decision register 1.1.0 (DD-01 now recommends C; DD-07 to DD-09); PDV2-001 1.0.1, PDV2-003 1.0.1, folder README 1.1.0.
+- Stopped at Checkpoint A. No requirement, business rule or code changed.
 
 ## [1.16.0] — 2026-12-20 — Design direction concepts (TASK-012, Batch A)
 

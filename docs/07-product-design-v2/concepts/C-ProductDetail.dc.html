@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept C — Customer product details</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Khmer:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform 120ms cubic-bezier(.2,0,0,1),background-color 120ms,box-shadow 120ms}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #229ED9;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;display:flex;flex-direction:column;background:#F6F6F4;color:#111113;font-family:Inter,'Noto Sans Khmer',system-ui,sans-serif;overflow:hidden">
+  <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#F6F6F4;font-family:Inter,system-ui,sans-serif">
+  <span style="display:flex;align-items:center;gap:2px;color:#2481CC;font-size:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Back</span>
+  <div style="display:flex;flex-direction:column;align-items:center"><span style="font-weight:600;font-size:16px;color:#111113">TeleCart</span><span style="font-size:12px;color:#6E6E77">mini app</span></div>
+  <span aria-hidden="true" style="width:28px;height:28px;border-radius:14px;border:1.5px solid #2481CC;display:flex;align-items:center;justify-content:center;color:#2481CC;font-size:13px">···</span>
+</div>
+  <main style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div style="position:relative;height:336px;flex:none;margin:0 12px;border-radius:22px;overflow:hidden">
+      <img src="/_blob/3f037d27edb7a9e7d5d44d9ee6ed4bb9" alt="Indigo cotton T-shirt, front" style="width:100%;height:100%;object-fit:cover;display:block">
+      <span aria-hidden="true" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;padding:6px 8px;border-radius:10px;background:rgb(17 17 19 / 45%)"><span style="width:16px;height:6px;border-radius:3px;background:#fff"></span><span style="width:6px;height:6px;border-radius:3px;background:rgb(255 255 255 / 60%)"></span><span style="width:6px;height:6px;border-radius:3px;background:rgb(255 255 255 / 60%)"></span></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;padding:16px 20px 0">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:12px;font-weight:600;color:#6E6E77">Sokha Crafts · Clothes</span>
+        <h1 style="margin:0;font-size:24px;line-height:1.2;letter-spacing:-0.02em;font-weight:700">Indigo cotton T-shirt</h1>
+        <span style="display:flex;align-items:center;gap:10px;padding-top:2px"><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">$12.00</span><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;background:#E9F6EE;color:#127A3D;font-size:12px;font-weight:600;white-space:nowrap"><span style="width:6px;height:6px;border-radius:3px;background:#127A3D"></span>In stock</span></span>
+      </div>
+      <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><legend style="padding:0 0 8px;font-size:14px;font-weight:600">Colour: <span style="font-weight:500;color:#5B5B63">Indigo</span></legend>
+        <span style="display:flex;gap:10px"><button aria-pressed="true" aria-label="Indigo" style="width:40px;height:40px;border-radius:20px;border:2px solid #111113;padding:3px;background:none"><span style="display:block;width:100%;height:100%;border-radius:50%;background:#2E3F6E"></span></button><button aria-pressed="false" aria-label="Natural" style="width:40px;height:40px;border-radius:20px;border:1px solid #E7E7E4;padding:4px;background:none"><span style="display:block;width:100%;height:100%;border-radius:50%;background:#E8DFCC"></span></button><button aria-pressed="false" aria-label="Charcoal" style="width:40px;height:40px;border-radius:20px;border:1px solid #E7E7E4;padding:4px;background:none"><span style="display:block;width:100%;height:100%;border-radius:50%;background:#3A3A3F"></span></button></span></fieldset>
+      <fieldset style="border:0;margin:0;padding:0"><legend style="padding:0 0 8px;font-size:14px;font-weight:600">Size</legend><span style="display:flex;gap:8px"><button aria-pressed="false" style="min-width:56px;height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid #E7E7E4;background:#FFFFFF;color:#111113;">S</button><button aria-pressed="true" style="min-width:56px;height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;border:2px solid #111113;background:#FFFFFF;color:#111113;">M</button><button aria-pressed="false" style="min-width:56px;height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid #E7E7E4;background:#FFFFFF;color:#111113;">L</button><button aria-pressed="false" disabled aria-label="XL, sold out" style="min-width:56px;height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid #E7E7E4;background:#FFFFFF;color:#6E6E77;text-decoration:line-through;">XL</button></span></fieldset>
+      <div style="display:flex;flex-direction:column;border-top:1px solid #E7E7E4">
+        <a href="#" style="display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #E7E7E4;font-size:14px"><span style="color:#5B5B63"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span style="flex:1">Delivery $1.50 · Pickup free</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </main>
+  <div style="flex:none;padding:10px 16px 28px;background:#F6F6F4">
+    <div style="height:52px;border-radius:14px;background:#1E5AA8;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg>Add to cart · $12.00</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
