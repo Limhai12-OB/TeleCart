@@ -10,7 +10,9 @@ import {
   LoadingIndicator,
   OfflineBanner,
   PasswordField,
+  StatusBadge,
   TextField,
+  toneFor,
 } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import { ApiError, type SellerIdentity, type StoreSummaryList } from '@telecart/api-client';
@@ -143,7 +145,13 @@ function Welcome() {
         </Alert>
       ) : null}
       {mode === 'new' ? (
-        <form className="mini-card mini-form" onSubmit={(e) => void submit(e)} aria-labelledby="new-title">
+        // Separate keys: React must not reuse the switch button as the other form's submit button.
+        <form
+          key="new"
+          className="mini-card mini-form"
+          onSubmit={(e) => void submit(e)}
+          aria-labelledby="new-title"
+        >
           <h2 id="new-title" className="mini-section-title">
             <UserPlus size={20} aria-hidden="true" /> {t('welcome.newTitle')}
           </h2>
@@ -164,6 +172,7 @@ function Welcome() {
         </form>
       ) : (
         <form
+          key="existing"
           className="mini-card mini-form"
           onSubmit={(e) => void submit(e)}
           aria-labelledby="existing-title"
@@ -241,7 +250,7 @@ function Home() {
       </section>
 
       <section
-        className="mini-card"
+        className="mini-card mini-form"
         aria-labelledby="stores-title"
         aria-busy={!stores.data && !stores.failed}
       >
@@ -255,11 +264,11 @@ function Home() {
         ) : stores.data.items.length === 0 ? (
           <EmptyState headingLevel={3} icon={Store} title={t('home.storesEmpty')} />
         ) : (
-          <ul className="mini-steps">
+          <ul className="mini-rows">
             {stores.data.items.map((s: StoreSummaryList['items'][number]) => (
               <li key={s.storeId}>
-                <span>{s.name}</span>
-                <span>{t(`status.${s.status}`)}</span>
+                <span className="mini-rows__name">{s.name}</span>
+                <StatusBadge tone={toneFor(s.status)}>{t(`status.${s.status}`)}</StatusBadge>
               </li>
             ))}
           </ul>
@@ -276,7 +285,7 @@ function SecurityCard({ identity }: { identity: SellerIdentity | null }) {
   const { t } = useTranslation();
   if (!identity) return null;
   return (
-    <section className="mini-card" aria-labelledby="security-title">
+    <section className="mini-card mini-form" aria-labelledby="security-title">
       <h2 id="security-title" className="mini-section-title">
         <ShieldCheck size={20} aria-hidden="true" /> {t('home.securityTitle')}
       </h2>

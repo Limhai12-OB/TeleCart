@@ -61,9 +61,22 @@ const openDrawer = async (page: Page) => {
   );
 };
 
+/**
+ * Switches the first-entry screen to "I already have an account". Fails if the switch submits a form
+ * (regression: React reused the switch button as the other form's submit button; jsdom does not show it).
+ */
 const useExistingAccount = async (page: Page) => {
+  await page.evaluate(() => {
+    const w = window as unknown as { formEvents: number };
+    w.formEvents = 0;
+    for (const type of ['submit', 'invalid'])
+      document.addEventListener(type, () => (w.formEvents += 1), true);
+  });
   await page.getByRole('button', { name: /^(I already have an account|ខ្ញុំមានគណនីរួចហើយ)$/ }).click();
   await page.getByLabel(/^(Username|ឈ្មោះអ្នកប្រើ)/).waitFor();
+  const events = await page.evaluate(() => (window as unknown as { formEvents: number }).formEvents);
+  if (events !== 0)
+    throw new Error(`switching choices submitted a form (${events} submit or invalid events)`);
 };
 
 export const SCREENS: Screen[] = [
