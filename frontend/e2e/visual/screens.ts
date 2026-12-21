@@ -5,7 +5,7 @@ import { balances, IDS, type Variant } from './fixtures';
 /** Every implemented screen (from the three routers), with the fixture state it needs. */
 export type Screen = {
   id: string;
-  app: 'customer' | 'seller' | 'admin';
+  app: 'customer' | 'seller' | 'admin' | 'sellerApp';
   path: string;
   variant: Variant;
   /** Visible text that proves the screen finished loading. */
@@ -61,7 +61,56 @@ const openDrawer = async (page: Page) => {
   );
 };
 
+const useExistingAccount = async (page: Page) => {
+  await page.getByRole('button', { name: /^(I already have an account|ខ្ញុំមានគណនីរួចហើយ)$/ }).click();
+  await page.getByLabel(/^(Username|ឈ្មោះអ្នកប្រើ)/).waitFor();
+};
+
 export const SCREENS: Screen[] = [
+  // Seller Mini App (PROMPT-014A batch C) in a stubbed Telegram client (not a device).
+  {
+    id: 'seller-app-outside',
+    app: 'sellerApp',
+    path: '/',
+    variant: {},
+    ready: /Open this app from Telegram|សូមបើកកម្មវិធីនេះពី Telegram/,
+  },
+  {
+    id: 'seller-app-welcome',
+    app: 'sellerApp',
+    path: '/',
+    variant: { sellerApp: 'not-linked' },
+    ready: /Sell with TeleCart|លក់ជាមួយ TeleCart/,
+  },
+  {
+    id: 'seller-app-link',
+    app: 'sellerApp',
+    path: '/',
+    variant: { sellerApp: 'not-linked' },
+    ready: /Sell with TeleCart|លក់ជាមួយ TeleCart/,
+    act: useExistingAccount,
+  },
+  {
+    id: 'seller-app-home',
+    app: 'sellerApp',
+    path: '/',
+    variant: { sellerApp: 'signed-in' },
+    ready: /Account security|សុវត្ថិភាពគណនី/,
+  },
+  {
+    id: 'seller-app-account',
+    app: 'sellerApp',
+    path: '/account',
+    variant: { sellerApp: 'signed-in' },
+    ready: /Sign out of the seller app|ចាកចេញពីកម្មវិធីអ្នកលក់/,
+  },
+  {
+    id: 'seller-app-expired',
+    app: 'sellerApp',
+    path: '/',
+    variant: { sellerApp: 'expired' },
+    ready: /Your session has ended|វគ្គរបស់អ្នកបានបញ្ចប់/,
+  },
   { id: 'customer-home', app: 'customer', path: '/', variant: {}, ready: /Telegram/ },
   { id: 'customer-store', app: 'customer', path: '/s/sokha-crafts', variant: {}, ready: 'Sokha Crafts' },
   {

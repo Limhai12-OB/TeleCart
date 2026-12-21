@@ -6,6 +6,7 @@ export const URLS = {
   customer: `http://127.0.0.1:${process.env.TELECART_E2E_CUSTOMER_PORT ?? 3000}`,
   seller: `http://127.0.0.1:${process.env.TELECART_E2E_SELLER_PORT ?? 3001}`,
   admin: `http://127.0.0.1:${process.env.TELECART_E2E_ADMIN_PORT ?? 3002}`,
+  sellerApp: `http://127.0.0.1:${process.env.TELECART_E2E_SELLER_APP_PORT ?? 3003}`,
 };
 
 /** The size class of a project: `mobile` and the opt-in `*-phone` projects are phones. */

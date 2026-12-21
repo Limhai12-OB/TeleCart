@@ -3,13 +3,14 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * End-to-end tests against the REAL backend (start it first: `scripts/dev.sh up` and the backend
  * with the e2e profile, see scripts/dev.sh e2e). The three apps are served by `vite preview` with
- * the /api proxy. Ports are configurable so tests can run beside running dev servers.
+ * the /api proxy (the Seller Mini App is the fourth). Ports are configurable so tests can run beside running dev servers.
  */
 const apiTarget = process.env.TELECART_API_PROXY_TARGET ?? 'http://localhost:8080';
 const PORTS = {
   customer: Number(process.env.TELECART_E2E_CUSTOMER_PORT ?? 3000),
   seller: Number(process.env.TELECART_E2E_SELLER_PORT ?? 3001),
   admin: Number(process.env.TELECART_E2E_ADMIN_PORT ?? 3002),
+  sellerApp: Number(process.env.TELECART_E2E_SELLER_APP_PORT ?? 3003),
 };
 const app = (name: string, port: number, portVariable: string) => ({
   command: `pnpm --filter @telecart/${name} preview`,
@@ -69,6 +70,7 @@ export default defineConfig({
     app('customer-miniapp', PORTS.customer, 'TELECART_CUSTOMER_PORT'),
     app('seller-dashboard', PORTS.seller, 'TELECART_SELLER_PORT'),
     app('admin-dashboard', PORTS.admin, 'TELECART_ADMIN_PORT'),
+    app('seller-miniapp', PORTS.sellerApp, 'TELECART_SELLER_MINIAPP_PORT'),
   ],
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'], browserName: 'chromium' } },

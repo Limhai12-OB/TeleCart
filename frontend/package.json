@@ -13,6 +13,7 @@
     "dev:customer": "pnpm --filter @telecart/customer-miniapp dev",
     "dev:seller": "pnpm --filter @telecart/seller-dashboard dev",
     "dev:admin": "pnpm --filter @telecart/admin-dashboard dev",
+    "dev:seller-app": "pnpm --filter @telecart/seller-miniapp dev",
     "build": "pnpm --filter \"./apps/*\" build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
@@ -22,7 +23,8 @@
     "e2e": "playwright test",
     "contract:validate": "redocly lint --config redocly.yaml ../docs/04-technical-design/contracts/telecart-api-v1.openapi.yaml && node scripts/check-contract.mjs",
     "contract:types": "openapi-typescript ../docs/04-technical-design/contracts/telecart-api-v1.openapi.yaml -o packages/api-client/src/generated/schema.d.ts",
-    "contract:check-types": "node scripts/check-generated-types.mjs"
+    "contract:check-types": "node scripts/check-generated-types.mjs",
+    "check:bundles": "node scripts/check-bundle-separation.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

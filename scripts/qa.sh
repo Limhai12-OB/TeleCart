@@ -17,8 +17,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 QA="$ROOT/.qa"
 REPORTS="$ROOT/frontend/qa-reports"
 PROJECT=telecart-qa
-DB_PORT=55440 SMTP_PORT=11030 MAIL_UI_PORT=18030 HTTP_PORT=18180 MGMT_PORT=18181 GATEWAY_PORT=13110
-CUSTOMER_PORT=14100 SELLER_PORT=14101 ADMIN_PORT=14102
+DB_PORT=55440 SMTP_PORT=11030 MAIL_UI_PORT=18030 HTTP_PORT=18180 MGMT_PORT=18181 GATEWAY_PORT=13110 SELLER_GATEWAY_PORT=13120
+CUSTOMER_PORT=14100 SELLER_PORT=14101 ADMIN_PORT=14102 SELLER_APP_PORT=14103
 suite="${1:-all}"
 # Never inherit the developer environment (database, storage, tokens) from the calling shell.
 for v in $(compgen -v | grep '^TELECART_' || true); do unset "$v"; done
@@ -31,7 +31,7 @@ case "$suite" in
   all) specs=() ;;
   seller) specs=(e2e/identity.spec.ts e2e/stores.spec.ts e2e/catalog.spec.ts e2e/acceptance) ;;
   admin) specs=(e2e/identity.spec.ts e2e/acceptance/admin.acceptance.spec.ts) ;;
-  customer) specs=(e2e/smoke.spec.ts e2e/gateway.spec.ts e2e/acceptance/customer.acceptance.spec.ts) ;;
+  customer) specs=(e2e/smoke.spec.ts e2e/gateway.spec.ts e2e/seller-gateway.spec.ts e2e/acceptance/customer.acceptance.spec.ts) ;;
   catalog) specs=(e2e/catalog.spec.ts e2e/acceptance/catalog.acceptance.spec.ts) ;;
   visual) specs=(e2e/visual/visual.spec.ts) ;;
   a11y) specs=(e2e/visual/visual.spec.ts --grep "a11y:|focus:") ;;
@@ -63,6 +63,7 @@ TELECART_MAILPIT_UI_PORT=$MAIL_UI_PORT
 TELECART_HTTP_PORT=$HTTP_PORT
 TELECART_MANAGEMENT_PORT=$MGMT_PORT
 TELECART_TELEGRAM_GATEWAY_PORT=$GATEWAY_PORT
+TELECART_SELLER_GATEWAY_PORT=$SELLER_GATEWAY_PORT
 TELECART_ENCRYPTION_KEYS=k1:$(openssl rand -base64 32)
 TELECART_TELEGRAM_BOT_TOKEN=123456789:SYNTHETIC$(openssl rand -hex 16)
 TELECART_TELEGRAM_BOT_USERNAME=telecart_qa_bot
@@ -76,7 +77,7 @@ EOF
 )
 set -a; . "$ENV_FILE"; set +a
 
-compose() { docker compose -p "$PROJECT" --env-file "$ENV_FILE" --profile telegram "$@"; }
+compose() { docker compose -p "$PROJECT" --env-file "$ENV_FILE" --profile telegram --profile telegram-seller "$@"; }
 backend_pid=""
 cleanup() {
   [[ -n "$backend_pid" ]] && kill "$backend_pid" 2>/dev/null || true
@@ -99,7 +100,7 @@ for who in mobile desktop; do
     --telecart.mail.enabled=false > "$QA/provision-$who.log" 2>&1 || { tail -n 30 "$QA/provision-$who.log"; exit 1; }
 done
 SPRING_PROFILES_ACTIVE=e2e TELECART_MAIL_ENABLED=true \
-  TELECART_ALLOWED_ORIGINS="http://127.0.0.1:$CUSTOMER_PORT,http://127.0.0.1:$SELLER_PORT,http://127.0.0.1:$ADMIN_PORT" \
+  TELECART_ALLOWED_ORIGINS="http://127.0.0.1:$CUSTOMER_PORT,http://127.0.0.1:$SELLER_PORT,http://127.0.0.1:$ADMIN_PORT,http://127.0.0.1:$SELLER_APP_PORT" \
   TELECART_SELLER_APP_URL="http://127.0.0.1:$SELLER_PORT" TELECART_ADMIN_APP_URL="http://127.0.0.1:$ADMIN_PORT" \
   java -jar "$ROOT/backend/target/telecart-backend.jar" > "$QA/backend.log" 2>&1 &
 backend_pid=$!
@@ -111,14 +112,15 @@ done
 curl -fsS "http://127.0.0.1:$MGMT_PORT/actuator/health/readiness" >/dev/null || { tail -n 40 "$QA/backend.log"; exit 1; }
 
 (cd "$ROOT/frontend" && pnpm -s build >/dev/null)
-compose up -d --wait telegram-gateway
+compose up -d --wait telegram-gateway seller-gateway
 
 status=0
 (
   cd "$ROOT/frontend"
   export TELECART_API_PROXY_TARGET="http://127.0.0.1:$HTTP_PORT" TELECART_E2E_CUSTOMER_PORT=$CUSTOMER_PORT \
-    TELECART_E2E_SELLER_PORT=$SELLER_PORT TELECART_E2E_ADMIN_PORT=$ADMIN_PORT \
+    TELECART_E2E_SELLER_PORT=$SELLER_PORT TELECART_E2E_ADMIN_PORT=$ADMIN_PORT TELECART_E2E_SELLER_APP_PORT=$SELLER_APP_PORT \
     TELECART_E2E_MAILPIT_URL="http://127.0.0.1:$MAIL_UI_PORT" TELECART_E2E_GATEWAY_URL="http://127.0.0.1:$GATEWAY_PORT" \
+    TELECART_E2E_SELLER_GATEWAY_URL="http://127.0.0.1:$SELLER_GATEWAY_PORT" \
     TELECART_E2E_BOT_TOKEN="$TELECART_TELEGRAM_BOT_TOKEN" TELECART_QA_REPORTS=1
   [[ "$suite" == "audit" ]] && export TELECART_UX_AUDIT=1 TELECART_E2E_WEBHOOK_SECRET="$TELECART_TELEGRAM_WEBHOOK_SECRET"
   if [[ "$suite" == "visual" || "$suite" == "all" ]]; then

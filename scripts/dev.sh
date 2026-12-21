@@ -111,7 +111,8 @@ Usage: scripts/dev.sh <command>
   up               Start PostgreSQL and Mailpit (Docker) and wait until healthy
   down             Stop local containers (data volume is kept)
   backend          Run the Spring Boot backend natively (http://localhost:8080)
-  frontend [app]   Run frontend dev servers: customer | seller | admin | all (default: all)
+  frontend [app]   Run frontend dev servers: customer | seller | admin | seller-app | all (default: all)
+                   (seller-app = Seller Mini App on http://localhost:3003)
   full-up          Start PostgreSQL + backend + frontends in Docker (profile "full")
   full-down        Stop the "full" profile containers (data volume is kept)
   test             Run backend tests (needs Docker) and frontend unit tests
@@ -135,6 +136,11 @@ Usage: scripts/dev.sh <command>
   telegram-webhook-off
                    Remove the bot webhook (Bot API deleteWebhook)
   telegram-down    Stop the tunnel and the gateway
+  seller-gateway-up
+                   Build the Seller Mini App and start the seller-only gateway (127.0.0.1:3200). No tunnel:
+                   a seller test tunnel is opened only for an owner-confirmed session (PDV2-021 §6)
+  seller-gateway-down
+                   Stop the seller-only gateway
   reset-db         DESTRUCTIVE: delete the local database volume (asks for confirmation)
 USAGE
 }
@@ -167,6 +173,7 @@ case "$cmd" in
       customer) (cd frontend && pnpm dev:customer) ;;
       seller) (cd frontend && pnpm dev:seller) ;;
       admin) (cd frontend && pnpm dev:admin) ;;
+      seller-app) (cd frontend && pnpm dev:seller-app) ;;
       all) (cd frontend && pnpm dev) ;;
       *) echo "Unknown app: $app" >&2; exit 2 ;;
     esac
@@ -227,6 +234,16 @@ case "$cmd" in
     docker compose --profile telegram up -d --wait telegram-gateway
     echo "Customer-only gateway: http://127.0.0.1:$(gateway_port) (loopback only)."
     echo "Backend must be running on port ${TELECART_HTTP_PORT:-8080} (scripts/dev.sh backend)."
+    ;;
+  seller-gateway-up)
+    load_env
+    (cd frontend && pnpm --filter @telecart/seller-miniapp build)
+    docker compose --profile telegram-seller up -d --wait seller-gateway
+    echo "Seller-only gateway: http://127.0.0.1:${TELECART_SELLER_GATEWAY_PORT:-3200} (loopback only, no tunnel)."
+    echo "Backend must be running on port ${TELECART_HTTP_PORT:-8080} (scripts/dev.sh backend)."
+    ;;
+  seller-gateway-down)
+    docker compose --profile telegram-seller stop seller-gateway
     ;;
   telegram-tunnel)
     load_env

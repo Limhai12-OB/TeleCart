@@ -188,6 +188,34 @@ The page is `frontend/e2e/feasibility/photo-input-harness.html`. It sends no pho
 12. **Reopen and reload:** close and reopen the app. Then use "Reload page" in Telegram's menu, if it is there. After a reload the app may ask you to close and reopen it; record this (OI-060).
 13. Run `scripts/dev.sh telegram-down`. The address stops working, so the menu button and Main Mini App stay broken until the next session.
 
+### 6.4a Part 3: Seller Mini App (test bot, OI-076) — prepared by PROMPT-014A, not executed
+
+Owner decision Q9 (RD-M09) approves a separate test bot and a temporary seller tunnel **in principle**. Nothing below has been run. The TeleCart bot, its menu button, webhook and Main Mini App are not touched.
+
+**Before the session (owner):**
+
+1. Create a separate test bot in BotFather (`/newbot`). Keep its token private and do not paste it into a chat or a file in the repository.
+2. Confirm the testing session in writing (date, devices, who tests). No public tunnel is opened before this confirmation.
+
+**Gap to close before the session:** the backend validates launch data with **one** bot token. Launch data from the test bot is accepted only by a backend started with the test bot's token. That backend must use a **separate database and storage** (an isolated stack like `scripts/qa.sh`, project name of its own) so that the owner's development data and the TeleCart bot keep working. No script for this exists yet; it is added only after the owner confirms the session. Until then the seller app can be tried in a browser at `http://localhost:3003` (shows "Open this app from Telegram") and through the loopback gateway `scripts/dev.sh seller-gateway-up` (`http://127.0.0.1:3200`).
+
+**During the session (proposal):**
+
+1. Start the isolated backend with the test bot's token, then the seller-only gateway pointed at it.
+2. Start a temporary tunnel to the seller gateway only (port 3200). Never point it at the customer gateway, the backend, Mailpit or the database.
+3. In BotFather: `/mybots` → test bot → **Bot Settings** → **Menu Button** → the tunnel address.
+4. **First launch (new seller):** open the test bot and tap the menu button. The app must show "Sell with TeleCart" with two choices. Create an account with the terms box ticked. Record whether Home appears.
+5. **Linking an existing account:** with a second Telegram account, choose "I already have an account" and use a synthetic website account created for the session. A wrong password must show an error and keep the form; the right one opens Home.
+6. **Bottom button:** on the first-launch screen the action must be Telegram's own bottom button in TeleCart blue; Home shows no bottom button.
+7. **Back button:** open Account, tap Telegram's back button: the app must return to Home, not close.
+8. **Expiry and reload:** wait 30 minutes without using the app (or use "Reload page"); the app must say the session ended and ask to reopen it. Reopening from the menu button must sign in again. A reload alone cannot sign in again, because launch data is accepted only once (record this, OI-060).
+9. **Sign-out:** Account → "Sign out of the seller app". Reopen from the menu button: it must sign in again.
+10. **Theme, safe areas, viewport:** as in Part 2 steps 7, 10 and 11.
+11. **Photos:** Part 1 covers photo input. The seller app has no product screens yet (PROMPT-014B), so real product photo upload stays untested.
+12. Stop the tunnel and the gateway (`scripts/dev.sh seller-gateway-down`), stop the isolated backend, remove its stack and storage, and remove the menu button or delete the test bot.
+
+Record the results in §6.5. Browser, emulator and Playwright runs do not count as device results.
+
 ### 6.5 What to record
 
 One table for each device, with a screenshot for each failure:

@@ -1,0 +1,149 @@
+# TeleCart seller-only Telegram development gateway (PROMPT-014A batch C, PDV2-021 D-23).
+#
+# Separate from the customer gateway (Caddyfile, port 3100), which stays unchanged. It serves the
+# built Seller Mini App and forwards an explicit allowlist of seller API routes (path + method) to
+# the backend. Administrator, customer, webhook, management and tooling routes are not reachable.
+# Requests reach the backend WITHOUT cookies and responses never set cookies: the seller app
+# authenticates only with its in-memory bearer credential.
+# No tunnel points at this gateway automatically. A temporary tunnel is opened only after the owner
+# confirms a testing session (owner decision Q9, RD-M09). Treat any public URL as internet-accessible.
+# No access log is configured: request lines could carry identifiers, and bodies carry launch data.
+{
+	admin off
+	auto_https off
+}
+
+(seller_api) {
+	request_header -Cookie
+	request_header -Origin
+	request_header -Referer
+	request_header -X-Forwarded-Host
+	request_header -X-Forwarded-For
+	reverse_proxy {$TELECART_GATEWAY_UPSTREAM} {
+		header_up Host {upstream_hostport}
+		header_up X-Forwarded-For {remote_host}
+		header_down -Server
+		header_down -Set-Cookie
+	}
+}
+
+:3200 {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Strict-Transport-Security "max-age=300"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors https://web.telegram.org; base-uri 'none'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
+	# Refuse ambiguous paths before routing (same rules as the customer gateway).
+	@ambiguous expression `{http.request.orig_uri.path}.contains("%") || {http.request.orig_uri.path}.contains("..") || {http.request.orig_uri.path}.contains("//") || {http.request.orig_uri.path}.contains("\\") || {http.request.orig_uri.path}.contains(";") || {http.request.orig_uri.path}.contains("/.")`
+	handle @ambiguous {
+		respond 400
+	}
+
+	@internal path /actuator /actuator/* /management /management/* /mailpit /mailpit/* /admin /admin/*
+	handle @internal {
+		respond 404
+	}
+
+	handle /api/* {
+		# Telegram sign-in entry points (anonymous: launch data or a single-use enrolment ticket).
+		@telegramAuth {
+			method POST
+			path /api/v1/seller/telegram-auth/sessions /api/v1/seller/telegram-auth/registrations /api/v1/seller/telegram-auth/account-links
+		}
+		@appSignOut {
+			method DELETE
+			path /api/v1/seller/telegram-auth/session
+		}
+		# Account security that the seller app offers; website-only flows (password change, reset,
+		# email links, password sign-in, unlock) are not forwarded.
+		@account {
+			method GET POST PUT DELETE
+			path_regexp ^/api/v1/seller/account(/(identity|telegram-sign-in|password-enrolment|recovery-email/(code-delivery|codes|code-confirmation)))?$
+		}
+		# Session list and revocation, and password re-authentication for sensitive changes.
+		@sessions {
+			method GET POST DELETE
+			path_regexp ^/api/v1/seller/auth/(sessions|sessions/revocation|sessions/[0-9a-f-]{36}|reauthentication)$
+		}
+		# Seller-owned store, catalog and inventory operations (ownership is checked by the backend).
+		@stores {
+			method GET POST PUT PATCH DELETE
+			path_regexp ^/api/v1/seller/stores(/[A-Za-z0-9_-]{1,64}){0,7}$
+		}
+		# Read-only seller data. Verification, bot notification links, support and ownership routes
+		# are added when the seller app offers them (PROMPT-014B or later).
+		@sellerReads {
+			method GET
+			path /api/v1/seller/quotas /api/v1/seller/attribute-templates
+		}
+		handle @telegramAuth {
+			request_body {
+				max_size 32KB
+			}
+			request_header -Authorization
+			import seller_api
+		}
+		handle @appSignOut {
+			request_body {
+				max_size 1KB
+			}
+			import seller_api
+		}
+		handle @account {
+			request_body {
+				max_size 16KB
+			}
+			import seller_api
+		}
+		handle @sessions {
+			request_body {
+				max_size 16KB
+			}
+			import seller_api
+		}
+		# Uploads (product photos, quick add, store branding) may reach the backend limit; every
+		# other store request is small.
+		handle @stores {
+			@upload header Content-Type multipart/form-data*
+			handle @upload {
+				request_body {
+					max_size 11MB
+				}
+				import seller_api
+			}
+			handle {
+				request_body {
+					max_size 256KB
+				}
+				import seller_api
+			}
+		}
+		handle @sellerReads {
+			request_body {
+				max_size 1KB
+			}
+			import seller_api
+		}
+		handle {
+			header Content-Type application/problem+json
+			respond `{"type":"about:blank","title":"Not found","status":404,"code":"NOT_FOUND"}` 404
+		}
+	}
+
+	handle {
+		@notRead not method GET HEAD
+		respond @notRead 405
+		root * /srv/seller
+		@html path / /index.html
+		header @html Cache-Control "no-store"
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server {
+			hide .*
+		}
+	}
+}

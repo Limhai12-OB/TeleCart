@@ -33,6 +33,9 @@ export type AdminAuthState = Schemas['AdminAuthState'];
 export type MfaEnrolment = Schemas['MfaEnrolment'];
 export type RecoveryCodeSet = Schemas['RecoveryCodeSet'];
 export type CustomerSession = Schemas['CustomerSession'];
+export type SellerAppSessionGrant = Schemas['SellerAppSessionGrant'];
+export type SellerIdentity = Schemas['SellerIdentity'];
+export type TelegramSignInStatus = Schemas['TelegramSignInStatus'];
 export type CustomerProfile = Schemas['CustomerProfile'];
 export type Language = Schemas['Language'];
 export type Store = Schemas['Store'];
@@ -125,8 +128,14 @@ export interface ApiClientOptions {
    * session-state endpoint and never written to storage.
    */
   csrfToken?: () => string | null;
-  /** In-memory bearer token (customer Mini App only). Never persisted. */
+  /** In-memory bearer token (customer and seller Mini Apps). Never persisted. */
   accessToken?: () => string | null;
+  /**
+   * Cookie policy of every request. Default 'same-origin'. The seller Mini App uses 'omit': its
+   * bearer requests must never carry a cookie (the server keeps CSRF protection for any request
+   * with a cookie, PROMPT-014A B3).
+   */
+  credentials?: RequestCredentials;
 }
 
 export interface RequestOptions {
@@ -175,7 +184,7 @@ export function createApiClient(options: ApiClientOptions) {
         method,
         headers,
         body: form ?? (body === undefined ? null : JSON.stringify(body)),
-        credentials: 'same-origin',
+        credentials: options.credentials ?? 'same-origin',
         cache: 'no-store',
         signal: request.signal ?? null,
       });
@@ -610,6 +619,29 @@ export function createApiClient(options: ApiClientOptions) {
       profile: () => data(call<CustomerProfile>('GET', '/customer/me')),
       updatePreferences: (language: Language) =>
         data(call<CustomerProfile>('PATCH', '/customer/me/preferences', { language })),
+    },
+    /** Seller Mini App identity (PROMPT-014A). Launch data and passwords are never logged. */
+    sellerApp: {
+      start: (initData: string) =>
+        data(call<SellerAppSessionGrant>('POST', '/seller/telegram-auth/sessions', { initData })),
+      register: (enrolmentTicket: string, acceptedTermsVersion: string) =>
+        data(
+          call<SellerAppSessionGrant>('POST', '/seller/telegram-auth/registrations', {
+            enrolmentTicket,
+            acceptedTermsVersion,
+          }),
+        ),
+      linkAccount: (enrolmentTicket: string, username: string, password: string) =>
+        data(
+          call<SellerAppSessionGrant>('POST', '/seller/telegram-auth/account-links', {
+            enrolmentTicket,
+            username,
+            password,
+          }),
+        ),
+      signOut: () => data(call<undefined>('DELETE', '/seller/telegram-auth/session')),
+      identity: () => data(call<SellerIdentity>('GET', '/seller/account/identity')),
+      telegramSignIn: () => data(call<TelegramSignInStatus>('GET', '/seller/account/telegram-sign-in')),
     },
   };
 }

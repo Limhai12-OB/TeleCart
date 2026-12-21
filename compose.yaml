@@ -75,6 +75,32 @@ services:
         limits:
           memory: 128m
 
+  # Seller-only gateway for the Seller Mini App (PROMPT-014A, PDV2-021 D-23). Loopback only; no
+  # tunnel service points at it (a seller test tunnel needs the owner's confirmation, RD-M09).
+  seller-gateway:
+    profiles: ["telegram-seller"]
+    image: caddy:2.10-alpine
+    environment:
+      TELECART_GATEWAY_UPSTREAM: host.docker.internal:${TELECART_HTTP_PORT:-8080}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./infrastructure/telegram/seller.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/apps/seller-miniapp/dist:/srv/seller:ro
+    ports:
+      - "127.0.0.1:${TELECART_SELLER_GATEWAY_PORT:-3200}:3200"
+    read_only: true
+    tmpfs:
+      - /data
+      - /config
+    cap_drop: ["ALL"]
+    cap_add: ["NET_BIND_SERVICE"]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
   # Temporary Cloudflare Quick Tunnel (no account, random trycloudflare.com URL) that points ONLY
   # at the customer gateway. Started explicitly with "scripts/dev.sh telegram-tunnel".
   telegram-tunnel:
@@ -103,7 +129,7 @@ services:
       TELECART_DB_MIGRATION_PASSWORD: ${TELECART_DB_MIGRATION_PASSWORD:?Set TELECART_DB_MIGRATION_PASSWORD in .env}
       TELECART_HTTP_ADDRESS: 0.0.0.0
       TELECART_MANAGEMENT_ADDRESS: 0.0.0.0
-      TELECART_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002
+      TELECART_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:3003
       TELECART_ENCRYPTION_KEYS: ${TELECART_ENCRYPTION_KEYS:?Set TELECART_ENCRYPTION_KEYS in .env}
       TELECART_TELEGRAM_BOT_TOKEN: ${TELECART_TELEGRAM_BOT_TOKEN:-}
       TELECART_TELEGRAM_BOT_USERNAME: ${TELECART_TELEGRAM_BOT_USERNAME:-}

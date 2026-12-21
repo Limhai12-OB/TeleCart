@@ -277,6 +277,8 @@ export type Variant = {
   telegram?: 'signed-in' | 'refused';
   /** The public store request fails (connection problem). */
   storeUnreachable?: boolean;
+  /** Seller Mini App inside a stubbed Telegram client (not a device): the sign-in answer. */
+  sellerApp?: 'not-linked' | 'signed-in' | 'expired';
 };
 
 const S = `/seller/stores/${IDS.store}`;
@@ -658,10 +660,64 @@ async function stubTelegram(page: Page) {
   });
 }
 
+/** Seller Mini App answers (synthetic): sign-in, account identity and an existing store. */
+function sellerAppAnswer(state: NonNullable<Variant['sellerApp']>, method: string, path: string) {
+  const ok = (status: number, body: unknown) => ({
+    status,
+    contentType: 'application/json',
+    body: JSON.stringify(body),
+  });
+  if (method === 'POST' && path === '/seller/telegram-auth/sessions') {
+    if (state === 'expired') {
+      return {
+        status: 401,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({
+          type: 'urn:x',
+          title: 'Unauthorized',
+          status: 401,
+          code: 'TELEGRAM_INIT_DATA_REPLAYED',
+        }),
+      };
+    }
+    return state === 'not-linked'
+      ? ok(200, {
+          state: 'NOT_LINKED',
+          enrolmentTicket: 'synthetic-ticket',
+          enrolmentTicketExpiresAt: FUTURE,
+        })
+      : ok(201, {
+          state: 'SIGNED_IN',
+          accessToken: 'synthetic-seller-app-token',
+          expiresAt: FUTURE,
+          idleTimeoutSeconds: 1800,
+          sellerId: 'seller-fixture',
+        });
+  }
+  if (method === 'GET' && path === '/seller/account/identity') {
+    return ok(200, {
+      sellerId: 'seller-fixture',
+      username: 'sokha.crafts',
+      passwordSet: true,
+      recoveryEmailMasked: 's***@example.test',
+      recoveryEmailVerified: false,
+      restriction: 'NONE',
+    });
+  }
+  if (method === 'GET' && path === '/seller/stores') {
+    return ok(200, {
+      items: [
+        { storeId: IDS.store, name: 'Sokha Crafts', slug: 'sokha-crafts', status: 'DRAFT', counted: true },
+      ],
+    });
+  }
+  return null;
+}
+
 /** Answers every API request of {@code page} from the fixtures. */
 export async function stubApi(page: Page, variant: Variant) {
   const routes = routesFor(variant);
-  if (variant.telegram) await stubTelegram(page);
+  if (variant.telegram || variant.sellerApp) await stubTelegram(page);
   if (variant.rememberedStore) {
     await page.addInitScript(
       (id) => localStorage.setItem('telecart.seller.activeStore', id),
@@ -678,6 +734,10 @@ export async function stubApi(page: Page, variant: Variant) {
     }
     if (variant.storeUnreachable && path.startsWith('/public/stores/'))
       return route.abort('connectionrefused');
+    if (variant.sellerApp) {
+      const answer = sellerAppAnswer(variant.sellerApp, request.method(), path);
+      if (answer) return route.fulfill(answer);
+    }
     if (path === '/customer/auth/telegram-sessions') {
       return variant.telegram === 'signed-in'
         ? route.fulfill({

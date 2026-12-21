@@ -1,0 +1,201 @@
+import { request as httpRequest } from 'node:http';
+import { expect, test } from '@playwright/test';
+import { signInitData } from './support';
+
+/**
+ * Security tests for the seller-only Telegram gateway (infrastructure/telegram/seller.Caddyfile,
+ * PROMPT-014A batch C). Run when TELECART_E2E_SELLER_GATEWAY_URL is set (scripts/qa.sh; CI e2e
+ * job). Requests are sent with node:http so paths reach the gateway exactly as written.
+ */
+const GATEWAY = process.env.TELECART_E2E_SELLER_GATEWAY_URL;
+
+test.skip(
+  !GATEWAY,
+  'TELECART_E2E_SELLER_GATEWAY_URL not set (start it with scripts/dev.sh seller-gateway-up)',
+);
+// eslint-disable-next-line no-empty-pattern
+test.beforeEach(({}, testInfo) =>
+  test.skip(testInfo.project.name !== 'desktop', 'HTTP-level checks run once'),
+);
+
+function raw(method: string, path: string, headers: Record<string, string> = {}, body?: string) {
+  const base = new URL(GATEWAY ?? 'http://127.0.0.1:3200');
+  return new Promise<{
+    status: number;
+    headers: Record<string, string | string[] | undefined>;
+    body: string;
+  }>((resolve, reject) => {
+    const req = httpRequest(
+      {
+        host: base.hostname,
+        port: base.port,
+        method,
+        path,
+        headers: { ...headers, ...(body ? { 'Content-Length': Buffer.byteLength(body) } : {}) },
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (c: Buffer) => (data += c.toString()));
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: data }));
+      },
+    );
+    req.on('error', reject);
+    if (body) req.write(body);
+    req.end();
+  });
+}
+
+const JSON_TYPE = { 'Content-Type': 'application/json' };
+
+test('serves the Seller Mini App with a restrictive content security policy', async () => {
+  const r = await raw('GET', '/');
+  expect(r.status).toBe(200);
+  expect(r.body).toContain('<title>TeleCart Seller</title>');
+  const csp = String(r.headers['content-security-policy']);
+  expect(csp).toContain("default-src 'self'");
+  expect(csp).toContain("script-src 'self' https://telegram.org");
+  expect(csp).toContain('frame-ancestors https://web.telegram.org');
+  expect(r.headers['x-content-type-options']).toBe('nosniff');
+  expect(r.headers.server).toBeUndefined();
+  expect((await raw('GET', '/account')).status).toBe(200); // SPA route
+});
+
+test('forwards the seller app sign-in and account routes to the backend', async () => {
+  const invalid = await raw(
+    'POST',
+    '/api/v1/seller/telegram-auth/sessions',
+    JSON_TYPE,
+    JSON.stringify({ initData: 'auth_date=1&hash=00' }),
+  );
+  expect(invalid.status).toBe(401);
+  expect(JSON.parse(invalid.body).code).toBe('TELEGRAM_INIT_DATA_INVALID');
+  const identity = await raw('GET', '/api/v1/seller/account/identity');
+  expect(identity.status).toBe(401);
+  expect(JSON.parse(identity.body).correlationId).toBeTruthy();
+  const stores = await raw('GET', '/api/v1/seller/stores');
+  expect(stores.status).toBe(401);
+  expect(JSON.parse(stores.body).correlationId).toBeTruthy();
+});
+
+test('signed Telegram data registers a seller through the gateway; cookies never pass either way', async () => {
+  test.skip(!process.env.TELECART_TELEGRAM_BOT_TOKEN, 'bot token of the running backend not provided');
+  const initData = signInitData(700_000_000 + Math.floor(Math.random() * 1e8), 'SellerGateway');
+  const launch = JSON.stringify({ initData });
+  const start = await raw('POST', '/api/v1/seller/telegram-auth/sessions', JSON_TYPE, launch);
+  expect(start.status).toBe(200);
+  expect(start.headers['set-cookie']).toBeUndefined();
+  const ticket = JSON.parse(start.body).enrolmentTicket as string;
+
+  const registered = await raw(
+    'POST',
+    '/api/v1/seller/telegram-auth/registrations',
+    JSON_TYPE,
+    JSON.stringify({ enrolmentTicket: ticket, acceptedTermsVersion: 'provisional-2026-12' }),
+  );
+  expect(registered.status).toBe(201);
+  expect(registered.headers['set-cookie']).toBeUndefined();
+  const token = JSON.parse(registered.body).accessToken as string;
+  const bearer = { Authorization: `Bearer ${token}` };
+
+  const identity = await raw('GET', '/api/v1/seller/account/identity', bearer);
+  expect(identity.status).toBe(200);
+  expect(JSON.parse(identity.body)).toMatchObject({ passwordSet: false });
+  expect(identity.headers['set-cookie']).toBeUndefined();
+
+  // A cookie sent by the browser is removed by the gateway, so the bearer request keeps its CSRF
+  // exemption; sent straight to the backend the same request would need a CSRF token.
+  const signOut = await raw('DELETE', '/api/v1/seller/telegram-auth/session', {
+    ...bearer,
+    Cookie: 'TELECART_SELLER_SESSION=synthetic-cookie-value; XSRF=synthetic',
+  });
+  expect(signOut.status).toBe(204);
+  expect((await raw('GET', '/api/v1/seller/account/identity', bearer)).status).toBe(401);
+
+  const replay = await raw('POST', '/api/v1/seller/telegram-auth/sessions', JSON_TYPE, launch);
+  expect(JSON.parse(replay.body).code).toBe('TELEGRAM_INIT_DATA_REPLAYED');
+});
+
+test('website-only, customer, administrator, management and unknown routes are not reachable', async () => {
+  for (const [method, path] of [
+    // website-only seller flows (password sign-in, reset, links, unlock, deletion)
+    ['POST', '/api/v1/seller/auth/login'],
+    ['POST', '/api/v1/seller/auth/logout'],
+    ['GET', '/api/v1/seller/auth/session'],
+    ['POST', '/api/v1/seller/auth/session/unlock'],
+    ['POST', '/api/v1/seller/auth/password-reset-requests'],
+    ['POST', '/api/v1/seller/auth/password-resets'],
+    ['POST', '/api/v1/seller/registrations'],
+    ['POST', '/api/v1/seller/account/password'],
+    ['PUT', '/api/v1/seller/account/recovery-email'],
+    ['POST', '/api/v1/seller/account/recovery-email/confirmations'],
+    ['POST', '/api/v1/seller/account/deletion-requests'],
+    ['POST', '/api/v1/seller/verification/submissions'],
+    ['POST', '/api/v1/seller/telegram-link/tokens'],
+    ['GET', '/api/v1/seller/support-cases'],
+    // customer, administrator, public, webhook and tooling
+    ['POST', '/api/v1/customer/auth/telegram-sessions'],
+    ['GET', '/api/v1/customer/me'],
+    ['GET', '/api/v1/admin/auth/session'],
+    ['POST', '/api/v1/admin/auth/login'],
+    ['GET', '/api/v1/admin/payment-configuration-reviews'],
+    ['GET', '/api/v1/admin/evidence-files/some-token'],
+    ['GET', '/api/v1/public/platform-status'],
+    ['GET', '/api/v1/public/stores/demo-store'],
+    ['POST', '/api/v1/integrations/telegram/webhook'],
+    ['GET', '/api/v1/messages'],
+    ['GET', '/API/V1/SELLER/STORES'],
+    ['GET', '/api/v1/seller/stores/a/b/c/d/e/f/g/h/i'],
+  ] as const) {
+    const r = await raw(method, path);
+    expect(r.status, `${method} ${path}`).toBe(404);
+    expect(r.body).not.toContain('csrfToken');
+  }
+  for (const path of [
+    '/actuator/health',
+    '/actuator/health/readiness',
+    '/management/health',
+    '/mailpit/',
+    '/admin',
+  ]) {
+    const r = await raw('GET', path);
+    expect(r.status, path).toBe(404);
+    expect(r.body, path).not.toContain('"status":"UP"');
+  }
+});
+
+test('unexpected methods are refused', async () => {
+  expect((await raw('GET', '/api/v1/seller/telegram-auth/sessions')).status).toBe(404);
+  expect((await raw('PUT', '/api/v1/seller/telegram-auth/registrations')).status).toBe(404);
+  expect((await raw('POST', '/api/v1/seller/quotas')).status).toBe(404);
+  expect((await raw('POST', '/')).status).toBe(405);
+  expect((await raw('DELETE', '/index.html')).status).toBe(405);
+  expect((await raw('TRACE', '/')).status).toBe(405);
+});
+
+test('encoded, traversal and ambiguous paths are rejected before routing', async () => {
+  for (const path of [
+    '/api/v1/seller/stores/../../admin/auth/session',
+    '/api/v1/seller/%2e%2e/admin/auth/session',
+    '/api/v1/seller/stores%2F..%2F..%2Fadmin',
+    '//api/v1/admin/auth/session',
+    '/api/v1/seller/stores;jsessionid=1',
+    '/api/v1/seller/stores/..;/..;/admin/auth/session',
+    '/..%5c..%5cetc/passwd',
+    '/.env',
+    '/.git/config',
+    '/assets/../../../../etc/passwd',
+  ]) {
+    const r = await raw('GET', path);
+    expect([400, 404], path).toContain(r.status);
+    expect(r.body, path).not.toMatch(/csrfToken|root:|TELECART_|\[core\]/);
+  }
+});
+
+test('oversized request bodies are refused', async () => {
+  const big = JSON.stringify({ initData: 'x'.repeat(40_000) });
+  const r = await raw('POST', '/api/v1/seller/telegram-auth/sessions', JSON_TYPE, big);
+  expect(r.status).toBe(413);
+  const store = JSON.stringify({ name: 'x'.repeat(300_000) });
+  const s = await raw('POST', '/api/v1/seller/stores', { ...JSON_TYPE, Authorization: 'Bearer x' }, store);
+  expect(s.status).toBe(413);
+});
