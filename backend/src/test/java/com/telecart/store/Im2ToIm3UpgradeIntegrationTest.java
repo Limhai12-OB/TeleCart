@@ -87,7 +87,9 @@ class Im2ToIm3UpgradeIntegrationTest {
             List<String> stores = rows(s, "SELECT CAST(t AS text) FROM store t ORDER BY 1");
             List<String> settings = rows(s, "SELECT key || '=' || CAST(value AS text) FROM platform_setting ORDER BY 1");
 
-            Flyway.configure().configuration(flyway.getConfiguration()).target(MigrationVersion.LATEST).load().migrate();
+            // IM2 to IM3 only: later upgrades have their own tests (e.g. TelegramSellerIdentityUpgradeIntegrationTest),
+            // and the whole-row comparison below would change with every added column.
+            Flyway.configure().configuration(flyway.getConfiguration()).target(MigrationVersion.fromVersion("202612200001")).load().migrate();
             assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("202612200001");
 
             assertThat(rows(s, "SELECT CAST(t AS text) FROM seller_account t ORDER BY 1")).isEqualTo(sellers);

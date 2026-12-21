@@ -102,6 +102,16 @@ test('signed Telegram data registers a seller through the gateway; cookies never
   expect(JSON.parse(identity.body)).toMatchObject({ passwordSet: false });
   expect(identity.headers['set-cookie']).toBeUndefined();
 
+  // Store requests are bounded at 256 KB. Sent with a valid credential so the backend reads the body
+  // (with an invalid one it may refuse before reading, and the limit would not be exercised).
+  const tooBig = await raw(
+    'POST',
+    '/api/v1/seller/stores',
+    { ...JSON_TYPE, ...bearer, 'Idempotency-Key': crypto.randomUUID() },
+    JSON.stringify({ name: 'x'.repeat(300_000) }),
+  );
+  expect(tooBig.status).toBe(413);
+
   // A cookie sent by the browser is removed by the gateway, so the bearer request keeps its CSRF
   // exemption; sent straight to the backend the same request would need a CSRF token.
   const signOut = await raw('DELETE', '/api/v1/seller/telegram-auth/session', {
@@ -195,7 +205,4 @@ test('oversized request bodies are refused', async () => {
   const big = JSON.stringify({ initData: 'x'.repeat(40_000) });
   const r = await raw('POST', '/api/v1/seller/telegram-auth/sessions', JSON_TYPE, big);
   expect(r.status).toBe(413);
-  const store = JSON.stringify({ name: 'x'.repeat(300_000) });
-  const s = await raw('POST', '/api/v1/seller/stores', { ...JSON_TYPE, Authorization: 'Bearer x' }, store);
-  expect(s.status).toBe(413);
 });

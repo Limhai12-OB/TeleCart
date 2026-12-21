@@ -113,11 +113,16 @@ export class SellerApi {
   }
 
   async variant(storeId: string, productId: string, values: string[], skuCode?: string, price?: string) {
-    return this.call('POST', `/seller/stores/${storeId}/products/${productId}/variants`, {
-      attributeValues: values.map((v) => ({ en: v })),
-      ...(skuCode ? { skuCode } : {}),
-      ...(price ? { price: { amount: price, currency: 'USD' } } : {}),
-    });
+    return this.call(
+      'POST',
+      `/seller/stores/${storeId}/products/${productId}/variants`,
+      {
+        attributeValues: values.map((v) => ({ en: v })),
+        ...(skuCode ? { skuCode } : {}),
+        ...(price ? { price: { amount: price, currency: 'USD' } } : {}),
+      },
+      this.idem(),
+    ); // Idempotency-Key required since PROMPT-014A (D-16, RD-M06)
   }
 
   async transition(storeId: string, productId: string, action: 'ACTIVATE' | 'HIDE' | 'UNHIDE' | 'ARCHIVE') {
