@@ -6,9 +6,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-20 |
+| Last updated | 2026-12-21 |
 | Development status | **Local implementation in progress.** IM0 to IM3 (foundation, identity, seller onboarding and stores, catalog and inventory) are implemented locally; storefront shopping, orders and payments are not built. No cloud deployment. See [Project Status](docs/PROJECT_STATUS.md) |
 | Current phase | Product Design V2 (TASK-012 / PROMPT-012), stopped at Checkpoint A — see [docs/07-product-design-v2](docs/07-product-design-v2/README.md) |
 | Related documents | [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Project Status](docs/PROJECT_STATUS.md), [AGENTS.md](AGENTS.md) |
@@ -131,12 +131,13 @@ Prerequisites: Docker Desktop (or Docker Engine with Compose v2), JDK 21, Node.j
 scripts/dev.sh setup        # creates .env from .env.example (edit the change-me values), generates local-only keys, installs frontend deps
 scripts/dev.sh up           # PostgreSQL 18 on 127.0.0.1:5432 and Mailpit (local email inbox: http://localhost:8025)
 scripts/dev.sh backend      # Spring Boot on http://localhost:8080 (health: http://127.0.0.1:8081/actuator/health)
-scripts/dev.sh frontend     # customer http://localhost:3000, seller :3001, admin :3002 (or: frontend customer|seller|admin)
+scripts/dev.sh frontend     # customer http://localhost:3000, seller :3001, admin :3002, Seller Mini App :3003 (or: frontend customer|seller|admin|seller-app)
 scripts/dev.sh test         # backend tests (Docker required) + frontend unit tests
 scripts/dev.sh provision-admin ops.admin   # create a platform administrator (password typed in the terminal; MFA set up at first sign-in)
 scripts/dev.sh e2e          # browser tests against the running backend (see scripts/dev.sh for the e2e profile)
 scripts/dev.sh deps-scan    # backend SBOM + OSV-Scanner for backend and frontend dependencies
 scripts/dev.sh telegram-up  # customer-only gateway for Telegram (127.0.0.1:3100); then telegram-tunnel / telegram-menu / telegram-webhook / telegram-status / telegram-down
+scripts/dev.sh seller-gateway-up  # seller-only gateway (127.0.0.1:3200, no tunnel); seller-gateway-down to stop
 scripts/dev.sh contract     # OpenAPI validation and catalog consistency
 scripts/dev.sh full-up      # alternative: everything in Docker (profile "full"); full-down to stop
 scripts/dev.sh down         # stop containers (data is kept)
@@ -198,3 +199,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 | 1.7.0 | 2026-12-18 | TASK-007.1 | Telegram development commands and link to the live-test procedure. |
 | 1.8.0 | 2026-12-18 | TASK-008 | IM2 status, roadmap row and telegram-webhook command. Owner steps: IMP-007 §6. |
 | 1.9.0 | 2026-12-20 | TASK-012 | Development status and current phase corrected (stale since IM0); link to Product Design V2. |
+| 1.10.0 | 2026-12-21 | TASK-014A | Seller Mini App port 3003 and seller-only gateway commands. |

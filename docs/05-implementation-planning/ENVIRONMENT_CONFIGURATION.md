@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-004 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-21 |
 | Purpose | Configuration conventions, environment variable catalog, platform setting keys and fail-fast validation. |
 | Related documents | [Infrastructure and Deployment](../04-technical-design/INFRASTRUCTURE_AND_DEPLOYMENT_ARCHITECTURE.md), [Security Architecture](../04-technical-design/SECURITY_ARCHITECTURE.md), [CI/CD Design](CI_CD_DESIGN.md) |
 | Source references | PROMPT-005 §36; NFR-MAINT-005, NFR-MAINT-007, NFR-SEC-012 |
@@ -141,6 +141,16 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 | `TELECART_TELEGRAM_GATEWAY_PORT` | `3100` | Loopback port of the customer-only gateway |
 | `TELECART_E2E_GATEWAY_URL` | unset | Enables `e2e/gateway.spec.ts` (CI: `http://127.0.0.1:3100`) |
 
+## 8. Variables added in TASK-014A
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TELECART_SELLER_MINIAPP_PORT` | `3003` | Dev and preview port of the Seller Mini App |
+| `TELECART_SELLER_GATEWAY_PORT` | `3200` | Loopback port of the seller-only gateway (compose profile `telegram-seller`) |
+| `TELECART_E2E_SELLER_APP_PORT` | `3003` | Seller Mini App port for the browser tests |
+| `TELECART_E2E_SELLER_GATEWAY_URL` | unset | Enables `e2e/seller-gateway.spec.ts` (CI: `http://127.0.0.1:3200`) |
+| `TELECART_ALLOWED_ORIGINS` | adds `http://localhost:3003` | The default and `.env.example` include the Seller Mini App. An existing `.env` that sets this variable keeps its own list: add `http://localhost:3003` there by hand if needed |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -149,3 +159,4 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 | 1.1.0 | 2026-12-18 | TASK-006 | §5 variables implemented in IM0. |
 | 1.2.0 | 2026-12-18 | TASK-007 | §6 variables added in IM1. |
 | 1.3.0 | 2026-12-18 | TASK-007.1 | §7 Telegram development variables. |
+| 1.4.0 | 2026-12-21 | TASK-014A | §8 Seller Mini App and seller gateway variables. |

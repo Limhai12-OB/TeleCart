@@ -3,10 +3,10 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.0.0 |
-| Status | Draft — Pending Product Owner Review. **Analysis only: nothing here is implemented or approved.** Device procedure: **not executed** |
-| Last updated | 2026-12-20 |
-| Task | TASK-013.2 (PROMPT-013.2 §8 and §10) |
+| Version | 1.1.0 |
+| Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **not executed** |
+| Last updated | 2026-12-21 |
+| Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a) |
 | Related documents | [Acceptance reconciliation](../handover/ACCEPTANCE_RECONCILIATION.md), [Seller architecture proposal](../06-product-revision/TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Functional requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md), [ADR-033 and ADR-034](../04-technical-design/ARCHITECTURE_DECISION_RECORDS.md), [Telegram feasibility](../06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md), [Telegram integration](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md), [Design V2 record](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 
 **Facts** are in the "Exists" column and were read in the code at commit `954214a`. Everything under "Needed" is a **proposal**. Backend paths start at `backend/src/main/java/com/telecart/`.
@@ -252,3 +252,4 @@ Official documentation, read 2026-12-20:
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-013.2 | Dependency matrix, questions and device procedure. |
+| 1.1.0 | 2026-12-21 | TASK-014A | §5 answers recorded; §6.4a Seller Mini App device procedure (not executed); status points to IMP-016. |

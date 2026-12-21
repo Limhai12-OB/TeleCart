@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-011 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-21 |
 | Task | TASK-009.1 (PROMPT-009.1) |
 | Related documents | [IM3 Implementation Record](IM3_IMPLEMENTATION_RECORD.md) §8, [IM3 Automated Verification Report](IM3_AUTOMATED_VERIFICATION_REPORT.md), [Manual Verification Requirements](MANUAL_VERIFICATION_REQUIREMENTS.md) |
 
@@ -117,8 +117,30 @@ Legend — **PASS**: automated test executed and passing; **PARTIAL**: part auto
 | Screenshot regression (Linux) | `visual.spec.ts` › `screenshot:` in CI | see verification report |
 | Human usability and screen-reader review | MV-05, MV-07 | Manual |
 
+## 9. PROMPT-014A — Telegram seller identity and Seller Mini App
+
+Status "PASS (targeted)" means the tests ran and passed in the batch's targeted run; the final comprehensive run is recorded in [IMP-016](PROMPT_014A_IMPLEMENTATION_RECORD.md) §9.
+
+| Area | Tests | Status |
+|---|---|---|
+| Telegram seller sign-in, registration, replay, forged, old and foreign launch data | `TelegramSellerIdentityIntegrationTest` | PASS (targeted) |
+| Realm separation: customer tokens, website cookies and Mini App credentials never interchangeable; cookie plus bearer keeps CSRF | `TelegramSellerIdentityIntegrationTest`, `CustomerAuthenticationIntegrationTest` | PASS (targeted) |
+| Linking with password proof, no merging, unlink with recent password, relink, last sign-in method, concurrent registrations and links | `TelegramSellerIdentityIntegrationTest` | PASS (targeted) |
+| Mini App session expiry (30 min idle, 24 h), sign-out, link status on every request | `TelegramSellerIdentityIntegrationTest` | PASS (targeted) |
+| First password, email codes (expiry, attempts, invalidation) | `TelegramSellerIdentityIntegrationTest` | PASS (targeted) |
+| Recovery email publication gate (D-13) | `DisclosureAndPublicationIntegrationTest`, `checklist.test.ts` | PASS (targeted) |
+| Variant idempotency (D-16), options in one step (D-15), quick product (D-14), stock history names and photos (D-17, D-18) | `VariantIdempotencyIntegrationTest`, `CatalogCompositesIntegrationTest`, `client.test.ts` | PASS (targeted) |
+| AC-T008-039, 041, 043, 061 | `TelegramSellerIdentityIntegrationTest` | PASS (targeted) |
+| Migration upgrade from a populated database | `TelegramSellerIdentityUpgradeIntegrationTest` | PASS (targeted) |
+| Seller app states, memory-only credential, cookie-free requests, start values | `apps/seller-miniapp/src/App.test.tsx`, `packages/telegram/src/seller.test.ts` | PASS (targeted) |
+| Seller gateway allowlist, cookie stripping, body limits; customer gateway unchanged | `seller-gateway.spec.ts`, `gateway.spec.ts` (isolated QA stack) | PASS (targeted) |
+| Seller app layout, focus, axe, screenshots | `visual.spec.ts` (`seller-app-*`) | PASS (targeted; screenshots on Linux) |
+| Seller code absent from the customer build | `pnpm check:bundles` | PASS (targeted) |
+| Real Telegram clients (Android, iOS, Desktop) | PDV2-021 §6.4a | **Not executed** |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-18 | TASK-009.1 | Initial matrix. |
+| 1.1.0 | 2026-12-21 | TASK-014A | §9 PROMPT-014A coverage. |

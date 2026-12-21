@@ -3,14 +3,35 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.21.0 |
+| Version | 1.22.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-20 |
+| Last updated | 2026-12-21 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
 
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.22.0] — 2026-12-21 — PROMPT-014A seller identity foundation and Seller Mini App shell (TASK-014A)
+
+### Added
+- IMP-016 [PROMPT-014A Implementation Record](05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md): D-01 to D-24 dispositions, migration, API, security model and self-review (not independent), flows, tests, limits, PROMPT-014B dependencies.
+- TC-GOV-009 [PROMPT-014A Checkpoint](handover/PROMPT_014A_CHECKPOINT.md).
+- RD-M01 to RD-M10 (owner decisions Q1–Q10) in the Requirements Decision Register 1.7.0; milestone acceptance table in TC-GOV-007 1.1.0 §9.
+- ADR-035 (Seller Mini App credential) and ADR-036 (seller-only gateway); ADR-033 and ADR-034 status updated.
+- PDV2-021 §6.4a: Seller Mini App device procedure (prepared, not executed).
+- Risks 1.16.0: RISK-057, OI-080 (independent security review), OI-081 (bot notice for sellers without email).
+- Contract: 11 seller identity operations, `configureVariants`, `createQuickProduct`, security scheme `sellerAppBearer`; endpoint catalog rows.
+
+### Changed (code)
+- Backend: Telegram seller sign-in, registration and linking; Mini App sessions; first password; email codes; recovery email publication gate; variant idempotency; stock history names and photos; options in one step; quick product (migration `V202612210001`, non-destructive).
+- Frontend: new `apps/seller-miniapp`; seller start-value allowlist and TeleCart blue bottom button in `@telecart/telegram`; cookie-free API client option; `check:bundles`.
+- Infrastructure: seller-only gateway (`infrastructure/telegram/seller.Caddyfile`, compose profile `telegram-seller`, 127.0.0.1:3200); dev port 3003 and CORS origin; QA and CI run the seller gateway tests.
+
+### Fixed (code)
+- Bearer responses no longer set a CSRF cookie (found during Batch B).
+- Seller app: switching between the two first-entry choices submitted a form (found by screenshot inspection).
+- Website client: policy versions created once per key (B8).
 
 ## [1.21.0] — 2026-12-20 — PROMPT-013.2 verification, targeted remediation and closure (TASK-013.2)
 

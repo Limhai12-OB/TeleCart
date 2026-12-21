@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.2 |
+| Version | 1.0.3 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
-| Last updated | 2026-12-20 |
+| Last updated | 2026-12-21 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md), [AGENTS.md](../AGENTS.md), [README](../README.md) |
 
@@ -72,9 +72,9 @@ All in [docs/06-product-revision/](06-product-revision/README.md): traceability 
 ## 8. Outstanding owner reviews and decisions
 
 1. Decide the acceptance of TASK-011, IM2, IM3 and TASK-013 ([reconciliation](handover/ACCEPTANCE_RECONCILIATION.md#8-decisions-asked-from-the-owner)). Nothing is accepted yet.
-2. Review the Phase 0/1 documentation and answer the PROMPT-014 questions ([PDV2-021 §5](07-product-design-v2/SELLER_MINI_APP_READINESS.md#5-questions)).
+2. Review the Phase 0/1 documentation. ~~Answer the PROMPT-014 questions~~ Answered (RD-M01 to RD-M10). Review PROMPT-014A ([IMP-016](05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md)) before PROMPT-014B; arrange the independent security review (OI-080).
 3. Confirm numeric success targets after prototype sessions (RD-L08).
-4. Approve a **separate test bot** for the real-device photo-upload checklist (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure)).
+4. Separate test bot approved in principle (RD-M09): create it and confirm a testing session for the device procedure, including the Seller Mini App (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure), §6.4a).
 5. ~~AUD-01, AUD-06, AUD-13, AUD-22~~ Fixed in TASK-013.
 6. Arrange native Khmer review (RD-K07).
 7. Technical decisions TOD-01 to TOD-20 and OD-025 ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md)).
@@ -118,7 +118,7 @@ Modular monolith: Spring Boot 4.2 / Java 21, JdbcClient, Flyway, PostgreSQL 18 w
 | Uploaded files | `~/.telecart/storage` (default `TELECART_STORAGE_DIR`) — preserved (6 files at pause) |
 | Telegram bot | `@TeleCartDevBot`; token unchanged; no webhook registered; menu button still points to an expired Quick Tunnel URL (left unchanged) |
 | Backup | **No local development backup procedure is defined** (the backup document covers production only). No backup was taken; data is preserved in place in the Docker volume |
-| Ports (from `.env`/defaults) | Customer 3000, seller 3001, admin 3002, Telegram gateway 3100, backend 8080, management 8081, PostgreSQL 5432, Mailpit 8025 (SMTP 1025). QA stack uses separate ports (55440, 18180/18181, 14100–14102, 13110, 11030/18030) |
+| Ports (from `.env`/defaults) | Customer 3000, seller 3001, admin 3002, Seller Mini App 3003, Telegram gateway 3100, seller gateway 3200, backend 8080, management 8081, PostgreSQL 5432, Mailpit 8025 (SMTP 1025). QA stack uses separate ports (55440, 18180/18181, 14100–14103, 13110, 13120, 11030/18030) |
 
 ## 13. How to resume
 
@@ -128,7 +128,7 @@ Modular monolith: Spring Boot 4.2 / Java 21, JdbcClient, Flyway, PostgreSQL 18 w
 4. Check `.env` exists (`test -f .env && echo present`) — do **not** run `scripts/dev.sh setup` again unless `.env` is missing; never run `scripts/dev.sh reset-db`.
 5. `scripts/dev.sh up` — starts PostgreSQL and Mailpit with the preserved volume.
 6. `scripts/dev.sh backend` (own terminal) — Flyway applies only new migrations.
-7. `scripts/dev.sh frontend` (own terminal) — customer :3000, seller :3001, admin :3002.
+7. `scripts/dev.sh frontend` (own terminal) — customer :3000, seller :3001, admin :3002, Seller Mini App :3003 (a browser outside Telegram shows only "Open this app from Telegram").
 8. `scripts/dev.sh status` — expects health `UP` and platform status JSON.
 9. Telegram (only when needed):
    1. `scripts/dev.sh telegram-up` (customer gateway on 127.0.0.1:3100).
@@ -155,3 +155,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | 1.0.0 | 2026-12-19 | TASK-011.1 | Initial resume document at the project pause. |
 | 1.0.1 | 2026-12-20 | TASK-012 | Status: resumed (environment restored with §13, data verified). |
 | 1.0.2 | 2026-12-20 | TASK-013.2 | §8 updated after TASK-013 and TASK-013.2. |
+| 1.0.3 | 2026-12-21 | TASK-014A | Ports for the Seller Mini App and the seller gateway; §8 PROMPT-014A status. |

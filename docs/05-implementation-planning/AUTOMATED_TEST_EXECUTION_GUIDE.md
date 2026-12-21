@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-012 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-21 |
 | Task | TASK-009.1 (PROMPT-009.1) |
 | Related documents | [Testing Strategy](../04-technical-design/TESTING_STRATEGY.md) §IM3.1, [Acceptance Test Coverage Matrix](ACCEPTANCE_TEST_COVERAGE_MATRIX.md), [IM3 Automated Verification Report](IM3_AUTOMATED_VERIFICATION_REPORT.md), [Manual Verification Requirements](MANUAL_VERIFICATION_REQUIREMENTS.md), [CI/CD Design](CI_CD_DESIGN.md) |
 
@@ -52,7 +52,8 @@ In CI the same browser reports are uploaded as the `acceptance-reports` artifact
 | Mailpit | 1025 / 8025 | 11030 / 18030 |
 | Backend | 8080 / 8081 | 18180 / 18181, started and stopped by the runner |
 | Customer gateway | 3100 | 13110 |
-| Browser apps | 3000–3002 | 14100–14102 |
+| Seller gateway | 3200 | 13120 |
+| Browser apps | 3000–3003 | 14100–14103 |
 | Object storage | `~/.telecart/storage` (default) | `.qa/storage`, removed after the run |
 | Secrets | `.env` | `.qa/qa.env`: new random database passwords, encryption key, webhook secret, synthetic bot token and administrator password per run; never printed |
 | Accounts and data | the owner's | synthetic sellers, stores, products and images created by the tests |
@@ -73,3 +74,4 @@ The runner clears every inherited `TELECART_*` variable before loading its own e
 |---|---|---|---|
 | 1.0.0 | 2026-12-18 | TASK-009.1 | Initial guide. |
 | 1.1.0 | 2026-12-19 | TASK-011 | UX audit capture suite and photo-input feasibility harness (test-only). |
+| 1.2.0 | 2026-12-21 | TASK-014A | Seller gateway and Seller Mini App ports; the `customer` suite includes `e2e/seller-gateway.spec.ts`. |

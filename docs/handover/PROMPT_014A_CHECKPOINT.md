@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-009 |
-| Version | 0.2.0 |
-| Status | **In progress** — updated after each batch |
+| Version | 1.0.0 |
+| Status | **Complete** — awaiting owner review |
 | Last updated | 2026-12-21 |
 | Branch | `feat/prompt-014a-seller-identity` (from `main` = `1c58fe5`) |
 | Execution | Single agent; no sub-agents |
@@ -28,7 +28,7 @@
 | A | D-13 recovery email gate, D-16 variant key, D-17 history names, D-18 photo refs, D-15 atomic options, D-14 quick product | **Done** `0c55ae6` |
 | B | Identity: migration, Telegram seller sign-in and registration, realm isolation, linking, sessions, first password, email codes, policy idempotency | **Done** `f4140e0` |
 | C | `apps/seller-miniapp` shell, Telegram bindings, start values, seller gateway, dev scripts | **Done** (commit after this table; screenshot baselines follow from the Linux container) |
-| Final | Full verification, documents, push, CI | Pending |
+| Final | Full verification, documents, push, CI | **Done** (results: IMP-016 §9) |
 
 ## 3. Completed batches and commits
 
@@ -55,3 +55,4 @@ None at start.
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | PROMPT-014A | Baseline and plan. |
 | 0.2.0 | 2026-12-21 | PROMPT-014A | Batches A, B, 0 and C recorded. |
+| 1.0.0 | 2026-12-21 | PROMPT-014A | Final verification and documents; complete. |

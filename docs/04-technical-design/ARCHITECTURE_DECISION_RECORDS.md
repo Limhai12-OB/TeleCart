@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-004 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-21 |
 | Purpose | Record architecture decisions, their alternatives and consequences, and the consolidated register of unresolved technical and owner decisions. |
 | Related documents | [System Architecture](SYSTEM_ARCHITECTURE.md), [Technology Stack](TECHNOLOGY_STACK.md), [Technical Design Validation](TECHNICAL_DESIGN_VALIDATION.md) |
 | Source references | PROMPT-005 §11, §48 |
@@ -590,7 +590,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved direction (RD-L02, 2026-12-19); not implemented |
+| Status | Approved direction (RD-L02, 2026-12-19); **shell implemented** in PROMPT-014A (`apps/seller-miniapp`, seller gateway); BotFather registration and device verification pending |
 | Context | Telegram-first selling needs a seller workspace inside Telegram; Telegram supports a main Mini App and named direct-link Mini Apps per bot (TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL). |
 | Decision | One bot; the customer storefront stays the main Mini App; the seller workspace is a named direct-link Mini App with its own application shell and gateway route set; shared frontend packages; the seller website stays optional; the administrator website stays private. |
 | Consequences | Seller code never ships to customers; one bot chat per user for notifications; new gateway route set and BotFather registration |
@@ -600,11 +600,31 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved direction (RD-L01, 2026-12-19); not implemented |
+| Status | Approved direction (RD-L01, 2026-12-19); **implemented** in PROMPT-014A with owner decisions RD-M01 to RD-M10 (IMP-016) |
 | Context | RD-B01 limited seller login to username and password; RD-L01 allows Telegram sign-in without weakening safeguards. |
 | Decision | Seller sessions are created from server-validated, fresh, non-replayed initData only when an active one-to-one seller–Telegram link exists; links are created through account creation in the Seller Mini App or by proving ownership of an existing account; recovery email before publication; password plus re-authentication for payment details. |
 | Consequences | New session type and endpoints; security tests (NFR-SEC-021); recovery procedures documented |
 | Dependencies | FR-AUTH-020 to FR-AUTH-026, ADR-033 |
+
+## ADR-035 — Seller Mini App credential: memory-only bearer, cookie-free requests
+
+| Field | Value |
+|---|---|
+| Status | Implemented (PROMPT-014A, RD-M03); pending technical and product owner review |
+| Context | Telegram Mini Apps run in embedded browsers where third-party cookies may be blocked and where the website's cookie session must never be usable. Launch data is accepted only once (replay protection). |
+| Decision | The seller app receives a separate session of type `MINI_APP` (30 minutes idle, 24 hours maximum, enforced by database checks) and keeps the credential in JavaScript memory only. On seller paths a `Bearer` header selects only this session type. CSRF protection is skipped only when the request has no cookie at all; such responses never set a CSRF cookie. The app sends requests with `credentials: 'omit'`. Telegram sign-in never counts as recent authentication. |
+| Consequences | A reload or expiry needs the app to be reopened from Telegram (OI-060). Customer, administrator and website credentials are never interchangeable with it. Sensitive operations still need a password. |
+| Dependencies | ADR-034, FR-AUTH-026, NFR-SEC-021 |
+
+## ADR-036 — Seller-only Telegram gateway
+
+| Field | Value |
+|---|---|
+| Status | Implemented for development (PROMPT-014A, D-23); pending technical and product owner review |
+| Context | The customer gateway is the only service a temporary tunnel may reach; seller traffic must not widen it. |
+| Decision | A second gateway (`infrastructure/telegram/seller.Caddyfile`, loopback port 3200) serves only the Seller Mini App and an allowlist of seller routes with methods. Website-only, customer, administrator, webhook and management routes return 404. Cookies are removed in both directions, bodies are bounded per route, there is no access log, and no tunnel points at it automatically. The customer gateway is unchanged. |
+| Consequences | Every new seller app route must be added to the allowlist and to `e2e/seller-gateway.spec.ts`. A public seller tunnel needs the owner's confirmation (RD-M09) and, before release, an independent security review. |
+| Dependencies | ADR-033, TD-020 |
 
 ## 2. Consolidated register of unresolved technical and owner decisions
 
@@ -642,3 +662,4 @@ Identifiers `TOD-nn` are local to this register; each links to the governing ope
 | 1.2.0 | 2026-12-18 | TASK-007 | ADR-011 to ADR-014 adopted for implementation (Checkpoint I) with IM1 implementation notes; ADR-028 reviewed, remains Proposed; others unchanged. |
 | 1.3.0 | 2026-12-18 | TASK-008 | ADR-031 (anonymous store resolution) and ADR-032 (manual payment ownership review) added for IM2. |
 | 1.4.0 | 2026-12-19 | TASK-011 | ADR-033 (Seller and Customer Mini Apps on one bot) and ADR-034 (Telegram seller sessions with explicit linking), approved direction (RD-L01, RD-L02). |
+| 1.5.0 | 2026-12-21 | TASK-014A | ADR-033 and ADR-034 implementation status; ADR-035 (Seller Mini App credential) and ADR-036 (seller-only gateway) added. |
