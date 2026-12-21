@@ -111,7 +111,9 @@ Q1, Q2 and Q4 concern approved security rules and need the **owner**. The others
 | Q9 | May a separate test bot, a second tunnel and later a seller test address be used? | Yes, test bot only, opened for the session and closed afterwards. The existing bot stays unchanged |
 | Q10 | Does the seller have to accept final terms? | Development can use the placeholder version. Real sellers must wait for approved terms (OI-057) |
 
-**True blockers for PROMPT-014:** the owner's start instruction, and Q1 to Q4 for wave 2. OI-076 blocks only the photo screens. OI-019 blocks publishing, not building.
+**Owner decisions (PROMPT-014A §4, 2026-12-21):** Q1 to Q10 are approved with safeguards and recorded as RD-M01 to RD-M10 in the [Requirements Decision Register](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md). The safeguards there are binding; where they differ from the recommendations above, the register wins.
+
+**True blockers for PROMPT-014 (historical):** the owner's start instruction, and Q1 to Q4 for wave 2. OI-076 blocks only the photo screens. OI-019 blocks publishing, not building.
 
 ## 6. Telegram device procedure
 

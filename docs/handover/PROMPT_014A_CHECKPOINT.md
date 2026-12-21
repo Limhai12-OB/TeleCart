@@ -24,9 +24,9 @@
 
 | Batch | Content (PDV2-021 IDs) | State |
 |---|---|---|
-| 0 | Owner decisions Q1–Q10 and milestone acceptance recorded | Pending |
+| 0 | Owner decisions Q1–Q10 and milestone acceptance recorded | **Done** (RD-M01..M10; TC-GOV-007 §9) |
 | A | D-13 recovery email gate, D-16 variant key, D-17 history names, D-18 photo refs, D-15 atomic options, D-14 quick product | **Done** `0c55ae6` |
-| B | Identity: migration, Telegram seller sign-in and registration, realm isolation, linking, sessions, first password, email codes, policy idempotency | Pending |
+| B | Identity: migration, Telegram seller sign-in and registration, realm isolation, linking, sessions, first password, email codes, policy idempotency | **Done** `f4140e0` |
 | C | `apps/seller-miniapp` shell, Telegram bindings, start values, seller gateway, dev scripts | Pending |
 | Final | Full verification, documents, push, CI | Pending |
 
@@ -35,6 +35,8 @@
 | Batch | Commit | Targeted verification |
 |---|---|---|
 | A | `0c55ae6` | Backend: catalog, composites, variant keys, inventory, lifecycle, store, modularity and architecture classes, 53 tests pass (first run failed: operation id longer than 64 characters, fixed; two test expectations corrected). Frontend: types, lint, format, 351 unit tests. Contract valid: 210 operations, 79 implemented |
+| B | `f4140e0` | 13 classes plus the new identity class: 76 tests pass (first run: 4 failures — two test mistakes, an upgrade-test SQL error, and a real defect: bearer responses received a CSRF cookie, fixed in `SignedCsrfTokenRepository`). Frontend 351 unit tests; contract 221 operations, 90 implemented |
+| 0 | docs commit after B | RD-M01..M10, TC-GOV-007 1.1.0 §9, PDV2-021 §5 note |
 
 ## 4. Blockers
 

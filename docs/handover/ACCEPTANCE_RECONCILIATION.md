@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-007 |
-| Version | 1.0.0 |
-| Status | Draft — Pending Product Owner Review. **Nothing in this document is an acceptance.** Only the product owner accepts a milestone |
-| Last updated | 2026-12-20 |
+| Version | 1.1.0 |
+| Status | Draft. Sections 1 to 8 are reconciliation, not acceptance. **§9 records the owner's acceptance decisions of PROMPT-014A §5** |
+| Last updated | 2026-12-21 |
 | Task | TASK-013.2 (PROMPT-013.2 §9) |
 | Related documents | [IM2 record](../05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md), [IM2 remediation](../05-implementation-planning/IM2_REMEDIATION_RECORD.md), [IM3 record](../05-implementation-planning/IM3_IMPLEMENTATION_RECORD.md), [IM3 verification](../05-implementation-planning/IM3_AUTOMATED_VERIFICATION_REPORT.md), [Coverage matrix](../05-implementation-planning/ACCEPTANCE_TEST_COVERAGE_MATRIX.md), [Manual checks](../05-implementation-planning/MANUAL_VERIFICATION_REQUIREMENTS.md), [Design V2 record](../07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md), [Seller Mini App readiness](../07-product-design-v2/SELLER_MINI_APP_READINESS.md) |
 
@@ -84,11 +84,11 @@ Starting point: [IMP-008 §7](../05-implementation-planning/IM2_REMEDIATION_RECO
 
 | Criterion | Recorded | Now | Reason |
 |---|---|---|---|
-| AC-T008-039 concurrent linking | PARTIAL | **PARTIAL** | Database uniqueness protects it. The existing concurrency test covers phone contacts, not two linking attempts |
-| AC-T008-041 linking creates no session | PARTIAL | **PARTIAL** | No session code in the webhook path (code read). No test checks the session table |
-| AC-T008-043 linking again after unlinking | PARTIAL | **PARTIAL** | No test links again after a completed unlink |
+| AC-T008-039 concurrent linking | PARTIAL | **PASS** (PROMPT-014A) | Database uniqueness protects it. `TelegramSellerIdentityIntegrationTest`: three sellers' verification links completed at once by one Telegram account verify exactly one; concurrent sign-in links and registrations create at most one active link per side |
+| AC-T008-041 linking creates no session | PARTIAL | **PASS** (PROMPT-014A) | The same test counts `auth_session` rows before and after the bot links complete: unchanged, and no sign-in link is created |
+| AC-T008-043 linking again after unlinking | PARTIAL | **PASS** (PROMPT-014A) | `theNotificationLinkCanBeLinkedAgainAfterACompletedUnlink`, and Telegram sign-in linked again after a completed unlink |
 | AC-T008-048 phone verification | PARTIAL | **PASS** | Synthetic tests, plus the owner-reported live pass in IMP-009 §2 (OI-061) |
-| AC-T008-061 concurrent decisions | PARTIAL | **PARTIAL** | Conditional update and idempotency exist. No concurrent test |
+| AC-T008-061 concurrent decisions | PARTIAL | **PASS** (PROMPT-014A) | `concurrentReviewDecisionsApplyExactlyOnce`: four approve or reject decisions at once with different keys; exactly one applies, one decision row, one audit event |
 | AC-T008-112 store closure | PARTIAL | **PARTIAL** | Closing a draft works. Finalizing and cancelling refuse by design until orders exist (OI-047, OI-066) |
 | AC-T008-131 payment screens | PARTIAL | **PARTIAL**, smaller | Component tests now type, save and confirm (`commands.test.tsx`, `inventory.test.tsx`). Evidence upload has no screen test |
 | AC-T008-132 delivery and policy screens | PARTIAL | **PARTIAL**, smaller | Component tests now edit and save both with stubbed answers. Pickup and the real backend are not driven from the screen |
@@ -175,8 +175,22 @@ This is **owner-reported checklist completion**. It does not prove full function
 | 4 | Confirm that AC-T009-E7 moves to R1.1? | Yes, it follows RD-L04 |
 | 5 | Check A5 and A8 | Two short checks: MV-04 and MV-03 |
 
+## 9. Owner acceptance decisions (PROMPT-014A §5, 2026-12-21)
+
+The product owner decided the following. Nothing below turns a partial, blocked or failed criterion into a pass; criteria closed later name the evidence.
+
+| Milestone | Owner decision | Conditions that stay |
+|---|---|---|
+| TASK-011 | **Accepted as a documentation and requirements milestone** | Implementation criteria that were not tested stay open until their features are built and tested |
+| IM2 | **Conditionally accepted** with seven partial criteria, UI-035 and the remediation exceptions | PROMPT-014A then closed AC-T008-039, 041, 043 and 061 with tests (§3). Still partial: AC-T008-112, 131, 132. IM2 now counts **PASS 153, PARTIAL 3, N/A 4** |
+| IM3 | **Conditionally accepted** | OI-070 and AC-T009-B3 stay **unresolved** and are required for R1.0, at the administration milestone (roadmap stage 13). AC-T009-A5 and A8 stay with the owner |
+| Low-stock notification delivery (AC-T009-E7) | **Confirmed for R1.1** (RD-L04) | Stays BLOCKED for R1.0 purposes; it is not counted as passed |
+| TASK-013 and TASK-013.2 | **Conditionally accepted** | Intermittent findings, security review requirements and the manual limits (Safari, VoiceOver, native Khmer, devices) stay as recorded |
+| Riel sign (PDV2-020 §11) | **Pending owner visual approval** | Not approved; the proposal stays a proposal |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-013.2 | Initial reconciliation. |
+| 1.1.0 | 2026-12-21 | TASK-014A | §9 owner acceptance decisions (PROMPT-014A §5); AC-T008-039, 041, 043 and 061 closed with tests; riel sign still pending. |
