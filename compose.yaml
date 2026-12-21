@@ -82,6 +82,8 @@ services:
     image: caddy:2.10-alpine
     environment:
       TELECART_GATEWAY_UPSTREAM: host.docker.internal:${TELECART_HTTP_PORT:-8080}
+      # "on" only in the isolated seller test environment's messaging mode (PROMPT-014B batch L).
+      TELECART_SELLER_WEBHOOK: ${TELECART_SELLER_WEBHOOK:-off}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

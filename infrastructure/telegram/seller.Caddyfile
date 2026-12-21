@@ -69,16 +69,52 @@
 			method GET POST DELETE
 			path_regexp ^/api/v1/seller/auth/(sessions|sessions/revocation|sessions/[0-9a-f-]{36}|reauthentication)$
 		}
-		# Seller-owned store, catalog and inventory operations (ownership is checked by the backend).
-		@stores {
-			method GET POST PUT PATCH DELETE
-			path_regexp ^/api/v1/seller/stores(/[A-Za-z0-9_-]{1,64}){0,7}$
+		# Store routes the seller app offers (PROMPT-014B batch K): an explicit list of paths and methods.
+		# Ownership, lifecycle and quota are checked by the backend. Not forwarded: catalog, inventory and
+		# all uploads (PROMPT-014C; owner decision Q-B1, RD-N01), store closure (Q-B5, RD-N05), slug
+		# history, closure obligations and every other store route.
+		@storeCreate {
+			method POST
+			path /api/v1/seller/stores
 		}
-		# Read-only seller data. Verification, bot notification links, support and ownership routes
-		# are added when the seller app offers them (PROMPT-014B or later).
+		@storeRead {
+			method GET
+			path_regexp ^/api/v1/seller/stores(/[0-9a-f-]{36}(/(publication-checklist|policies|payment-settings|fulfillment-settings|disclosures|media/[0-9a-f-]{36}))?)?$
+		}
+		@storeProfile {
+			method PATCH
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}$
+		}
+		@storeSettings {
+			method PUT
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(slug|fulfillment-settings|disclosures|payment-settings/methods/(CASH_ON_DELIVERY|CASH_ON_PICKUP|KHQR|BANK_TRANSFER))$
+		}
+		@storeActions {
+			method POST
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(publication|pause|resumption|policies)$
+		}
+		# Seller verification from the app: phone challenge (Telegram contact sharing, RD-K01) and
+		# submission for review. Telegram identity links and bot notification links stay closed.
+		@verification {
+			method POST
+			path_regexp ^/api/v1/seller/verification/(phone-challenges|submissions)$
+		}
+		@businessProfile {
+			method GET PUT
+			path /api/v1/seller/business-profile
+		}
+		# Test bot webhook: forwarded ONLY in the isolated environment's messaging mode (PROMPT-014B
+		# batch L, owner decision Q-B2, RD-N02), where scripts/seller-test.sh sets
+		# TELECART_SELLER_WEBHOOK=on. Off everywhere else. The backend checks the secret token.
+		@botWebhook {
+			method POST
+			path /api/v1/integrations/telegram/webhook
+			expression `"{$TELECART_SELLER_WEBHOOK:off}" == "on"`
+		}
+		# Read-only seller data.
 		@sellerReads {
 			method GET
-			path /api/v1/seller/quotas /api/v1/seller/attribute-templates
+			path /api/v1/seller/quotas /api/v1/seller/attribute-templates /api/v1/seller/store-slug-availability
 		}
 		handle @telegramAuth {
 			request_body {
@@ -105,22 +141,55 @@
 			}
 			import seller_api
 		}
-		# Uploads (product photos, quick add, store branding) may reach the backend limit; every
-		# other store request is small.
-		handle @stores {
-			@upload header Content-Type multipart/form-data*
-			handle @upload {
-				request_body {
-					max_size 11MB
-				}
-				import seller_api
+		# Every store, verification and business profile request is small JSON; no uploads.
+		handle @storeCreate {
+			request_body {
+				max_size 64KB
 			}
-			handle {
-				request_body {
-					max_size 256KB
-				}
-				import seller_api
+			import seller_api
+		}
+		handle @storeRead {
+			request_body {
+				max_size 64KB
 			}
+			import seller_api
+		}
+		handle @storeProfile {
+			request_body {
+				max_size 64KB
+			}
+			import seller_api
+		}
+		handle @storeSettings {
+			request_body {
+				max_size 64KB
+			}
+			import seller_api
+		}
+		handle @storeActions {
+			request_body {
+				max_size 64KB
+			}
+			import seller_api
+		}
+		handle @verification {
+			request_body {
+				max_size 64KB
+			}
+			import seller_api
+		}
+		handle @businessProfile {
+			request_body {
+				max_size 64KB
+			}
+			import seller_api
+		}
+		handle @botWebhook {
+			request_body {
+				max_size 64KB
+			}
+			request_header -Authorization
+			import seller_api
 		}
 		handle @sellerReads {
 			request_body {

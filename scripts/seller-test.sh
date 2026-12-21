@@ -7,7 +7,11 @@
 #   - own Docker Compose project (telecart-sellertest): PostgreSQL volume, Mailpit, seller gateway,
 #     optional Quick Tunnel; own ports
 #   - backend run from a copied jar with generated secrets kept in .seller-test/ (git-ignored)
-#   - Telegram bot messages disabled (delivery off); the gateway does not forward the bot webhook
+#   - Telegram bot messages disabled (delivery off) and the bot webhook not forwarded, unless the
+#     owner turns on messaging mode for a confirmed testing session (PROMPT-014B batch L, RD-N02)
+#   - in messaging mode the bot answers only enrolled test participants (Telegram accounts that sign
+#     in to or are verified for a seller account here), and webhook requests are limited
+#   - store links and QR codes are not generated: the test bot opens the seller app, not a storefront
 #   - refuses to start if the configured bot token is the development bot's token
 # Data survives `down` and `up`. Only `reset --yes-delete-test-data` removes it.
 #
@@ -21,8 +25,11 @@
 #   logs <what>    backend | gateway | tunnel | database | mail  (last 100 lines)
 #   tunnel-start --confirmed   open the temporary public HTTPS tunnel to the seller gateway
 #   tunnel-url     print the current tunnel URL
-#   tunnel-stop    close the tunnel
-#   down           stop everything; test data is kept
+#   tunnel-stop    close the tunnel (turns messaging off first)
+#   messaging-on --confirmed   register the test bot webhook at the tunnel and send bot messages
+#   messaging-status           webhook state at Telegram (no secrets shown)
+#   messaging-off  remove the test bot webhook and stop bot messages
+#   down           stop everything (turns messaging off first); test data is kept
 #   reset --yes-delete-test-data   delete this environment's database, mail and storage
 set -euo pipefail
 
@@ -32,6 +39,7 @@ ENV_FILE="$DIR/seller-test.env"
 BOT_FILE="$DIR/bot.env"
 JAR="$DIR/telecart-backend.jar"
 PID_FILE="$DIR/backend.pid"
+MESSAGING_FLAG="$DIR/messaging-on"
 PROJECT=telecart-sellertest
 DB_PORT=55460 SMTP_PORT=11050 MAIL_UI_PORT=18050 HTTP_PORT=18380 MGMT_PORT=18381 GATEWAY_PORT=13230
 cmd="${1:-help}"
@@ -52,11 +60,16 @@ load() {
   # shellcheck disable=SC1090
   [[ -f "$BOT_FILE" ]] && . "$BOT_FILE"
   set +a
+  # Messaging mode (owner-confirmed sessions only): bot delivery and the gateway webhook route.
+  local messaging=false
+  [[ -f "$MESSAGING_FLAG" ]] && messaging=true
+  export TELECART_TELEGRAM_DELIVERY_ENABLED=$messaging TELECART_SELLER_WEBHOOK=$([[ $messaging == true ]] && echo on || echo off) \
+    TELECART_TELEGRAM_KNOWN_SELLERS_ONLY=true TELECART_TELEGRAM_WEBHOOK_MAX_PER_MINUTE=120 TELECART_STORE_CUSTOMER_BOT_USERNAME=
   # Fixed values that the files cannot override.
   export TELECART_DB_PORT=$DB_PORT TELECART_HTTP_PORT=$HTTP_PORT TELECART_MANAGEMENT_PORT=$MGMT_PORT \
     TELECART_MAILPIT_SMTP_PORT=$SMTP_PORT TELECART_SMTP_PORT=$SMTP_PORT TELECART_MAILPIT_UI_PORT=$MAIL_UI_PORT \
     TELECART_SELLER_GATEWAY_PORT=$GATEWAY_PORT TELECART_DB_URL="jdbc:postgresql://127.0.0.1:$DB_PORT/telecart" \
-    TELECART_STORAGE_DIR="$DIR/storage" TELECART_TELEGRAM_DELIVERY_ENABLED=false TELECART_ENVIRONMENT=local \
+    TELECART_STORAGE_DIR="$DIR/storage" TELECART_ENVIRONMENT=local \
     TELECART_MAIL_ENABLED=true TELECART_ALLOWED_ORIGINS="http://127.0.0.1:$GATEWAY_PORT" \
     TELECART_SELLER_APP_URL="http://127.0.0.1:$GATEWAY_PORT" TELECART_ADMIN_APP_URL="http://127.0.0.1:$GATEWAY_PORT"
 }
@@ -81,6 +94,50 @@ compose() {
 }
 
 backend_running() { [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; }
+
+start_backend() {
+  if backend_running; then
+    echo "Backend already running (pid $(cat "$PID_FILE"))."
+    return
+  fi
+  nohup java -jar "$JAR" > "$DIR/backend.log" 2>&1 &
+  echo $! > "$PID_FILE"
+  for _ in $(seq 1 60); do
+    curl -fsS "http://127.0.0.1:$MGMT_PORT/actuator/health/readiness" >/dev/null 2>&1 && return
+    backend_running || { tail -n 40 "$DIR/backend.log"; die "Backend stopped during start-up."; }
+    sleep 2
+  done
+  die "Backend not ready; see: scripts/seller-test.sh logs backend"
+}
+
+stop_backend() {
+  if backend_running; then
+    kill "$(cat "$PID_FILE")"
+    for _ in $(seq 1 30); do backend_running || break; sleep 1; done
+  fi
+  rm -f "$PID_FILE"
+}
+
+# Calls the Bot API for the TEST bot. The token and every parameter (name=value; write a quote as \")
+# go to curl on stdin as its config, never in arguments or output; only
+# Telegram's ok flag, description and webhook state are printed.
+bot_api() {
+  local method="$1"; shift
+  {
+    printf 'url = "https://api.telegram.org/bot%s/%s"\n' "$TELECART_TELEGRAM_BOT_TOKEN" "$method"
+    for param in "$@"; do printf 'data-urlencode = "%s"\n' "$param"; done
+  } | curl -sS --max-time 20 -K - \
+    | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const r=JSON.parse(d);const x=r.result||{};
+        console.log(JSON.stringify({ok:r.ok,description:r.description,url:x.url,pending:x.pending_update_count,
+          lastError:x.last_error_message,allowed:x.allowed_updates}));if(!r.ok)process.exit(1)})'
+}
+
+messaging_off() {
+  if [[ -f "$BOT_FILE" ]]; then
+    bot_api deleteWebhook "drop_pending_updates=true" >/dev/null || echo "Warning: Telegram did not confirm the webhook removal; run messaging-off again." >&2
+  fi
+  rm -f "$MESSAGING_FLAG"
+}
 
 tunnel_url() { compose logs seller-tunnel 2>/dev/null | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | tail -1; }
 
@@ -138,20 +195,10 @@ EOF
     fi
     (cd frontend && pnpm -s --filter @telecart/seller-miniapp build >/dev/null)
     compose up -d --wait postgres mailpit
-    if backend_running; then
-      echo "Backend already running (pid $(cat "$PID_FILE"))."
-    else
-      nohup java -jar "$JAR" > "$DIR/backend.log" 2>&1 &
-      echo $! > "$PID_FILE"
-      for _ in $(seq 1 60); do
-        curl -fsS "http://127.0.0.1:$MGMT_PORT/actuator/health/readiness" >/dev/null 2>&1 && break
-        backend_running || { tail -n 40 "$DIR/backend.log"; die "Backend stopped during start-up."; }
-        sleep 2
-      done
-    fi
+    start_backend
     compose up -d --wait seller-gateway
     echo "Seller gateway: http://127.0.0.1:$GATEWAY_PORT (loopback). Mailpit: http://127.0.0.1:$MAIL_UI_PORT"
-    echo "Bot: $(bot_state). No tunnel is open."
+    echo "Bot: $(bot_state). Messaging: $TELECART_SELLER_WEBHOOK. Tunnel: $(tunnel_url || true)"
     ;;
   status)
     load
@@ -159,6 +206,7 @@ EOF
     printf 'backend   '; if backend_running; then curl -fsS "http://127.0.0.1:$MGMT_PORT/actuator/health/readiness" 2>/dev/null || printf 'not ready'; else printf 'stopped'; fi; echo
     printf 'gateway   HTTP %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$GATEWAY_PORT/" || true)"
     echo "bot       $(bot_state)"
+    echo "messaging $TELECART_SELLER_WEBHOOK"
     url=$(tunnel_url || true); echo "tunnel    ${url:-closed}"
     ;;
   seed)
@@ -203,14 +251,46 @@ Open it only for an owner-confirmed testing session: scripts/seller-test.sh tunn
     echo "Set it as the test bot's Mini App URL in BotFather. Close it with: scripts/seller-test.sh tunnel-stop"
     ;;
   tunnel-url) load; url=$(tunnel_url || true); echo "${url:-closed}" ;;
-  tunnel-stop) load; compose stop seller-tunnel; compose rm -f seller-tunnel >/dev/null; echo "Tunnel closed." ;;
+  tunnel-stop)
+    load
+    [[ -f "$MESSAGING_FLAG" ]] && "$0" messaging-off
+    compose stop seller-tunnel; compose rm -f seller-tunnel >/dev/null; echo "Tunnel closed."
+    ;;
+  messaging-on)
+    load; guard
+    [[ "${2:-}" == "--confirmed" ]] || die "Messaging registers the test bot's webhook at the public tunnel and sends bot
+messages to enrolled test participants. Turn it on only for an owner-confirmed testing session:
+scripts/seller-test.sh messaging-on --confirmed"
+    [[ -f "$BOT_FILE" ]] || die "Configure the test bot first (scripts/seller-test.sh set-bot)."
+    backend_running || die "Start the environment first: scripts/seller-test.sh up"
+    url=$(tunnel_url || true)
+    [[ -n "$url" ]] || die "Open the tunnel first: scripts/seller-test.sh tunnel-start --confirmed"
+    touch "$MESSAGING_FLAG"; load
+    stop_backend; start_backend
+    compose up -d --wait --force-recreate seller-gateway
+    bot_api setWebhook "url=$url/api/v1/integrations/telegram/webhook" \
+      "secret_token=$TELECART_TELEGRAM_WEBHOOK_SECRET" 'allowed_updates=[\"message\",\"my_chat_member\"]' \
+      "drop_pending_updates=true" "max_connections=5" >/dev/null \
+      || { "$0" messaging-off; die "Telegram refused the webhook. Messaging is off."; }
+    echo "Messaging on: the test bot's webhook points at the tunnel; bot messages are sent to enrolled test participants."
+    echo "Turn it off after the session: scripts/seller-test.sh messaging-off"
+    ;;
+  messaging-status)
+    load
+    echo "messaging $TELECART_SELLER_WEBHOOK (this environment)"
+    if [[ -f "$BOT_FILE" ]]; then bot_api getWebhookInfo; else echo "No test bot configured."; fi
+    ;;
+  messaging-off)
+    load
+    messaging_off; load
+    if backend_running; then stop_backend; start_backend; fi
+    if [[ -n "$(compose ps -q seller-gateway 2>/dev/null)" ]]; then compose up -d --wait --force-recreate seller-gateway; fi
+    echo "Messaging off: webhook removed at Telegram, bot messages disabled, webhook route closed."
+    ;;
   down)
     load
-    if backend_running; then
-      kill "$(cat "$PID_FILE")"
-      for _ in $(seq 1 30); do backend_running || break; sleep 1; done
-    fi
-    rm -f "$PID_FILE"
+    if [[ -f "$MESSAGING_FLAG" ]]; then messaging_off; load; fi
+    stop_backend
     compose stop
     echo "Stopped. Test data is kept (database volume, Mailpit messages until restart, $DIR/storage)."
     ;;
@@ -223,5 +303,5 @@ scripts/seller-test.sh reset --yes-delete-test-data"
     rm -rf "$DIR/storage" "$DIR/synthetic-sellers.txt" "$DIR/backend.log"
     echo "Isolated test data deleted. Secrets and bot configuration kept."
     ;;
-  *) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac

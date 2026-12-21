@@ -139,7 +139,6 @@ test('website-only, customer, administrator, management and unknown routes are n
     ['PUT', '/api/v1/seller/account/recovery-email'],
     ['POST', '/api/v1/seller/account/recovery-email/confirmations'],
     ['POST', '/api/v1/seller/account/deletion-requests'],
-    ['POST', '/api/v1/seller/verification/submissions'],
     ['POST', '/api/v1/seller/telegram-link/tokens'],
     ['GET', '/api/v1/seller/support-cases'],
     // customer, administrator, public, webhook and tooling
@@ -170,6 +169,69 @@ test('website-only, customer, administrator, management and unknown routes are n
     const r = await raw('GET', path);
     expect(r.status, path).toBe(404);
     expect(r.body, path).not.toContain('"status":"UP"');
+  }
+});
+
+test('PROMPT-014B store, verification and business profile routes reach the backend; others stay closed', async () => {
+  const store = '0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b';
+  const media = '0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5c';
+  // Forwarded: without a credential the backend answers with its own problem body (401, or 403 from
+  // its CSRF check for writes without a bearer); the gateway's own refusal is a 404 without one.
+  for (const [method, path] of [
+    ['GET', '/api/v1/seller/stores'],
+    ['POST', '/api/v1/seller/stores'],
+    ['GET', `/api/v1/seller/stores/${store}`],
+    ['PATCH', `/api/v1/seller/stores/${store}`],
+    ['PUT', `/api/v1/seller/stores/${store}/slug`],
+    ['GET', `/api/v1/seller/stores/${store}/publication-checklist`],
+    ['POST', `/api/v1/seller/stores/${store}/publication`],
+    ['POST', `/api/v1/seller/stores/${store}/pause`],
+    ['POST', `/api/v1/seller/stores/${store}/resumption`],
+    ['GET', `/api/v1/seller/stores/${store}/policies`],
+    ['POST', `/api/v1/seller/stores/${store}/policies`],
+    ['GET', `/api/v1/seller/stores/${store}/payment-settings`],
+    ['PUT', `/api/v1/seller/stores/${store}/payment-settings/methods/BANK_TRANSFER`],
+    ['PUT', `/api/v1/seller/stores/${store}/payment-settings/methods/KHQR`],
+    ['PUT', `/api/v1/seller/stores/${store}/payment-settings/methods/CASH_ON_DELIVERY`],
+    ['GET', `/api/v1/seller/stores/${store}/fulfillment-settings`],
+    ['PUT', `/api/v1/seller/stores/${store}/fulfillment-settings`],
+    ['GET', `/api/v1/seller/stores/${store}/disclosures`],
+    ['PUT', `/api/v1/seller/stores/${store}/disclosures`],
+    ['GET', `/api/v1/seller/stores/${store}/media/${media}`],
+    ['POST', '/api/v1/seller/verification/phone-challenges'],
+    ['POST', '/api/v1/seller/verification/submissions'],
+    ['GET', '/api/v1/seller/business-profile'],
+    ['PUT', '/api/v1/seller/business-profile'],
+    ['GET', '/api/v1/seller/store-slug-availability?slug=my-shop'],
+  ] as const) {
+    const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
+    expect([401, 403], `${method} ${path}`).toContain(r.status);
+    expect(JSON.parse(r.body).correlationId, `${method} ${path}`).toBeTruthy();
+  }
+  // Closed: uploads (RD-N01), closure (RD-N05), catalog and inventory (PROMPT-014C), other methods.
+  for (const [method, path] of [
+    ['POST', `/api/v1/seller/stores/${store}/branding-images`],
+    ['POST', `/api/v1/seller/stores/${store}/payment-settings/khqr-images`],
+    ['POST', `/api/v1/seller/stores/${store}/payment-settings/methods/BANK_TRANSFER/ownership-evidence`],
+    ['POST', `/api/v1/seller/stores/${store}/closure`],
+    ['POST', `/api/v1/seller/stores/${store}/closure/finalization`],
+    ['POST', `/api/v1/seller/stores/${store}/closure/cancellation`],
+    ['GET', `/api/v1/seller/stores/${store}/closure-obligations`],
+    ['GET', `/api/v1/seller/stores/${store}/products`],
+    ['POST', `/api/v1/seller/stores/${store}/products`],
+    ['GET', `/api/v1/seller/stores/${store}/inventory`],
+    ['POST', `/api/v1/seller/stores/${store}/inventory/adjustments`],
+    ['GET', `/api/v1/seller/stores/${store}/categories`],
+    ['PUT', `/api/v1/seller/stores/${store}/payment-settings/methods/SIMULATED`],
+    ['DELETE', `/api/v1/seller/stores/${store}`],
+    ['PATCH', '/api/v1/seller/stores'],
+    ['GET', '/api/v1/seller/stores/not-a-store-id'],
+    ['POST', '/api/v1/seller/verification/telegram-links'],
+    ['DELETE', '/api/v1/seller/business-profile'],
+  ] as const) {
+    const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
+    expect(r.status, `${method} ${path}`).toBe(404);
+    expect(r.body, `${method} ${path}`).not.toContain('correlationId');
   }
 });
 
