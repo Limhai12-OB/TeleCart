@@ -33,9 +33,17 @@ public class TelegramUpdateProcessor {
     private final TelegramMessages messages;
     private final AuditRecorder audit;
     private final Clock clock;
+    private final TelegramProperties properties;
+    private final com.telecart.identity.TelegramSellerSignIns signIns;
+    private final com.telecart.identity.TelegramIdentityVerification verifiedIdentities;
 
     public TelegramUpdateProcessor(JdbcClient jdbc, OneTimeTokens tokens, SellerVerificationService verification, BotLinks links,
-                                   TelegramMessages messages, AuditRecorder audit, Clock clock) {
+                                   TelegramMessages messages, AuditRecorder audit, Clock clock, TelegramProperties properties,
+                                   com.telecart.identity.TelegramSellerSignIns signIns,
+                                   com.telecart.identity.TelegramIdentityVerification verifiedIdentities) {
+        this.properties = properties;
+        this.signIns = signIns;
+        this.verifiedIdentities = verifiedIdentities;
         this.jdbc = jdbc;
         this.tokens = tokens;
         this.verification = verification;
@@ -72,6 +80,10 @@ public class TelegramUpdateProcessor {
         long userId = from.path("id").asLong(0);
         long chatId = chat.path("id").asLong(0);
         String language = from.path("language_code").asString("en").startsWith("km") ? "km" : "en";
+        if (properties.knownSellersOnly() && !knownSeller(userId)) {
+            // Isolated test bot (PROMPT-014B batch L): no answer to accounts that are not enrolled.
+            return Outcome.IGNORED;
+        }
         if (userId > 0 && chatId != 0 && !from.path("is_bot").asBoolean(false) && message.has("contact")) {
             return contact(message, userId, chatId, language);
         }
@@ -179,6 +191,10 @@ public class TelegramUpdateProcessor {
         auditLink(sellerId, AuditEntry.Outcome.SUCCESS, null);
         messages.queue(chatId, TelegramMessages.Key.LINK_DONE, language, sellerId);
         return Outcome.PROCESSED;
+    }
+
+    private boolean knownSeller(long userId) {
+        return userId > 0 && (signIns.enrolled(userId) || verifiedIdentities.verifiedForAnySeller(userId));
     }
 
     private Outcome chatMember(JsonNode change) {

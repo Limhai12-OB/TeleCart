@@ -105,12 +105,21 @@ telecart:
     # comma-separated keyId:base64(32 bytes); generate with: openssl rand -base64 32
     keys: ${TELECART_ENCRYPTION_KEYS}
     active-key-id: ${TELECART_ENCRYPTION_ACTIVE_KEY_ID:k1}
+  store:
+    # Bot whose Mini App is the customer storefront, for store links and QR codes (PROMPT-014B batch J).
+    # Defaults to the configured bot; the isolated seller test environment sets it empty, because its
+    # test bot opens the seller app, not the storefront.
+    customer-bot-username: ${TELECART_STORE_CUSTOMER_BOT_USERNAME:${telecart.telegram.bot-username:}}
   telegram:
     # Bot integration (TD-020). Secrets come from the environment only.
     bot-username: ${TELECART_TELEGRAM_BOT_USERNAME:}
     bot-token: ${TELECART_TELEGRAM_BOT_TOKEN:}
     webhook-secret: ${TELECART_TELEGRAM_WEBHOOK_SECRET:}
     delivery-enabled: ${TELECART_TELEGRAM_DELIVERY_ENABLED:false}
+    # Isolated seller test bot only (PROMPT-014B batch L): answer enrolled test participants only,
+    # and limit webhook requests. Off and unlimited elsewhere.
+    known-sellers-only: ${TELECART_TELEGRAM_KNOWN_SELLERS_ONLY:false}
+    webhook-max-per-minute: ${TELECART_TELEGRAM_WEBHOOK_MAX_PER_MINUTE:0}
   storage:
     # Private local object storage (development). Outside the repository and never web-served.
     local-root: ${TELECART_STORAGE_DIR:${user.home}/.telecart/storage}

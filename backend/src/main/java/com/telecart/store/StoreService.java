@@ -57,7 +57,7 @@ public class StoreService {
 
     public StoreService(StoreRepository stores, StoreQuota quota, TenantTransactions tenants, SellerStanding standing,
                         StoredObjects objects, ThrottleService throttle, AuditRecorder audit, IdGenerator ids, Clock clock, JsonMapper json,
-                        @Value("${telecart.telegram.bot-username:}") String botUsername) {
+                        @Value("${telecart.store.customer-bot-username:}") String botUsername) {
         this.stores = stores;
         this.quota = quota;
         this.tenants = tenants;

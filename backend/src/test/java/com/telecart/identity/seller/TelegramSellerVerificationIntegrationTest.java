@@ -97,6 +97,24 @@ class TelegramSellerVerificationIntegrationTest extends Im2TestSupport {
     }
 
     @Test
+    void aSellerWhoSignedInBeforeFrOnb011IsVerifiedOnTheNextSignInAndOnlyOnce() {
+        long tg = newTelegramUser();
+        Response registered = register(ticket(tg));
+        UUID seller = UUID.fromString(registered.body().get("sellerId").asString());
+        // As before FR-ONB-011: the sign-in link exists, the verification does not.
+        platform(() -> jdbc.sql("UPDATE seller_verification SET telegram_user_id = NULL, telegram_verified_at = NULL WHERE seller_id = :s")
+                .param("s", seller).update());
+        assertThat(verification(seller).get("telegram_verified_at")).isNull();
+
+        assertThat(start(tg).body().get("state").asString()).isEqualTo("SIGNED_IN");
+        assertThat(verification(seller).get("telegram_verified_at")).isNotNull();
+        long successes = audits(seller, "seller.telegram_verification", "SUCCESS", null);
+        assertThat(start(tg).body().get("state").asString()).isEqualTo("SIGNED_IN");
+        assertThat(audits(seller, "seller.telegram_verification", "SUCCESS", null)).isEqualTo(successes);
+        assertThat(verification(seller).get("phone_verified_at")).isNull();
+    }
+
+    @Test
     void linkingAWebsiteSellerWithoutTelegramVerificationRecordsItAndKeepsTheWebsiteAccount() {
         String username = uniqueUsername();
         HttpClientSession website = registeredSeller(username);

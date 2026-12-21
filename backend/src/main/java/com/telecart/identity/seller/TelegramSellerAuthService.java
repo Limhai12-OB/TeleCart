@@ -131,6 +131,11 @@ public class TelegramSellerAuthService {
         IssuedSecret session = sessions.createMiniApp(account.id(), account.credentialVersion(), link.get().id(),
                 properties.seller().idleTimeout(), properties.seller().absoluteTimeout(), false, label(userAgent));
         audit.success(AuditEntry.ActorType.SELLER, account.id(), "seller.telegram_sign_in", "auth_session", session.id(), Map.of());
+        if (verifier().relation(account.id(), data.telegramUserId()) == com.telecart.identity.TelegramIdentityVerification.Relation.NONE) {
+            // FR-ONB-011 for sellers who signed in before it existed: the validated launch data proves
+            // this Telegram identity. A seller with a verified identity keeps it (no call, no audit noise).
+            recordVerification(account.id(), data.telegramUserId());
+        }
         return new StartResult(Outcome.SIGNED_IN, session, account.id(), null, null);
     }
 

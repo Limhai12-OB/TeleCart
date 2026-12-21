@@ -29,6 +29,22 @@ public class TelegramWebhookController {
     private final TelegramUpdateProcessor processor;
     private final JsonMapper json;
 
+    private final java.util.concurrent.atomic.AtomicLong window = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicInteger inWindow = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Fixed one-minute window per backend; only when a limit is configured. */
+    private boolean withinRate() {
+        int limit = properties.webhookMaxPerMinute();
+        if (limit <= 0) {
+            return true;
+        }
+        long minute = System.currentTimeMillis() / 60_000L;
+        if (window.getAndSet(minute) != minute) {
+            inWindow.set(0);
+        }
+        return inWindow.incrementAndGet() <= limit;
+    }
+
     public TelegramWebhookController(TelegramProperties properties, TelegramUpdateProcessor processor, JsonMapper json) {
         this.properties = properties;
         this.processor = processor;
@@ -40,6 +56,10 @@ public class TelegramWebhookController {
                                  @RequestBody(required = false) byte[] body) {
         if (!properties.webhookEnabled()) {
             throw new BusinessRuleViolation(HttpStatus.NOT_FOUND, "NOT_FOUND", "The requested resource was not found.");
+        }
+        if (!withinRate()) {
+            // Telegram retries later; nothing is processed now.
+            throw new BusinessRuleViolation(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many requests.");
         }
         if (secret == null || !Digests.equal(secret.getBytes(StandardCharsets.UTF_8),
                 properties.webhookSecret().getBytes(StandardCharsets.UTF_8))) {
