@@ -82,6 +82,29 @@ public class StoreService {
         return tenants.inSellerScope(sellerId, () -> stores.byOwner(sellerId));
     }
 
+    /** Answer of the store link check (PROMPT-014B batch C). reason: SLUG_INVALID, SLUG_RESERVED or SLUG_UNAVAILABLE. */
+    public record SlugAvailability(String slug, boolean available, String reason) {
+    }
+
+    /**
+     * Whether a store link name can be used now, with the same rules as creation (FR-STORE-004). Any
+     * slug ever used (current or retired) stays unavailable, like the unique constraint. The answer is
+     * advisory: creation and slug changes still decide. Counted per seller (store-slug-check).
+     */
+    public SlugAvailability slugAvailability(UUID sellerId, String requested) {
+        throttle.consume("store-slug-check", sellerId.toString());
+        String slug;
+        try {
+            slug = StoreSlugs.normalize(requested);
+        } catch (FieldValidationException e) {
+            return new SlugAvailability(null, false, e.code());
+        }
+        boolean used = tenants.inPlatformScope(() -> stores.jdbc()
+                .sql("SELECT EXISTS (SELECT 1 FROM store_slug_history WHERE slug = :slug)").param("slug", slug)
+                .query(Boolean.class).single());
+        return new SlugAvailability(slug, !used, used ? "SLUG_UNAVAILABLE" : null);
+    }
+
     public StoreRecord create(UUID sellerId, StoreCreate request) {
         if (!"ACTIVE".equals(standing.restriction(sellerId))) {
             throw new BusinessRuleViolation(HttpStatus.FORBIDDEN, "SELLER_RESTRICTED",

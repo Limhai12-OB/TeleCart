@@ -180,6 +180,7 @@ telecart:
       phone-confirmation: { max-attempts: 10, window: 15m, block: 15m, max-block: 4h }
       telegram-link: { max-attempts: 10, window: 1h, block: 1h, max-block: 24h }
       store-upload: { max-attempts: 60, window: 1h, block: 1h, max-block: 24h }
+      store-slug-check: { max-attempts: 120, window: 1h, block: 15m, max-block: 1h }
       # PROMPT-014A seller Mini App identity (provisional values, owner decision Q7)
       password-enrolment: { max-attempts: 5, window: 15m, block: 15m, max-block: 4h }
       email-code-send: { max-attempts: 3, window: 15m, block: 15m, max-block: 4h }

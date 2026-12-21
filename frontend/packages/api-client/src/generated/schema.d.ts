@@ -1016,6 +1016,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seller/store-slug-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether a store link name can be used now
+         * @description Advisory check before creating a store or changing its link (PROMPT-014B batch C). Same rules as creation (FR-STORE-004); any link name ever used stays unavailable. Creation and slug changes still decide. Counted per seller.
+         */
+        get: operations["checkStoreSlugAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seller/stores": {
         parameters: {
             query?: never;
@@ -3985,6 +4005,13 @@ export interface components {
         };
         EmailCode: {
             code: string;
+        };
+        StoreSlugAvailability: {
+            /** @description The normalized link name; absent when it is not valid. */
+            slug?: string;
+            available: boolean;
+            /** @enum {string} */
+            reason?: "SLUG_INVALID" | "SLUG_RESERVED" | "SLUG_UNAVAILABLE";
         };
         SellerIdentity: {
             /** Format: uuid */
@@ -7294,6 +7321,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuotaUsage"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    checkStoreSlugAvailability: {
+        parameters: {
+            query: {
+                slug: string;
+            };
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreSlugAvailability"];
                 };
             };
             401: components["responses"]["Problem401"];

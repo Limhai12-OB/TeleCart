@@ -72,6 +72,12 @@ public class SellerStoreController {
         return new StoreViews.QuotaUsage(stores.quota(access.currentSeller()));
     }
 
+    /** Store link check before creation or a slug change (PROMPT-014B batch C); advisory only. */
+    @GetMapping("/store-slug-availability")
+    StoreService.SlugAvailability slugAvailability(@RequestParam("slug") String slug) {
+        return stores.slugAvailability(access.currentSeller(), slug.length() > 64 ? slug.substring(0, 64) : slug);
+    }
+
     @GetMapping("/stores")
     StoreViews.StoreSummaryList list() {
         return new StoreViews.StoreSummaryList(stores.list(access.currentSeller()).stream()

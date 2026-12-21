@@ -93,6 +93,7 @@ const IMPLEMENTED = [
   'unlinkBot',
   'receiveTelegramUpdate',
   'getSellerQuotas',
+  'checkStoreSlugAvailability',
   'listOwnedStores',
   'createStore',
   'getStore',

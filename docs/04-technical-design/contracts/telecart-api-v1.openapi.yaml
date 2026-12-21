@@ -3133,6 +3133,55 @@ paths:
           $ref: "#/components/responses/Problem403"
         "429":
           $ref: "#/components/responses/Problem429"
+  "/seller/store-slug-availability":
+    get:
+      operationId: "checkStoreSlugAvailability"
+      summary: "Whether a store link name can be used now"
+      description: "Advisory check before creating a store or changing its link (PROMPT-014B batch C). Same rules as creation (FR-STORE-004); any link name ever used stays unavailable. Creation and slug changes still decide. Counted per seller."
+      tags:
+        - "Seller"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+        - name: "slug"
+          in: "query"
+          required: true
+          schema:
+            type: "string"
+            maxLength: 64
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-STORE-001, FR-STORE-004, PROMPT-014B"
+        screens: "SCR-SEL-010"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller; answers only whether a link name is free"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "RATE_LIMITED"
+          - "SESSION_LOCKED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/StoreSlugAvailability"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "429":
+          $ref: "#/components/responses/Problem429"
   "/seller/stores":
     get:
       operationId: "listOwnedStores"
@@ -14124,6 +14173,24 @@ components:
           maxLength: 16
       required:
         - "code"
+    StoreSlugAvailability:
+      type: "object"
+      additionalProperties: false
+      properties:
+        slug:
+          type: "string"
+          maxLength: 32
+          description: "The normalized link name; absent when it is not valid."
+        available:
+          type: "boolean"
+        reason:
+          type: "string"
+          enum:
+            - "SLUG_INVALID"
+            - "SLUG_RESERVED"
+            - "SLUG_UNAVAILABLE"
+      required:
+        - "available"
     SellerIdentity:
       type: "object"
       additionalProperties: false
