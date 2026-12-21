@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.23.0 |
+| Version | 1.24.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-21 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,18 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.24.0] — 2026-12-21 — PROMPT-014A.2 real Telegram verification closure (TASK-014A.2)
+
+### Added
+- IMP-017 [Real Telegram Seller Verification Record](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md): owner-observed results (iOS, Desktop), read-only database verification, development isolation, cleanup; evidence types kept apart.
+- IMP-018 [PROMPT-014B Proposed Scope](05-implementation-planning/PROMPT_014B_SCOPE.md): store creation, guided onboarding and store management in the Seller Mini App; dependencies, backend changes, security, reuse, acceptance criteria AC-014B-01 to 13, owner questions Q-B1 to Q-B7. Not started.
+- OI-082 (test-bot webhook for phone verification) and OI-083 (FR-ONB-011 not implemented; rule for linked accounts).
+- RTM 1.4.0 §9.3 Telegram seller identity traceability.
+
+### Changed
+- PDV2-021 1.3.0: §6.4b session 1 results (owner, iOS and Desktop, not itemised), row 14; Android pending.
+- IMP-016 1.2.0 §11; TC-GOV-007 1.2.0 §10; WF-E2E 1.4.0 (E2E-094 executed in development; scope line 96); risks 1.18.0 (OI-060, OI-076, OI-080); PROJECT_STATUS 1.24.0; TC-GOV-009 1.2.0; PROJECT_RESUME 1.0.5.
 
 ## [1.23.0] — 2026-12-21 — PROMPT-014A.1 isolated Telegram seller testing environment (TASK-014A.1)
 

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.4 |
+| Version | 1.0.5 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
 | Last updated | 2026-12-21 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
@@ -51,7 +51,7 @@ This document lets a person or AI coding agent resume TeleCart without the earli
 | IM2 seller onboarding, stores, store configuration | Implemented, verified; **not declared accepted** |
 | IM3 catalog, SKUs, inventory | Implemented, verified; **not declared accepted**. One acceptance criterion FAIL (admin moderation and business-profile screens never built, OI-070); two BLOCKED |
 | Storefront products, cart, checkout, orders, payments, notifications | **Pending** (roadmap stages 8–12) |
-| Seller Mini App | **Pending** (approved direction, ADR-033/034; stage 7) |
+| Seller Mini App | Identity foundation and shell implemented (PROMPT-014A); sign-in, registration, linking and sign-out **owner-observed in Telegram iOS and Desktop on 2026-12-21** ([IMP-017](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android, photos and the independent security review open. Store screens: PROMPT-014B proposed ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md)), not started |
 | IM4 / PROMPT-012 | **Not started** |
 
 Requirement documents: 354 FRs (18 added in TASK-011, release labels on all), 86 NFRs, 87 use cases, 172 acceptance criteria, 96 E2E scenarios, 34 ADRs — all *Draft — pending owner documentation review*.
@@ -72,9 +72,9 @@ All in [docs/06-product-revision/](06-product-revision/README.md): traceability 
 ## 8. Outstanding owner reviews and decisions
 
 1. Decide the acceptance of TASK-011, IM2, IM3 and TASK-013 ([reconciliation](handover/ACCEPTANCE_RECONCILIATION.md#8-decisions-asked-from-the-owner)). Nothing is accepted yet.
-2. Review the Phase 0/1 documentation. ~~Answer the PROMPT-014 questions~~ Answered (RD-M01 to RD-M10). Review PROMPT-014A ([IMP-016](05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md)) before PROMPT-014B; arrange the independent security review (OI-080).
+2. Review the Phase 0/1 documentation. ~~Answer the PROMPT-014 questions~~ Answered (RD-M01 to RD-M10). Review PROMPT-014A ([IMP-016](05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md)) and the PROMPT-014B proposal ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md), decisions Q-B1 to Q-B7, OI-082, OI-083) before starting PROMPT-014B; arrange the independent security review (OI-080).
 3. Confirm numeric success targets after prototype sessions (RD-L08).
-4. Separate test bot approved in principle (RD-M09). The isolated environment is ready (`scripts/seller-test.sh`): create the test bot, run `set-bot`, confirm a testing session, then follow §6.4a and the checklist §6.4b (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure)).
+4. Test bot `@TeleCartSellerTestBot` configured; first owner session held 2026-12-21 (iOS, Desktop). Still to do with `scripts/seller-test.sh up` and `tunnel-start --confirmed`: Android, the remaining rows of checklist §6.4b and the photo test §6.3 (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure)). The isolated environment is stopped with its data kept.
 5. ~~AUD-01, AUD-06, AUD-13, AUD-22~~ Fixed in TASK-013.
 6. Arrange native Khmer review (RD-K07).
 7. Technical decisions TOD-01 to TOD-20 and OD-025 ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md)).
@@ -86,7 +86,9 @@ All in [docs/06-product-revision/](06-product-revision/README.md): traceability 
 | OI-019 legal review of disclosures | **Legal blocker** | Blocks publication with real paid orders; never mark resolved without genuine legal evidence |
 | OI-070 admin moderation and business-profile screens | Scope gap | IM3 acceptance criterion FAIL; required for R1.0 (FR-ADMIN-020/021) |
 | OI-072 legal approval records | Decided, not built | FR-ADMIN-022 (dual approval) |
-| OI-076 photo upload inside Telegram clients | Unverified external capability | Needs owner device checklist |
+| OI-076 photo upload inside Telegram clients | Unverified external capability | Needs owner device checklist; blocks photo and upload screens |
+| OI-080 independent security review | Security gate | Required before release or any wider seller tunnel |
+| OI-082, OI-083 | Owner decisions | Test-bot webhook for phone verification; FR-ONB-011 for linked accounts (before PROMPT-014B) |
 | Payment, legal inputs OI-017, OI-021, OI-046 | Legal/payment | Needed before the payment milestone |
 | No real payment processing, no cloud deployment | By owner direction | Local only |
 | Full list | — | [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md) |
@@ -157,3 +159,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | 1.0.2 | 2026-12-20 | TASK-013.2 | §8 updated after TASK-013 and TASK-013.2. |
 | 1.0.3 | 2026-12-21 | TASK-014A | Ports for the Seller Mini App and the seller gateway; §8 PROMPT-014A status. |
 | 1.0.4 | 2026-12-21 | TASK-014A.1 | Isolated seller test environment ready; owner steps. |
+| 1.0.5 | 2026-12-21 | TASK-014A.2 | First real Telegram seller session recorded; PROMPT-014B proposal; open items OI-080, OI-082, OI-083. |

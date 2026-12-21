@@ -3,10 +3,10 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.2.0 |
-| Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **not executed** |
+| Version | 1.3.0 |
+| Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed** |
 | Last updated | 2026-12-21 |
-| Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist) |
+| Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist); TASK-014A.2 (§6.4b owner results) |
 | Related documents | [Acceptance reconciliation](../handover/ACCEPTANCE_RECONCILIATION.md), [Seller architecture proposal](../06-product-revision/TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Functional requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md), [ADR-033 and ADR-034](../04-technical-design/ARCHITECTURE_DECISION_RECORDS.md), [Telegram feasibility](../06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md), [Telegram integration](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md), [Design V2 record](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 
 **Facts** are in the "Exists" column and were read in the code at commit `954214a`. Everything under "Needed" is a **proposal**. Backend paths start at `backend/src/main/java/com/telecart/`.
@@ -117,7 +117,7 @@ Q1, Q2 and Q4 concern approved security rules and need the **owner**. The others
 
 ## 6. Telegram device procedure
 
-**Status: not executed.** No result exists for any real device. Browser and emulator runs do not count.
+**Status:** Part 3 (Seller Mini App sign-in) partly executed by the owner on Telegram iOS and Desktop on 2026-12-21 (§6.4b, IMP-017). Parts 1 and 2 (photos, customer app) not executed on any device for this procedure. Browser and emulator runs do not count.
 
 ### 6.1 What needs the owner's authorization
 
@@ -188,9 +188,9 @@ The page is `frontend/e2e/feasibility/photo-input-harness.html`. It sends no pho
 12. **Reopen and reload:** close and reopen the app. Then use "Reload page" in Telegram's menu, if it is there. After a reload the app may ask you to close and reopen it; record this (OI-060).
 13. Run `scripts/dev.sh telegram-down`. The address stops working, so the menu button and Main Mini App stay broken until the next session.
 
-### 6.4a Part 3: Seller Mini App (test bot, OI-076) — environment ready (PROMPT-014A.1), session not executed
+### 6.4a Part 3: Seller Mini App (test bot, OI-076) — first owner session held 2026-12-21 (iOS, Desktop)
 
-Owner decision Q9 (RD-M09) approves a separate test bot and a temporary seller tunnel **in principle**. The TeleCart development bot, its menu button, webhook and Main Mini App are never touched by this procedure. Nothing in Telegram has been run.
+Owner decision Q9 (RD-M09) approves a separate test bot and a temporary seller tunnel **in principle**. The TeleCart development bot, its menu button, webhook and Main Mini App are never touched by this procedure. The owner created the test bot `@TeleCartSellerTestBot` and held the first session on 2026-12-21; the tunnel was closed and the environment stopped afterwards with its data kept (IMP-017 §5).
 
 **The isolated environment** (`scripts/seller-test.sh`, also `scripts/dev.sh seller-test <command>`):
 
@@ -224,23 +224,26 @@ Safeguards: the script refuses to start, or to open the tunnel, when the configu
 
 ### 6.4b Seller Mini App real-device checklist
 
-Record one row per device and check; attach a screenshot for every failure (app area only, no names or chats). **All rows are pending.**
+Record one row per device and check; attach a screenshot for every failure (app area only, no names or chats).
 
-| # | Check | Expected | Android | iOS | Desktop |
-|---|---|---|---|---|---|
-| 1 | First launch with a new Telegram account | "Sell with TeleCart"; creating an account with the terms box ticked opens Home | Pending | Pending | Pending |
-| 2 | Returning seller | Reopening signs in straight to Home | Pending | Pending | Pending |
-| 3 | Link an existing account | Second Telegram account, "I already have an account", synthetic seller from `seed`: wrong password shows an error and keeps the form; right password opens Home | Pending | Pending | Pending |
-| 4 | Invalid or expired launch data | Waiting more than 5 minutes before the app starts, or a link opened outside Telegram, shows "Your session has ended" or "Open this app from Telegram"; nothing signs in | Pending | Pending | Pending |
-| 5 | Reload | "Reload page" in the Telegram menu: the app asks to reopen (launch data is accepted once, OI-060) | Pending | Pending | Pending |
-| 6 | Close and reopen | Signs in again | Pending | Pending | Pending |
-| 7 | Session end | Account → "Sign out of the seller app" shows "You signed out"; after 30 minutes idle the next action shows "Your session has ended" | Pending | Pending | Pending |
-| 8 | English and Khmer | Account → language; all text switches, nothing cut off | Pending | Pending | Pending |
-| 9 | Light and dark | Switch the Telegram theme with the app open; text stays readable | Pending | Pending | Pending |
-| 10 | Back navigation | On Account, Telegram's back button returns to Home; on Home it is hidden; Android system back behaves the same | Pending | Pending | Pending |
-| 11 | Viewport and safe areas | Half and full height, rotation, small Desktop window: nothing under the notch, home bar or Telegram buttons; no sideways scrolling | Pending | Pending | Pending |
-| 12 | Bottom button | First-launch screen: Telegram's own button in TeleCart blue performs the action; Home shows none | Pending | Pending | Pending |
-| 13 | Start value | `?startapp=account` opens Account after sign-in; `?startapp=admin` opens Home | Pending | Pending | Pending |
+**Session 1 (2026-12-21, owner, two Telegram accounts, Telegram iOS and Telegram Desktop).** The owner reported results for both clients together, without a per-device breakdown and without client versions. Those results are entered as **Owner: pass (iOS/Desktop)** in one merged column; they become per-device results only when the owner attributes them. "Owner: partial" means only part of the expected behaviour was reported. Database evidence is in IMP-017 §3. Nothing here is an independent review.
+
+| # | Check | Expected | Android | iOS / Desktop (session 1, not itemised) |
+|---|---|---|---|---|
+| 1 | First launch with a new Telegram account | "Sell with TeleCart"; creating an account with the terms box ticked opens Home | Pending | **Owner: pass**; database: one registration, one link (IMP-017 O-1) |
+| 2 | Returning seller | Reopening signs in straight to Home | Pending | **Owner: pass**; database: repeated sign-ins, no new account (O-2) |
+| 3 | Link an existing account | Second Telegram account, "I already have an account", synthetic seller from `seed`: wrong password shows an error and keeps the form; right password opens Home | Pending | **Owner: partial** — right password links and keeps store, password state and verified email (O-6, O-7); wrong password not reported (automated test only) |
+| 4 | Invalid or expired launch data | Waiting more than 5 minutes before the app starts, or a link opened outside Telegram, shows "Your session has ended" or "Open this app from Telegram"; nothing signs in | Pending | Pending (not reported) |
+| 5 | Reload | "Reload page" in the Telegram menu: the app asks to reopen (launch data is accepted once, OI-060) | Pending | Pending (not reported) |
+| 6 | Close and reopen | Signs in again | Pending | **Owner: pass**, both accounts; the linked account needs no password (O-3, O-8) |
+| 7 | Session end | Account → "Sign out of the seller app" shows "You signed out"; after 30 minutes idle the next action shows "Your session has ended" | Pending | **Owner: partial** — sign-out and signing in again pass (O-5); idle end not reported |
+| 8 | English and Khmer | Account → language; all text switches, nothing cut off | Pending | **Owner: pass** for switching (O-4); truncation not separately reported; Khmer copy still provisional (OI-055) |
+| 9 | Light and dark | Switch the Telegram theme with the app open; text stays readable | Pending | Pending (not reported) |
+| 10 | Back navigation | On Account, Telegram's back button returns to Home; on Home it is hidden; Android system back behaves the same | Pending | Pending (not reported) |
+| 11 | Viewport and safe areas | Half and full height, rotation, small Desktop window: nothing under the notch, home bar or Telegram buttons; no sideways scrolling | Pending | Pending (not reported) |
+| 12 | Bottom button | First-launch screen: Telegram's own button in TeleCart blue performs the action; Home shows none | Pending | Pending (not reported) |
+| 13 | Start value | `?startapp=account` opens Account after sign-in; `?startapp=admin` opens Home | Pending | Pending (not reported) |
+| 14 | Account separation | Switching between two Telegram accounts shows each account's own stores only | Pending | **Owner: pass** — Account 1 shows its empty list, not Account 2's store (O-9); database: no shared links or stores (IMP-017 §3.2) |
 
 Browser, emulator and Playwright runs do not count as device results. Photo input stays covered by Part 1; the seller app has no product screens yet (PROMPT-014B).
 
@@ -282,3 +285,4 @@ Official documentation, read 2026-12-20:
 | 1.0.0 | 2026-12-20 | TASK-013.2 | Dependency matrix, questions and device procedure. |
 | 1.1.0 | 2026-12-21 | TASK-014A | §5 answers recorded; §6.4a Seller Mini App device procedure (not executed); status points to IMP-016. |
 | 1.2.0 | 2026-12-21 | TASK-014A.1 | §6.4a isolated test environment and owner steps; §6.4b real-device checklist (all pending). |
+| 1.3.0 | 2026-12-21 | TASK-014A.2 | §6.4b session 1 owner results (iOS and Desktop, not itemised), row 14 account separation; §6 and §6.4a status; Android and photo test still pending. |

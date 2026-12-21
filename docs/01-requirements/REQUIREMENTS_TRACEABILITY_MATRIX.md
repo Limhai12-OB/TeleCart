@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-21 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
 | Scope | All 111 confirmed decisions and all requirements in BRD-001, FRD-001, NFRD-001, DRD-001 and IRD-001. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Business Requirements](BUSINESS_REQUIREMENTS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Requirements Validation](REQUIREMENTS_VALIDATION.md) |
@@ -897,6 +897,21 @@ For each requirement: workflows (WF), use cases (UC), product acceptance criteri
 | Deferred (P2) — not verified | 10 |
 | Superseded — not verified | 3 |
 
+### 9.3 Telegram seller identity: implementation and verification traceability (added TASK-014A.2)
+
+Sections 1 to 9.2 reflect the requirement set of TASK-005 and were not regenerated for the Checkpoint L requirements. This section traces the Telegram seller identity requirements to their decisions, implementation, automated tests and real-client evidence. Evidence labels as in [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md); nothing is independently reviewed (OI-080).
+
+| Requirement | Decisions | Implementation | Automated tests | Real Telegram evidence (2026-12-21) | Open |
+|---|---|---|---|---|---|
+| FR-AUTH-020 start in Telegram | RD-L01, RD-M01, RD-M10 | `TelegramSellerAuthService` (registration) | `TelegramSellerIdentityIntegrationTest`, `seller-gateway.spec.ts` | Owner (iOS, Desktop) + agent database checks | Android; PAC-AUTH-014 negative cases on devices |
+| FR-AUTH-021 return sign-in | RD-L01, RD-M03 | Mini App session, ADR-035 | Same class (expiry, sign-out) | Owner + agent | Idle end and reload (OI-060) on devices |
+| FR-AUTH-022 link existing account | RD-M01, RD-M02 | `linkSellerAccountWithTelegram` (password proof) | Same class (wrong password, takeover refused, concurrency) | Owner + agent + link alert email (E2E-094) | Wrong password on a device; website-started linking (D-03) |
+| FR-AUTH-023 recovery email before publication | RD-M05 | Checklist item `RECOVERY_EMAIL` | `DisclosureAndPublicationIntegrationTest` | — | Screens in PROMPT-014B |
+| FR-AUTH-024 first password | RD-M04 | `enrolSellerPassword` | Same identity class | — | Screens in PROMPT-014B |
+| FR-AUTH-025 payment changes need more | RD-M04 | Recent authentication rule (D-07) | Identity class | — | PAC-AUTH-017 through payment screens (PROMPT-014B) |
+| FR-AUTH-026 separate realms | RD-M03 | `IdentityAuthenticationFilter`, gateway ADR-036 | Identity class, `seller-gateway.spec.ts` | Agent: development-bot launch refused by the isolated backend | E2E-095 on a device |
+| FR-ONB-011 Telegram verified at Telegram start | RD-L01 | **Not implemented** | — | — | OI-083; PROMPT-014B B-1 |
+
 ## 10. Review decision traceability
 
 Original decision → review decision → requirements.
@@ -996,3 +1011,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.1.0 | 2026-12-17 | TASK-003 | Updated for the 60 approved review decisions RD-A01 to RD-E15; changes listed in the [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md). |
 | 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |
 | 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G: RD-G01 to RD-G10 traced; FR-FUL-019; new business rules; 508 requirements. |
+| 1.4.0 | 2026-12-21 | TASK-014A.2 | §9.3 Telegram seller identity traceability (FR-AUTH-020 to 026, FR-ONB-011) with automated and real-client evidence; earlier sections not regenerated. |

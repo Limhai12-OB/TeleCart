@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-009 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | **Complete** — awaiting owner review |
 | Last updated | 2026-12-21 |
 | Branch | `feat/prompt-014a-seller-identity` (from `main` = `1c58fe5`) |
@@ -47,10 +47,20 @@
 | `scripts/seller-test.sh`, seed, isolation check, `seller-tunnel` service | Done |
 | Targeted verification | Done (IMP-016 §10) |
 | Documentation | Done |
-| Owner-assisted Telegram setup (test bot, `set-bot`, tunnel, BotFather) | **Waiting for the owner** |
-| Real-device checklist PDV2-021 §6.4b | Pending |
+| Owner-assisted Telegram setup (test bot, `set-bot`, tunnel, BotFather) | Done by the owner (2026-12-21) |
+| Real-device checklist PDV2-021 §6.4b | Session 1 on iOS and Desktop recorded (PROMPT-014A.2, IMP-017); Android and several rows pending |
 
-Environment state at hand-over: set up and seeded, then stopped with `down` (data kept). Resume with `scripts/seller-test.sh up`.
+Environment state at hand-over (after PROMPT-014A.2): tunnel closed, environment stopped gracefully with `down`; database volume, synthetic accounts, configuration and test bot credentials kept. Resume with `scripts/seller-test.sh up`.
+
+## 3c. PROMPT-014A.2 (real Telegram verification closure)
+
+| Step | State |
+|---|---|
+| Owner-observed results recorded | Done (IMP-017 §2, PDV2-021 §6.4b) |
+| Read-only database verification | Done (IMP-017 §3) |
+| Acceptance reconciliation, risks, traceability, status | Done (TC-GOV-007 §10, OI-076/080/082/083, RTM §9.3) |
+| Cleanup | Done (IMP-017 §5) |
+| PROMPT-014B proposal | Done (IMP-018); **waiting for the owner's approval** |
 
 ## 4. Blockers
 
@@ -70,3 +80,4 @@ None at start.
 | 0.2.0 | 2026-12-21 | PROMPT-014A | Batches A, B, 0 and C recorded. |
 | 1.0.0 | 2026-12-21 | PROMPT-014A | Final verification and documents; complete. |
 | 1.1.0 | 2026-12-21 | PROMPT-014A.1 | §3b isolated testing environment; waiting for owner-assisted Telegram setup. |
+| 1.2.0 | 2026-12-21 | PROMPT-014A.2 | §3b updated; §3c verification closure and PROMPT-014B proposal. |

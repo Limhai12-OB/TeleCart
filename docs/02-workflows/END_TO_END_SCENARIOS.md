@@ -3,11 +3,11 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-E2E |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-21 |
 | Purpose | Specify end-to-end verification scenarios with expected results. |
-| Scope | 92 scenarios; none executed. |
+| Scope | 96 scenarios; one executed in development (E2E-094, 2026-12-21), the rest not executed. |
 | Related documents | [Acceptance Criteria](ACCEPTANCE_CRITERIA.md), [Business Invariants](BUSINESS_INVARIANTS.md) |
 | Source references | PROMPT-003 §16 |
 
@@ -155,7 +155,7 @@
 | ID | Scenario | Steps | Expected results | Requirements | Release | Status |
 |---|---|---|---|---|---|---|
 | E2E-093 | Telegram-first seller to first sale | Seller opens the bot → Seller Mini App → creates account → shares phone → guided setup → adds a product with Add to store → verifies recovery email → approval → legal gate → publishes → shares → customer orders. | Every step inside Telegram; no website needed; safeguards and gates unchanged. | FR-AUTH-020, FR-STORE-023, FR-CAT-020, FR-STORE-024 | R1.0 | Not Executed |
-| E2E-094 | Existing website seller links Telegram | Website seller opens the Seller Mini App → links account → signs in automatically next time. | One-to-one link; alert sent; website login still works. | FR-AUTH-022, FR-AUTH-021 | R1.0 | Not Executed |
+| E2E-094 | Existing website seller links Telegram | Website seller opens the Seller Mini App → links account → signs in automatically next time. | One-to-one link; alert sent; website login still works. | FR-AUTH-022, FR-AUTH-021 | R1.0 | Executed — development, not independently reviewed (2026-12-21, Telegram iOS and Desktop; Android not run; [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)) |
 | E2E-095 | Seller who is also a customer | Same Telegram user shops in another store and manages own store. | Contexts separate; no seller operations from the customer app. | FR-AUTH-026 | R1.0 | Not Executed |
 | E2E-096 | Hide, show again, archive | Seller hides a product with history, shows it again, archives another permanently. | History preserved; archive confirmed and permanent. | FR-CAT-021 | R1.0 | Not Executed |
 
@@ -167,3 +167,4 @@
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | E2E-077 revised; §9 E2E-085 to E2E-092 for Checkpoint G (92 scenarios). |
 | 1.3.0 | 2026-12-19 | TASK-011 | Section 10, E2E-093 to E2E-096 (Checkpoint L). |
+| 1.4.0 | 2026-12-21 | TASK-014A.2 | E2E-094 executed in the isolated development environment (owner, iOS and Desktop; agent database checks); scope line corrected to 96 scenarios. |

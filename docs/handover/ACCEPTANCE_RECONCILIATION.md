@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-007 |
-| Version | 1.1.0 |
-| Status | Draft. Sections 1 to 8 are reconciliation, not acceptance. **§9 records the owner's acceptance decisions of PROMPT-014A §5** |
+| Version | 1.2.0 |
+| Status | Draft. Sections 1 to 8 are reconciliation, not acceptance. **§9 records the owner's acceptance decisions of PROMPT-014A §5; §10 reconciles the Telegram seller identity criteria after the first real Telegram session (PROMPT-014A.2)** |
 | Last updated | 2026-12-21 |
 | Task | TASK-013.2 (PROMPT-013.2 §9) |
 | Related documents | [IM2 record](../05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md), [IM2 remediation](../05-implementation-planning/IM2_REMEDIATION_RECORD.md), [IM3 record](../05-implementation-planning/IM3_IMPLEMENTATION_RECORD.md), [IM3 verification](../05-implementation-planning/IM3_AUTOMATED_VERIFICATION_REPORT.md), [Coverage matrix](../05-implementation-planning/ACCEPTANCE_TEST_COVERAGE_MATRIX.md), [Manual checks](../05-implementation-planning/MANUAL_VERIFICATION_REQUIREMENTS.md), [Design V2 record](../07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md), [Seller Mini App readiness](../07-product-design-v2/SELLER_MINI_APP_READINESS.md) |
@@ -188,9 +188,26 @@ The product owner decided the following. Nothing below turns a partial, blocked 
 | TASK-013 and TASK-013.2 | **Conditionally accepted** | Intermittent findings, security review requirements and the manual limits (Safari, VoiceOver, native Khmer, devices) stay as recorded |
 | Riel sign (PDV2-020 §11) | **Pending owner visual approval** | Not approved; the proposal stays a proposal |
 
+## 10. Telegram seller identity after the first real Telegram session (PROMPT-014A.2, 2026-12-21)
+
+Evidence types: **Automated** = PROMPT-014A tests (IMP-016 §7, §9; not re-run here); **Owner** = owner-observed on Telegram iOS and Desktop, not itemised per device; **Agent** = read-only database and Mailpit checks of the isolated environment ([IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)). No criterion has independent evidence (OI-080). The status column of the acceptance criteria and scenario documents changes only where stated.
+
+| Criterion | Evidence | Reconciled state |
+|---|---|---|
+| PAC-AUTH-014 (valid, stale, replayed, forged launch data) | Automated: `aNewSellerStartsInTelegram…`, `forgedOldAndForeignLaunchData…`; Owner: valid launch offers account creation; Agent: development-bot data refused by the isolated backend (IMP-016 §10) | Automated coverage exists; stale and forged launches **not** observed on real clients. Document status left "Not Executed" until the test-to-criterion mapping is reviewed |
+| PAC-AUTH-015 (second seller cannot take a linked Telegram user) | Automated: `anExistingAccountIsLinkedOnly…` (`SELLER_ALREADY_LINKED`), concurrent link test; Agent: no Telegram account ever linked to two sellers | Automated coverage exists; "audit records the refusal" not confirmed in this task (no refusal happened in the session) |
+| PAC-AUTH-016 (customer credential refused on seller operations) | Automated: `theSellerAppCredentialIsSeparate…` | Automated only; the one-person-both-roles case was not exercised on a device |
+| PAC-AUTH-017 (payment changes need more than a Telegram session) | Automated for the recent-authentication rule (D-07) | Not tested through a payment screen; payment screens are PROMPT-014B (IMP-018 AC-014B-03) |
+| E2E-093 (Telegram-first seller to first sale) | Owner: first step only (account creation) | Not executable: store screens, products, legal gate and orders missing |
+| E2E-094 (website seller links Telegram) | Owner: link with password, automatic sign-in next time; Agent: one-to-one link, alert email delivered, store, password and verified email unchanged; Automated: website session keeps working after linking | **Executed in the isolated development environment (iOS/Desktop), all expected results observed or verified.** Status in END_TO_END_SCENARIOS set to "Executed — development, not independently reviewed". Android not run |
+| E2E-095 (seller who is also a customer) | Automated realm tests | Not executed on a device: the customer app was not used in the session |
+| FR-AUTH-020, FR-AUTH-021, FR-AUTH-022 (start, return sign-in, link) | Automated; Owner; Agent | Behaviour observed on iOS and Desktop; Android open |
+| FR-ONB-011 (Telegram verified at Telegram registration) | — | **Not implemented** (found in this task; OI-083, IMP-018 B-1) |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-013.2 | Initial reconciliation. |
 | 1.1.0 | 2026-12-21 | TASK-014A | §9 owner acceptance decisions (PROMPT-014A §5); AC-T008-039, 041, 043 and 061 closed with tests; riel sign still pending. |
+| 1.2.0 | 2026-12-21 | TASK-014A.2 | §10 Telegram seller identity criteria reconciled after the first real Telegram session; E2E-094 executed in development; FR-ONB-011 gap recorded. |

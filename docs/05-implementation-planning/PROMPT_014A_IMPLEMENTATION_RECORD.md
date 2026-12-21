@@ -3,13 +3,13 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-016 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-21 |
 | Task | TASK-014A (PROMPT-014A) — Revised Roadmap Stage 7 Part A, waves 1 to 3 of PDV2-021 |
 | Related documents | [Seller Mini App Readiness (PDV2-021)](../07-product-design-v2/SELLER_MINI_APP_READINESS.md), [Requirements Decision Register](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md) (RD-M01 to RD-M10), [Acceptance reconciliation](../handover/ACCEPTANCE_RECONCILIATION.md), [Checkpoint TC-GOV-009](../handover/PROMPT_014A_CHECKPOINT.md), [OpenAPI](../04-technical-design/contracts/telecart-api-v1.openapi.yaml), [Endpoint catalog](../04-technical-design/API_ENDPOINT_CATALOG.md), [ADR-033 to ADR-036](../04-technical-design/ARCHITECTURE_DECISION_RECORDS.md), [Risks](../00-discovery/RISKS_AND_ASSUMPTIONS.md) |
 
-Nothing here is declared accepted. Acceptance is the product owner's decision. The Seller Mini App has **not** been run in a real Telegram client: the device procedure (PDV2-021 §6.4a) is prepared, not executed.
+Nothing here is declared accepted. Acceptance is the product owner's decision. The Seller Mini App was first run in real Telegram clients (iOS and Desktop) by the owner on 2026-12-21: sign-in, registration, linking and sign-out were observed to work ([IMP-017](TELEGRAM_SELLER_VERIFICATION_RECORD.md), §11 below). Android, the remaining device checks and the independent security review are open.
 
 ## 1. Scope delivered
 
@@ -98,7 +98,7 @@ Residual risks (recorded in the risk register as RISK-057, OI-080 and OI-081):
 3. Reloading the Mini App cannot sign in again because launch data is accepted once; the seller must reopen the app (OI-060). Replay protection is not weakened.
 4. Removing the bot notification link (`DELETE /seller/telegram-link`) does not need a recent password, by design (separate concept, RD-M02). Removing the sign-in link does. The website screen for removing the sign-in link is deferred to PROMPT-014B.
 5. A crash between storing a file and committing the database can leave an unreferenced file (best-effort clean-up).
-6. Seller Mini App behaviour in Telegram Android, iOS and Desktop is unverified.
+6. Seller Mini App behaviour in Telegram Android is unverified; on iOS and Desktop only the checks in PDV2-021 §6.4b marked "Owner" were observed (§11).
 
 ## 6. Seller Mini App (Batch C)
 
@@ -134,7 +134,7 @@ Final verification results: §9.
 
 - Store, catalog, quick product and photo screens in the seller app; store switching; website screen for removing Telegram sign-in; starting a link from the website (D-03).
 - Photo screens wait for the device results of PDV2-021 §6 (OI-076).
-- An isolated device stack with the test bot's token is needed before the device session (PDV2-021 §6.4a gap).
+- ~~An isolated device stack with the test bot's token is needed before the device session~~ Done in PROMPT-014A.1 and used in PROMPT-014A.2 (§10, §11). Proposed PROMPT-014B scope: [IMP-018](PROMPT_014B_SCOPE.md).
 - Bot notification for linking and first password (residual risk 1).
 - Independent security review before release.
 - Khmer review (OI-055), approved terms before real seller onboarding (OI-057, RD-M10).
@@ -184,9 +184,28 @@ Executed locally on 2026-12-21. Nothing was skipped except where stated.
 
 Not run: anything in Telegram, BotFather or a public tunnel (owner confirmation required). The full PROMPT-014A regression suite was not repeated: no product code changed.
 
+## 11. PROMPT-014A.2 — Real Telegram verification closure
+
+Full record: [IMP-017](TELEGRAM_SELLER_VERIFICATION_RECORD.md).
+
+| Item | Result | Evidence type |
+|---|---|---|
+| Registration, automatic return sign-in, close and reopen, sign-out and sign-in again, Khmer and English switching, linking the synthetic website seller with its password, account separation between two Telegram accounts (iOS and Desktop) | Observed to work | Owner-observed |
+| Both Telegram identities resolve to their intended sellers; no duplicate accounts; store ownership, password and verified email kept; no cross-account data; audit events for registration, sign-in, linking and sign-out present, chain linkage intact | Pass | Agent-verified (read-only queries) |
+| Link alert to the verified email | Delivered | Agent-verified (isolated Mailpit) |
+| Wrong password while linking, realm separation, replay, expiry, concurrent links | Covered | Automated (§7, §9), not re-run |
+| Development database, `.env`, development bot | Unchanged | Agent-verified |
+| Android, invalid launch data, reload, idle end, theme, back, safe areas, bottom button, start values | Not tested | — |
+| Independent security review | Not done (OI-080) | — |
+
+Observation for OI-080: sign-out ends only the Mini App session in use; sessions from earlier launches end after 30 minutes idle (ADR-035, IMP-017 §3.3).
+
+Environment after the session: tunnel closed, isolated environment stopped gracefully, data, configuration and bot credentials kept.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-21 | TASK-014A | Initial record. |
 | 1.1.0 | 2026-12-21 | TASK-014A.1 | §10 isolated Telegram seller testing environment. |
+| 1.2.0 | 2026-12-21 | TASK-014A.2 | §11 real Telegram verification closure; header and residual risk 6 updated. |
