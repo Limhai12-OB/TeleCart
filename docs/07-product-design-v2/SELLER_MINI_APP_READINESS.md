@@ -3,10 +3,10 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **not executed** |
 | Last updated | 2026-12-21 |
-| Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a) |
+| Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist) |
 | Related documents | [Acceptance reconciliation](../handover/ACCEPTANCE_RECONCILIATION.md), [Seller architecture proposal](../06-product-revision/TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Functional requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md), [ADR-033 and ADR-034](../04-technical-design/ARCHITECTURE_DECISION_RECORDS.md), [Telegram feasibility](../06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md), [Telegram integration](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md), [Design V2 record](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 
 **Facts** are in the "Exists" column and were read in the code at commit `954214a`. Everything under "Needed" is a **proposal**. Backend paths start at `backend/src/main/java/com/telecart/`.
@@ -188,33 +188,61 @@ The page is `frontend/e2e/feasibility/photo-input-harness.html`. It sends no pho
 12. **Reopen and reload:** close and reopen the app. Then use "Reload page" in Telegram's menu, if it is there. After a reload the app may ask you to close and reopen it; record this (OI-060).
 13. Run `scripts/dev.sh telegram-down`. The address stops working, so the menu button and Main Mini App stay broken until the next session.
 
-### 6.4a Part 3: Seller Mini App (test bot, OI-076) — prepared by PROMPT-014A, not executed
+### 6.4a Part 3: Seller Mini App (test bot, OI-076) — environment ready (PROMPT-014A.1), session not executed
 
-Owner decision Q9 (RD-M09) approves a separate test bot and a temporary seller tunnel **in principle**. Nothing below has been run. The TeleCart bot, its menu button, webhook and Main Mini App are not touched.
+Owner decision Q9 (RD-M09) approves a separate test bot and a temporary seller tunnel **in principle**. The TeleCart development bot, its menu button, webhook and Main Mini App are never touched by this procedure. Nothing in Telegram has been run.
 
-**Before the session (owner):**
+**The isolated environment** (`scripts/seller-test.sh`, also `scripts/dev.sh seller-test <command>`):
 
-1. Create a separate test bot in BotFather (`/newbot`). Keep its token private and do not paste it into a chat or a file in the repository.
-2. Confirm the testing session in writing (date, devices, who tests). No public tunnel is opened before this confirmation.
+| Part | Address (loopback only) | Isolation |
+|---|---|---|
+| PostgreSQL | 127.0.0.1:55460 | Compose project `telecart-sellertest`, own volume; the development database (5432) is never used |
+| Mailpit | SMTP 11050, web 18050 | Own instance; mail never leaves the machine |
+| Backend | API 18380, management 18381 | Copied jar, generated secrets in `.seller-test/` (git-ignored), own storage folder; Telegram bot messages disabled |
+| Seller gateway | 13230 | Same seller-only allowlist as port 3200; serves the built Seller Mini App |
+| Tunnel | temporary `https://….trycloudflare.com` | Opened only with `tunnel-start --confirmed`; points at the seller gateway only |
 
-**Gap to close before the session:** the backend validates launch data with **one** bot token. Launch data from the test bot is accepted only by a backend started with the test bot's token. That backend must use a **separate database and storage** (an isolated stack like `scripts/qa.sh`, project name of its own) so that the owner's development data and the TeleCart bot keep working. No script for this exists yet; it is added only after the owner confirms the session. Until then the seller app can be tried in a browser at `http://localhost:3003` (shows "Open this app from Telegram") and through the loopback gateway `scripts/dev.sh seller-gateway-up` (`http://127.0.0.1:3200`).
+Safeguards: the script refuses to start, or to open the tunnel, when the configured token is the development bot's token (compared by hash, never printed); from the development `.env` it reads only the database port and the bot token, for these checks and for `verify`. The gateway does not forward the bot webhook. Data survives `down` and `up`; only `reset --yes-delete-test-data` deletes it.
 
-**During the session (proposal):**
+**Step 1 — once (owner, in your own terminal):**
 
-1. Start the isolated backend with the test bot's token, then the seller-only gateway pointed at it.
-2. Start a temporary tunnel to the seller gateway only (port 3200). Never point it at the customer gateway, the backend, Mailpit or the database.
-3. In BotFather: `/mybots` → test bot → **Bot Settings** → **Menu Button** → the tunnel address.
-4. **First launch (new seller):** open the test bot and tap the menu button. The app must show "Sell with TeleCart" with two choices. Create an account with the terms box ticked. Record whether Home appears.
-5. **Linking an existing account:** with a second Telegram account, choose "I already have an account" and use a synthetic website account created for the session. A wrong password must show an error and keep the form; the right one opens Home.
-6. **Bottom button:** on the first-launch screen the action must be Telegram's own bottom button in TeleCart blue; Home shows no bottom button.
-7. **Back button:** open Account, tap Telegram's back button: the app must return to Home, not close.
-8. **Expiry and reload:** wait 30 minutes without using the app (or use "Reload page"); the app must say the session ended and ask to reopen it. Reopening from the menu button must sign in again. A reload alone cannot sign in again, because launch data is accepted only once (record this, OI-060).
-9. **Sign-out:** Account → "Sign out of the seller app". Reopen from the menu button: it must sign in again.
-10. **Theme, safe areas, viewport:** as in Part 2 steps 7, 10 and 11.
-11. **Photos:** Part 1 covers photo input. The seller app has no product screens yet (PROMPT-014B), so real product photo upload stays untested.
-12. Stop the tunnel and the gateway (`scripts/dev.sh seller-gateway-down`), stop the isolated backend, remove its stack and storage, and remove the menu button or delete the test bot.
+1. `scripts/seller-test.sh setup` (already done on the development Mac in PROMPT-014A.1; running it again keeps the existing secrets).
+2. In Telegram, open **@BotFather**, send `/newbot` and create a **new** bot, for example "TeleCart Seller Test". Do not use @TeleCartDevBot.
+3. `scripts/seller-test.sh set-bot`: type the bot username and paste the token (hidden). It is saved only in `.seller-test/bot.env` (mode 600). Never paste the token into a chat, an issue or a repository file.
+4. `scripts/seller-test.sh up`, then `scripts/seller-test.sh seed` (creates a synthetic website seller for the linking test; its credentials are in `.seller-test/synthetic-sellers.txt`).
+5. `scripts/seller-test.sh verify`: development-bot launch data must be refused, test-bot launch data accepted, and the gateway tests pass.
 
-Record the results in §6.5. Browser, emulator and Playwright runs do not count as device results.
+**Step 2 — each testing session (owner confirms first):**
+
+1. `scripts/seller-test.sh status` (all services up, test bot configured).
+2. `scripts/seller-test.sh tunnel-start --confirmed`. Copy the printed address. It changes every time.
+3. In BotFather, give the **test bot** the address, either:
+   - `/newapp` → choose the test bot → title, description and picture → the address → a short name. Open it with `https://t.me/<test bot>/<short name>` (add `?startapp=account` to try a start value); or
+   - `/mybots` → test bot → **Bot Settings** → **Menu Button** → the address.
+4. Run the checklist in §6.4b on each device.
+5. `scripts/seller-test.sh tunnel-stop`, then `scripts/seller-test.sh down`. The BotFather address stops working until the next session.
+
+### 6.4b Seller Mini App real-device checklist
+
+Record one row per device and check; attach a screenshot for every failure (app area only, no names or chats). **All rows are pending.**
+
+| # | Check | Expected | Android | iOS | Desktop |
+|---|---|---|---|---|---|
+| 1 | First launch with a new Telegram account | "Sell with TeleCart"; creating an account with the terms box ticked opens Home | Pending | Pending | Pending |
+| 2 | Returning seller | Reopening signs in straight to Home | Pending | Pending | Pending |
+| 3 | Link an existing account | Second Telegram account, "I already have an account", synthetic seller from `seed`: wrong password shows an error and keeps the form; right password opens Home | Pending | Pending | Pending |
+| 4 | Invalid or expired launch data | Waiting more than 5 minutes before the app starts, or a link opened outside Telegram, shows "Your session has ended" or "Open this app from Telegram"; nothing signs in | Pending | Pending | Pending |
+| 5 | Reload | "Reload page" in the Telegram menu: the app asks to reopen (launch data is accepted once, OI-060) | Pending | Pending | Pending |
+| 6 | Close and reopen | Signs in again | Pending | Pending | Pending |
+| 7 | Session end | Account → "Sign out of the seller app" shows "You signed out"; after 30 minutes idle the next action shows "Your session has ended" | Pending | Pending | Pending |
+| 8 | English and Khmer | Account → language; all text switches, nothing cut off | Pending | Pending | Pending |
+| 9 | Light and dark | Switch the Telegram theme with the app open; text stays readable | Pending | Pending | Pending |
+| 10 | Back navigation | On Account, Telegram's back button returns to Home; on Home it is hidden; Android system back behaves the same | Pending | Pending | Pending |
+| 11 | Viewport and safe areas | Half and full height, rotation, small Desktop window: nothing under the notch, home bar or Telegram buttons; no sideways scrolling | Pending | Pending | Pending |
+| 12 | Bottom button | First-launch screen: Telegram's own button in TeleCart blue performs the action; Home shows none | Pending | Pending | Pending |
+| 13 | Start value | `?startapp=account` opens Account after sign-in; `?startapp=admin` opens Home | Pending | Pending | Pending |
+
+Browser, emulator and Playwright runs do not count as device results. Photo input stays covered by Part 1; the seller app has no product screens yet (PROMPT-014B).
 
 ### 6.5 What to record
 
@@ -253,3 +281,4 @@ Official documentation, read 2026-12-20:
 |---|---|---|---|
 | 1.0.0 | 2026-12-20 | TASK-013.2 | Dependency matrix, questions and device procedure. |
 | 1.1.0 | 2026-12-21 | TASK-014A | §5 answers recorded; §6.4a Seller Mini App device procedure (not executed); status points to IMP-016. |
+| 1.2.0 | 2026-12-21 | TASK-014A.1 | §6.4a isolated test environment and owner steps; §6.4b real-device checklist (all pending). |

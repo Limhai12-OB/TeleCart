@@ -141,6 +141,9 @@ Usage: scripts/dev.sh <command>
                    a seller test tunnel is opened only for an owner-confirmed session (PDV2-021 §6)
   seller-gateway-down
                    Stop the seller-only gateway
+  seller-test <cmd>
+                   Isolated Seller Mini App test environment with a dedicated test bot (own database,
+                   Mailpit, backend, gateway, tunnel): see scripts/seller-test.sh help
   reset-db         DESTRUCTIVE: delete the local database volume (asks for confirmation)
 USAGE
 }
@@ -241,6 +244,9 @@ case "$cmd" in
     docker compose --profile telegram-seller up -d --wait seller-gateway
     echo "Seller-only gateway: http://127.0.0.1:${TELECART_SELLER_GATEWAY_PORT:-3200} (loopback only, no tunnel)."
     echo "Backend must be running on port ${TELECART_HTTP_PORT:-8080} (scripts/dev.sh backend)."
+    ;;
+  seller-test)
+    shift; exec scripts/seller-test.sh "$@"
     ;;
   seller-gateway-down)
     docker compose --profile telegram-seller stop seller-gateway

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.22.0 |
+| Version | 1.23.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-21 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,16 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.23.0] — 2026-12-21 — PROMPT-014A.1 isolated Telegram seller testing environment (TASK-014A.1)
+
+### Added
+- `scripts/seller-test.sh` (`scripts/dev.sh seller-test`): isolated database, Mailpit, backend, seller gateway and on-demand tunnel for a dedicated test bot; `seed` and `verify`; compose service `seller-tunnel`.
+- PDV2-021 1.2.0: §6.4a environment and owner steps, §6.4b real-device checklist (all pending).
+- IMP-016 1.1.0 §10: owner-reported state and isolation verification.
+
+### Changed
+- PROJECT_STATUS, checkpoint TC-GOV-009 1.1.0, environment configuration, README, PROJECT_RESUME, risks (OI-076 next action).
 
 ## [1.22.0] — 2026-12-21 — PROMPT-014A seller identity foundation and Seller Mini App shell (TASK-014A)
 

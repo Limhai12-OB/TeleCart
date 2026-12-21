@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-016 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-21 |
 | Task | TASK-014A (PROMPT-014A) — Revised Roadmap Stage 7 Part A, waves 1 to 3 of PDV2-021 |
@@ -160,8 +160,33 @@ Executed locally on 2026-12-21. Nothing was skipped except where stated.
 | Real Telegram clients | **Not executed** (PDV2-021 §6.4a) |
 | Owner's development database | Untouched; `V202612210001` is applied at the next backend restart |
 
+## 10. PROMPT-014A.1 — Isolated Telegram seller testing environment
+
+**Owner-reported state (2026-12-21, recorded, not re-verified by the agent except where noted):** `main` at `91123dd` with a clean tree; the updated backend starts; Flyway applied `V202612210001` to the development database; PostgreSQL and Mailpit healthy; the Seller Mini App runs on 3003 and the seller gateway on 3200 (agent check: HTTP 200 on 3200 and backend health 200); both addresses show the outside-Telegram notice. **No real Telegram authentication has been executed.**
+
+**Delivered:** `scripts/seller-test.sh` (also `scripts/dev.sh seller-test …`), `scripts/seller-test-seed.mjs`, `scripts/seller-test-isolation.mjs`, compose service `seller-tunnel` (profile `telegram-seller-tunnel`, never started by default), `.seller-test/` git-ignored. Architecture, ports and owner steps: [PDV2-021](../07-product-design-v2/SELLER_MINI_APP_READINESS.md) §6.4a; device checklist §6.4b (all pending). No product code changed.
+
+**Verification (local):**
+
+| Check | Result |
+|---|---|
+| `setup`, `up`, `status` | Database, Mailpit, backend (readiness UP) and gateway (HTTP 200) healthy on the isolated ports; tunnel closed |
+| `seed` | Synthetic website seller with verified email and draft store created through the API; credentials only in the git-ignored file |
+| Launch data signed by the development bot, sent to the isolated gateway | Refused: 401 `TELEGRAM_INIT_DATA_INVALID` |
+| Launch data signed by the environment's own bot | Accepted: 200 `NOT_LINKED` |
+| `e2e/seller-gateway.spec.ts` against the isolated gateway | 7 passed (routes, admin and website-only routes closed, cookies stripped, body limits, replay refused) |
+| Guard: development bot token configured as test bot | `up` refuses |
+| Guard: tunnel without `--confirmed`, and without a test bot | Refused; no tunnel opened |
+| Guard: `reset` without its flag | Refused |
+| Development database (read-only counts before and after) | Unchanged: 34 sellers, 1 store, 84 sessions, last migration `202612210001`; the synthetic seller is absent |
+| Restart (`down`, `up`) | Synthetic seller still present |
+| Owner's services | Development backend and seller gateway 3200 still answering |
+
+Not run: anything in Telegram, BotFather or a public tunnel (owner confirmation required). The full PROMPT-014A regression suite was not repeated: no product code changed.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-21 | TASK-014A | Initial record. |
+| 1.1.0 | 2026-12-21 | TASK-014A.1 | §10 isolated Telegram seller testing environment. |

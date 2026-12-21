@@ -6,7 +6,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-001 |
-| Version | 1.10.0 |
+| Version | 1.11.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-21 |
 | Development status | **Local implementation in progress.** IM0 to IM3 (foundation, identity, seller onboarding and stores, catalog and inventory) are implemented locally; storefront shopping, orders and payments are not built. No cloud deployment. See [Project Status](docs/PROJECT_STATUS.md) |
@@ -138,6 +138,7 @@ scripts/dev.sh e2e          # browser tests against the running backend (see scr
 scripts/dev.sh deps-scan    # backend SBOM + OSV-Scanner for backend and frontend dependencies
 scripts/dev.sh telegram-up  # customer-only gateway for Telegram (127.0.0.1:3100); then telegram-tunnel / telegram-menu / telegram-webhook / telegram-status / telegram-down
 scripts/dev.sh seller-gateway-up  # seller-only gateway (127.0.0.1:3200, no tunnel); seller-gateway-down to stop
+scripts/seller-test.sh help     # isolated Seller Mini App test environment for a dedicated test bot (PDV2-021 §6.4a)
 scripts/dev.sh contract     # OpenAPI validation and catalog consistency
 scripts/dev.sh full-up      # alternative: everything in Docker (profile "full"); full-down to stop
 scripts/dev.sh down         # stop containers (data is kept)
@@ -200,3 +201,4 @@ TeleCart is proprietary software. The repository is **temporarily public** durin
 | 1.8.0 | 2026-12-18 | TASK-008 | IM2 status, roadmap row and telegram-webhook command. Owner steps: IMP-007 §6. |
 | 1.9.0 | 2026-12-20 | TASK-012 | Development status and current phase corrected (stale since IM0); link to Product Design V2. |
 | 1.10.0 | 2026-12-21 | TASK-014A | Seller Mini App port 3003 and seller-only gateway commands. |
+| 1.11.0 | 2026-12-21 | TASK-014A.1 | Isolated seller test environment command. |

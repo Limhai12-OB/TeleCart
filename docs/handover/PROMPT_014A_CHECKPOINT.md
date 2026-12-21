@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-009 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | **Complete** — awaiting owner review |
 | Last updated | 2026-12-21 |
 | Branch | `feat/prompt-014a-seller-identity` (from `main` = `1c58fe5`) |
@@ -39,6 +39,19 @@
 | 0 | docs commit after B | RD-M01..M10, TC-GOV-007 1.1.0 §9, PDV2-021 §5 note |
 | C | see `git log` | Frontend: types, lint, format, 365 unit tests (29 files; seller app 10, Telegram start values and button colours 4). Builds: both Mini Apps; `check:bundles` passes, and its markers were confirmed present in their own app. Seller gateway config valid (`caddy validate`). Isolated QA `customer` suite: 42 passed, 16 skipped (HTTP checks run once, desktop only), including all 7 seller-gateway and 8 customer-gateway checks. Seller app visual suite (6 screens, `--grep seller-app`, macOS, no screenshot comparison): 24 passed (layout phone and desktop, keyboard focus, axe light and dark), 34 skipped (Linux screenshot tests and other-project duplicates). PDV2-021 §6.4a device procedure written, not executed |
 
+## 3b. PROMPT-014A.1 (isolated Telegram seller testing environment)
+
+| Step | State |
+|---|---|
+| Owner-reported state after 014A recorded | Done (IMP-016 §10) |
+| `scripts/seller-test.sh`, seed, isolation check, `seller-tunnel` service | Done |
+| Targeted verification | Done (IMP-016 §10) |
+| Documentation | Done |
+| Owner-assisted Telegram setup (test bot, `set-bot`, tunnel, BotFather) | **Waiting for the owner** |
+| Real-device checklist PDV2-021 §6.4b | Pending |
+
+Environment state at hand-over: set up and seeded, then stopped with `down` (data kept). Resume with `scripts/seller-test.sh up`.
+
 ## 4. Blockers
 
 None at start.
@@ -56,3 +69,4 @@ None at start.
 | 0.1.0 | 2026-12-21 | PROMPT-014A | Baseline and plan. |
 | 0.2.0 | 2026-12-21 | PROMPT-014A | Batches A, B, 0 and C recorded. |
 | 1.0.0 | 2026-12-21 | PROMPT-014A | Final verification and documents; complete. |
+| 1.1.0 | 2026-12-21 | PROMPT-014A.1 | §3b isolated testing environment; waiting for owner-assisted Telegram setup. |

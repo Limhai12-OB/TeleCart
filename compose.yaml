@@ -101,6 +101,23 @@ services:
         limits:
           memory: 128m
 
+  # Temporary Quick Tunnel to the seller-only gateway (PROMPT-014A.1). Used only by the isolated
+  # seller test environment (scripts/seller-test.sh tunnel-start), after the owner confirms a
+  # testing session. Never started by default; never points at the backend or the customer gateway.
+  seller-tunnel:
+    profiles: ["telegram-seller-tunnel"]
+    image: cloudflare/cloudflared:2026.12.2
+    command: ["tunnel", "--no-autoupdate", "--url", "http://seller-gateway:3200"]
+    depends_on:
+      - seller-gateway
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
   # Temporary Cloudflare Quick Tunnel (no account, random trycloudflare.com URL) that points ONLY
   # at the customer gateway. Started explicitly with "scripts/dev.sh telegram-tunnel".
   telegram-tunnel:

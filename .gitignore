@@ -69,3 +69,6 @@ qa-reports/
 blob-report/
 *.tsbuildinfo
 .vite/
+
+# Isolated Seller Mini App test environment (scripts/seller-test.sh): secrets, data, logs
+.seller-test/

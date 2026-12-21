@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-004 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-21 |
 | Purpose | Configuration conventions, environment variable catalog, platform setting keys and fail-fast validation. |
@@ -151,6 +151,10 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 | `TELECART_E2E_SELLER_GATEWAY_URL` | unset | Enables `e2e/seller-gateway.spec.ts` (CI: `http://127.0.0.1:3200`) |
 | `TELECART_ALLOWED_ORIGINS` | adds `http://localhost:3003` | The default and `.env.example` include the Seller Mini App. An existing `.env` that sets this variable keeps its own list: add `http://localhost:3003` there by hand if needed |
 
+## 9. Isolated Seller Mini App test environment (TASK-014A.1)
+
+`scripts/seller-test.sh` keeps its own configuration in `.seller-test/` (git-ignored, mode 600): `seller-test.env` (generated database passwords, encryption key, webhook secret, a synthetic bot token) and `bot.env` (the dedicated test bot's token and username, written by `set-bot`). Ports are fixed: PostgreSQL 55460, Mailpit 11050/18050, backend 18380/18381, seller gateway 13230. The script ignores `TELECART_*` variables of the calling shell, forces Telegram message delivery off, and refuses the development bot's token. See [PDV2-021](../07-product-design-v2/SELLER_MINI_APP_READINESS.md) §6.4a.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -160,3 +164,4 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 | 1.2.0 | 2026-12-18 | TASK-007 | §6 variables added in IM1. |
 | 1.3.0 | 2026-12-18 | TASK-007.1 | §7 Telegram development variables. |
 | 1.4.0 | 2026-12-21 | TASK-014A | §8 Seller Mini App and seller gateway variables. |
+| 1.5.0 | 2026-12-21 | TASK-014A.1 | §9 isolated Seller Mini App test environment. |

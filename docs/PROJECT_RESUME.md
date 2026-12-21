@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.3 |
+| Version | 1.0.4 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
 | Last updated | 2026-12-21 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
@@ -74,7 +74,7 @@ All in [docs/06-product-revision/](06-product-revision/README.md): traceability 
 1. Decide the acceptance of TASK-011, IM2, IM3 and TASK-013 ([reconciliation](handover/ACCEPTANCE_RECONCILIATION.md#8-decisions-asked-from-the-owner)). Nothing is accepted yet.
 2. Review the Phase 0/1 documentation. ~~Answer the PROMPT-014 questions~~ Answered (RD-M01 to RD-M10). Review PROMPT-014A ([IMP-016](05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md)) before PROMPT-014B; arrange the independent security review (OI-080).
 3. Confirm numeric success targets after prototype sessions (RD-L08).
-4. Separate test bot approved in principle (RD-M09): create it and confirm a testing session for the device procedure, including the Seller Mini App (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure), §6.4a).
+4. Separate test bot approved in principle (RD-M09). The isolated environment is ready (`scripts/seller-test.sh`): create the test bot, run `set-bot`, confirm a testing session, then follow §6.4a and the checklist §6.4b (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure)).
 5. ~~AUD-01, AUD-06, AUD-13, AUD-22~~ Fixed in TASK-013.
 6. Arrange native Khmer review (RD-K07).
 7. Technical decisions TOD-01 to TOD-20 and OD-025 ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md)).
@@ -156,3 +156,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | 1.0.1 | 2026-12-20 | TASK-012 | Status: resumed (environment restored with §13, data verified). |
 | 1.0.2 | 2026-12-20 | TASK-013.2 | §8 updated after TASK-013 and TASK-013.2. |
 | 1.0.3 | 2026-12-21 | TASK-014A | Ports for the Seller Mini App and the seller gateway; §8 PROMPT-014A status. |
+| 1.0.4 | 2026-12-21 | TASK-014A.1 | Isolated seller test environment ready; owner steps. |
