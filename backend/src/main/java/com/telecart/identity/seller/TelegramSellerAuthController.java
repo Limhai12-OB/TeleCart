@@ -92,8 +92,13 @@ public class TelegramSellerAuthController {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    /**
+     * Account facts for the seller app (PROMPT-014B batch B). Verification comes from the seller module
+     * (status, Telegram and phone verified, rejection reason); no identifier, phone number or token.
+     */
     public record SellerIdentityView(UUID sellerId, String username, boolean passwordSet, String recoveryEmailMasked,
-                                     boolean recoveryEmailVerified, String restriction) {
+                                     boolean recoveryEmailVerified, String restriction, String verificationStatus,
+                                     boolean telegramVerified, boolean phoneVerified, String rejectionReason) {
     }
 
     private final TelegramSellerAuthService service;
@@ -103,10 +108,13 @@ public class TelegramSellerAuthController {
     private final ClientAddressResolver addresses;
     private final IdentityProperties properties;
     private final java.time.Clock clock;
+    private final org.springframework.beans.factory.ObjectProvider<com.telecart.identity.SellerVerificationView.SellerVerificationLookup> verification;
 
     public TelegramSellerAuthController(TelegramSellerAuthService service, SellerAuthService auth, SellerAccounts accounts,
                                         RecentAuthentication recent, ClientAddressResolver addresses, IdentityProperties properties,
-                                        java.time.Clock clock) {
+                                        java.time.Clock clock,
+                                        org.springframework.beans.factory.ObjectProvider<com.telecart.identity.SellerVerificationView.SellerVerificationLookup> verification) {
+        this.verification = verification;
         this.clock = clock;
         this.service = service;
         this.auth = auth;
@@ -213,8 +221,10 @@ public class TelegramSellerAuthController {
                 .cacheControl(CacheControl.noStore()).body(body);
     }
 
-    private static SellerIdentityView view(SellerAccounts.SellerAccount a) {
+    private SellerIdentityView view(SellerAccounts.SellerAccount a) {
+        com.telecart.identity.SellerVerificationView v = verification
+                .getIfAvailable(() -> id -> com.telecart.identity.SellerVerificationView.NONE).find(a.id());
         return new SellerIdentityView(a.id(), a.usernameDisplay(), a.passwordSet(), TelegramSellerAuthService.masked(a),
-                a.emailVerified(), a.restrictionStatus());
+                a.emailVerified(), a.restrictionStatus(), v.status(), v.telegramVerified(), v.phoneVerified(), v.rejectionReason());
     }
 }

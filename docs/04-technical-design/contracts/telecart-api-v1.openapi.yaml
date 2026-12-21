@@ -14144,11 +14144,30 @@ components:
         restriction:
           type: "string"
           maxLength: 32
+        verificationStatus:
+          type: "string"
+          description: "Seller verification state (SM-01); PROMPT-014B batch B."
+          enum:
+            - "NOT_SUBMITTED"
+            - "PENDING_REVIEW"
+            - "APPROVED"
+            - "REJECTED"
+            - "REVOKED"
+        telegramVerified:
+          type: "boolean"
+        phoneVerified:
+          type: "boolean"
+        rejectionReason:
+          type: "string"
+          maxLength: 2000
       required:
         - "sellerId"
         - "passwordSet"
         - "recoveryEmailVerified"
         - "restriction"
+        - "verificationStatus"
+        - "telegramVerified"
+        - "phoneVerified"
     SessionInfo:
       type: "object"
       additionalProperties: false

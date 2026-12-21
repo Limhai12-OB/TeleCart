@@ -23,7 +23,9 @@ public class TelegramMessages {
     public enum Key {
         VERIFICATION_DONE, VERIFICATION_IN_USE, VERIFICATION_LOCKED, LINK_DONE, LINK_IDENTITY_MISMATCH, LINK_CHAT_IN_USE,
         LINK_INVALID, PRIVATE_CHAT_ONLY, HELP,
-        PHONE_SHARE_PROMPT, PHONE_VERIFIED, PHONE_NOT_OWN, PHONE_FORWARDED, PHONE_MISMATCH, PHONE_NO_CHALLENGE, PHONE_LOCKED
+        PHONE_SHARE_PROMPT, PHONE_VERIFIED, PHONE_NOT_OWN, PHONE_FORWARDED, PHONE_MISMATCH, PHONE_NO_CHALLENGE, PHONE_LOCKED,
+        SECURITY_PASSWORD_CHANGED, SECURITY_RECOVERY_EMAIL_CHANGED, SECURITY_PAYMENT_SETTINGS_CHANGED, SECURITY_PASSWORD_SET,
+        SECURITY_TELEGRAM_SIGN_IN_LINKED, SECURITY_TELEGRAM_SIGN_IN_UNLINKED
     }
 
     /** Reply keyboard attached to a message. */
@@ -88,6 +90,22 @@ public class TelegramMessages {
                     : "Your verification is under review or approved, so the phone number cannot be changed now.";
             case HELP -> km ? "សូមប្រើតំណពីផ្ទាំងគ្រប់គ្រង TeleCart ដើម្បីផ្ទៀងផ្ទាត់ ឬភ្ជាប់ការជូនដំណឹង។"
                     : "Use a link from your TeleCart dashboard to verify your account or link notifications.";
+            // Security notices (RD-N06). Khmer is provisional until the native review (OI-055).
+            case SECURITY_PASSWORD_CHANGED -> notice(km, "ពាក្យសម្ងាត់អ្នកលក់របស់អ្នកត្រូវបានប្តូរ។", "Your seller password was changed.");
+            case SECURITY_RECOVERY_EMAIL_CHANGED -> notice(km, "អ៊ីមែលសង្គ្រោះរបស់អ្នកត្រូវបានប្តូរ។", "Your recovery email was changed.");
+            case SECURITY_PAYMENT_SETTINGS_CHANGED -> notice(km, "ព័ត៌មានទូទាត់ប្រាក់នៃហាងមួយរបស់អ្នកត្រូវបានប្តូរ។",
+                    "Payment details of one of your stores were changed.");
+            case SECURITY_PASSWORD_SET -> notice(km, "ពាក្យសម្ងាត់ត្រូវបានកំណត់សម្រាប់គណនីអ្នកលក់របស់អ្នក។",
+                    "A password was set for your seller account.");
+            case SECURITY_TELEGRAM_SIGN_IN_LINKED -> notice(km, "ការចូលតាម Telegram ត្រូវបានបើកសម្រាប់គណនីអ្នកលក់របស់អ្នក។",
+                    "Telegram sign-in was turned on for your seller account.");
+            case SECURITY_TELEGRAM_SIGN_IN_UNLINKED -> notice(km, "ការចូលតាម Telegram ត្រូវបានបិទសម្រាប់គណនីអ្នកលក់របស់អ្នក។",
+                    "Telegram sign-in was turned off for your seller account.");
         };
+    }
+
+    private static String notice(boolean km, String khmer, String english) {
+        return km ? "សេចក្តីជូនដំណឹងសុវត្ថិភាព TeleCart៖ " + khmer + " ប្រសិនបើមិនមែនជាអ្នកទេ សូមទាក់ទងផ្នែកជំនួយ TeleCart។"
+                : "TeleCart security notice: " + english + " If this was not you, contact TeleCart support.";
     }
 }

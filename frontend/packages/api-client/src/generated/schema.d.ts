@@ -3994,6 +3994,14 @@ export interface components {
             recoveryEmailMasked?: string;
             recoveryEmailVerified: boolean;
             restriction: string;
+            /**
+             * @description Seller verification state (SM-01); PROMPT-014B batch B.
+             * @enum {string}
+             */
+            verificationStatus: "NOT_SUBMITTED" | "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REVOKED";
+            telegramVerified: boolean;
+            phoneVerified: boolean;
+            rejectionReason?: string;
         };
         SessionInfo: {
             /** Format: uuid */
