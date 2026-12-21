@@ -154,6 +154,8 @@ Status values: PASS (checked with evidence), PARTIAL, FAIL, BLOCKED, NOT RUN, N/
 | Secret scan of every staged diff | gitleaks 8.30.1 | No leaks |
 | Known vulnerabilities | `pnpm audit`; OSV-Scanner 2.8.0 (453 frontend, 108 backend packages) | None found |
 
+**Remote CI.** Run 50843933523 on `83a57f9` (push to `main`): security, backend and API contract **passed**; frontend **failed** at `pnpm format:check` (one unformatted line in `apps/seller-miniapp/src/App.tsx`, edited after the last local formatting run); end-to-end therefore **skipped**; nine-viewport sweep skipped (nightly or manual). Fixed in the following commit (formatting only); its CI result is in the completion report.
+
 `qa.sh` clears every `TELECART_` variable it inherits, so `TELECART_E2E_BROWSERS` given to it has no effect: the full run above is Chromium only. Firefox and WebKit were run with the container runner.
 
 ### 7.1 Screenshots

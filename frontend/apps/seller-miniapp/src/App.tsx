@@ -270,7 +270,11 @@ function SignedIn({ startRoute }: { startRoute: string }) {
     <>
       {needsBackLink ? (
         <Link to={parent} className="mini-back">
-          {parent === '/store' ? t('nav.backStore') : parent === '/account' ? t('nav.backAccount') : t('account.back')}
+          {parent === '/store'
+            ? t('nav.backStore')
+            : parent === '/account'
+              ? t('nav.backAccount')
+              : t('account.back')}
         </Link>
       ) : null}
       <ReauthProvider>
