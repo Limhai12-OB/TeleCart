@@ -88,7 +88,7 @@ public class TelegramSellerAuthController {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record TelegramSignInStatus(boolean linked, Instant linkedAt, String linkedVia, boolean passwordSet,
-                                       boolean recoveryEmailVerified, boolean canUnlink) {
+                                       boolean recoveryEmailVerified, boolean canUnlink, String verifiedTelegram) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -145,7 +145,7 @@ public class TelegramSellerAuthController {
     TelegramSignInStatus status() {
         TelegramSellerAuthService.LinkStatus s = service.status(recent.current().accountId());
         return new TelegramSignInStatus(s.linked(), s.linkedAt(), s.linkedVia(), s.passwordSet(), s.recoveryEmailVerified(),
-                s.linked() && s.passwordSet());
+                s.linked() && s.passwordSet(), s.verifiedTelegram());
     }
 
     /** Turning Telegram sign-in off needs the password, entered recently (FR-AUTH-022, Q2). */

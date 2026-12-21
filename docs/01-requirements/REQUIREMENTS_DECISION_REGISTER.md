@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-21 |
 | Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
@@ -1808,6 +1808,13 @@ These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-
 | RD-M08 | (Owner Q8) Quick product is one logical operation (simple product, first photo, price, initial stock) with Add to store and Save as draft; an ineligible product stays a draft; transactional consistency plus compensation for stored files. | Approved with safeguards (owner, PROMPT-014A §4, 2026-12-21) | FR-CAT-020, PDV2-021 D-14 | `createQuickProduct` (PROMPT-014A A6); Telegram photo screens wait for OI-076 |
 | RD-M09 | (Owner Q9) A separate test bot and a temporary seller tunnel are approved in principle; the owner creates the bot and supplies credentials. The existing TeleCart bot, menu, webhook and Main Mini App stay unchanged without explicit authorization; no public tunnel before the owner confirms the testing session. | Approved with safeguards (owner, PROMPT-014A §4, 2026-12-21) | PDV2-021 D-23, D-24, OI-076 | Procedure only (PROMPT-014A §9); nothing executed |
 | RD-M10 | (Owner Q10) Placeholder terms in development only; the accepted terms version is recorded; real seller onboarding is blocked until approved terms exist (OI-057). | Approved with safeguards (owner, PROMPT-014A §4, 2026-12-21) | FR-AUTH-020, OI-057 | `terms_version_accepted` recorded for Telegram registrations (PROMPT-014A B2) |
+| RD-N01 | (Owner Q-B1, Checkpoint N) Logo, banner, KHQR image, ownership evidence and other uploads in the Seller Mini App are deferred until real-device upload testing passes (OI-076). Screens explain the deferral; no evidence requirement is removed. | Approved (owner, PROMPT-014B §0, 2026-12-21) | IMP-018 Q-B1, FR-STORE-023, FR-PAY-005 | PROMPT-014B: no upload controls in the Seller Mini App |
+| RD-N02 | (Owner Q-B2) Messaging with the isolated test bot is allowed for testing phone verification and notices, in the isolated environment only, opened per owner-confirmed session. The development bot is never used. Implementation approval only; no indefinite public exposure. | Approved (owner, PROMPT-014B §0, 2026-12-21) | IMP-018 Q-B2, OI-082, RD-M09, ADR-036 | PROMPT-014B batch L |
+| RD-N03 | (Owner Q-B3) Existing verified Telegram identities are preserved. Linking Telegram sign-in never replaces a different verified identity or notification destination; changing the verified identity needs the established secure verification workflow. Sellers registering in Telegram count as Telegram-verified (FR-ONB-011) when that identity is not verified for another seller. | Approved (owner, PROMPT-014B §0, 2026-12-21) | IMP-018 Q-B3, OI-083, FR-ONB-011, RD-M01, RD-M02 | PROMPT-014B batch A |
+| RD-N04 | (Owner Q-B4) Store sharing and QR codes are implemented with publication gates: public sharing and QR only for stores that are publicly available; draft stores show the intended link with an explanation. | Approved (owner, PROMPT-014B §0, 2026-12-21) | IMP-018 Q-B4, FR-STORE-024 | PROMPT-014B batch J |
+| RD-N05 | (Owner Q-B5) Permanent store closure stays on the seller website for now; the Seller Mini App does not offer it. | Approved (owner, PROMPT-014B §0, 2026-12-21) | IMP-018 Q-B5, FR-STORE closure | PROMPT-014B |
+| RD-N06 | (Owner Q-B6) Security notices (Telegram sign-in linked, first password set and other affected security events) go to authorized, verified destinations: the verified recovery email and the seller's active bot notification link. Never to a newly linked sign-in identity that is not the notification destination. | Approved (owner, PROMPT-014B §0, 2026-12-21) | IMP-018 Q-B6, OI-081, FR-AUTH-022, FR-AUTH-024 | PROMPT-014B batch B |
+| RD-N07 | (Owner Q-B7) PROMPT-014B covers store onboarding and management; catalog, inventory and deferred images are PROMPT-014C, which is not authorized to begin. | Approved (owner, PROMPT-014B §0, 2026-12-21) | IMP-018 Q-B7 | — |
 
 ## Revision history
 
@@ -1821,3 +1828,4 @@ These ten decisions resolve open decisions OD-022 to OD-024, findings VF-09, VF-
 | 1.5.0 | 2026-12-18 | TASK-009 | Owner Checkpoint K items K1 to K8 recorded as RD-K03 to RD-K10. |
 | 1.6.0 | 2026-12-19 | TASK-011 | Checkpoint L (product revision PR-01 to PR-08) recorded as RD-L01 to RD-L08; RD-B01 superseded in part by RD-L01. |
 | 1.7.0 | 2026-12-21 | TASK-014A | Checkpoint M: owner decisions Q1 to Q10 on the Seller Mini App identity (PDV2-021 §5) recorded as RD-M01 to RD-M10, approved with safeguards. |
+| 1.8.0 | 2026-12-21 | TASK-014B | Checkpoint N: owner decisions Q-B1 to Q-B7 (IMP-018 §8) recorded as RD-N01 to RD-N07. |

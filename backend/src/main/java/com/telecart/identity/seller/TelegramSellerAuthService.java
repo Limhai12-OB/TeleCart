@@ -61,7 +61,9 @@ public class TelegramSellerAuthService {
     public record StartResult(Outcome outcome, IssuedSecret session, UUID sellerId, String enrolmentTicket, Instant ticketExpiresAt) {
     }
 
-    public record LinkStatus(boolean linked, Instant linkedAt, String linkedVia, boolean passwordSet, boolean recoveryEmailVerified) {
+    /** verifiedTelegram: SAME_AS_SIGN_IN, DIFFERENT_FROM_SIGN_IN or NONE; null when not linked. */
+    public record LinkStatus(boolean linked, Instant linkedAt, String linkedVia, boolean passwordSet, boolean recoveryEmailVerified,
+                             String verifiedTelegram) {
     }
 
     private record ActiveLink(UUID id, UUID sellerId, Instant linkedAt, String linkedVia) {
@@ -83,11 +85,14 @@ public class TelegramSellerAuthService {
     private final JdbcClient jdbc;
     private final IdGenerator ids;
     private final Clock clock;
+    private final org.springframework.beans.factory.ObjectProvider<com.telecart.identity.TelegramIdentityVerification> verification;
 
     public TelegramSellerAuthService(TelegramLaunches launches, SellerAccounts accounts, SellerAuthService passwords,
                                      SessionStore sessions, PasswordHasher hasher, ThrottleService throttle, IdentityMail mail,
                                      RecoveryEmailCodes emailCodes, SecurityAuditor audit, IdentityProperties properties,
-                                     JdbcClient jdbc, IdGenerator ids, Clock clock) {
+                                     JdbcClient jdbc, IdGenerator ids, Clock clock,
+                                     org.springframework.beans.factory.ObjectProvider<com.telecart.identity.TelegramIdentityVerification> verification) {
+        this.verification = verification;
         this.launches = launches;
         this.accounts = accounts;
         this.passwords = passwords;
@@ -138,6 +143,13 @@ public class TelegramSellerAuthService {
             throw new FieldValidationException("acceptedTermsVersion", "TERMS_VERSION_MISMATCH", "Accept the current terms to continue.");
         }
         Ticket t = consumeTicket(ticket);
+        if (verifier().verifiedForAnySeller(t.telegramUserId())) {
+            // RD-N03: this Telegram account is the verified identity of an existing seller account. A new
+            // account would duplicate that seller; connect the existing account instead. The rollback keeps
+            // the ticket usable for linking.
+            throw new BusinessRuleViolation(HttpStatus.CONFLICT, "TELEGRAM_IDENTITY_HAS_ACCOUNT",
+                    "This Telegram account is already verified for a TeleCart seller account. Connect that account instead.");
+        }
         Instant now = clock.instant();
         UUID sellerId = ids.newId();
         accounts.insertTelegram(sellerId, t.language(), termsVersion, now);
@@ -147,7 +159,7 @@ public class TelegramSellerAuthService {
         IssuedSecret session = sessions.createMiniApp(sellerId, 1, linkId, properties.seller().idleTimeout(),
                 properties.seller().absoluteTimeout(), false, label(userAgent));
         audit.success(AuditEntry.ActorType.SELLER, sellerId, "seller.register", "seller_account", sellerId,
-                Map.of("termsVersion", termsVersion, "via", "TELEGRAM"));
+                Map.of("termsVersion", termsVersion, "via", "TELEGRAM", "telegramVerification", recordVerification(sellerId, t.telegramUserId())));
         return new StartResult(Outcome.SIGNED_IN, session, sellerId, null, null);
     }
 
@@ -184,15 +196,50 @@ public class TelegramSellerAuthService {
         mail.enqueue(IdentityMail.Template.TELEGRAM_SIGN_IN_LINKED, account.id(),
                 account.emailVerified() ? account.recoveryEmail() : null, account.usernameDisplay(), null);
         audit.success(AuditEntry.ActorType.SELLER, account.id(), "seller.telegram_link", "seller_telegram_auth_link", linkId,
-                Map.of("via", "PASSWORD_PROOF"));
+                Map.of("via", "PASSWORD_PROOF", "telegramVerification", recordVerification(account.id(), t.telegramUserId())));
         return new StartResult(Outcome.SIGNED_IN, session, account.id(), null, null);
     }
 
     public LinkStatus status(UUID sellerId) {
         SellerAccount account = accounts.byId(sellerId).orElseThrow();
         Optional<ActiveLink> link = activeLinkOfSeller(sellerId);
+        String relation = link.flatMap(l -> signInUser(l.id()))
+                .map(user -> verifier().relation(sellerId, user).name()).orElse(null);
         return new LinkStatus(link.isPresent(), link.map(ActiveLink::linkedAt).orElse(null),
-                link.map(ActiveLink::linkedVia).orElse(null), account.passwordSet(), account.emailVerified());
+                link.map(ActiveLink::linkedVia).orElse(null), account.passwordSet(), account.emailVerified(), relation);
+    }
+
+    /**
+     * FR-ONB-011 (RD-N03): the Telegram identity proven by the launch data becomes the verified
+     * identity, unless the seller already has a different one (kept) or another seller has it.
+     * The sign-in link itself does not depend on the outcome.
+     */
+    private String recordVerification(UUID sellerId, long telegramUserId) {
+        return verifier().recordFromTelegramSignIn(sellerId, telegramUserId).name();
+    }
+
+    private com.telecart.identity.TelegramIdentityVerification verifier() {
+        return verification.getIfAvailable(() -> new com.telecart.identity.TelegramIdentityVerification() {
+            @Override
+            public Result recordFromTelegramSignIn(UUID sellerId, long telegramUserId) {
+                throw new IllegalStateException("Telegram verification is not available");
+            }
+
+            @Override
+            public Relation relation(UUID sellerId, long signInTelegramUserId) {
+                return Relation.NONE;
+            }
+
+            @Override
+            public boolean verifiedForAnySeller(long telegramUserId) {
+                return false;
+            }
+        });
+    }
+
+    private Optional<Long> signInUser(UUID linkId) {
+        return jdbc.sql("SELECT telegram_user_id FROM seller_telegram_auth_link WHERE id = :id").param("id", linkId)
+                .query(Long.class).optional();
     }
 
     /**

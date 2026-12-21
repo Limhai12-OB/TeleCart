@@ -116,6 +116,7 @@ public class SellerVerificationService {
         if (List.of("PENDING_REVIEW", "APPROVED").contains(v.status()) && v.telegramVerified()) {
             return TelegramOutcome.CHANGE_NOT_ALLOWED;
         }
+        lockTelegramIdentity(telegramUserId);
         boolean taken = repository.jdbc().sql("SELECT EXISTS (SELECT 1 FROM seller_verification WHERE telegram_user_id = :tg AND seller_id <> :s)")
                 .param("tg", telegramUserId).param("s", sellerId).query(Boolean.class).single();
         if (taken) {
@@ -133,6 +134,47 @@ public class SellerVerificationService {
         }
         audit(sellerId, "seller.telegram_verification", AuditEntry.Outcome.SUCCESS, null, Map.of());
         return TelegramOutcome.VERIFIED;
+    }
+
+    /**
+     * FR-ONB-011 (RD-N03): records the Telegram identity proven by Seller Mini App launch data, used on
+     * registration and on linking Telegram sign-in. Unlike {@link #recordTelegramIdentity}, this never
+     * replaces a different verified identity: that needs the bot verification workflow.
+     */
+    @Transactional
+    public TelegramOutcome recordFromTelegramSignIn(UUID sellerId, long telegramUserId) {
+        SellerVerificationRecord v = repository.lock(sellerId);
+        if (v.telegramUserId() != null && v.telegramVerified()) {
+            if (v.telegramUserId() == telegramUserId) {
+                return TelegramOutcome.ALREADY_VERIFIED;
+            }
+            audit(sellerId, "seller.telegram_verification", AuditEntry.Outcome.REFUSED, "VERIFIED_IDENTITY_KEPT",
+                    Map.of("source", "TELEGRAM_SIGN_IN"));
+            return TelegramOutcome.CHANGE_NOT_ALLOWED;
+        }
+        lockTelegramIdentity(telegramUserId);
+        boolean taken = repository.jdbc().sql("SELECT EXISTS (SELECT 1 FROM seller_verification WHERE telegram_user_id = :tg AND seller_id <> :s)")
+                .param("tg", telegramUserId).param("s", sellerId).query(Boolean.class).single();
+        if (taken) {
+            audit(sellerId, "seller.telegram_verification", AuditEntry.Outcome.REFUSED, "TELEGRAM_IDENTITY_IN_USE",
+                    Map.of("source", "TELEGRAM_SIGN_IN"));
+            return TelegramOutcome.IDENTITY_IN_USE;
+        }
+        repository.jdbc().sql("UPDATE seller_verification SET telegram_user_id = :tg, telegram_verified_at = :now, "
+                        + "version = version + 1 WHERE seller_id = :s")
+                .param("tg", telegramUserId).param("now", Timestamp.from(clock.instant())).param("s", sellerId).update();
+        audit(sellerId, "seller.telegram_verification", AuditEntry.Outcome.SUCCESS, null, Map.of("source", "TELEGRAM_SIGN_IN"));
+        return TelegramOutcome.VERIFIED;
+    }
+
+    /**
+     * Serializes writers of one Telegram identity until commit, so the uniqueness check is reliable and
+     * a concurrent writer never hits the unique index (which would abort the caller's whole
+     * transaction, for example a registration).
+     */
+    private void lockTelegramIdentity(long telegramUserId) {
+        repository.jdbc().sql("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))")
+                .param("k", "telegram-verified-identity:" + telegramUserId).query((rs, n) -> 1).single();
     }
 
     /** Telegram identity currently verified for a seller (used by bot linking, FR-NOTIF-002). */

@@ -3972,6 +3972,11 @@ export interface components {
             passwordSet: boolean;
             recoveryEmailVerified: boolean;
             canUnlink: boolean;
+            /**
+             * @description How the verified Telegram identity relates to the sign-in account (FR-ONB-011, RD-N03). Absent when not linked. Never exposes a Telegram identifier.
+             * @enum {string}
+             */
+            verifiedTelegram?: "SAME_AS_SIGN_IN" | "DIFFERENT_FROM_SIGN_IN" | "NONE";
         };
         PasswordEnrolment: {
             username: string;

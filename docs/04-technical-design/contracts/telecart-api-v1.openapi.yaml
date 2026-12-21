@@ -1802,7 +1802,7 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-AUTH-020, PDV2-021 D-01, Q10"
+        requirements: "FR-AUTH-020, FR-ONB-011, PDV2-021 D-01, Q10, RD-N03"
         screens: "Seller Mini App start"
         rateLimitCategory: "auth"
         audit: true
@@ -1816,6 +1816,7 @@ paths:
           - "ENROLMENT_TICKET_INVALID"
           - "RATE_LIMITED"
           - "TELEGRAM_ALREADY_LINKED"
+          - "TELEGRAM_IDENTITY_HAS_ACCOUNT"
           - "VALIDATION_FAILED"
       security: []
       requestBody:
@@ -14088,6 +14089,13 @@ components:
           type: "boolean"
         canUnlink:
           type: "boolean"
+        verifiedTelegram:
+          type: "string"
+          description: "How the verified Telegram identity relates to the sign-in account (FR-ONB-011, RD-N03). Absent when not linked. Never exposes a Telegram identifier."
+          enum:
+            - "SAME_AS_SIGN_IN"
+            - "DIFFERENT_FROM_SIGN_IN"
+            - "NONE"
       required:
         - "linked"
         - "passwordSet"
