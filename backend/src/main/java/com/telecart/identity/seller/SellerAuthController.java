@@ -143,7 +143,8 @@ public class SellerAuthController {
         TeleCartPrincipal principal = recent.current();
         return new SessionList(sessions.liveSessions(ActorType.SELLER, principal.accountId()).stream()
                 .map(s -> new SessionInfo(s.id(), s.createdAt(), s.lastActivityAt(), s.rememberedDeviceId() != null,
-                        s.id().equals(principal.sessionId()), sessions.deviceLabel(s.id()).orElse(null)))
+                        s.id().equals(principal.sessionId()), sessions.deviceLabel(s.id()).orElse(null),
+                        s.miniApp() ? "SELLER_APP" : "WEBSITE"))
                 .toList());
     }
 

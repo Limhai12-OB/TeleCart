@@ -23,6 +23,11 @@ public class SellerAccounts {
             return recoveryEmailVerifiedAt != null;
         }
 
+        /** False for a Telegram-first seller who has not set a username and password yet (D-01, D-05). */
+        public boolean passwordSet() {
+            return passwordHash != null;
+        }
+
         @Override
         public String toString() {
             return "SellerAccount[id=" + id + ", username=" + usernameDisplay + "]";
@@ -49,6 +54,27 @@ public class SellerAccounts {
                 """).param("id", id).param("n", normalized).param("d", display).param("p", passwordHash)
                 .param("now", Timestamp.from(now)).param("e", email).param("l", language).param("t", termsVersion)
                 .update() == 1;
+    }
+
+    /** A Telegram-first account: no username, password or email yet; terms version recorded (Q10). */
+    public void insertTelegram(UUID id, String language, String termsVersion, Instant now) {
+        jdbc.sql("""
+                INSERT INTO seller_account (id, preferred_language, terms_version_accepted, created_via, created_at)
+                VALUES (:id, :l, :t, 'TELEGRAM', :now)
+                """).param("id", id).param("l", language).param("t", termsVersion).param("now", Timestamp.from(now)).update();
+    }
+
+    /**
+     * First username and password (D-05). Only succeeds while no password exists, so two attempts
+     * cannot both set one. Increments the credential version. Empty when a password already exists.
+     */
+    public Optional<Integer> enrolPassword(UUID id, String normalized, String display, String passwordHash, Instant now) {
+        return jdbc.sql("""
+                UPDATE seller_account SET username_normalized = :n, username_display = :d, password_hash = :p,
+                       password_changed_at = :now, credential_version = credential_version + 1, version = version + 1
+                 WHERE id = :id AND password_hash IS NULL RETURNING credential_version
+                """).param("n", normalized).param("d", display).param("p", passwordHash).param("now", Timestamp.from(now))
+                .param("id", id).query(Integer.class).optional();
     }
 
     public Optional<SellerAccount> byUsername(String normalized) {

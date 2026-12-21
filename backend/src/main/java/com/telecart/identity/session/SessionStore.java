@@ -41,10 +41,11 @@ public class SessionStore {
                    s.idle_timeout_seconds, s.absolute_expires_at, s.challenge_expires_at, s.recent_auth_at,
                    s.mfa_verified_at, s.remembered_device_id, s.failed_challenge_attempts,
                    s.credential_version AS session_cv, COALESCE(sa.credential_version, ad.credential_version) AS account_cv,
-                   COALESCE(sa.restriction_status, ad.status) AS account_status
+                   COALESCE(sa.restriction_status, ad.status) AS account_status, s.credential_type, l.status AS link_status
               FROM auth_session s
               LEFT JOIN seller_account sa ON sa.id = s.seller_id
               LEFT JOIN administrator ad ON ad.id = s.administrator_id
+              LEFT JOIN seller_telegram_auth_link l ON l.id = s.telegram_auth_link_id
             """;
 
     public enum Resolution { ACTIVE, LOCKED, CHALLENGE, EXPIRED, NONE }
@@ -98,14 +99,28 @@ public class SessionStore {
      * cannot keep an idle session alive).
      */
     public Resolved resolve(ActorType actorType, String secret, boolean touch) {
-        if (secret == null) {
+        return resolve(actorType, "COOKIE", secret, touch);
+    }
+
+    /**
+     * Resolves a seller Mini App bearer credential (PROMPT-014A D-06, D-08). Only MINI_APP rows match,
+     * so a cookie secret is never accepted as a bearer token and the reverse. The session ends when
+     * its sign-in link is no longer active; an idle session expires instead of locking, because it
+     * is renewed with fresh Telegram launch data, not a password.
+     */
+    public Resolved resolveMiniApp(String secret, boolean touch) {
+        return resolve(ActorType.SELLER, "MINI_APP", secret, touch);
+    }
+
+    private Resolved resolve(ActorType actorType, String credentialType, String secret, boolean touch) {
+        if (secret == null || secret.length() < 32 || secret.length() > 200) {
             return Resolved.NONE;
         }
         return tx.execute(status -> {
             Instant now = clock.instant();
-            Optional<Row> found = jdbc.sql(SELECT + " WHERE s.secret_hash = :h AND s.actor_type = :a")
+            Optional<Row> found = jdbc.sql(SELECT + " WHERE s.secret_hash = :h AND s.actor_type = :a AND s.credential_type = :ct")
                     .param("h", SecureTokens.digest(secret)).param("a", actorType == ActorType.SELLER ? "SELLER" : "ADMIN")
-                    .query(SessionStore::row).optional();
+                    .param("ct", credentialType).query(SessionStore::row).optional();
             if (found.isEmpty()) {
                 return Resolved.NONE;
             }
@@ -124,6 +139,10 @@ public class SessionStore {
                 revoke(s.id(), "CREDENTIALS_CHANGED");
                 return Resolved.NONE;
             }
+            if (s.miniApp() && !"ACTIVE".equals(row.linkStatus())) {
+                revoke(s.id(), "TELEGRAM_UNLINKED");
+                return Resolved.NONE;
+            }
             if (!now.isBefore(s.absoluteExpiresAt())
                     || (s.challengeExpiresAt() != null && isChallenge(s) && !now.isBefore(s.challengeExpiresAt()))) {
                 setState(s.id(), AuthSession.State.EXPIRED);
@@ -131,6 +150,10 @@ public class SessionStore {
             }
             if (isChallenge(s)) {
                 return new Resolved(Resolution.CHALLENGE, s);
+            }
+            if (s.miniApp() && !now.isBefore(s.idleExpiresAt())) {
+                setState(s.id(), AuthSession.State.EXPIRED);
+                return new Resolved(Resolution.EXPIRED, s.withState(AuthSession.State.EXPIRED));
             }
             if (s.state() == AuthSession.State.ACTIVE && !now.isBefore(s.idleExpiresAt())) {
                 jdbc.sql("UPDATE auth_session SET state = 'LOCKED' WHERE id = :id AND state = 'ACTIVE'").param("id", s.id()).update();
@@ -144,10 +167,40 @@ public class SessionStore {
                         .param("now", ts(now)).param("id", s.id()).update();
                 s = new AuthSession(s.id(), s.actorType(), s.accountId(), s.username(), s.state(), s.createdAt(), now,
                         s.idleTimeout(), s.absoluteExpiresAt(), s.challengeExpiresAt(), s.recentAuthAt(), s.mfaVerifiedAt(),
-                        s.rememberedDeviceId(), s.failedChallengeAttempts());
+                        s.rememberedDeviceId(), s.failedChallengeAttempts(), s.miniApp());
             }
             return new Resolved(Resolution.ACTIVE, s);
         });
+    }
+
+    /**
+     * Creates a seller Mini App session (Q3): never recently authenticated by Telegram alone, no
+     * remembered device, bound to the active sign-in link.
+     */
+    public IssuedSecret createMiniApp(UUID sellerId, int credentialVersion, UUID linkId, Duration idleTimeout,
+                                      Duration absoluteTimeout, boolean recentlyAuthenticated, String userAgentLabel) {
+        Instant now = clock.instant();
+        UUID id = ids.newId();
+        String secret = SecureTokens.newToken();
+        Instant absolute = now.plus(absoluteTimeout);
+        jdbc.sql("""
+                INSERT INTO auth_session (id, actor_type, seller_id, secret_hash, state, created_at, last_activity_at,
+                    idle_timeout_seconds, absolute_expires_at, authenticated_at, recent_auth_at, credential_version,
+                    user_agent_label, credential_type, telegram_auth_link_id)
+                VALUES (:id, 'SELLER', :seller, :hash, 'ACTIVE', :now, :now, :idle, :abs, :now, :recent, :cv, :ua, 'MINI_APP', :link)
+                """).param("id", id).param("seller", sellerId).param("hash", SecureTokens.digest(secret)).param("now", ts(now))
+                .param("idle", (int) idleTimeout.toSeconds()).param("abs", ts(absolute))
+                .param("recent", recentlyAuthenticated ? ts(now) : null).param("cv", credentialVersion)
+                .param("ua", userAgentLabel).param("link", linkId).update();
+        return new IssuedSecret(id, secret, absolute);
+    }
+
+    /** Ends every live Mini App session of a seller (unlink, Q2). Returns the count. */
+    public int revokeMiniAppSessions(UUID sellerId, String reason) {
+        return jdbc.sql("""
+                UPDATE auth_session SET state = 'REVOKED', revoked_at = :now, revoke_reason = :r
+                 WHERE seller_id = :s AND credential_type = 'MINI_APP' AND state NOT IN ('REVOKED', 'EXPIRED')
+                """).param("now", ts(clock.instant())).param("r", reason).param("s", sellerId).update();
     }
 
     public Optional<AuthSession> find(UUID id) {
@@ -242,10 +295,13 @@ public class SessionStore {
                 AuthSession.State.valueOf(rs.getString("state")), instant(rs, "created_at"), instant(rs, "last_activity_at"),
                 Duration.ofSeconds(rs.getInt("idle_timeout_seconds")), instant(rs, "absolute_expires_at"),
                 instant(rs, "challenge_expires_at"), instant(rs, "recent_auth_at"), instant(rs, "mfa_verified_at"),
-                rs.getObject("remembered_device_id", UUID.class), rs.getInt("failed_challenge_attempts"));
-        return new Row(session, rs.getInt("session_cv"), rs.getInt("account_cv"), rs.getString("account_status"));
+                rs.getObject("remembered_device_id", UUID.class), rs.getInt("failed_challenge_attempts"),
+                "MINI_APP".equals(rs.getString("credential_type")));
+        return new Row(session, rs.getInt("session_cv"), rs.getInt("account_cv"), rs.getString("account_status"),
+                rs.getString("link_status"));
     }
 
-    private record Row(AuthSession session, int sessionCredentialVersion, int accountCredentialVersion, String accountStatus) {
+    private record Row(AuthSession session, int sessionCredentialVersion, int accountCredentialVersion, String accountStatus,
+                       String linkStatus) {
     }
 }

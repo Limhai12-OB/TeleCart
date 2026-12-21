@@ -21,7 +21,8 @@ public record AuthSession(
         Instant recentAuthAt,
         Instant mfaVerifiedAt,
         UUID rememberedDeviceId,
-        int failedChallengeAttempts) {
+        int failedChallengeAttempts,
+        boolean miniApp) {
 
     public enum State { ACTIVE, LOCKED, MFA_REQUIRED, MFA_ENROLMENT_REQUIRED, REVOKED, EXPIRED }
 
@@ -31,6 +32,6 @@ public record AuthSession(
 
     public AuthSession withState(State newState) {
         return new AuthSession(id, actorType, accountId, username, newState, createdAt, lastActivityAt, idleTimeout,
-                absoluteExpiresAt, challengeExpiresAt, recentAuthAt, mfaVerifiedAt, rememberedDeviceId, failedChallengeAttempts);
+                absoluteExpiresAt, challengeExpiresAt, recentAuthAt, mfaVerifiedAt, rememberedDeviceId, failedChallengeAttempts, miniApp);
     }
 }

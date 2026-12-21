@@ -27,7 +27,10 @@ public class IdentityMail {
     public static final String SEALED_FIELD = "sealed";
     public static final String AAD = "identity-mail";
 
-    public enum Template { EMAIL_VERIFICATION, PASSWORD_RESET, PASSWORD_CHANGED, RECOVERY_EMAIL_CHANGED, PAYMENT_SETTINGS_CHANGED }
+    public enum Template {
+        EMAIL_VERIFICATION, PASSWORD_RESET, PASSWORD_CHANGED, RECOVERY_EMAIL_CHANGED, PAYMENT_SETTINGS_CHANGED,
+        EMAIL_CODE, PASSWORD_SET, TELEGRAM_SIGN_IN_LINKED, TELEGRAM_SIGN_IN_UNLINKED
+    }
 
     private final OutboxWriter outbox;
     private final SecretBox secrets;
@@ -41,6 +44,9 @@ public class IdentityMail {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void enqueue(Template template, UUID accountId, String recipient, String username, String link) {
+        if (recipient == null) {
+            return; // a Telegram-first seller without a recovery email yet (PROMPT-014A D-01)
+        }
         Map<String, Object> secret = new LinkedHashMap<>();
         secret.put("to", recipient);
         secret.put("username", username);

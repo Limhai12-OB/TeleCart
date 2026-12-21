@@ -30,7 +30,7 @@ public class CustomerAuthService {
     public record CustomerSessionGrant(IssuedSecret session, CustomerProfile profile) {
     }
 
-    private final TelegramInitDataValidator validator;
+    private final TelegramLaunches launches;
     private final CustomerSessionStore sessions;
     private final ThrottleService throttle;
     private final JdbcClient jdbc;
@@ -38,9 +38,9 @@ public class CustomerAuthService {
     private final IdentityProperties properties;
     private final Clock clock;
 
-    public CustomerAuthService(TelegramInitDataValidator validator, CustomerSessionStore sessions, ThrottleService throttle,
+    public CustomerAuthService(TelegramLaunches launches, CustomerSessionStore sessions, ThrottleService throttle,
                                JdbcClient jdbc, IdGenerator ids, IdentityProperties properties, Clock clock) {
-        this.validator = validator;
+        this.launches = launches;
         this.sessions = sessions;
         this.throttle = throttle;
         this.jdbc = jdbc;
@@ -52,27 +52,8 @@ public class CustomerAuthService {
     @Transactional
     public CustomerSessionGrant createSession(String initData, String clientAddress) {
         throttle.consume("telegram-ip", ClientAddressResolver.networkPrefix(clientAddress));
-        TelegramInitDataValidator.ValidatedInitData data;
-        try {
-            data = validator.validate(initData);
-        } catch (TelegramInitDataValidator.InvalidInitData e) {
-            throw new BusinessRuleViolation(HttpStatus.UNAUTHORIZED, e.code(), e.code().endsWith("EXPIRED")
-                    ? "Telegram sign-in data has expired. Close and reopen the shop from Telegram."
-                    : "Telegram sign-in data could not be verified. Close and reopen the shop from Telegram.");
-        }
+        TelegramInitDataValidator.ValidatedInitData data = launches.accept(initData, "the shop");
         Instant now = clock.instant();
-        jdbc.sql("DELETE FROM telegram_init_data_receipt WHERE expires_at < :now").param("now", Timestamp.from(now)).update();
-        int accepted = jdbc.sql("""
-                INSERT INTO telegram_init_data_receipt (init_data_hash, telegram_user_id, auth_date, accepted_at, expires_at)
-                VALUES (:h, :u, :a, :now, :exp) ON CONFLICT DO NOTHING
-                """).param("h", data.replayKey()).param("u", data.telegramUserId()).param("a", Timestamp.from(data.authDate()))
-                .param("now", Timestamp.from(now))
-                .param("exp", Timestamp.from(data.authDate().plus(properties.telegram().maxInitDataAge())
-                        .plus(properties.telegram().allowedFutureSkew()))).update();
-        if (accepted == 0) {
-            throw new BusinessRuleViolation(HttpStatus.UNAUTHORIZED, "TELEGRAM_INIT_DATA_REPLAYED",
-                    "This sign-in was already used. Close and reopen the shop from Telegram.");
-        }
         String display = displayName(data.firstName(), data.lastName());
         String language = "en".equals(data.languageCode()) ? "en" : "km";
         CustomerProfile profile = jdbc.sql("""

@@ -55,12 +55,15 @@ public class SellerAuthService {
     private final IdentityMail mail;
     private final SecurityAuditor audit;
     private final IdentityProperties properties;
+    private final RecoveryEmailCodes emailCodes;
     private final IdGenerator ids;
     private final Clock clock;
 
     public SellerAuthService(SellerAccounts accounts, SessionStore sessions, RememberedDevices devices, PasswordHasher hasher,
                              PasswordPolicy policy, ThrottleService throttle, OneTimeTokens tokens, IdentityMail mail,
-                             SecurityAuditor audit, IdentityProperties properties, IdGenerator ids, Clock clock) {
+                             SecurityAuditor audit, IdentityProperties properties, RecoveryEmailCodes emailCodes, IdGenerator ids,
+                             Clock clock) {
+        this.emailCodes = emailCodes;
         this.accounts = accounts;
         this.sessions = sessions;
         this.devices = devices;
@@ -170,7 +173,7 @@ public class SellerAuthService {
 
     @Transactional
     public void reauthenticate(UUID sellerId, UUID sessionId, String password, String clientAddress) {
-        SellerAccount known = accounts.byId(sellerId).orElseThrow();
+        SellerAccount known = requirePassword(accounts.byId(sellerId).orElseThrow());
         String network = ClientAddressResolver.networkPrefix(clientAddress);
         throttle.check("login-account", known.usernameNormalized());
         throttle.check("login-ip", network);
@@ -223,7 +226,7 @@ public class SellerAuthService {
 
     @Transactional
     public void changePassword(UUID sellerId, UUID currentSessionId, String currentPassword, String newPassword, String clientAddress) {
-        SellerAccount known = accounts.byId(sellerId).orElseThrow();
+        SellerAccount known = requirePassword(accounts.byId(sellerId).orElseThrow());
         String network = ClientAddressResolver.networkPrefix(clientAddress);
         throttle.check("login-account", known.usernameNormalized());
         verifyPassword(known.usernameNormalized(), currentPassword, network, "seller.password_change");
@@ -251,6 +254,8 @@ public class SellerAuthService {
                 ? accounts.byVerifiedEmail(Emails.normalize(value))
                 : accounts.byUsername(Usernames.normalized(value)).filter(SellerAccount::emailVerified)
                         .filter(a -> !"DEACTIVATED".equals(a.restrictionStatus())).stream().toList();
+        // A Telegram-first seller without a password sets the first one in the seller app (D-05), not by reset.
+        targets = targets.stream().filter(SellerAccount::passwordSet).toList();
         for (SellerAccount account : targets) {
             String token = tokens.issue(OneTimeTokens.Purpose.PASSWORD_RESET, SUBJECT, account.id(),
                     properties.passwordResetToken(), null);
@@ -264,7 +269,8 @@ public class SellerAuthService {
     public void completePasswordReset(String token, String newPassword, String clientAddress) {
         throttle.consume("token-ip", ClientAddressResolver.networkPrefix(clientAddress));
         UUID sellerId = tokens.peek(OneTimeTokens.Purpose.PASSWORD_RESET, token).orElseThrow(SellerAuthService::tokenInvalid);
-        SellerAccount account = accounts.byIdForUpdate(sellerId).orElseThrow(SellerAuthService::tokenInvalid);
+        SellerAccount account = accounts.byIdForUpdate(sellerId).filter(SellerAccount::passwordSet)
+                .orElseThrow(SellerAuthService::tokenInvalid);
         checkNewPassword(newPassword, account.usernameDisplay(), "newPassword");
         tokens.consume(OneTimeTokens.Purpose.PASSWORD_RESET, token).orElseThrow(SellerAuthService::tokenInvalid);
         accounts.changePassword(sellerId, hasher.hash(newPassword), clock.instant());
@@ -280,6 +286,15 @@ public class SellerAuthService {
 
     @Transactional
     public SellerAccount changeRecoveryEmail(UUID sellerId, String rawEmail) {
+        return changeRecoveryEmail(sellerId, rawEmail, false);
+    }
+
+    /**
+     * {@code code}: the seller app confirms with a short code instead of a link (Q7). Any outstanding
+     * link or code is invalidated, because both are bound to the previous address.
+     */
+    @Transactional
+    public SellerAccount changeRecoveryEmail(UUID sellerId, String rawEmail, boolean code) {
         String email = Emails.normalize(rawEmail);
         if (!Emails.valid(email)) {
             throw new FieldValidationException("recoveryEmail", "EMAIL_INVALID", "Enter a valid email address.");
@@ -292,7 +307,13 @@ public class SellerAuthService {
         if (account.emailVerified()) {
             mail.enqueue(IdentityMail.Template.RECOVERY_EMAIL_CHANGED, sellerId, account.recoveryEmail(), account.usernameDisplay(), null);
         }
-        sendVerification(sellerId, email, account.usernameDisplay());
+        tokens.invalidateOutstanding(OneTimeTokens.Purpose.EMAIL_CODE, SUBJECT, sellerId);
+        tokens.invalidateOutstanding(OneTimeTokens.Purpose.EMAIL_VERIFICATION, SUBJECT, sellerId);
+        if (code) {
+            emailCodes.send(sellerId, email, account.usernameDisplay());
+        } else {
+            sendVerification(sellerId, email, account.usernameDisplay());
+        }
         audit.success(AuditEntry.ActorType.SELLER, sellerId, "seller.recovery_email_change", "seller_account", sellerId, Map.of());
         return accounts.byId(sellerId).orElseThrow();
     }
@@ -301,7 +322,7 @@ public class SellerAuthService {
     public void resendVerification(UUID sellerId) {
         throttle.consume("verification-resend", sellerId.toString());
         SellerAccount account = accounts.byIdForUpdate(sellerId).orElseThrow();
-        if (!account.emailVerified()) {
+        if (!account.emailVerified() && account.recoveryEmail() != null) {
             sendVerification(sellerId, account.recoveryEmail(), account.usernameDisplay());
         }
     }
@@ -316,7 +337,8 @@ public class SellerAuthService {
         }
         OneTimeTokens.Consumed consumed = tokens.consume(OneTimeTokens.Purpose.EMAIL_VERIFICATION, token)
                 .orElseThrow(SellerAuthService::tokenInvalid);
-        if (consumed.boundValueHash() == null || !Digests.equal(consumed.boundValueHash(), Digests.sha256(account.recoveryEmail()))) {
+        if (consumed.boundValueHash() == null || account.recoveryEmail() == null
+                || !Digests.equal(consumed.boundValueHash(), Digests.sha256(account.recoveryEmail()))) {
             throw tokenInvalid();
         }
         accounts.markEmailVerified(sellerId, clock.instant());
@@ -326,7 +348,7 @@ public class SellerAuthService {
 
     // ---------------------------------------------------------------- helpers
 
-    private SellerAccount verifyPassword(String normalized, String password, String network, String action) {
+    SellerAccount verifyPassword(String normalized, String password, String network, String action) {
         Optional<SellerAccount> found = accounts.byUsername(normalized);
         boolean bounded = policy.withinInputBound(password);
         boolean ok = found.isPresent() && bounded
@@ -353,7 +375,7 @@ public class SellerAuthService {
         return account;
     }
 
-    private void checkNewPassword(String password, String username, String field) {
+    void checkNewPassword(String password, String username, String field) {
         if (!policy.withinInputBound(password)) {
             throw new FieldValidationException(field, "PASSWORD_TOO_LONG", "Use at most " + policy.maxLength() + " characters.");
         }
@@ -378,6 +400,14 @@ public class SellerAuthService {
                 properties.emailVerificationToken(), email);
         mail.enqueue(IdentityMail.Template.EMAIL_VERIFICATION, sellerId, email, username,
                 properties.urls().sellerApp() + "/verify-email#token=" + token);
+    }
+
+    static SellerAccount requirePassword(SellerAccount account) {
+        if (!account.passwordSet()) {
+            throw new BusinessRuleViolation(HttpStatus.CONFLICT, "PASSWORD_NOT_SET",
+                    "Set a username and password for your account first.");
+        }
+        return account;
     }
 
     private static BusinessRuleViolation tokenInvalid() {

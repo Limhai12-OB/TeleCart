@@ -66,7 +66,7 @@ public class SellerAccountOperations {
                        recovery_email_verified_at IS NOT NULL AS verified
                   FROM seller_account WHERE id = :id
                 """).param("id", sellerId).query((rs, n) -> new SellerSummary(rs.getObject(1, UUID.class), rs.getString(2),
-                rs.getString(3), rs.getString(4), rs.getObject(5, java.time.OffsetDateTime.class).toInstant(),
+                rs.getString(3), rs.getString(4), instantOrNull(rs.getObject(5, java.time.OffsetDateTime.class)),
                 rs.getObject(6, java.time.OffsetDateTime.class).toInstant(), rs.getBoolean(7))).optional();
     }
 
@@ -81,7 +81,7 @@ public class SellerAccountOperations {
                  ORDER BY created_at DESC LIMIT :limit
                 """).param("like", like).param("before", before == null ? null : java.sql.Timestamp.from(before)).param("limit", limit)
                 .query((rs, n) -> new SellerSummary(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4),
-                        rs.getObject(5, java.time.OffsetDateTime.class).toInstant(),
+                        instantOrNull(rs.getObject(5, java.time.OffsetDateTime.class)),
                         rs.getObject(6, java.time.OffsetDateTime.class).toInstant(), rs.getBoolean(7))).list();
     }
 
@@ -113,5 +113,9 @@ public class SellerAccountOperations {
         SellerAccounts.SellerAccount account = accounts.byId(sellerId)
                 .orElseThrow(() -> new BusinessRuleViolation(HttpStatus.NOT_FOUND, "NOT_FOUND", "Seller not found."));
         mail.enqueue(template, sellerId, account.recoveryEmail(), account.usernameDisplay(), null);
+    }
+
+    private static Instant instantOrNull(java.time.OffsetDateTime value) {
+        return value == null ? null : value.toInstant(); // no password yet (Telegram-first seller)
     }
 }

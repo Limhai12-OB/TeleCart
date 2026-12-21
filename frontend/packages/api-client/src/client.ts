@@ -365,7 +365,8 @@ export function createApiClient(options: ApiClientOptions) {
       cancelClosure: (storeId: string) => data(call<Store>('POST', `${store(storeId)}/closure/cancellation`)),
       policies: (storeId: string) => data(call<PolicyVersionList>('GET', `${store(storeId)}/policies`)),
       publishPolicy: (storeId: string, body: PolicyVersionCreate) =>
-        data(call<PolicyVersion>('POST', `${store(storeId)}/policies`, body, idem())),
+        // PROMPT-014A B8: the same key after an unanswered request, so a retry never publishes twice.
+        createOnce<PolicyVersion>(`${store(storeId)}/policies`, body),
       payments: (storeId: string) => data(call<PaymentSettings>('GET', `${store(storeId)}/payment-settings`)),
       updatePayment: (storeId: string, method: string, version: number, body: PaymentMethodUpdate) =>
         data(

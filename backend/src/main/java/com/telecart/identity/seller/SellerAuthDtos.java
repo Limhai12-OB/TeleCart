@@ -78,7 +78,7 @@ public final class SellerAuthDtos {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SessionInfo(UUID sessionId, Instant createdAt, Instant lastActivityAt, boolean remembered, boolean current,
-                              String deviceLabel) {
+                              String deviceLabel, String kind) {
     }
 
     public record SessionList(List<SessionInfo> items) {

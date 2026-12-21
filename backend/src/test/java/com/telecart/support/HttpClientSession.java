@@ -62,6 +62,10 @@ public class HttpClientSession {
         return this;
     }
 
+    public String bearer() {
+        return bearer;
+    }
+
     public Map<String, String> cookies() {
         return cookies;
     }

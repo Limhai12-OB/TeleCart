@@ -136,6 +136,18 @@ const IMPLEMENTED = [
   // PROMPT-014A batch A (PDV2-021 D-14, D-15).
   'configureVariants',
   'createQuickProduct',
+  // PROMPT-014A batch B (PDV2-021 D-01..D-08).
+  'startSellerAppSession',
+  'registerSellerWithTelegram',
+  'linkSellerAccountWithTelegram',
+  'endSellerAppSession',
+  'getTelegramSignIn',
+  'unlinkTelegramSignIn',
+  'enrolSellerPassword',
+  'getSellerIdentity',
+  'setRecoveryEmailWithCode',
+  'sendRecoveryEmailCode',
+  'confirmRecoveryEmailCode',
 ];
 for (const id of IMPLEMENTED)
   if (!ids.includes(id)) errors.push(`implemented operation ${id} missing from contract`);

@@ -42,6 +42,11 @@ public class SignedCsrfTokenRepository implements CsrfTokenRepository {
 
     @Override
     public void saveToken(CsrfToken token, HttpServletRequest request, HttpServletResponse response) {
+        if (IdentityAuthenticationFilter.bearer(request) != null) {
+            // Bearer requests (seller app, customer app) carry no ambient credential and are given no
+            // cookie at all: a cookie would make the next app request look like a cookie request.
+            return;
+        }
         if (token == null) {
             cookies.clear(response, SessionCookies.Kind.CSRF);
         } else {

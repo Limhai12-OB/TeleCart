@@ -1735,6 +1735,511 @@ paths:
           $ref: "#/components/responses/Problem422"
         "429":
           $ref: "#/components/responses/Problem429"
+  "/seller/telegram-auth/sessions":
+    post:
+      operationId: "startSellerAppSession"
+      summary: "Sign in to the seller app with Telegram launch data, or receive an enrolment ticket"
+      description: "201 SIGNED_IN with an in-memory bearer credential when the Telegram account has an active sign-in link; 200 NOT_LINKED with a ten-minute single-use enrolment ticket otherwise. Responses are not cached. The Telegram user comes only from the validated launch data."
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-021, FR-AUTH-026, PDV2-021 D-01, D-06"
+        screens: "Seller Mini App start"
+        rateLimitCategory: "auth"
+        audit: true
+        idempotency: "Launch data is accepted once (replay refused)"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "ACCOUNT_LOCKED_DOWN"
+          - "AUTHENTICATION_FAILED"
+          - "RATE_LIMITED"
+          - "TELEGRAM_INIT_DATA_EXPIRED"
+          - "TELEGRAM_INIT_DATA_INVALID"
+          - "TELEGRAM_INIT_DATA_REPLAYED"
+          - "VALIDATION_FAILED"
+      security: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/TelegramLaunch"
+      responses:
+        "200":
+          description: "No active sign-in link: enrolment ticket"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerAppSessionGrant"
+        "201":
+          description: "Signed in"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerAppSessionGrant"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/telegram-auth/registrations":
+    post:
+      operationId: "registerSellerWithTelegram"
+      summary: "Create a seller account from an enrolment ticket after accepting the terms"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-020, PDV2-021 D-01, Q10"
+        screens: "Seller Mini App start"
+        rateLimitCategory: "auth"
+        audit: true
+        idempotency: "Single-use enrolment ticket"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "SM-01 [*] → Registered"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "ENROLMENT_TICKET_INVALID"
+          - "RATE_LIMITED"
+          - "TELEGRAM_ALREADY_LINKED"
+          - "VALIDATION_FAILED"
+      security: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/TelegramRegistration"
+      responses:
+        "201":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerAppSessionGrant"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/telegram-auth/account-links":
+    post:
+      operationId: "linkSellerAccountWithTelegram"
+      summary: "Prove ownership of an existing account with its password and turn on Telegram sign-in"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-022, PDV2-021 D-02, D-03, Q1"
+        screens: "Seller Mini App start"
+        rateLimitCategory: "auth"
+        audit: true
+        idempotency: "Single-use enrolment ticket, spent only after the password is proven"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "ACCOUNT_LOCKED_DOWN"
+          - "AUTHENTICATION_FAILED"
+          - "ENROLMENT_TICKET_INVALID"
+          - "RATE_LIMITED"
+          - "SELLER_ALREADY_LINKED"
+          - "TELEGRAM_ALREADY_LINKED"
+          - "VALIDATION_FAILED"
+      security: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/TelegramAccountLink"
+      responses:
+        "201":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerAppSessionGrant"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/telegram-auth/session":
+    delete:
+      operationId: "endSellerAppSession"
+      summary: "Sign out of the seller app (ends the presented seller app session only)"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-026, PDV2-021 D-08"
+        screens: "Seller Mini App"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "RATE_LIMITED"
+          - "SELLER_APP_SESSION_REQUIRED"
+          - "SESSION_EXPIRED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      responses:
+        "204":
+          description: "Success"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+  "/seller/account/telegram-sign-in":
+    get:
+      operationId: "getTelegramSignIn"
+      summary: "Whether Telegram sign-in is on, and whether it can be turned off"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-022, PDV2-021 D-02"
+        screens: "SCR-SEL-044, Seller Mini App"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "RATE_LIMITED"
+          - "SESSION_EXPIRED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/TelegramSignInStatus"
+        "401":
+          $ref: "#/components/responses/Problem401"
+    delete:
+      operationId: "unlinkTelegramSignIn"
+      summary: "Turn Telegram sign-in off (recent password required; ends seller app sessions)"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-022, PDV2-021 D-02, Q2"
+        screens: "SCR-SEL-044"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "State-conditional; repeat returns current state"
+        recentReauthentication: true
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "LAST_SIGN_IN_METHOD"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+          - "REAUTHENTICATION_REQUIRED"
+          - "SESSION_EXPIRED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      responses:
+        "204":
+          description: "Success"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+  "/seller/account/password-enrolment":
+    post:
+      operationId: "enrolSellerPassword"
+      summary: "Set the first username and password of a Telegram-first account"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-024, PDV2-021 D-05, Q4"
+        screens: "Seller Mini App account security"
+        rateLimitCategory: "auth"
+        audit: true
+        idempotency: "State-conditional: only while no password exists"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "PASSWORD_ALREADY_SET"
+          - "RATE_LIMITED"
+          - "REGISTRATION_REFUSED"
+          - "SESSION_EXPIRED"
+          - "TELEGRAM_SIGN_IN_REQUIRED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/PasswordEnrolment"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerIdentity"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/account/identity":
+    get:
+      operationId: "getSellerIdentity"
+      summary: "Sign-in methods of the session seller (username, password set, recovery email state)"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-020, FR-AUTH-024, PDV2-021 D-05"
+        screens: "Seller Mini App"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "RATE_LIMITED"
+          - "SESSION_EXPIRED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerIdentity"
+        "401":
+          $ref: "#/components/responses/Problem401"
+  "/seller/account/recovery-email/code-delivery":
+    put:
+      operationId: "setRecoveryEmailWithCode"
+      summary: "Set the recovery email and send a confirmation code (seller app)"
+      description: "The first address may be set within ten minutes of a Telegram sign-in; replacing an address needs recent password authentication."
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-023, PDV2-021 D-04, Q4, Q7"
+        screens: "Seller Mini App account security"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "State-conditional; repeat returns current state"
+        recentReauthentication: true
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "RATE_LIMITED"
+          - "REAUTHENTICATION_REQUIRED"
+          - "SELLER_APP_SESSION_REQUIRED"
+          - "SESSION_EXPIRED"
+          - "TELEGRAM_SIGN_IN_REQUIRED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/RecoveryEmailChange"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerIdentity"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/account/recovery-email/codes":
+    post:
+      operationId: "sendRecoveryEmailCode"
+      summary: "Send a new recovery email code (limited)"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-023, PDV2-021 D-04, Q7"
+        screens: "Seller Mini App account security"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Each call supersedes earlier codes"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "NO_EMAIL_TO_CONFIRM"
+          - "RATE_LIMITED"
+          - "SESSION_EXPIRED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      responses:
+        "204":
+          description: "Success"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/account/recovery-email/code-confirmation":
+    post:
+      operationId: "confirmRecoveryEmailCode"
+      summary: "Confirm the recovery email with a code (single use, five attempts, ten minutes)"
+      tags:
+        - "Seller authentication"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-AUTH-023, PDV2-021 D-04, Q7"
+        screens: "Seller Mini App account security"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Single-use code"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Session seller's own records"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "CODE_INVALID"
+          - "RATE_LIMITED"
+          - "SESSION_EXPIRED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/EmailCode"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerIdentity"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
   "/seller/auth/session":
     get:
       operationId: "getSellerSession"
@@ -1844,6 +2349,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -1959,6 +2465,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -1991,6 +2498,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -2101,6 +2609,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -2144,6 +2653,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2191,6 +2701,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2239,6 +2750,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -2276,6 +2788,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2333,6 +2846,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2386,6 +2900,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "201":
           description: "Success"
@@ -2429,6 +2944,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2489,6 +3005,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2547,6 +3064,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2600,6 +3118,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -2641,6 +3160,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -2688,6 +3208,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2748,6 +3269,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -2801,6 +3323,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2866,6 +3389,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2930,6 +3454,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -2990,6 +3515,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3042,6 +3568,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3096,6 +3623,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -3158,6 +3686,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3210,6 +3739,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3266,6 +3796,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -3332,6 +3863,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -3395,6 +3927,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3447,6 +3980,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3501,6 +4035,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -3563,6 +4098,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3624,6 +4160,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -3690,6 +4227,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -3752,6 +4290,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3805,6 +4344,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -3860,6 +4400,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "201":
           description: "Success"
@@ -3901,6 +4442,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -3941,6 +4483,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -3991,6 +4534,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4055,6 +4599,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4106,6 +4651,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -4154,6 +4700,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -4204,6 +4751,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4272,6 +4820,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4340,6 +4889,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -4427,6 +4977,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -4481,6 +5032,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4549,6 +5101,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -4608,6 +5161,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4676,6 +5230,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -4734,6 +5289,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4808,6 +5364,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4887,6 +5444,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -4969,6 +5527,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -5046,6 +5605,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -5125,6 +5685,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -5202,6 +5763,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -5271,6 +5833,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -5323,6 +5886,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -5393,6 +5957,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -5454,6 +6019,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -5516,6 +6082,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -5586,6 +6153,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -5642,6 +6210,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -5711,6 +6280,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -5781,6 +6351,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -5835,6 +6406,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -5896,6 +6468,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: Success
@@ -5958,6 +6531,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -6014,6 +6588,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -6077,6 +6652,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6151,6 +6727,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6224,6 +6801,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6292,6 +6870,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -6354,6 +6933,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -6417,6 +6997,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6490,6 +7071,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6563,6 +7145,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6636,6 +7219,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6710,6 +7294,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6774,6 +7359,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -6834,6 +7420,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -6903,6 +7490,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -6975,6 +7563,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -7041,6 +7630,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -7108,6 +7698,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -7181,6 +7772,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -7254,6 +7846,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -7326,6 +7919,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -7395,6 +7989,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -7469,6 +8064,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -7533,6 +8129,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -7593,6 +8190,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -7660,6 +8258,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -7724,6 +8323,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -7785,6 +8385,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -7857,6 +8458,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -7924,6 +8526,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -7997,6 +8600,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -8070,6 +8674,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -8134,6 +8739,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -8195,6 +8801,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -8269,6 +8876,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -8342,6 +8950,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -8409,6 +9018,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -8482,6 +9092,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -8551,6 +9162,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -8601,6 +9213,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -8663,6 +9276,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -8727,6 +9341,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -8777,6 +9392,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -8832,6 +9448,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -8900,6 +9517,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -8956,6 +9574,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -9001,6 +9620,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -9049,6 +9669,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "204":
           description: "Success, no content"
@@ -9092,6 +9713,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -9144,6 +9766,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: "Success"
@@ -11580,6 +12203,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       x-telecart:
         priority: "P0"
         requirements: "FR-STORE-005, FR-PAY-002, NFR-SEC-007"
@@ -11644,6 +12268,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       x-telecart:
         priority: "P0"
         requirements: "FR-PAY-003, FR-PAY-004, TOD-07"
@@ -11834,6 +12459,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: Success
@@ -11881,6 +12507,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -11943,6 +12570,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       responses:
         "200":
           description: Success
@@ -11996,6 +12624,7 @@ paths:
       security:
         - sellerSession: []
           csrfHeader: []
+        - sellerAppBearer: []
       requestBody:
         required: true
         content:
@@ -13368,6 +13997,150 @@ components:
           writeOnly: true
       required:
         - "password"
+    TelegramLaunch:
+      type: "object"
+      additionalProperties: false
+      properties:
+        initData:
+          type: "string"
+          maxLength: 16384
+          description: "Raw Telegram.WebApp.initData; validated on the server; never logged"
+      required:
+        - "initData"
+    TelegramRegistration:
+      type: "object"
+      additionalProperties: false
+      properties:
+        enrolmentTicket:
+          type: "string"
+          maxLength: 128
+        acceptedTermsVersion:
+          type: "string"
+          maxLength: 500
+      required:
+        - "enrolmentTicket"
+        - "acceptedTermsVersion"
+    TelegramAccountLink:
+      type: "object"
+      additionalProperties: false
+      properties:
+        enrolmentTicket:
+          type: "string"
+          maxLength: 128
+        username:
+          type: "string"
+          maxLength: 500
+        password:
+          type: "string"
+          format: "password"
+          maxLength: 256
+      required:
+        - "enrolmentTicket"
+        - "username"
+        - "password"
+    SellerAppSessionGrant:
+      type: "object"
+      additionalProperties: false
+      properties:
+        state:
+          type: "string"
+          enum:
+            - "SIGNED_IN"
+            - "NOT_LINKED"
+        accessToken:
+          type: "string"
+          maxLength: 200
+          description: "Seller app bearer credential; keep in memory only, never in browser storage"
+        expiresAt:
+          type: "string"
+          format: "date-time"
+        idleTimeoutSeconds:
+          type: "integer"
+          format: "int64"
+        sellerId:
+          type: "string"
+          format: "uuid"
+        enrolmentTicket:
+          type: "string"
+          maxLength: 128
+        enrolmentTicketExpiresAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "state"
+    TelegramSignInStatus:
+      type: "object"
+      additionalProperties: false
+      properties:
+        linked:
+          type: "boolean"
+        linkedAt:
+          type: "string"
+          format: "date-time"
+        linkedVia:
+          type: "string"
+          enum:
+            - "REGISTRATION"
+            - "PASSWORD_PROOF"
+        passwordSet:
+          type: "boolean"
+        recoveryEmailVerified:
+          type: "boolean"
+        canUnlink:
+          type: "boolean"
+      required:
+        - "linked"
+        - "passwordSet"
+        - "recoveryEmailVerified"
+        - "canUnlink"
+    PasswordEnrolment:
+      type: "object"
+      additionalProperties: false
+      properties:
+        username:
+          type: "string"
+          maxLength: 500
+        password:
+          type: "string"
+          format: "password"
+          maxLength: 256
+      required:
+        - "username"
+        - "password"
+    EmailCode:
+      type: "object"
+      additionalProperties: false
+      properties:
+        code:
+          type: "string"
+          maxLength: 16
+      required:
+        - "code"
+    SellerIdentity:
+      type: "object"
+      additionalProperties: false
+      properties:
+        sellerId:
+          type: "string"
+          format: "uuid"
+        username:
+          type: "string"
+          maxLength: 32
+        passwordSet:
+          type: "boolean"
+        recoveryEmailMasked:
+          type: "string"
+          maxLength: 254
+        recoveryEmailVerified:
+          type: "boolean"
+        restriction:
+          type: "string"
+          maxLength: 32
+      required:
+        - "sellerId"
+        - "passwordSet"
+        - "recoveryEmailVerified"
+        - "restriction"
     SessionInfo:
       type: "object"
       additionalProperties: false
@@ -13388,6 +14161,11 @@ components:
         deviceLabel:
           type: "string"
           maxLength: 500
+        kind:
+          type: "string"
+          enum:
+            - "WEBSITE"
+            - "SELLER_APP"
       required:
         - "sessionId"
         - "createdAt"
@@ -16871,6 +17649,10 @@ components:
       in: "header"
       name: "X-CSRF-Token"
       description: "Synchronizer token from the session state endpoint; required on unsafe methods"
+    sellerAppBearer:
+      type: "http"
+      scheme: "bearer"
+      description: "Seller app (Telegram Mini App) credential: opaque, max 30 minutes idle and 24 hours, kept in memory only, sent without cookies and therefore without CSRF token; never accepted on customer or administrator paths"
     customerBearer:
       type: "http"
       scheme: "bearer"

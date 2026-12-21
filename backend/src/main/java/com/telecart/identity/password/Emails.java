@@ -22,6 +22,9 @@ public final class Emails {
     }
 
     public static String masked(String email) {
+        if (email == null) {
+            return null;
+        }
         int at = email.indexOf('@');
         if (at <= 1) {
             return "***" + email.substring(Math.max(at, 0));

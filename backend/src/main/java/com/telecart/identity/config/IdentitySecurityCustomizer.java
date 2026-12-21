@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 
 import static com.telecart.identity.session.IdentityAuthenticationFilter.ADMIN_MFA_ENROLMENT;
@@ -49,7 +50,14 @@ public class IdentitySecurityCustomizer implements ApiSecurityCustomizer {
         // rotated at login, unlock and MFA completion.
         http.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
                         .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy())
-                        .ignoringRequestMatchers(p.matcher("/api/v1/customer/**")))
+                        .ignoringRequestMatchers(p.matcher("/api/v1/customer/**"))
+                        // Seller Mini App (PROMPT-014A): the anonymous Telegram entry points read no cookie,
+                        // and requests authenticated by the in-memory bearer credential carry no ambient
+                        // credential. A request that also sends any cookie keeps full CSRF protection.
+                        .ignoringRequestMatchers(p.matcher(HttpMethod.POST, "/api/v1/seller/telegram-auth/sessions"),
+                                p.matcher(HttpMethod.POST, "/api/v1/seller/telegram-auth/registrations"),
+                                p.matcher(HttpMethod.POST, "/api/v1/seller/telegram-auth/account-links"),
+                                IdentitySecurityCustomizer::sellerBearerWithoutCookies))
                 .addFilterBefore(new IdentityAuthenticationFilter(sessions, customerSessions, cookies), CsrfFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         // Seller: anonymous entry points (no session yet, or a locked one)
@@ -60,6 +68,10 @@ public class IdentitySecurityCustomizer implements ApiSecurityCustomizer {
                         .requestMatchers(p.matcher(HttpMethod.POST, "/api/v1/seller/auth/logout")).permitAll()
                         .requestMatchers(p.matcher(HttpMethod.POST, "/api/v1/seller/auth/password-reset-requests")).permitAll()
                         .requestMatchers(p.matcher(HttpMethod.POST, "/api/v1/seller/auth/password-resets")).permitAll()
+                        // Seller Mini App: fresh Telegram launch data or a single-use enrolment ticket
+                        .requestMatchers(p.matcher(HttpMethod.POST, "/api/v1/seller/telegram-auth/sessions")).permitAll()
+                        .requestMatchers(p.matcher(HttpMethod.POST, "/api/v1/seller/telegram-auth/registrations")).permitAll()
+                        .requestMatchers(p.matcher(HttpMethod.POST, "/api/v1/seller/telegram-auth/account-links")).permitAll()
                         .requestMatchers(p.matcher("/api/v1/seller/**")).hasAuthority(ROLE_SELLER)
                         // Administrator: password step, then MFA challenge or enrolment, then full access
                         .requestMatchers(p.matcher(HttpMethod.POST, "/api/v1/admin/auth/login")).permitAll()
@@ -74,5 +86,12 @@ public class IdentitySecurityCustomizer implements ApiSecurityCustomizer {
                         .requestMatchers(p.matcher(HttpMethod.POST, "/api/v1/customer/auth/telegram-sessions")).permitAll()
                         .requestMatchers(p.matcher(HttpMethod.DELETE, "/api/v1/customer/auth/session")).permitAll()
                         .requestMatchers(p.matcher("/api/v1/customer/**")).hasAuthority(ROLE_CUSTOMER));
+    }
+
+    static boolean sellerBearerWithoutCookies(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String authorization = request.getHeader("Authorization");
+        return path.startsWith("/api/v1/seller/") && authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)
+                && request.getHeader("Cookie") == null;
     }
 }

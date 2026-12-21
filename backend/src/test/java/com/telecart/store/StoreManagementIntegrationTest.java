@@ -288,6 +288,29 @@ class StoreManagementIntegrationTest extends Im2TestSupport {
             assertThat(p.body().get("versionNumber").asInt()).isEqualTo(i + 1);
         }
         assertThat(seller.client().get(base + "/policies").body().get("items").size()).isEqualTo(2);
+        // PROMPT-014A B8: a repeated or concurrent save with one key publishes one version.
+        String key = UUID.randomUUID().toString();
+        Response first = seller.client().send(HttpMethod.POST, base + "/policies", policy, Map.of("Idempotency-Key", key));
+        Response again = seller.client().send(HttpMethod.POST, base + "/policies", policy, Map.of("Idempotency-Key", key));
+        assertThat(again.body().get("versionNumber").asInt()).isEqualTo(first.body().get("versionNumber").asInt()).isEqualTo(3);
+        assertThat(again.raw().getHeader("Idempotency-Replayed")).isEqualTo("true");
+        String concurrentKey = UUID.randomUUID().toString();
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        try {
+            List<java.util.concurrent.Future<Integer>> results = new java.util.ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                results.add(pool.submit(() -> seller.client().send(HttpMethod.POST, base + "/policies", policy,
+                        Map.of("Idempotency-Key", concurrentKey)).status()));
+            }
+            for (java.util.concurrent.Future<Integer> r : results) {
+                assertThat(r.get()).isIn(200, 409);
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        } finally {
+            pool.shutdown();
+        }
+        assertThat(seller.client().get(base + "/policies").body().get("items").size()).isEqualTo(4);
         assertThat(jdbc.sql("SELECT has_table_privilege('telecart_app', 'telecart.store_policy_version', 'UPDATE')").query(Boolean.class)
                 .single()).isFalse();
     }
