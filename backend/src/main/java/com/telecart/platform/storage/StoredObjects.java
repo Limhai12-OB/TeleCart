@@ -7,6 +7,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.HexFormat;
 import java.util.Locale;
@@ -42,7 +44,7 @@ public class StoredObjects {
         UUID id = ids.newId();
         String random = HexFormat.of().formatHex(SecureTokens.randomBytes(32));
         String key = bucket.name().toLowerCase(Locale.ROOT) + "/" + random.substring(0, 2) + "/" + random;
-        storage.put(key, inspected.bytes());
+        put(key, inspected.bytes());
         jdbc.sql("""
                 INSERT INTO stored_object (id, store_id, bucket_class, object_key, content_type, bytes, sha256, width, height,
                     owner_type, owner_id, status, scan_status)
@@ -62,7 +64,7 @@ public class StoredObjects {
         UUID id = ids.newId();
         String random = HexFormat.of().formatHex(SecureTokens.randomBytes(32));
         String key = bucket.name().toLowerCase(Locale.ROOT) + "/" + random.substring(0, 2) + "/" + random;
-        storage.put(key, bytes);
+        put(key, bytes);
         jdbc.sql("""
                 INSERT INTO stored_object (id, store_id, bucket_class, object_key, content_type, bytes, sha256, width, height,
                     owner_type, owner_id, status, scan_status)
@@ -72,6 +74,29 @@ public class StoredObjects {
                 .param("w", width).param("h", height).param("ot", ownerType).param("oid", ownerId).update();
         return new StoredObject(id, storeId, bucket, key, contentType, bytes.length, width, height, ownerType, ownerId, "PENDING",
                 "NOT_SCANNED");
+    }
+
+    /**
+     * Writes the bytes and, if the surrounding transaction rolls back, removes them again (D-14 compensation). A database
+     * transaction cannot make file storage atomic: if the process stops between the write and the rollback callback, the file
+     * stays without any stored_object row. It is never served (every read goes through a row), but it uses space until removed.
+     */
+    private void put(String key, byte[] bytes) {
+        storage.put(key, bytes);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status != STATUS_COMMITTED) {
+                        try {
+                            storage.delete(key);
+                        } catch (RuntimeException ignored) {
+                            // Best effort; the key is never referenced by a committed row.
+                        }
+                    }
+                }
+            });
+        }
     }
 
     public Optional<StoredObject> find(UUID id) {

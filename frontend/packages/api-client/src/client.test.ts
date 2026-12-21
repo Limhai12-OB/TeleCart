@@ -183,6 +183,32 @@ describe('api client', () => {
     expect(keys.at(-1)).not.toBe(keys[1]);
   });
 
+  it('sends a key with every new option and reuses it after a lost answer (D-16)', async () => {
+    const keys: string[] = [];
+    let calls = 0;
+    const client = createApiClient({
+      baseUrl: '/api/v1',
+      fetchImpl: ((_url: string, init: RequestInit) => {
+        keys.push(new Headers(init.headers).get('Idempotency-Key') ?? '');
+        calls += 1;
+        return calls === 1
+          ? Promise.reject(new TypeError('connection lost'))
+          : Promise.resolve(
+              new Response(JSON.stringify({ variantId: 'v1' }), {
+                status: 201,
+                headers: { 'Content-Type': 'application/json' },
+              }),
+            );
+      }) as unknown as typeof fetch,
+    });
+    const add = () =>
+      client.seller.createVariant('s1', 'p1', { attributeValues: [{ en: 'S' }] }).catch(() => undefined);
+    await add();
+    await add();
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(keys[1]).toBe(keys[0]);
+  });
+
   it('exposes field errors and Retry-After from problems', async () => {
     const fetchImpl = vi.fn(
       async () =>

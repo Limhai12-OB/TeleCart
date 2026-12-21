@@ -636,12 +636,17 @@ public class ProductService {
     }
 
     /** Draft activation and active edits (SM-03): an active SKU with a price above zero and the required content. */
-    private void requireSellable(UUID storeId, ProductRow p) {
-        boolean ok = jdbc.sql("""
+    /** Whether the product has an active SKU with a price above zero (the activation rule of FR-CAT-009). */
+    boolean sellable(UUID storeId, UUID productId) {
+        return jdbc.sql("""
                 SELECT EXISTS (SELECT 1 FROM product_variant v JOIN product p ON p.store_id = v.store_id AND p.id = v.product_id
                                 WHERE v.store_id = :s AND v.product_id = :p AND v.active AND coalesce(v.price, p.base_price) > 0
                                   AND (p.product_type = 'SIMPLE' OR v.combination_key <> ''))
-                """).param("s", storeId).param("p", p.id()).query(Boolean.class).single();
+                """).param("s", storeId).param("p", productId).query(Boolean.class).single();
+    }
+
+    private void requireSellable(UUID storeId, ProductRow p) {
+        boolean ok = sellable(storeId, p.id());
         if (!ok) {
             throw new FieldValidationException("variants", "VALIDATION_FAILED",
                     "VARIABLE".equals(p.type()) ? "Add at least one active variant with a price above zero."

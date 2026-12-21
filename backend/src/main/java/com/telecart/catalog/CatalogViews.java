@@ -77,4 +77,21 @@ public final class CatalogViews {
 
     public record ModerationAction(String action, String reason) {
     }
+
+    /** D-15: option types, new options, their prices and first stock, saved all or nothing. */
+    public record VariantConfiguration(List<ProductAttribute> attributes, List<VariantSetup> variants) {
+    }
+
+    public record VariantSetup(String skuCode, List<StoreViews.LocalizedText> attributeValues, StoreViews.Money price,
+                               StoreViews.Money costPrice, Integer initialStock) {
+    }
+
+    /** D-14 (FR-CAT-020): one simple product with price, first stock and optional first photo. intent: ADD_TO_STORE or DRAFT. */
+    public record QuickProductWrite(StoreViews.LocalizedText name, StoreViews.LocalizedText description, UUID categoryId,
+                                    StoreViews.Money price, Integer initialStock, String intent) {
+    }
+
+    /** outcome: ADDED_TO_STORE or SAVED_AS_DRAFT; missing lists why a product asked to be added stayed a draft. */
+    public record QuickProductResult(SellerProduct product, String outcome, List<String> missing) {
+    }
 }

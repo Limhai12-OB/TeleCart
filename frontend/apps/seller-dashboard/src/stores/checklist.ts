@@ -3,6 +3,7 @@ import type { PublicationChecklist } from '@telecart/api-client';
 /** Where the seller completes each requirement (paths below the store unless they start with "/"). */
 const PLACE: Record<string, string> = {
   SELLER_VERIFIED: '/verification',
+  RECOVERY_EMAIL: '/settings/security',
   STORE_NAME: '',
   SLUG: '',
   CONTACT_TELEGRAM: '',

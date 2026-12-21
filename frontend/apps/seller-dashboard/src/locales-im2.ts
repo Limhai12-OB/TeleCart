@@ -244,6 +244,7 @@ export const im2En = {
     progress: '{{done}} of {{total}} ready',
     item: {
       SELLER_VERIFIED: 'Seller verified',
+      RECOVERY_EMAIL: 'Recovery email confirmed',
       STORE_NAME: 'Store name',
       SLUG: 'Store link',
       CONTACT_TELEGRAM: 'Telegram contact',
@@ -466,6 +467,7 @@ export const im2Km = {
     progress: 'រួចរាល់ {{done}} ក្នុងចំណោម {{total}}',
     item: {
       SELLER_VERIFIED: 'អ្នកលក់បានផ្ទៀងផ្ទាត់',
+      RECOVERY_EMAIL: 'បានបញ្ជាក់អ៊ីមែលសង្គ្រោះ',
       STORE_NAME: 'ឈ្មោះហាង',
       SLUG: 'តំណហាង',
       CONTACT_TELEGRAM: 'ទំនាក់ទំនង Telegram',

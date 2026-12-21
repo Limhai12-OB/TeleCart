@@ -9,6 +9,7 @@ import com.telecart.platform.outbox.OutboxWriter;
 import com.telecart.platform.web.BusinessRuleViolation;
 import com.telecart.platform.web.FieldValidationException;
 import com.telecart.platform.web.Versions;
+import com.telecart.store.StoreService;
 import com.telecart.store.StoreViews;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -129,6 +130,16 @@ public class InventoryService implements SkuInventory {
         }
         jdbc.sql("DELETE FROM inventory_balance WHERE store_id = :s AND variant_id IN (:v) AND on_hand = 0 AND reserved = 0")
                 .param("s", storeId).param("v", variantIds).update();
+    }
+
+    @Override
+    public void recordInitialStock(UUID sellerId, UUID storeId, Map<UUID, Integer> quantities) {
+        if (quantities.isEmpty()) {
+            return;
+        }
+        bulk(sellerId, storeId, quantities.entrySet().stream()
+                .map(e -> new InventoryViews.StockAdjustment(e.getKey(), Kind.INITIAL_STOCK.name(), String.valueOf(e.getValue()), null, null))
+                .toList());
     }
 
     // ---------------------------------------------------------------- adjustments
@@ -311,14 +322,18 @@ public class InventoryService implements SkuInventory {
         int offset = offset(cursor);
         List<InventoryViews.InventoryMovement> items = jdbc.sql("""
                 SELECT m.id, m.variant_id, v.sku_code, m.type, m.on_hand_delta, m.reserved_delta, m.on_hand_after, m.reserved_after, m.order_id,
-                       m.actor_type, m.reason, m.occurred_at
+                       m.actor_type, m.reason, m.occurred_at, p.id AS product_id, CAST(p.name AS text) AS name,
+                       CAST(v.attribute_values AS text) AS vals, p.status
                   FROM inventory_movement m JOIN product_variant v ON v.store_id = m.store_id AND v.id = m.variant_id
+                  JOIN product p ON p.store_id = v.store_id AND p.id = v.product_id
                  WHERE m.store_id = :s AND (CAST(:sku AS uuid) IS NULL OR m.variant_id = CAST(:sku AS uuid))
                  ORDER BY m.occurred_at DESC, m.id DESC LIMIT :lim OFFSET :off
                 """).param("s", storeId).param("sku", skuId).param("lim", size + 1).param("off", offset)
                 .query((rs, n) -> new InventoryViews.InventoryMovement(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getString(3),
                         rs.getString(4), signed(rs.getInt(5)), signed(rs.getInt(6)), rs.getInt(7), rs.getInt(8), rs.getObject(9, UUID.class), rs.getString(10),
-                        rs.getString(11), rs.getObject(12, OffsetDateTime.class).toInstant())).list();
+                        rs.getString(11), rs.getObject(12, OffsetDateTime.class).toInstant(), rs.getObject("product_id", UUID.class),
+                        json.readValue(rs.getString("name"), StoreViews.LocalizedText.class),
+                        rs.getString("vals") == null ? List.of() : json.readValue(rs.getString("vals"), VALUES), rs.getString("status"))).list();
         boolean more = items.size() > size;
         return new InventoryViews.MovementPage(more ? items.subList(0, size) : items, more ? cursor(offset + size) : null);
     }
@@ -399,10 +414,14 @@ public class InventoryService implements SkuInventory {
         int fallback = settings(storeId).defaultThreshold();
         return jdbc.sql("""
                 SELECT v.id, v.sku_code, p.id AS product_id, CAST(p.name AS text) AS name, CAST(v.attribute_values AS text) AS vals, p.status,
-                       b.on_hand, b.reserved, b.low_stock_threshold, b.version
+                       b.on_hand, b.reserved, b.low_stock_threshold, b.version, thumb.object_id AS thumbnail
                   FROM inventory_balance b
                   JOIN product_variant v ON v.store_id = b.store_id AND v.id = b.variant_id
                   JOIN product p ON p.store_id = v.store_id AND p.id = v.product_id
+                  -- D-18: one small photo per row, in the same query (no N+1); same store only.
+                  LEFT JOIN LATERAL (SELECT coalesce(pm.thumbnail_object_id, pm.display_object_id) AS object_id FROM product_media pm
+                                      WHERE pm.store_id = p.store_id AND pm.product_id = p.id AND pm.status = 'READY'
+                                      ORDER BY pm.position, pm.id LIMIT 1) thumb ON true
                  WHERE b.store_id = :s AND b.variant_id IN (:v)
                 """).param("s", storeId).param("v", variantIds).query((rs, n) -> {
             int onHand = rs.getInt("on_hand");
@@ -414,7 +433,9 @@ public class InventoryService implements SkuInventory {
             return new InventoryViews.InventoryBalance(rs.getObject("id", UUID.class), rs.getString("sku_code"), rs.getObject("product_id", UUID.class),
                     json.readValue(rs.getString("name"), StoreViews.LocalizedText.class), vals == null ? List.of() : json.readValue(vals, VALUES),
                     rs.getString("status"), onHand, reserved, available, t, effective,
-                    available == 0 ? "OUT_OF_STOCK" : available <= effective ? "LOW_STOCK" : "IN_STOCK", rs.getLong("version"));
+                    available == 0 ? "OUT_OF_STOCK" : available <= effective ? "LOW_STOCK" : "IN_STOCK", rs.getLong("version"),
+                    rs.getObject("thumbnail", UUID.class) == null ? null
+                            : StoreService.sellerMediaUrl(storeId, rs.getObject("thumbnail", UUID.class)));
         }).list();
     }
 

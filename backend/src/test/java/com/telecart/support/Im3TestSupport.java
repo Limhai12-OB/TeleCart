@@ -62,7 +62,7 @@ public abstract class Im3TestSupport extends Im2TestSupport {
             body.put("skuCode", sku);
         }
         body.put("attributeValues", java.util.Arrays.stream(values).map(Im3TestSupport::text).toList());
-        return shop.seller().client().post(shop.base() + "/products/" + productId + "/variants", body);
+        return shop.seller().client().send(HttpMethod.POST, shop.base() + "/products/" + productId + "/variants", body, idem());
     }
 
     protected Response transition(Shop shop, String productId, String action) {

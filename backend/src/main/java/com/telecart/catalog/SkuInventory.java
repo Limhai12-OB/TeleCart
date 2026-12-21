@@ -23,4 +23,10 @@ public interface SkuInventory {
 
     /** Removes zero balances of SKUs that never moved (deletion of an unused draft only). */
     void removeUnused(UUID storeId, Collection<UUID> variantIds);
+
+    /**
+     * Records the first stock of new SKUs as INITIAL_STOCK movements through the normal locked, insert-only ledger
+     * (D-14, D-15). Quantities must be 1 to 1,000,000; SKUs that already moved are refused.
+     */
+    void recordInitialStock(UUID sellerId, UUID storeId, Map<UUID, Integer> quantities);
 }

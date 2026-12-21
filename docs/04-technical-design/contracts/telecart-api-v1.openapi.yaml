@@ -4778,6 +4778,7 @@ paths:
           schema:
             type: "string"
             format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -4785,7 +4786,7 @@ paths:
         screens: "SCR-SEL-019"
         rateLimitCategory: "authenticated"
         audit: true
-        idempotency: "State-conditional; repeat returns current state"
+        idempotency: "Idempotency-Key required (D-16): a repeat returns the first result"
         recentReauthentication: false
         recentMfa: false
         conditional: false
@@ -4794,6 +4795,10 @@ paths:
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
           - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_IN_USE"
+          - "IDEMPOTENCY_KEY_INVALID"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
           - "NOT_FOUND"
           - "QUOTA_EXCEEDED"
           - "RATE_LIMITED"
@@ -4816,6 +4821,8 @@ paths:
             "application/json":
               schema:
                 $ref: "#/components/schemas/Variant"
+        "400":
+          $ref: "#/components/responses/Problem400"
         "401":
           $ref: "#/components/responses/Problem401"
         "403":
@@ -4907,6 +4914,170 @@ paths:
           $ref: "#/components/responses/Problem422"
         "428":
           $ref: "#/components/responses/Problem428"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/products/{productId}/variant-configuration":
+    post:
+      operationId: "configureVariants"
+      summary: "Save option types, new options, their prices and first stock in one all-or-nothing change"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "productId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-CAT-003, FR-CAT-006, FR-CAT-008, FR-INV-004, PDV2-021 D-15"
+        screens: "SCR-SEL-019, Seller Mini App option setup"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required; If-Match required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: true
+        stateTransition: "—"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_IN_USE"
+          - "IDEMPOTENCY_KEY_INVALID"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "PRECONDITION_REQUIRED"
+          - "QUOTA_EXCEEDED"
+          - "RATE_LIMITED"
+          - "SESSION_LOCKED"
+          - "SKU_DUPLICATE"
+          - "VALIDATION_FAILED"
+          - "VERSION_CONFLICT"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/VariantConfiguration"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerProduct"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "412":
+          $ref: "#/components/responses/Problem412"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "428":
+          $ref: "#/components/responses/Problem428"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/quick-products":
+    post:
+      operationId: "createQuickProduct"
+      summary: "Create a simple product with price, first stock and an optional first photo, added to the store or kept as a draft"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-CAT-020, FR-CAT-002, FR-CAT-007, FR-CAT-010, FR-INV-004, PDV2-021 D-14"
+        screens: "Seller Mini App quick add"
+        rateLimitCategory: "upload"
+        audit: true
+        idempotency: "Idempotency-Key required; the key covers the product fields and the photo content"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "SM-03 [*] → Draft, then Draft → Active when intent is ADD_TO_STORE and the product is sellable"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_IN_USE"
+          - "IDEMPOTENCY_KEY_INVALID"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "MALFORMED_REQUEST"
+          - "NOT_FOUND"
+          - "PAYLOAD_TOO_LARGE"
+          - "QUOTA_EXCEEDED"
+          - "RATE_LIMITED"
+          - "SESSION_LOCKED"
+          - "UNSUPPORTED_MEDIA_TYPE"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          "multipart/form-data":
+            schema:
+              $ref: "#/components/schemas/QuickProductUpload"
+            encoding:
+              product:
+                contentType: "application/json"
+      responses:
+        "201":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/QuickProductResult"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "413":
+          $ref: "#/components/responses/Problem413"
+        "415":
+          $ref: "#/components/responses/Problem415"
+        "422":
+          $ref: "#/components/responses/Problem422"
         "429":
           $ref: "#/components/responses/Problem429"
   "/seller/stores/{storeId}/products/{productId}/images":
@@ -13638,7 +13809,7 @@ components:
         code:
           type: "string"
           maxLength: 500
-          description: "SELLER_VERIFIED, STORE_NAME, SLUG, CONTACT_TELEGRAM, ACTIVE_PRODUCT, FULFILLMENT, PAYMENT_METHOD, POLICY, DISCLOSURES, LEGAL_APPROVAL (IM3: legal approval is separate from completeness, OI-019)"
+          description: "SELLER_VERIFIED, RECOVERY_EMAIL (FR-AUTH-023, D-13), STORE_NAME, SLUG, CONTACT_TELEGRAM, ACTIVE_PRODUCT, FULFILLMENT, PAYMENT_METHOD, POLICY, DISCLOSURES, LEGAL_APPROVAL (IM3: legal approval is separate from completeness, OI-019)"
         satisfied:
           type: "boolean"
         blockedBy:
@@ -14195,6 +14366,109 @@ components:
           description: "PATCH: absent keeps; null removes"
         active:
           type: "boolean"
+    VariantConfiguration:
+      type: "object"
+      additionalProperties: false
+      description: "D-15: option types (optional; replaces them, values in use stay protected) and new options, all or nothing"
+      properties:
+        attributes:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ProductAttribute"
+          maxItems: 5
+        variants:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/VariantSetup"
+          minItems: 1
+          maxItems: 100
+      required:
+        - "variants"
+    VariantSetup:
+      type: "object"
+      additionalProperties: false
+      properties:
+        skuCode:
+          type: "string"
+          maxLength: 64
+        attributeValues:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/LocalizedText"
+          maxItems: 5
+        price:
+          $ref: "#/components/schemas/Money"
+        costPrice:
+          $ref: "#/components/schemas/Money"
+        initialStock:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+          maximum: 1000000
+          description: "Recorded as an INITIAL_STOCK movement in the inventory ledger when above zero"
+      required:
+        - "attributeValues"
+    QuickProductUpload:
+      type: "object"
+      additionalProperties: false
+      properties:
+        product:
+          $ref: "#/components/schemas/QuickProductWrite"
+        photo:
+          type: "string"
+          contentMediaType: "application/octet-stream"
+          description: "Optional first photo; the product image rules apply (type, size, re-encoding)"
+      required:
+        - "product"
+    QuickProductWrite:
+      type: "object"
+      additionalProperties: false
+      properties:
+        name:
+          $ref: "#/components/schemas/LocalizedText"
+        description:
+          $ref: "#/components/schemas/LocalizedText"
+        categoryId:
+          type: "string"
+          format: "uuid"
+        price:
+          $ref: "#/components/schemas/Money"
+        initialStock:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+          maximum: 1000000
+        intent:
+          type: "string"
+          enum:
+            - "ADD_TO_STORE"
+            - "DRAFT"
+      required:
+        - "name"
+        - "price"
+        - "intent"
+    QuickProductResult:
+      type: "object"
+      additionalProperties: false
+      properties:
+        product:
+          $ref: "#/components/schemas/SellerProduct"
+        outcome:
+          type: "string"
+          enum:
+            - "ADDED_TO_STORE"
+            - "SAVED_AS_DRAFT"
+        missing:
+          type: "array"
+          description: "Why a product asked to be added stayed a draft, e.g. PRICE"
+          items:
+            type: "string"
+            maxLength: 64
+          maxItems: 20
+      required:
+        - "product"
+        - "outcome"
+        - "missing"
     ProductImageUpload:
       type: "object"
       additionalProperties: false
@@ -14394,6 +14668,10 @@ components:
           maxItems: 5
         productStatus:
           $ref: "#/components/schemas/ProductStatus"
+        thumbnailUrl:
+          type: "string"
+          maxLength: 500
+          description: "D-18: seller-only, store-scoped media path of the product's first ready photo; absent without a photo; never public"
         effectiveThreshold:
           type: integer
           format: int32
@@ -14523,6 +14801,19 @@ components:
         reason:
           type: string
           maxLength: 500
+        productId:
+          type: "string"
+          format: "uuid"
+        productName:
+          $ref: "#/components/schemas/LocalizedText"
+        attributeValues:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/LocalizedText"
+          maxItems: 5
+        productStatus:
+          $ref: "#/components/schemas/ProductStatus"
+      description: "productId, productName, attributeValues and productStatus (D-17) describe the product as it is now; the ledger row is unchanged"
       required:
         - "movementId"
         - "skuId"

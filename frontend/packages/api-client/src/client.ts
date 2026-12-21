@@ -427,8 +427,9 @@ export function createApiClient(options: ApiClientOptions) {
             action,
           }),
         ),
+      /** The server requires an Idempotency-Key (D-16): a retry after a lost answer returns the first option. */
       createVariant: (storeId: string, productId: string, body: VariantWrite) =>
-        data(call<Variant>('POST', `${store(storeId)}/products/${id(productId)}/variants`, body)),
+        createOnce<Variant>(`${store(storeId)}/products/${id(productId)}/variants`, body),
       updateVariant: (
         storeId: string,
         productId: string,

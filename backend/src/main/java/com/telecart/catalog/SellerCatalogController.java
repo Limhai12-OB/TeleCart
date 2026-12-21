@@ -25,6 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Seller catalog operations (TD-019 IM3). Every store-scoped call runs as the owner in the store's tenant context. */
@@ -38,11 +39,14 @@ public class SellerCatalogController {
     private final ProductService products;
     private final ProductMediaService media;
     private final IdempotentCommands idempotent;
+    private final CatalogComposites composites;
     private final JdbcClient jdbc;
     private final JsonMapper json;
 
     public SellerCatalogController(StoreAccess access, StoreService stores, CategoryService categories, ProductService products,
-                                   ProductMediaService media, IdempotentCommands idempotent, JdbcClient jdbc, JsonMapper json) {
+                                   ProductMediaService media, IdempotentCommands idempotent, CatalogComposites composites, JdbcClient jdbc,
+                                   JsonMapper json) {
+        this.composites = composites;
         this.access = access;
         this.stores = stores;
         this.categories = categories;
@@ -198,13 +202,18 @@ public class SellerCatalogController {
 
     @PostMapping("/stores/{storeId}/products/{productId}/variants")
     ResponseEntity<CatalogViews.Variant> createVariant(@PathVariable UUID storeId, @PathVariable UUID productId,
+                                                       @RequestHeader(value = "Idempotency-Key", required = false) String key,
                                                        @RequestBody CatalogViews.VariantWrite body) {
         UUID seller = access.currentSeller();
-        CatalogViews.Variant v = access.inOwnedStore(storeId, () -> {
-            stores.requireMutable(storeId);
-            return products.createVariant(seller, storeId, productId, body);
-        });
-        return ResponseEntity.status(HttpStatus.CREATED).eTag(Versions.etag(v.version())).body(v);
+        // D-16 (BD Q6): required key, so a retry after a lost answer returns the first option instead of a duplicate error.
+        return idempotent.execute(IdempotencyScope.SELLER, seller, key, "createVariant:" + productId, body,
+                CatalogViews.Variant.class, () -> {
+                    CatalogViews.Variant v = access.inOwnedStore(storeId, () -> {
+                        stores.requireMutable(storeId);
+                        return products.createVariant(seller, storeId, productId, body);
+                    });
+                    return ResponseEntity.status(HttpStatus.CREATED).eTag(Versions.etag(v.version())).body(v);
+                });
     }
 
     @PatchMapping("/stores/{storeId}/products/{productId}/variants/{variantId}")
@@ -220,6 +229,57 @@ public class SellerCatalogController {
             return products.updateVariant(seller, storeId, productId, variantId, version, body, cleared);
         });
         return ResponseEntity.ok().eTag(Versions.etag(v.version())).body(v);
+    }
+
+    /** D-15: option types, options, prices and first stock in one all-or-nothing change. */
+    @PostMapping("/stores/{storeId}/products/{productId}/variant-configuration")
+    ResponseEntity<CatalogViews.SellerProduct> configureVariants(@PathVariable UUID storeId, @PathVariable UUID productId,
+                                                                 @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                                 @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                                                 @RequestBody CatalogViews.VariantConfiguration body) {
+        long version = Versions.ifMatch(ifMatch, true);
+        UUID seller = access.currentSeller();
+        return idempotent.execute(IdempotencyScope.SELLER, seller, key, "configVariants:" + productId, Map.of("ifMatch", version, "body", body),
+                CatalogViews.SellerProduct.class, () -> {
+                    CatalogViews.SellerProduct p = access.inOwnedStore(storeId, () -> {
+                        stores.requireMutable(storeId);
+                        return composites.configureVariants(seller, storeId, productId, version, body);
+                    });
+                    return ResponseEntity.ok().eTag(Versions.etag(p.version())).body(p);
+                });
+    }
+
+    /** D-14 (FR-CAT-020): one simple product with price, first stock and optional first photo, as a draft or added to the store. */
+    @PostMapping(value = "/stores/{storeId}/quick-products", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    ResponseEntity<CatalogViews.QuickProductResult> quickProduct(@PathVariable UUID storeId,
+                                                                 @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                                 @RequestParam("product") String productJson,
+                                                                 @RequestParam(value = "photo", required = false) MultipartFile photo) {
+        UUID seller = access.currentSeller();
+        CatalogViews.QuickProductWrite body;
+        try {
+            body = json.readValue(productJson, CatalogViews.QuickProductWrite.class);
+        } catch (RuntimeException e) {
+            throw new BusinessRuleViolation(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "The product part is not valid JSON.");
+        }
+        byte[] bytes;
+        try {
+            bytes = photo == null || photo.isEmpty() ? null : photo.getBytes();
+        } catch (IOException e) {
+            throw new BusinessRuleViolation(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "The upload could not be read.");
+        }
+        // The key covers the product fields and the photo content, so a retry with another photo is a different request.
+        Map<String, Object> fingerprint = new java.util.LinkedHashMap<>();
+        fingerprint.put("product", body);
+        fingerprint.put("photoSha256", bytes == null ? null : java.util.HexFormat.of().formatHex(com.telecart.platform.crypto.Digests.sha256(bytes)));
+        return idempotent.execute(IdempotencyScope.SELLER, seller, key, "quickProduct:" + storeId, fingerprint,
+                CatalogViews.QuickProductResult.class, () -> {
+                    CatalogViews.QuickProductResult r = access.inOwnedStore(storeId, () -> {
+                        stores.requireMutable(storeId);
+                        return composites.quickProduct(seller, storeId, body, bytes);
+                    });
+                    return ResponseEntity.status(HttpStatus.CREATED).body(r);
+                });
     }
 
     // ---------------------------------------------------------------- images

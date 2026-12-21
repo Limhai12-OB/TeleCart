@@ -1342,6 +1342,40 @@ export interface paths {
         patch: operations["updateVariant"];
         trace?: never;
     };
+    "/seller/stores/{storeId}/products/{productId}/variant-configuration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save option types, new options, their prices and first stock in one all-or-nothing change */
+        post: operations["configureVariants"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/quick-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a simple product with price, first stock and an optional first photo, added to the store or kept as a draft */
+        post: operations["createQuickProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seller/stores/{storeId}/products/{productId}/images": {
         parameters: {
             query?: never;
@@ -3897,7 +3931,7 @@ export interface components {
             items: components["schemas"]["ChecklistItem"][];
         };
         ChecklistItem: {
-            /** @description SELLER_VERIFIED, STORE_NAME, SLUG, CONTACT_TELEGRAM, ACTIVE_PRODUCT, FULFILLMENT, PAYMENT_METHOD, POLICY, DISCLOSURES, LEGAL_APPROVAL (IM3: legal approval is separate from completeness, OI-019) */
+            /** @description SELLER_VERIFIED, RECOVERY_EMAIL (FR-AUTH-023, D-13), STORE_NAME, SLUG, CONTACT_TELEGRAM, ACTIVE_PRODUCT, FULFILLMENT, PAYMENT_METHOD, POLICY, DISCLOSURES, LEGAL_APPROVAL (IM3: legal approval is separate from completeness, OI-019) */
             code: string;
             satisfied: boolean;
             /** @description Milestone or open issue that blocks the item (for example IM3, OI-019) */
@@ -4120,6 +4154,45 @@ export interface components {
             costPrice?: components["schemas"]["Money"] | null;
             active?: boolean;
         };
+        /** @description D-15: option types (optional; replaces them, values in use stay protected) and new options, all or nothing */
+        VariantConfiguration: {
+            attributes?: components["schemas"]["ProductAttribute"][];
+            variants: components["schemas"]["VariantSetup"][];
+        };
+        VariantSetup: {
+            skuCode?: string;
+            attributeValues: components["schemas"]["LocalizedText"][];
+            price?: components["schemas"]["Money"];
+            costPrice?: components["schemas"]["Money"];
+            /**
+             * Format: int32
+             * @description Recorded as an INITIAL_STOCK movement in the inventory ledger when above zero
+             */
+            initialStock?: number;
+        };
+        QuickProductUpload: {
+            product: components["schemas"]["QuickProductWrite"];
+            /** @description Optional first photo; the product image rules apply (type, size, re-encoding) */
+            photo?: string;
+        };
+        QuickProductWrite: {
+            name: components["schemas"]["LocalizedText"];
+            description?: components["schemas"]["LocalizedText"];
+            /** Format: uuid */
+            categoryId?: string;
+            price: components["schemas"]["Money"];
+            /** Format: int32 */
+            initialStock?: number;
+            /** @enum {string} */
+            intent: "ADD_TO_STORE" | "DRAFT";
+        };
+        QuickProductResult: {
+            product: components["schemas"]["SellerProduct"];
+            /** @enum {string} */
+            outcome: "ADDED_TO_STORE" | "SAVED_AS_DRAFT";
+            /** @description Why a product asked to be added stayed a draft, e.g. PRICE */
+            missing: string[];
+        };
         ProductImageUpload: {
             file: string;
             variantSkuIds?: string[];
@@ -4198,6 +4271,8 @@ export interface components {
             productName?: components["schemas"]["LocalizedText"];
             attributeValues?: components["schemas"]["LocalizedText"][];
             productStatus?: components["schemas"]["ProductStatus"];
+            /** @description D-18: seller-only, store-scoped media path of the product's first ready photo; absent without a photo; never public */
+            thumbnailUrl?: string;
             /** Format: int32 */
             effectiveThreshold?: number;
             availability?: components["schemas"]["AvailabilityState"];
@@ -4227,6 +4302,7 @@ export interface components {
             applied: number;
             balances: components["schemas"]["InventoryBalance"][];
         };
+        /** @description productId, productName, attributeValues and productStatus (D-17) describe the product as it is now; the ledger row is unchanged */
         InventoryMovement: {
             /** Format: uuid */
             movementId: string;
@@ -4246,6 +4322,11 @@ export interface components {
             /** Format: int32 */
             reservedAfter?: number;
             reason?: string;
+            /** Format: uuid */
+            productId?: string;
+            productName?: components["schemas"]["LocalizedText"];
+            attributeValues?: components["schemas"]["LocalizedText"][];
+            productStatus?: components["schemas"]["ProductStatus"];
         };
         InventoryMovementPage: {
             items: components["schemas"]["InventoryMovement"][];
@@ -7871,7 +7952,9 @@ export interface operations {
     createVariant: {
         parameters: {
             query?: never;
-            header?: {
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
                 /** @description km or en; affects problem titles and localized labels only */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
             };
@@ -7896,6 +7979,7 @@ export interface operations {
                     "application/json": components["schemas"]["Variant"];
                 };
             };
+            400: components["responses"]["Problem400"];
             401: components["responses"]["Problem401"];
             403: components["responses"]["Problem403"];
             404: components["responses"]["Problem404"];
@@ -7942,6 +8026,89 @@ export interface operations {
             412: components["responses"]["Problem412"];
             422: components["responses"]["Problem422"];
             428: components["responses"]["Problem428"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    configureVariants: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Quoted resource version (ETag) for optimistic concurrency */
+                "If-Match": components["parameters"]["IfMatch"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VariantConfiguration"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerProduct"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            412: components["responses"]["Problem412"];
+            422: components["responses"]["Problem422"];
+            428: components["responses"]["Problem428"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    createQuickProduct: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["QuickProductUpload"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickProductResult"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            413: components["responses"]["Problem413"];
+            415: components["responses"]["Problem415"];
+            422: components["responses"]["Problem422"];
             429: components["responses"]["Problem429"];
         };
     };

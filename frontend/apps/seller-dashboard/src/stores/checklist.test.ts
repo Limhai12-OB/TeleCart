@@ -9,6 +9,7 @@ const item = (code: string, satisfied = false, blockedBy?: string) => ({
 describe('publication checklist helpers', () => {
   it('links an open item to the page where the seller completes it', () => {
     expect(checklistLink(item('SELLER_VERIFIED'), 's1')).toBe('/verification');
+    expect(checklistLink(item('RECOVERY_EMAIL'), 's1')).toBe('/settings/security');
     expect(checklistLink(item('SLUG'), 's1')).toBe('/stores/s1');
     expect(checklistLink(item('PAYMENT_METHOD'), 's1')).toBe('/stores/s1/payments');
   });

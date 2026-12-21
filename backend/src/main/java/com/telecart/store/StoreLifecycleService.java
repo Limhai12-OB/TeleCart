@@ -62,6 +62,7 @@ public class StoreLifecycleService {
     public StoreViews.PublicationChecklist checklist(StoreRecord store) {
         List<StoreViews.ChecklistItem> items = new ArrayList<>();
         items.add(new StoreViews.ChecklistItem("SELLER_VERIFIED", standing.approvedAndActive(store.ownerSellerId()), null));
+        items.add(new StoreViews.ChecklistItem("RECOVERY_EMAIL", standing.recoveryEmailVerified(store.ownerSellerId()), null));
         items.add(new StoreViews.ChecklistItem("STORE_NAME", store.name() != null && !store.name().isBlank(), null));
         items.add(new StoreViews.ChecklistItem("SLUG", store.slug() != null, null));
         StoreViews.StoreContact contact = store.contactJson() == null ? null : json.readValue(store.contactJson(), StoreViews.StoreContact.class);

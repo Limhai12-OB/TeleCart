@@ -13,11 +13,15 @@ public final class InventoryViews {
     private InventoryViews() {
     }
 
-    /** productId, productName, attributeValues, effectiveThreshold and availability are IM3 additions. */
+    /**
+     * productId, productName, attributeValues, effectiveThreshold and availability are IM3 additions. thumbnailUrl (D-18) is the
+     * seller-only, store-scoped media path of the product's first ready photo, never a public address; absent without a photo.
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record InventoryBalance(UUID skuId, String skuCode, UUID productId, StoreViews.LocalizedText productName,
                                    List<StoreViews.LocalizedText> attributeValues, String productStatus, int onHand, int reserved,
-                                   int available, Integer lowStockThreshold, int effectiveThreshold, String availability, long version) {
+                                   int available, Integer lowStockThreshold, int effectiveThreshold, String availability, long version,
+                                   String thumbnailUrl) {
     }
 
     public record InventoryPage(List<InventoryBalance> items, String nextCursor) {
@@ -32,9 +36,15 @@ public final class InventoryViews {
     public record BulkResult(int applied, List<InventoryBalance> balances) {
     }
 
+    /**
+     * productId, productName, attributeValues and productStatus (D-17) are read from the product as it is now: the ledger row itself
+     * is never changed, so a renamed product shows its current name and an archived one keeps its name with status ARCHIVED.
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record InventoryMovement(UUID movementId, UUID skuId, String skuCode, String type, String onHandDelta, String reservedDelta,
-                                    int onHandAfter, int reservedAfter, UUID orderId, String actorType, String reason, Instant occurredAt) {
+                                    int onHandAfter, int reservedAfter, UUID orderId, String actorType, String reason, Instant occurredAt,
+                                    UUID productId, StoreViews.LocalizedText productName, List<StoreViews.LocalizedText> attributeValues,
+                                    String productStatus) {
     }
 
     public record MovementPage(List<InventoryMovement> items, String nextCursor) {

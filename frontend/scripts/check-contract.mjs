@@ -133,6 +133,9 @@ const IMPLEMENTED = [
   'getPaymentConfigurationReview',
   'decidePaymentConfigurationReview',
   'downloadEvidenceFile',
+  // PROMPT-014A batch A (PDV2-021 D-14, D-15).
+  'configureVariants',
+  'createQuickProduct',
 ];
 for (const id of IMPLEMENTED)
   if (!ids.includes(id)) errors.push(`implemented operation ${id} missing from contract`);

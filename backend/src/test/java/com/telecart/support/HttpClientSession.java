@@ -111,6 +111,16 @@ public class HttpClientSession {
         return execute(request, HttpMethod.POST, null, Map.of());
     }
 
+    /** multipart/form-data with a named file part (omitted when {@code content} is null), text parts and headers. */
+    public Response multipart(String path, String fileField, Map<String, String> parts, byte[] content, Map<String, String> headers) {
+        var request = MockMvcRequestBuilders.multipart(path);
+        if (content != null) {
+            request.file(new org.springframework.mock.web.MockMultipartFile(fileField, "upload.png", "image/png", content));
+        }
+        parts.forEach(request::param);
+        return execute(request, HttpMethod.POST, null, headers);
+    }
+
     private Response execute(org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder<?> request, HttpMethod method, Object body, Map<String, String> headers) {
         try {
             request.accept(MediaType.APPLICATION_JSON).header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0");

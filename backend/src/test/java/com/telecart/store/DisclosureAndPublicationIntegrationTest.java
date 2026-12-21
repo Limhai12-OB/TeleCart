@@ -141,6 +141,15 @@ class DisclosureAndPublicationIntegrationTest extends Im3TestSupport {
         try {
             // Operator mechanism only (migration owner), standing in for a recorded legal decision.
             ownerExecute("UPDATE platform_setting SET value = '{\"value\": true}' WHERE key = 'legal.disclosures_approved'");
+            // FR-AUTH-023 (BD Q5): an unconfirmed recovery email still blocks publication, also through a direct API call.
+            Response noEmail = c.get(base + "/publication-checklist");
+            assertThat(noEmail.body().get("items").toString()).contains("\"code\":\"RECOVERY_EMAIL\",\"satisfied\":false}");
+            assertThat(noEmail.body().get("ready").asBoolean()).isFalse();
+            Response refused = c.post(base + "/publication", null);
+            assertThat(refused.code()).isEqualTo("PUBLICATION_REQUIREMENTS_UNMET");
+            assertThat(refused.body().toString()).contains("RECOVERY_EMAIL");
+            assertThat(c.get(base).body().get("status").asString()).isEqualTo("DRAFT");
+            verifyRecoveryEmail(c, shop.seller().id());
             Response ready = c.get(base + "/publication-checklist");
             assertThat(ready.body().get("ready").asBoolean()).as(ready.body().toString()).isTrue();
             // Archiving the only product removes eligibility again.
@@ -151,6 +160,17 @@ class DisclosureAndPublicationIntegrationTest extends Im3TestSupport {
             Response published = c.post(base + "/publication", null);
             assertThat(published.status()).as(published.body().toString()).isEqualTo(200);
             assertThat(published.body().get("status").asString()).isEqualTo("PUBLISHED");
+            // Resuming and reinstating need the confirmed recovery email too (BD Q5). Fixture: the confirmation is withdrawn.
+            ownerExecute("UPDATE seller_account SET recovery_email_verified_at = NULL WHERE id = '" + shop.seller().id() + "'");
+            assertThat(c.send(HttpMethod.POST, base + "/pause", Map.of("reasonCode", "HOLIDAY"), Map.of()).status()).isEqualTo(200);
+            Response resume = c.post(base + "/resumption", null);
+            assertThat(resume.code()).isEqualTo("PUBLICATION_REQUIREMENTS_UNMET");
+            assertThat(resume.body().toString()).contains("RECOVERY_EMAIL");
+            ownerExecute("UPDATE store SET status = 'SUSPENDED' WHERE id = '" + shop.storeId() + "'");
+            Response reinstate = admin.client().send(HttpMethod.POST, "/api/v1/admin/stores/" + shop.storeId() + "/lifecycle-transitions",
+                    Map.of("action", "REINSTATE", "reason", "Cleared"), Map.of("Idempotency-Key", UUID.randomUUID().toString()));
+            assertThat(reinstate.code()).isEqualTo("PUBLICATION_REQUIREMENTS_UNMET");
+            assertThat(reinstate.body().toString()).contains("RECOVERY_EMAIL");
         } finally {
             ownerExecute("UPDATE platform_setting SET value = '{\"value\": false}' WHERE key = 'legal.disclosures_approved'");
         }
