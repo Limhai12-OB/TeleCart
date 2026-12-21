@@ -8,6 +8,7 @@ export type {
   CustomerSession,
   SellerAppSessionGrant,
   SellerIdentity,
+  StoreSlugAvailability,
   TelegramSignInStatus,
   FieldError,
   Language,

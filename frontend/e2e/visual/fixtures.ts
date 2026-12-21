@@ -278,7 +278,7 @@ export type Variant = {
   /** The public store request fails (connection problem). */
   storeUnreachable?: boolean;
   /** Seller Mini App inside a stubbed Telegram client (not a device): the sign-in answer. */
-  sellerApp?: 'not-linked' | 'signed-in' | 'expired';
+  sellerApp?: 'not-linked' | 'signed-in' | 'signed-in-empty' | 'expired';
 };
 
 const S = `/seller/stores/${IDS.store}`;
@@ -702,7 +702,30 @@ function sellerAppAnswer(state: NonNullable<Variant['sellerApp']>, method: strin
       recoveryEmailMasked: 's***@example.test',
       recoveryEmailVerified: false,
       restriction: 'NONE',
+      verificationStatus: 'PENDING_REVIEW',
+      telegramVerified: true,
+      phoneVerified: true,
     });
+  }
+  if (method === 'GET' && path === '/seller/account/telegram-sign-in') {
+    return ok(200, {
+      linked: true,
+      linkedAt: FIXED,
+      linkedVia: 'REGISTRATION',
+      passwordSet: true,
+      recoveryEmailVerified: false,
+      canUnlink: false,
+      verifiedTelegram: 'SAME_AS_SIGN_IN',
+    });
+  }
+  if (method === 'GET' && path.startsWith('/seller/store-slug-availability')) {
+    return ok(200, { slug: 'sokha-crafts-2', available: true });
+  }
+  if (state === 'signed-in-empty' && method === 'GET' && path === '/seller/stores') {
+    return ok(200, { items: [] });
+  }
+  if (state === 'signed-in-empty' && method === 'GET' && path === '/seller/quotas') {
+    return ok(200, { stores: { counted: 0, limit: 3, overrideApplied: false } });
   }
   if (method === 'GET' && path === '/seller/stores') {
     return ok(200, {

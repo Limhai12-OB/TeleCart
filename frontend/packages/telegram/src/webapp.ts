@@ -60,6 +60,10 @@ export interface TelegramWebApp {
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
   setBottomBarColor?: (color: string) => void;
+  openTelegramLink?: (url: string) => void;
+  openLink?: (url: string) => void;
+  enableClosingConfirmation?: () => void;
+  disableClosingConfirmation?: () => void;
   onEvent?: (event: string, handler: (...args: unknown[]) => void) => void;
   offEvent?: (event: string, handler: (...args: unknown[]) => void) => void;
   BackButton?: TelegramBackButton;

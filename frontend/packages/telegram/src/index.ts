@@ -12,6 +12,7 @@ export { readTelegramViewport, watchTelegramViewport } from './viewport';
 export type { TelegramViewport } from './viewport';
 export { supportsVersion } from './webapp';
 export { sellerStartRoute, telecartButtonColors } from './seller';
+export { bindClosingConfirmation, isTelegramBotLink, openTelegramLink, shareTelegramLink } from './links';
 export type { TelegramBottomButton, TelegramImpact, TelegramInsets, TelegramWebApp } from './webapp';
 
 /**

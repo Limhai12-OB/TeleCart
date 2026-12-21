@@ -70,12 +70,17 @@ const identity = {
   sellerId: signedIn.sellerId,
   passwordSet: false,
   recoveryEmailVerified: false,
-  restriction: 'NONE',
+  restriction: 'ACTIVE',
+  verificationStatus: 'NOT_SUBMITTED',
+  telegramVerified: true,
+  phoneVerified: false,
 };
+const quotas = { stores: { counted: 0, limit: 3, overrideApplied: false } };
 
 function home(method: string, path: string): [number, unknown?] {
   if (path === '/seller/stores') return [200, { items: [] }];
   if (path === '/seller/account/identity') return [200, identity];
+  if (path === '/seller/quotas') return [200, quotas];
   if (method === 'DELETE' && path === '/seller/telegram-auth/session') return [204];
   return [404, { status: 404, code: 'NOT_FOUND' }];
 }
@@ -98,10 +103,15 @@ describe('seller mini app', () => {
       path === '/seller/telegram-auth/sessions' ? [201, signedIn] : home(method, path),
     );
     await renderApp(nextLaunch());
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your seller account' })).toBeInTheDocument();
-    expect(await screen.findByText('You have no store yet.')).toBeInTheDocument();
-    expect(await screen.findByText('Not set yet')).toBeInTheDocument();
-    expect(screen.getByText(/confirmed recovery email is needed/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Create your first store' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Create a store' })).toHaveAttribute(
+      'href',
+      '/stores/new',
+    );
+    expect(await screen.findByText(/Confirm a recovery email/)).toBeInTheDocument();
+    expect(screen.queryByText(/next update/)).not.toBeInTheDocument();
 
     const start = calls.find((c) => c.path === '/seller/telegram-auth/sessions');
     expect(start?.method).toBe('POST');
@@ -133,7 +143,9 @@ describe('seller mini app', () => {
 
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'Create my seller account' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your seller account' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Create your first store' }),
+    ).toBeInTheDocument();
     const body = JSON.parse(
       String(calls.find((c) => c.path === '/seller/telegram-auth/registrations')?.init.body),
     );
@@ -164,7 +176,9 @@ describe('seller mini app', () => {
 
     await user.type(screen.getByLabelText(/^Password/), 'correct-password-1');
     await user.click(screen.getByRole('button', { name: 'Connect my account' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your seller account' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Create your first store' }),
+    ).toBeInTheDocument();
     const last = calls.filter((c) => c.path === '/seller/telegram-auth/account-links').at(-1);
     expect(JSON.parse(String(last?.init.body))).toMatchObject({ username: 'synthetic_seller' });
   });
@@ -203,7 +217,9 @@ describe('seller mini app', () => {
     expect(await screen.findByText('No connection')).toBeInTheDocument();
     down = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your seller account' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Create your first store' }),
+    ).toBeInTheDocument();
   });
 
   it('opens an allowlisted start screen and ignores unknown start values', async () => {
@@ -219,7 +235,9 @@ describe('seller mini app', () => {
       path === '/seller/telegram-auth/sessions' ? [201, signedIn] : home(method, path),
     );
     await renderApp(nextLaunch(), 'admin');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your seller account' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Create your first store' }),
+    ).toBeInTheDocument();
   });
 
   it('signs out on the server and forgets the credential', async () => {

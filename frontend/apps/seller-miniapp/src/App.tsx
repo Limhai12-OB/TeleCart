@@ -1,82 +1,44 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
-import { KeyRound, LogOut, MessageCircle, ShieldCheck, Store, UserPlus } from 'lucide-react';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { Home, KeyRound, MessageCircle, Settings2, Store, UserPlus, UserRound } from 'lucide-react';
 import {
   Alert,
   Brand,
   Button,
   Checkbox,
-  EmptyState,
   LoadingIndicator,
   OfflineBanner,
   PasswordField,
-  StatusBadge,
   TextField,
-  toneFor,
 } from '@telecart/ui';
 import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
-import { ApiError, type SellerIdentity, type StoreSummaryList } from '@telecart/api-client';
+import { ApiError } from '@telecart/api-client';
 import {
   bindBackButton,
   bindMainButton,
-  closeTelegramApp,
   sellerStartRoute,
   telecartButtonColors,
   telegramCapabilities,
   type TelegramEnvironment,
 } from '@telecart/telegram';
-import { api } from './api';
 import { useSellerSession } from './sessionContext';
+import { ReopenButton, StateScreen } from './shared';
+import { errorMessage } from './lib';
+import { ReauthProvider } from './reauth';
+import { StoreProvider } from './stores/StoreContext';
+import { useStores } from './stores/storeState';
+import { Dashboard } from './stores/Dashboard';
+import { CreateStore } from './stores/CreateStore';
+import { StoreProfile } from './stores/StoreProfile';
+import { Payments } from './stores/Payments';
+import { Fulfillment } from './stores/Fulfillment';
+import { Policies } from './stores/Policies';
+import { Share } from './stores/Share';
+import { AccountPage } from './account/AccountPage';
+import { Verification } from './account/Verification';
 
 /** Placeholder terms for development only (owner decision Q10, RD-M10; OI-057). */
 export const TERMS_VERSION = 'provisional-2026-12';
-
-function errorMessage(t: (key: string) => string, e: unknown): string {
-  if (e instanceof ApiError) {
-    if (e.kind === 'network') return t('errors.networkText');
-    if (
-      e.code &&
-      ['AUTHENTICATION_FAILED', 'SELLER_ALREADY_LINKED', 'TELEGRAM_ALREADY_LINKED', 'RATE_LIMITED'].includes(
-        e.code,
-      )
-    ) {
-      return t(`errors.${e.code}`);
-    }
-  }
-  return t('errors.genericText');
-}
-
-/** A full-screen state with an optional way out (reopen, retry, close). */
-function StateScreen({
-  title,
-  text,
-  tone = 'info',
-  action,
-}: {
-  title: string;
-  text: string;
-  tone?: 'info' | 'warning' | 'danger';
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="mini-stack">
-      <Alert tone={tone} title={title} action={action}>
-        <p>{text}</p>
-      </Alert>
-    </div>
-  );
-}
-
-function ReopenButton() {
-  const { t } = useTranslation();
-  const { webApp } = useSellerSession();
-  if (!webApp?.close) return null;
-  return (
-    <Button variant="secondary" onClick={() => closeTelegramApp(webApp)}>
-      {t('start.reopen')}
-    </Button>
-  );
-}
 
 /** First-time entry (FR-AUTH-020, FR-AUTH-022): create an account or connect an existing one. */
 function Welcome() {
@@ -102,6 +64,10 @@ function Welcome() {
       if (mode === 'new') await register(TERMS_VERSION);
       else await link(username, password);
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'TELEGRAM_IDENTITY_HAS_ACCOUNT') {
+        // RD-N03: this Telegram account is already verified for a seller account: connect it instead.
+        setMode('existing');
+      }
       setError(errorMessage(t, e));
     } finally {
       setBusy(false);
@@ -212,123 +178,64 @@ function Welcome() {
   );
 }
 
-/** Loads with the seller's credential; a 401 means the session ended and the app must be reopened. */
-function useSellerData<T>(load: () => Promise<T>) {
-  const { expire } = useSellerSession();
-  const [data, setData] = useState<T | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let active = true;
-    load()
-      .then((value) => active && setData(value))
-      .catch((e: unknown) => {
-        if (!active) return;
-        if (e instanceof ApiError && e.status === 401) expire();
-        else setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return { data, failed };
-}
-
-/** Home shell: only real data from the server, no placeholder figures. */
-function Home() {
+/** Store settings section: only screens that work (catalog and stock come with PROMPT-014C). */
+function StoreSettings() {
   const { t } = useTranslation();
-  const stores = useSellerData(() => api.seller.stores());
-  const identity = useSellerData(() => api.sellerApp.identity());
+  const items = [
+    { to: '/store/profile', key: 'profile' },
+    { to: '/store/payments', key: 'payments' },
+    { to: '/store/delivery', key: 'delivery' },
+    { to: '/store/policies', key: 'policies' },
+    { to: '/store/share', key: 'share' },
+  ];
   return (
     <div className="mini-stack">
-      <section className="mini-intro" aria-labelledby="home-title">
+      <section className="mini-intro">
         <span className="mini-intro__icon" aria-hidden="true">
-          <Store size={24} />
+          <Settings2 size={24} />
         </span>
-        <h1 id="home-title">{t('home.greeting')}</h1>
-        {identity.data?.username ? <p>{identity.data.username}</p> : null}
+        <h1>{t('nav.store')}</h1>
+        <p>{t('nav.storeText')}</p>
       </section>
-
-      <section
-        className="mini-card mini-form"
-        aria-labelledby="stores-title"
-        aria-busy={!stores.data && !stores.failed}
-      >
-        <h2 id="stores-title" className="mini-section-title">
-          {t('home.storesTitle')}
-        </h2>
-        {stores.failed ? (
-          <p role="alert">{t('home.storesError')}</p>
-        ) : !stores.data ? (
-          <LoadingIndicator label={t('start.checking')} />
-        ) : stores.data.items.length === 0 ? (
-          <EmptyState headingLevel={3} icon={Store} title={t('home.storesEmpty')} />
-        ) : (
-          <ul className="mini-rows">
-            {stores.data.items.map((s: StoreSummaryList['items'][number]) => (
-              <li key={s.storeId}>
-                <span className="mini-rows__name">{s.name}</span>
-                <StatusBadge tone={toneFor(s.status)}>{t(`status.${s.status}`)}</StatusBadge>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mini-muted">{t('home.storesLater')}</p>
-      </section>
-
-      <SecurityCard identity={identity.data} />
+      <nav className="mini-card" aria-label={t('nav.store')}>
+        <ul className="mini-links">
+          {items.map((i) => (
+            <li key={i.to}>
+              <Link to={i.to}>
+                <span>{t(`nav.${i.key}`)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <p className="mini-muted">{t('nav.catalogLater')}</p>
     </div>
   );
 }
 
-function SecurityCard({ identity }: { identity: SellerIdentity | null }) {
-  const { t } = useTranslation();
-  if (!identity) return null;
-  return (
-    <section className="mini-card mini-form" aria-labelledby="security-title">
-      <h2 id="security-title" className="mini-section-title">
-        <ShieldCheck size={20} aria-hidden="true" /> {t('home.securityTitle')}
-      </h2>
-      <dl className="mini-facts">
-        <div>
-          <dt>{t('home.password')}</dt>
-          <dd>{identity.passwordSet ? t('home.passwordSet') : t('home.passwordMissing')}</dd>
-        </div>
-        <div>
-          <dt>{t('home.email')}</dt>
-          <dd>{identity.recoveryEmailVerified ? t('home.emailVerified') : t('home.emailMissing')}</dd>
-        </div>
-      </dl>
-      {identity.recoveryEmailVerified ? null : <p>{t('home.emailNeeded')}</p>}
-      <Link className="tc-button tc-button--secondary" to="/account">
-        {t('home.account')}
-      </Link>
-    </section>
-  );
-}
+/** Top-level screens only: task screens use Telegram's back button, so no bar covers their actions. */
+const TAB_SCREENS = new Set(['/', '/store', '/account']);
 
-function Account() {
+function BottomNav() {
   const { t } = useTranslation();
-  const { signOut } = useSellerSession();
-  const [busy, setBusy] = useState(false);
+  const { pathname } = useLocation();
+  const { current } = useStores();
+  if (!TAB_SCREENS.has(pathname)) return null;
+  const tabs = [
+    { to: '/', icon: Home, label: t('nav.home'), end: true },
+    // Store settings exist only once there is a store (no destination that does nothing).
+    ...(current ? [{ to: '/store', icon: Store, label: t('nav.store'), end: true }] : []),
+    { to: '/account', icon: UserRound, label: t('nav.account'), end: true },
+  ];
   return (
-    <div className="mini-stack">
-      <section className="mini-card mini-language" aria-labelledby="account-title">
-        <h1 id="account-title">{t('account.title')}</h1>
-        <LanguageSwitcher />
-      </section>
-      <Button
-        variant="secondary"
-        icon={LogOut}
-        loading={busy}
-        onClick={() => {
-          setBusy(true);
-          void signOut();
-        }}
-      >
-        {t('account.signOut')}
-      </Button>
-    </div>
+    <nav className={tabs.length === 2 ? 'mini-tabs mini-tabs--two' : 'mini-tabs'} aria-label={t('nav.label')}>
+      {tabs.map(({ to, icon: Icon, label, end }) => (
+        <NavLink key={to} to={to} end={end} className="mini-tabs__item">
+          <Icon size={22} aria-hidden="true" />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
   );
 }
 
@@ -347,24 +254,43 @@ function SignedIn({ startRoute }: { startRoute: string }) {
     if (startRoute !== '/') void navigate(startRoute, { replace: true });
   }, [startRoute, navigate]);
 
+  // Back goes one level up: a store or account page returns to its section, a section to home.
+  const parent = location.pathname.startsWith('/store/')
+    ? '/store'
+    : location.pathname === '/account/verification'
+      ? '/account'
+      : '/';
   useEffect(
-    () => bindBackButton(webApp, atHome ? null : () => void navigate('/')),
-    [webApp, atHome, navigate],
+    () => bindBackButton(webApp, atHome ? null : () => void navigate(parent)),
+    [webApp, atHome, navigate, parent],
   );
   const needsBackLink = !atHome && !telegramCapabilities(webApp).backButton;
 
   return (
     <>
       {needsBackLink ? (
-        <Link to="/" className="mini-back">
-          {t('account.back')}
+        <Link to={parent} className="mini-back">
+          {parent === '/store' ? t('nav.backStore') : parent === '/account' ? t('nav.backAccount') : t('account.back')}
         </Link>
       ) : null}
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/account" element={<Account />} />
-        <Route path="*" element={<Home />} />
-      </Routes>
+      <ReauthProvider>
+        <StoreProvider>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/stores/new" element={<CreateStore />} />
+            <Route path="/store" element={<StoreSettings />} />
+            <Route path="/store/profile" element={<StoreProfile />} />
+            <Route path="/store/payments" element={<Payments />} />
+            <Route path="/store/delivery" element={<Fulfillment />} />
+            <Route path="/store/policies" element={<Policies />} />
+            <Route path="/store/share" element={<Share />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/account/verification" element={<Verification />} />
+            <Route path="*" element={<Dashboard />} />
+          </Routes>
+          <BottomNav />
+        </StoreProvider>
+      </ReauthProvider>
     </>
   );
 }

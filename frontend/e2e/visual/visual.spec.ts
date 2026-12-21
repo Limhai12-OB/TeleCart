@@ -71,6 +71,16 @@ const MATRIX: ReadonlyArray<[string, 'light' | 'dark', 'en' | 'km', 'mobile' | '
   ['seller-app-link', 'light', 'km', 'mobile'],
   ['seller-app-home', 'light', 'en', 'mobile'],
   ['seller-app-home', 'dark', 'en', 'mobile'],
+  ['seller-app-home', 'light', 'km', 'mobile'],
+  ['seller-app-empty', 'light', 'en', 'mobile'],
+  ['seller-app-create', 'light', 'en', 'mobile'],
+  ['seller-app-payments', 'light', 'en', 'mobile'],
+  ['seller-app-payments', 'dark', 'km', 'mobile'],
+  ['seller-app-delivery', 'light', 'en', 'mobile'],
+  ['seller-app-policies', 'light', 'km', 'mobile'],
+  ['seller-app-share', 'dark', 'en', 'mobile'],
+  ['seller-app-account', 'light', 'en', 'mobile'],
+  ['seller-app-verification', 'light', 'km', 'mobile'],
 ];
 
 test.describe('screenshots', () => {

@@ -35,6 +35,7 @@ export type RecoveryCodeSet = Schemas['RecoveryCodeSet'];
 export type CustomerSession = Schemas['CustomerSession'];
 export type SellerAppSessionGrant = Schemas['SellerAppSessionGrant'];
 export type SellerIdentity = Schemas['SellerIdentity'];
+export type StoreSlugAvailability = Schemas['StoreSlugAvailability'];
 export type TelegramSignInStatus = Schemas['TelegramSignInStatus'];
 export type CustomerProfile = Schemas['CustomerProfile'];
 export type Language = Schemas['Language'];
@@ -341,8 +342,15 @@ export function createApiClient(options: ApiClientOptions) {
       // IM2 — stores
       quotas: () => data(call<QuotaUsage>('GET', '/seller/quotas')),
       stores: () => data(call<StoreSummaryList>('GET', '/seller/stores')),
-      createStore: (body: Schemas['StoreCreate']) =>
-        data(call<Store>('POST', '/seller/stores', body, idem())),
+      // PROMPT-014B batch C: the same key after an unanswered request, so a retry never creates twice.
+      createStore: (body: Schemas['StoreCreate']) => createOnce<Store>('/seller/stores', body),
+      slugAvailability: (slug: string) =>
+        data(
+          call<StoreSlugAvailability>(
+            'GET',
+            `/seller/store-slug-availability?slug=${encodeURIComponent(slug.slice(0, 64))}`,
+          ),
+        ),
       store: (storeId: string) => data(call<Store>('GET', store(storeId))),
       updateStore: (storeId: string, version: number, body: StoreProfileUpdate) =>
         data(call<Store>('PATCH', store(storeId), body, ifMatch(version))),
@@ -641,6 +649,14 @@ export function createApiClient(options: ApiClientOptions) {
         ),
       signOut: () => data(call<undefined>('DELETE', '/seller/telegram-auth/session')),
       identity: () => data(call<SellerIdentity>('GET', '/seller/account/identity')),
+      // PROMPT-014B batch B: first password and recovery email codes from the seller app.
+      enrolPassword: (username: string, password: string) =>
+        data(call<SellerIdentity>('POST', '/seller/account/password-enrolment', { username, password })),
+      setRecoveryEmail: (recoveryEmail: string) =>
+        data(call<SellerIdentity>('PUT', '/seller/account/recovery-email/code-delivery', { recoveryEmail })),
+      sendEmailCode: () => data(call<undefined>('POST', '/seller/account/recovery-email/codes')),
+      confirmEmailCode: (code: string) =>
+        data(call<SellerIdentity>('POST', '/seller/account/recovery-email/code-confirmation', { code })),
       telegramSignIn: () => data(call<TelegramSignInStatus>('GET', '/seller/account/telegram-sign-in')),
     },
   };

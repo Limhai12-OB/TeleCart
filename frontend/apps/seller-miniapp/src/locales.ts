@@ -1,5 +1,7 @@
 // Seller Mini App strings. Khmer is PROVISIONAL and not linguistically reviewed (TOD-16, OI-055, RD-K07).
-export const resources = {
+import { storeResources } from './locales-014b';
+
+const base = {
   en: {
     appName: 'TeleCart Seller',
     start: {
@@ -30,8 +32,6 @@ export const resources = {
       greeting: 'Your seller account',
       storesTitle: 'Your stores',
       storesEmpty: 'You have no store yet.',
-      storesLater:
-        'Creating and editing stores in this app comes in the next update. You can use the seller website meanwhile.',
       storesError: 'Your stores could not be loaded.',
       securityTitle: 'Account security',
       password: 'Password',
@@ -108,7 +108,6 @@ export const resources = {
       greeting: 'គណនីអ្នកលក់របស់អ្នក',
       storesTitle: 'ហាងរបស់អ្នក',
       storesEmpty: 'អ្នកមិនទាន់មានហាងនៅឡើយទេ។',
-      storesLater: 'ការបង្កើត និងកែហាងក្នុងកម្មវិធីនេះនឹងមកក្នុងការធ្វើបច្ចុប្បន្នភាពបន្ទាប់។ ក្នុងពេលនេះ អ្នកអាចប្រើគេហទំព័រអ្នកលក់។',
       storesError: 'មិនអាចផ្ទុកហាងរបស់អ្នកបានទេ។',
       securityTitle: 'សុវត្ថិភាពគណនី',
       password: 'ពាក្យសម្ងាត់',
@@ -153,4 +152,20 @@ export const resources = {
     },
     footer: 'TeleCart គឺជាសេវាឯករាជ្យ ហើយមិនពាក់ព័ន្ធនឹង Telegram ទេ។',
   },
+};
+
+type Tree = { [key: string]: string | Tree };
+
+function merge(a: Tree, b: Tree): Tree {
+  const out: Tree = { ...a };
+  for (const [key, value] of Object.entries(b)) {
+    const current = out[key];
+    out[key] = typeof value === 'object' && typeof current === 'object' ? merge(current, value) : value;
+  }
+  return out;
+}
+
+export const resources = {
+  en: merge(base.en as Tree, storeResources.en as unknown as Tree),
+  km: merge(base.km as Tree, storeResources.km as unknown as Tree),
 };

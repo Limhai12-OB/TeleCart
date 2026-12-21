@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ApiError, type SellerAppSessionGrant } from '@telecart/api-client';
 import { hapticNotify, type TelegramWebApp } from '@telecart/telegram';
 import { api, setAccessToken } from './api';
+import { remember } from './stores/storeState';
 import { SellerSessionContext, type SellerAppState } from './sessionContext';
 
 /** React may run effects twice (StrictMode): one request per launch data and attempt. */
@@ -118,6 +119,7 @@ export function SellerSessionProvider({
       // Signing out locally is enough when the session already ended on the server.
     }
     setAccessToken(null);
+    remember(null); // the last opened store is forgotten on sign-out (AC-014B-07)
     setState({ status: 'signed-out' });
   }, []);
 
