@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-004 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-21 |
 | Purpose | Configuration conventions, environment variable catalog, platform setting keys and fail-fast validation. |
@@ -155,6 +155,17 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 
 `scripts/seller-test.sh` keeps its own configuration in `.seller-test/` (git-ignored, mode 600): `seller-test.env` (generated database passwords, encryption key, webhook secret, a synthetic bot token) and `bot.env` (the dedicated test bot's token and username, written by `set-bot`). Ports are fixed: PostgreSQL 55460, Mailpit 11050/18050, backend 18380/18381, seller gateway 13230. The script ignores `TELECART_*` variables of the calling shell, forces Telegram message delivery off, and refuses the development bot's token. See [PDV2-021](../07-product-design-v2/SELLER_MINI_APP_READINESS.md) §6.4a.
 
+## 10. Variables added in PROMPT-014B
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TELECART_TELEGRAM_KNOWN_SELLERS_ONLY` | `false` | When `true`, the bot handles messages only from enrolled test participants (Telegram accounts with an active seller sign-in link, or verified for a seller); others are ignored and get no answer. Set by `seller-test.sh`; not for production |
+| `TELECART_TELEGRAM_WEBHOOK_MAX_PER_MINUTE` | `0` (off) | Webhook requests accepted per minute per backend instance (in memory); more get 429 before the secret is checked. `seller-test.sh` sets 120 |
+| `TELECART_STORE_CUSTOMER_BOT_USERNAME` | the bot username | Bot used for customer store links (`telegramLink`). Empty: no store link is generated. `seller-test.sh` sets it empty, so the seller test bot never appears in a customer link |
+| `TELECART_SELLER_WEBHOOK` (seller gateway) | `off` | `on` makes the seller gateway forward `POST /api/v1/integrations/telegram/webhook` (64 KB). Only `seller-test.sh messaging-on --confirmed` sets it |
+
+`seller-test.sh` messaging mode also sets `TELECART_TELEGRAM_DELIVERY_ENABLED=true` while the flag file `.seller-test/messaging-on` exists; `messaging-off`, `tunnel-stop` and `down` remove the webhook and the flag (PDV2-021 §6.4a step 3).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -165,3 +176,4 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 | 1.3.0 | 2026-12-18 | TASK-007.1 | §7 Telegram development variables. |
 | 1.4.0 | 2026-12-21 | TASK-014A | §8 Seller Mini App and seller gateway variables. |
 | 1.5.0 | 2026-12-21 | TASK-014A.1 | §9 isolated Seller Mini App test environment. |
+| 1.6.0 | 2026-12-21 | PROMPT-014B | §10 test-bot messaging, webhook limit and customer store bot variables. |

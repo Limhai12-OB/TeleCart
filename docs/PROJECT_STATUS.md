@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.24.0 |
+| Version | 1.25.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-21 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | TASK-014A.2 (PROMPT-014A.2) — real Telegram verification closure **complete; stopped for owner approval of PROMPT-014B**. Owner tested the Seller Mini App with `@TeleCartSellerTestBot`, two Telegram accounts, Telegram Desktop and iOS (sign-in, registration, linking, sign-out, language, account separation); agent read-only database checks confirm identities, no duplicates, store ownership and isolation ([IMP-017](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)). Isolated environment stopped, data kept. **Open:** Android, remaining device checks, photos (OI-076), independent security review (OI-080), FR-ONB-011 (OI-083). PROMPT-014B proposed ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md)), **not started** |
+| Current task | PROMPT-014B — Telegram-first seller onboarding, store setup and management **implemented on branch `feat/prompt-014b-seller-store-management`; automated verification done; stopped before the real-device session** ([IMP-019](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md)). Store creation, switching, guided setup, payments, delivery, policies, verification, readiness, sharing, pause and resume in the Seller Mini App; FR-ONB-011; security notices; test-bot messaging mode. **Open:** device checklist PDV2-021 §6.4c (iOS, Android, Desktop), live phone verification (OI-082), independent security review (OI-080), legal gate (OI-019), photos and uploads (OI-076), two Firefox first-run failures (IMP-019 §7.2). PROMPT-014C **not started** |
 | Project state | **Resumed 2026-12-20** after the TASK-011.1 pause. Local environment restored with the documented procedure; database volume, uploads and `.env` preserved and verified. See [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
@@ -48,6 +48,7 @@
 | TASK-012 — Design System V2 and Figma prototypes (Batch A) | 2026-12-20: project resumed (environment restored, data verified, CI green on `84f114d`); Figma integration verified as unavailable (OI-077); two design concepts on four representative screens plus Khmer/dark samples, contrast measurements, recommendation (Concept A with TeleCart-blue primary actions); design decision register DD-01 to DD-06. **Stopped at Checkpoint A.** No code changed. Documents: [docs/07-product-design-v2/](07-product-design-v2/README.md) |
 | TASK-012.1 — Concept C, modern premium commerce | 2026-12-20: owner feedback recorded (A and B not approved: dated, overly simple); Concept C on 11 screens (seller home, add product, product list, storefront, product details, seller website, administrator verification, dark and Khmer samples) plus preliminary foundations and an interactive micro-interaction artboard; original synthetic product imagery; 2× previews; three-way comparison; proposals DD-07 to DD-09. **Stopped at Checkpoint A.** No code changed. [PDV2-004](07-product-design-v2/CONCEPT_C_MODERN_PREMIUM.md) |
 | TASK-013 — Design System V2 implementation (PROMPT-013, PROMPT-013.1) | 2026-12-20: Checkpoint B recorded; paused once by the owner, then finished with four sub-agents ([Task Register](handover/PROMPT_013_TASK_REGISTER.md)). 43 shared components, 47 checked screen states, light and dark, English and Khmer. No backend, contract or dependency change. Outstanding: owner acceptance, native Khmer review (RD-K07), real Telegram clients (OI-076). Test results: [PDV2-020](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) §9 |
+| PROMPT-014B — Seller Mini App store setup and management | 2026-12-21: batches A to N on branch `feat/prompt-014b-seller-store-management` (`bce5d51` to the documentation commit). Backend 217 passed; frontend unit 381 passed; Chromium browser run 338 passed; Firefox/WebKit stubbed 574 passed; real-backend cross-browser 2 Firefox first-run failures (IMP-019 §7.2); 43 of 43 Linux screenshots. No migration. Not declared accepted |
 | TASK-014A.2 — Real Telegram verification closure (PROMPT-014A.2) | 2026-12-21: owner-observed results on Telegram iOS and Desktop recorded separately from agent-verified read-only database checks and automated coverage; E2E-094 executed in development; FR-ONB-011 found not implemented (OI-083); OI-082 added; environment stopped with data kept; PROMPT-014B scope proposed (IMP-018). See IMP-017 |
 | TASK-014A.1 — Isolated Telegram seller testing environment (PROMPT-014A.1) | 2026-12-21: `scripts/seller-test.sh` with its own database, Mailpit, backend, seller gateway and on-demand tunnel; synthetic seed; isolation verified (development-bot launch data refused, development database unchanged). Owner Telegram setup pending. See IMP-016 §10 |
 | TASK-014A — Backend and secure Telegram seller identity foundation (PROMPT-014A) | 2026-12-21: batches A (recovery email gate, variant idempotency, stock history names and photos, options in one step, quick product), B (migration V202612210001, Telegram seller sign-in, registration, linking with password proof, Mini App sessions, first password, email codes), 0 (RD-M01..M10, milestone acceptance table) and C (Seller Mini App shell, start-value allowlist, seller-only gateway). Single agent. See IMP-016 |
@@ -118,12 +119,12 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 | Product owner review of TASK-003 and TASK-004 documents | Required for Gate 1, Phase 1 approval and design approval |
 | OD-025 (conditional, RD-G04) and unresolved technical/owner decisions TOD-01 to TOD-20 | Need product owner or technical owner decisions ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md#2-consolidated-register-of-unresolved-technical-and-owner-decisions)) |
 | Technical design review | Required before PROMPT-006 (Gate 1, RG1-07) |
-| 62 issues not fully resolved (of 83: previous figure 60 of 81 plus OI-082 and OI-083, added open in TASK-014A.2; not recounted; see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
+| 62 issues not fully resolved (of 83; OI-083 implemented with closure proposed, pending owner review; not recounted; see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
 | Legal review not engaged | Blocks real paid orders (commercial safety gate) |
 
 ## 8. Next planned task
 
-None started. **PROMPT-014B** is proposed in [IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md) as store creation, guided onboarding, store configuration and management in the Seller Mini App; products, stock and photos proposed as PROMPT-014C. It needs the owner's explicit start instruction and answers to Q-B1 to Q-B7 (OI-082, OI-083). Before photo or upload screens: the device procedure in [PDV2-021](07-product-design-v2/SELLER_MINI_APP_READINESS.md) §6 (OI-076), including Android. Before release: independent security review (OI-080).
+Owner real-device session for PROMPT-014B (PDV2-021 §6.4a and §6.4c), then owner review and acceptance of IMP-019. **PROMPT-014C** (catalogue, inventory, deferred images) is proposed but **not authorized and not started**.
 
 ## 9. Revision history
 
@@ -159,3 +160,4 @@ None started. **PROMPT-014B** is proposed in [IMP-018](05-implementation-plannin
 | 1.22.0 | 2026-12-21 | TASK-014A | PROMPT-014A delivered: seller identity foundation and Seller Mini App shell; awaiting owner review. |
 | 1.23.0 | 2026-12-21 | TASK-014A.1 | Isolated Telegram seller testing environment; owner-assisted setup pending. |
 | 1.24.0 | 2026-12-21 | TASK-014A.2 | Real Telegram verification closure; PROMPT-014B proposal; open issues 62 of 83. |
+| 1.25.0 | 2026-12-21 | PROMPT-014B | Current task, history, blockers and next task for PROMPT-014B. |

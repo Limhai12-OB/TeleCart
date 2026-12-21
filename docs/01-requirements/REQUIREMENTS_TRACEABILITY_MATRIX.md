@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-21 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
@@ -906,11 +906,24 @@ Sections 1 to 9.2 reflect the requirement set of TASK-005 and were not regenerat
 | FR-AUTH-020 start in Telegram | RD-L01, RD-M01, RD-M10 | `TelegramSellerAuthService` (registration) | `TelegramSellerIdentityIntegrationTest`, `seller-gateway.spec.ts` | Owner (iOS, Desktop) + agent database checks | Android; PAC-AUTH-014 negative cases on devices |
 | FR-AUTH-021 return sign-in | RD-L01, RD-M03 | Mini App session, ADR-035 | Same class (expiry, sign-out) | Owner + agent | Idle end and reload (OI-060) on devices |
 | FR-AUTH-022 link existing account | RD-M01, RD-M02 | `linkSellerAccountWithTelegram` (password proof) | Same class (wrong password, takeover refused, concurrency) | Owner + agent + link alert email (E2E-094) | Wrong password on a device; website-started linking (D-03) |
-| FR-AUTH-023 recovery email before publication | RD-M05 | Checklist item `RECOVERY_EMAIL` | `DisclosureAndPublicationIntegrationTest` | — | Screens in PROMPT-014B |
-| FR-AUTH-024 first password | RD-M04 | `enrolSellerPassword` | Same identity class | — | Screens in PROMPT-014B |
-| FR-AUTH-025 payment changes need more | RD-M04 | Recent authentication rule (D-07) | Identity class | — | PAC-AUTH-017 through payment screens (PROMPT-014B) |
+| FR-AUTH-023 recovery email before publication | RD-M05 | Checklist item `RECOVERY_EMAIL`; Mini App email by code (PROMPT-014B) | `DisclosureAndPublicationIntegrationTest`, `stores.test.tsx` | — | Device rows 11–12 (PDV2-021 §6.4c) |
+| FR-AUTH-024 first password | RD-M04 | `enrolSellerPassword`; Mini App form (PROMPT-014B); notice to the verified chat | Identity class, `SellerAppAccountSecurityIntegrationTest`, `stores.test.tsx` | — | Device row 13 |
+| FR-AUTH-025 payment changes need more | RD-M04 | Recent authentication rule (D-07); Mini App password dialog (PROMPT-014B) | Identity class, `SellerAppAccountSecurityIntegrationTest` (PAC-AUTH-017), `stores.test.tsx` | — | Device rows 14–15 |
 | FR-AUTH-026 separate realms | RD-M03 | `IdentityAuthenticationFilter`, gateway ADR-036 | Identity class, `seller-gateway.spec.ts` | Agent: development-bot launch refused by the isolated backend | E2E-095 on a device |
-| FR-ONB-011 Telegram verified at Telegram start | RD-L01 | **Not implemented** | — | — | OI-083; PROMPT-014B B-1 |
+| FR-ONB-011 Telegram verified at Telegram start | RD-L01, RD-N03 | **Implemented (PROMPT-014B batch A)**: registration and next sign-in record the verified identity; a different verified identity is kept | `TelegramSellerVerificationIntegrationTest` (6) | — | OI-083 closure pending owner review; device rows 1–2 |
+
+### 9.4 Seller Mini App store setup (PROMPT-014B)
+
+| Requirement | Decisions | Implementation | Automated evidence | Device evidence | Open |
+|---|---|---|---|---|---|
+| FR-STORE-001 create store, quota | RD-N07 | Mini App create screen, idempotent creation, link check | `SellerAppStoreIntegrationTest`, `stores.test.tsx` | Pending (§6.4c 3–4) | — |
+| FR-STORE-023 guided setup | RD-N01 | Server checklist with sections and links; per-section saves | `stores.test.tsx`, visual suite | Pending (5–7) | No backend journey per section (IMP-019 AC-014B-02) |
+| FR-STORE-024 sharing | RD-N04 | Share only for published stores, local QR | `stores.test.tsx`, `links.test.ts` | Pending (21–22) | Published fixture needs owner authorisation |
+| FR-STORE-009 publication gates | RD-N04, OI-019 | Readiness view; server refuses | `SellerAppStoreIntegrationTest` | Pending (20) | OI-019 |
+| FR-STORE lifecycle (pause, resume) | RD-N05 | Mini App lifecycle card; closure on the website | Existing store tests; draft pause refused | Pending | Published-store pause not exercised in the Mini App |
+| FR-ONB-001 phone verification | RD-K01, RD-N02 | Mini App phone challenge; test-bot messaging mode | `TelegramTestBotModeIntegrationTest`, existing verification tests | Pending (16) | OI-082 |
+| FR-PAY-005 payment ownership | RD-J08, RD-N01 | Bank details to review; KHQR image on the website | `SellerAppAccountSecurityIntegrationTest`, `PaymentReviewAndAdminIntegrationTest` (S-1) | Pending (17) | OI-079 |
+| KPI-010 tenant isolation | — | Server ownership checks; store screens re-mounted per store | `SellerAppStoreIntegrationTest` (404), `stores.test.tsx` (late answer) | Pending (9) | — |
 
 ## 10. Review decision traceability
 
@@ -1012,3 +1025,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |
 | 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G: RD-G01 to RD-G10 traced; FR-FUL-019; new business rules; 508 requirements. |
 | 1.4.0 | 2026-12-21 | TASK-014A.2 | §9.3 Telegram seller identity traceability (FR-AUTH-020 to 026, FR-ONB-011) with automated and real-client evidence; earlier sections not regenerated. |
+| 1.5.0 | 2026-12-21 | PROMPT-014B | §9.3 rows FR-AUTH-023 to 025 and FR-ONB-011 updated with the PROMPT-014B implementation and tests; §9.4 store setup traceability. |

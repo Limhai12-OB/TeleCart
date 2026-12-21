@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.24.0 |
+| Version | 1.25.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-21 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,19 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.25.0] — 2026-12-21 — PROMPT-014B Telegram-first seller onboarding, store setup and management
+
+### Added
+- IMP-019 [PROMPT-014B Implementation Record](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md): batches A to N, gateway groups, acceptance matrix (AC-014B-01 to 13 and supplementary criteria), security self-review, verification results with the two Firefox first-run failures.
+- TC-GOV-010 [PROMPT-014B Checkpoint](handover/PROMPT_014B_CHECKPOINT.md) task register.
+- Decisions RD-N01 to RD-N07 (owner Q-B1 to Q-B7) in the decision register.
+- PDV2-021 §6.4a step 3 (isolated messaging session) and §6.4c 28-item device checklist by client (not executed).
+- RTM §9.4 store setup traceability; IMP-004 §10 variables; API `checkStoreSlugAvailability`.
+
+### Changed
+- OI-083 implemented, closure proposed pending owner review; OI-082 messaging mode implemented, device test pending; OI-080 review scope extended; OI-076, OI-079 notes; OI-019 unchanged (risks 1.19.0).
+- RTM 1.5.0 §9.3 rows; TD-004 1.5.1 (ADR-036 consequences); TD-015 1.5.0; IMP-018 marked approved and implemented; PROJECT_STATUS 1.25.0; PROJECT_RESUME 1.0.6.
 
 ## [1.24.0] — 2026-12-21 — PROMPT-014A.2 real Telegram verification closure (TASK-014A.2)
 

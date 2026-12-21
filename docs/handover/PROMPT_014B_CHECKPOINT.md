@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-010 |
-| Version | 0.1.0 |
-| Status | In progress |
+| Version | 1.0.0 |
+| Status | Implementation and automated verification complete; stopped before the real-device session |
 | Last updated | 2026-12-21 |
 | Branch | `feat/prompt-014b-seller-store-management` (from `main` = `08366bb`) |
 | Execution | Single coordinating agent; no sub-agents; heavy builds and test suites run one at a time (16 GB machine) |
@@ -26,21 +26,21 @@
 
 | Batch | Content | State | Commit |
 |---|---|---|---|
-| 0 | Decisions RD-N01..N07, checkpoint | In progress | — |
-| A | FR-ONB-011, identity preservation on linking (OI-083) | Pending | — |
-| B | Account security: account facts, recovery email codes, first password, password confirmation, security notices (Q6) | Pending | — |
-| C | Store creation and switching | Pending | — |
-| D | Guided store setup (store identity) | Pending | — |
-| E | Business profile and verification, phone verification (OI-082) | Pending | — |
-| F | Payment configuration (no uploads) | Pending | — |
-| G | Delivery, pickup, policies, disclosures | Pending | — |
-| H | Dashboard, navigation, pause and resume | Pending | — |
-| I | Publication readiness | Pending | — |
-| J | Sharing and QR codes | Pending | — |
-| K | Seller gateway allowlist and tests | Pending (done with each batch) | — |
-| L | Isolated test-bot messaging | Pending | — |
-| M | Design System V2 and Telegram UX checks | Pending (done with each batch) | — |
-| N | Full regression, Firefox/WebKit review, documents | Pending | — |
+| 0 | Decisions RD-N01..N07, checkpoint | Done | `bce5d51` |
+| A | FR-ONB-011, identity preservation on linking (OI-083) | Done (automated evidence; OI-083 closure pending owner review) | `bce5d51`, `8115d38` |
+| B | Account security: facts, recovery email, first password, password confirmation, security notices | Done | `7c3e6d1` (backend), `8f98fc1` (app) |
+| C | Store creation and switching | Done | `ffe01e4`, `8f98fc1` |
+| D | Store identity | Done (uploads deferred, RD-N01) | `8f98fc1` |
+| E | Business profile and verification, phone verification | Done in code; live phone test BLOCKED until an owner session (OI-082) | `8f98fc1` |
+| F | Payments | Done (KHQR image on the website) | `8f98fc1` |
+| G | Delivery, pickup, policies, disclosures | Done | `8f98fc1` |
+| H | Dashboard, navigation, pause and resume | Done | `8f98fc1` |
+| I | Publication readiness | Done | `8f98fc1` |
+| J | Sharing and QR | Done (published sharing not device-tested) | `8f98fc1` |
+| K | Seller gateway allowlist and tests | Done | `f172825` |
+| L | Isolated test-bot messaging | Done in code; no live webhook opened | `8115d38`, `f172825` |
+| M | Design System V2 and Telegram UX | Done (automated); devices pending | `8f98fc1` |
+| N | Regression, cross-browser review, documents | Done; 2 Firefox first-run failures recorded (IMP-019 §7.2) | documentation commit |
 
 ## 3. Continuation
 
@@ -53,3 +53,4 @@
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | PROMPT-014B | Baseline and plan. |
+| 1.0.0 | 2026-12-21 | PROMPT-014B | Task register complete; results in IMP-019. |

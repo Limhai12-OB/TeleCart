@@ -3,10 +3,10 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.3.0 |
-| Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed** |
+| Version | 1.4.0 |
+| Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed. PROMPT-014B store screens: device checklist §6.4c prepared, not executed** |
 | Last updated | 2026-12-21 |
-| Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist); TASK-014A.2 (§6.4b owner results) |
+| Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist); TASK-014A.2 (§6.4b owner results); PROMPT-014B (§6.4a step 3 messaging, §6.4c store checklist) |
 | Related documents | [Acceptance reconciliation](../handover/ACCEPTANCE_RECONCILIATION.md), [Seller architecture proposal](../06-product-revision/TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Functional requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md), [ADR-033 and ADR-034](../04-technical-design/ARCHITECTURE_DECISION_RECORDS.md), [Telegram feasibility](../06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md), [Telegram integration](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md), [Design V2 record](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 
 **Facts** are in the "Exists" column and were read in the code at commit `954214a`. Everything under "Needed" is a **proposal**. Backend paths start at `backend/src/main/java/com/telecart/`.
@@ -222,6 +222,15 @@ Safeguards: the script refuses to start, or to open the tunnel, when the configu
 4. Run the checklist in §6.4b on each device.
 5. `scripts/seller-test.sh tunnel-stop`, then `scripts/seller-test.sh down`. The BotFather address stops working until the next session.
 
+**Step 3 — only when the session tests phone verification or bot notices (PROMPT-014B batch L, RD-N02; owner confirms the session first):**
+
+1. With the tunnel open: `scripts/seller-test.sh messaging-on --confirmed`. This restarts the backend with bot messages on, makes the seller gateway forward **only** `POST /api/v1/integrations/telegram/webhook` (64 KB limit, secret header checked by the backend, at most 120 webhook requests a minute), and registers the test bot's webhook at the tunnel address with a new secret. The development bot is refused, as in every other command.
+2. `scripts/seller-test.sh messaging-status` shows the webhook state at Telegram (address host, pending updates, last error; no token or secret).
+3. The bot answers only enrolled test participants: Telegram accounts that signed in to the seller app here, or that are verified for a seller account here. Messages from anyone else are ignored and nothing is sent to them.
+4. When done: `scripts/seller-test.sh messaging-off` (removes the webhook at Telegram and stops bot messages). `tunnel-stop` and `down` also turn messaging off first.
+
+Store links and QR codes are not generated in this environment: the test bot opens the seller app, not a customer storefront (`TELECART_STORE_CUSTOMER_BOT_USERNAME` is empty), so check 22 below needs a separate, owner-authorised fixture.
+
 ### 6.4b Seller Mini App real-device checklist
 
 Record one row per device and check; attach a screenshot for every failure (app area only, no names or chats).
@@ -246,6 +255,41 @@ Record one row per device and check; attach a screenshot for every failure (app 
 | 14 | Account separation | Switching between two Telegram accounts shows each account's own stores only | Pending | **Owner: pass** — Account 1 shows its empty list, not Account 2's store (O-9); database: no shared links or stores (IMP-017 §3.2) |
 
 Browser, emulator and Playwright runs do not count as device results. Photo input stays covered by Part 1; the seller app has no product screens yet (PROMPT-014B).
+
+### 6.4c Store setup and management real-device checklist (PROMPT-014B)
+
+Prepared 2026-12-21; **not executed**. One column per client; write the Telegram app version in the first row. Use only synthetic stores and data; never publish the owner's development store. Rows of §6.4b that are still Pending also apply. Every result is the owner's observation; nothing here is filled in from browser or Playwright runs.
+
+| # | Check | Expected | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| 1 | Open the Seller Mini App | Signs in; Home shows the store or "Create your first store" | Pending | Pending | Pending |
+| 2 | Authenticate an existing seller | Linked synthetic seller opens Home without a password | Pending | Pending | Pending |
+| 3 | Create a draft store | Home → Create a store → name, link, currency, language → store dashboard as Draft | Pending | Pending | Pending |
+| 4 | Store name and link validation | Empty name refused; a taken or reserved link shows a message; the button stays off until the link is free | Pending | Pending | Pending |
+| 5 | Save partial setup | Save the store description only; it stays after "Saved" | Pending | Pending | Pending |
+| 6 | Close and reopen | Close Telegram's app window and reopen; same store opens | Pending | Pending | Pending |
+| 7 | Resume setup | Checklist shows the same progress as before closing; saved fields are still filled in | Pending | Pending | Pending |
+| 8 | Create or switch stores | Add a second store (quota allowing); the switcher changes store and every screen shows the chosen store only | Pending | Pending | Pending |
+| 9 | Store isolation | With a second Telegram account, no store of the first account appears | Pending | Pending | Pending |
+| 10 | Business information | Account → Seller verification → business details save; required fields are explained | Pending | Pending | Pending |
+| 11 | Recovery email | Add an email; "We sent a code" appears | Pending | Pending | Pending |
+| 12 | Verify recovery email | Code from the isolated Mailpit (`http://127.0.0.1:18050`) confirms it; a wrong code shows an error | Pending | Pending | Pending |
+| 13 | Establish a password | A seller without a password sets one (username, password, repeat); "Password set" appears | Pending | Pending | Pending |
+| 14 | Incorrect password confirmation | Turning on cash on delivery asks for the password; a wrong one shows an error and changes nothing | Pending | Pending | Pending |
+| 15 | Correct password confirmation | The right password applies the change once | Pending | Pending | Pending |
+| 16 | Phone verification | Needs step 3 (messaging). Account → Seller verification → phone → "Verify in Telegram" opens the test bot; sharing the contact verifies the phone; sharing another person's contact is refused | Pending | Pending | Pending |
+| 17 | Payment methods | Cash methods turn on and off; bank details go to "Under review"; KHQR explains the website upload | Pending | Pending | Pending |
+| 18 | Delivery and pickup | Add a zone with a fee; turn on pickup with a location; reopen and see them kept | Pending | Pending | Pending |
+| 19 | Store policies | Publish a return policy version; disclosures save; legal approval shows "Waiting for TeleCart" | Pending | Pending | Pending |
+| 20 | Publication readiness | Checklist shows done, to do, under review and waiting for TeleCart; no Publish button while anything is open | Pending | Pending | Pending |
+| 21 | Draft sharing blocked | Store → Share store says sharing is off; no QR code | Pending | Pending | Pending |
+| 22 | Published-store sharing | Only with an owner-authorised published fixture and a customer bot route: link, copy, Telegram share sheet, QR code that opens the store | Pending (not possible in the isolated environment) | Pending | Pending |
+| 23 | English and Khmer | All new screens switch fully; no keys, nothing cut off; Khmer still provisional (OI-055) | Pending | Pending | Pending |
+| 24 | Light and dark | All new screens readable in both Telegram themes; the QR code keeps a light background | Pending | Pending | Pending |
+| 25 | Back navigation | Telegram back goes from a settings page to Store, from Store and Account to Home, and is hidden on Home | Pending | Pending | Pending |
+| 26 | Keyboard and safe areas | Fields stay visible above the keyboard; the bottom tabs sit above the home bar; nothing hidden behind Telegram's buttons | Pending | Pending | Pending |
+| 27 | Sign out and return | Sign out, reopen: signs in again; the last store choice was forgotten | Pending | Pending | Pending |
+| 28 | Network interruption | Airplane mode while saving shows "Check your connection"; saving again after reconnecting works once, with no duplicate store or policy version | Pending | Pending | Pending |
 
 ### 6.5 What to record
 
@@ -286,3 +330,4 @@ Official documentation, read 2026-12-20:
 | 1.1.0 | 2026-12-21 | TASK-014A | §5 answers recorded; §6.4a Seller Mini App device procedure (not executed); status points to IMP-016. |
 | 1.2.0 | 2026-12-21 | TASK-014A.1 | §6.4a isolated test environment and owner steps; §6.4b real-device checklist (all pending). |
 | 1.3.0 | 2026-12-21 | TASK-014A.2 | §6.4b session 1 owner results (iOS and Desktop, not itemised), row 14 account separation; §6 and §6.4a status; Android and photo test still pending. |
+| 1.4.0 | 2026-12-21 | PROMPT-014B | §6.4a step 3 isolated messaging session; §6.4c 28-item store checklist by client (not executed). |

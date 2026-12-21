@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-015 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-21 |
 | Purpose | Catalog every P0 and P1 API operation with its controls and traceability. |
@@ -351,3 +351,4 @@ Phone numbers, references and identifiers in examples are synthetic.
 | 1.2.0 | 2026-12-18 | TASK-008 | IM2: added `getPublicMedia`, `getStoreMedia`, `uploadPaymentOwnershipEvidence`, `getPaymentConfigurationReview`, `downloadEvidenceFile` (203 operations); optional fields on `Store`, `ChecklistItem`, `PolicyVersion`, `VerificationSubmission`, `PaymentConfigReview`; list filters on four administrator queues. |
 | 1.3.0 | 2026-12-18 | TASK-009 | IM2 closure and IM3: added `getBusinessProfile`, `updateBusinessProfile`, `getStoreDisclosures`, `updateStoreDisclosures`, `getLowStockSettings` (208 operations); `VerificationSubmission.phoneMethod`; `LocalizedLongText` for descriptions, privacy notice and terms; optional catalog and inventory fields (`type`, availability, stock, `quantityDisplay`, `soldOutDisplay`, movement after-values); product, inventory and movement list filters; checklist item `LEGAL_APPROVAL`. |
 | 1.4.0 | 2026-12-21 | TASK-014A | Added `configureVariants`, `createQuickProduct` and 11 seller identity operations (`startSellerAppSession` to `confirmRecoveryEmailCode`): 221 operations, 90 implemented; `sellerAppBearer` accepted on seller-session operations. |
+| 1.5.0 | 2026-12-21 | PROMPT-014B | Added `checkStoreSlugAvailability` (222 operations, 91 implemented); seller identity view gains verification facts. |

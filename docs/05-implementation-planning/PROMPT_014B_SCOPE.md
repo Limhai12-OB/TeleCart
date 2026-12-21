@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-018 |
-| Version | 1.0.0 |
-| Status | **Proposal — not approved, not started.** Needs the product owner's start instruction and answers to §8 |
+| Version | 1.0.1 |
+| Status | **Approved and implemented.** The owner authorized PROMPT-014B and answered §8 (Q-B1 to Q-B7 = RD-N01 to RD-N07); implementation and acceptance results in [IMP-019](PROMPT_014B_IMPLEMENTATION_RECORD.md). The proposal text below is kept as written |
 | Last updated | 2026-12-21 |
 | Task | TASK-014A.2 (PROMPT-014A.2 §5) |
 | Related documents | [PDV2-021 Seller Mini App readiness](../07-product-design-v2/SELLER_MINI_APP_READINESS.md) (D-09 to D-12), [IMP-016](PROMPT_014A_IMPLEMENTATION_RECORD.md) §8, [IMP-017](TELEGRAM_SELLER_VERIFICATION_RECORD.md), [Seller Mini App navigation (PRV-012A)](../06-product-revision/NAV_SELLER_MINI_APP.md), [Screen design inventory](../07-product-design-v2/SCREEN_DESIGN_INVENTORY.md), [Developer handoff](../07-product-design-v2/DEVELOPER_HANDOFF.md), [Revised roadmap](../06-product-revision/REVISED_IMPLEMENTATION_ROADMAP.md) stage 7, [Functional requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md), [Endpoint catalog](../04-technical-design/API_ENDPOINT_CATALOG.md) |
@@ -138,3 +138,4 @@ Each criterion needs automated evidence; device criteria also need owner evidenc
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-21 | TASK-014A.2 | Initial proposal. |
+| 1.0.1 | 2026-12-21 | PROMPT-014B | Status: approved and implemented (IMP-019). |

@@ -138,7 +138,7 @@ scripts/dev.sh e2e          # browser tests against the running backend (see scr
 scripts/dev.sh deps-scan    # backend SBOM + OSV-Scanner for backend and frontend dependencies
 scripts/dev.sh telegram-up  # customer-only gateway for Telegram (127.0.0.1:3100); then telegram-tunnel / telegram-menu / telegram-webhook / telegram-status / telegram-down
 scripts/dev.sh seller-gateway-up  # seller-only gateway (127.0.0.1:3200, no tunnel); seller-gateway-down to stop
-scripts/seller-test.sh help     # isolated Seller Mini App test environment for a dedicated test bot (PDV2-021 §6.4a)
+scripts/seller-test.sh help     # isolated Seller Mini App test environment for a dedicated test bot, incl. owner-confirmed messaging mode (PDV2-021 §6.4a)
 scripts/dev.sh contract     # OpenAPI validation and catalog consistency
 scripts/dev.sh full-up      # alternative: everything in Docker (profile "full"); full-down to stop
 scripts/dev.sh down         # stop containers (data is kept)
