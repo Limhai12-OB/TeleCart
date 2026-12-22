@@ -15,7 +15,7 @@
 | Doc ID | Document | Path | Version | Approval status |
 |---|---|---|---|---|
 | TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.11.0 | Draft — Pending Product Owner Review |
-| TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.2 | Draft — Pending Product Owner Review |
+| TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.3 | Draft — Pending Product Owner Review |
 | TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.25.0 | Draft — Pending Product Owner Review |
 | TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.7 | Current — project resumed 2026-12-20 |
 | TC-GOV-005 | PROMPT-013 Checkpoint | [PROMPT_013_CHECKPOINT.md](handover/PROMPT_013_CHECKPOINT.md) | 1.0.1 | Historical — PROMPT-013 was resumed and finished |
@@ -122,7 +122,7 @@
 | TD-019 | Threat Model | [THREAT_MODEL.md](04-technical-design/THREAT_MODEL.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-005 | CI/CD Design | [CI_CD_DESIGN.md](05-implementation-planning/CI_CD_DESIGN.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-002 | Development Standards | [DEVELOPMENT_STANDARDS.md](05-implementation-planning/DEVELOPMENT_STANDARDS.md) | 1.3.0 | Draft — Pending Technical and Product Owner Review |
-| IMP-004 | Environment Configuration | [ENVIRONMENT_CONFIGURATION.md](05-implementation-planning/ENVIRONMENT_CONFIGURATION.md) | 1.6.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-004 | Environment Configuration | [ENVIRONMENT_CONFIGURATION.md](05-implementation-planning/ENVIRONMENT_CONFIGURATION.md) | 1.7.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-001 | Implementation Roadmap | [IMPLEMENTATION_ROADMAP.md](05-implementation-planning/IMPLEMENTATION_ROADMAP.md) | 1.7.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-006 | Release and Migration Strategy | [RELEASE_AND_MIGRATION_STRATEGY.md](05-implementation-planning/RELEASE_AND_MIGRATION_STRATEGY.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-007 | IM2 Implementation Record | [IM2_IMPLEMENTATION_RECORD.md](05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
@@ -396,4 +396,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.23.0 | 2026-12-21 | TASK-014A.1 | Versions of PDV2-021, IMP-016, TC-GOV-009, IMP-004, risks, status, changelog, README and resume updated. |
 | 1.24.0 | 2026-12-21 | TASK-014A.2 | IMP-017 and IMP-018 added; versions of PDV2-021, IMP-016, TC-GOV-009, TC-GOV-007, WF-E2E, RTM, risks, status, changelog and resume updated. |
 | 1.25.0 | 2026-12-21 | PROMPT-014B | IMP-019 and TC-GOV-010 added; IMP-018 status; versions of PDV2-021, RDR-001, RTM, TD-004, TD-015, IMP-004, risks, status, changelog and resume updated. |
-| 1.26.0 | 2026-12-22 | PROMPT-014B.1 | IMP-020 added; versions of the requirements, workflow, design, technical, planning, readiness, risk, status, changelog and resume documents changed in PROMPT-014B.1 updated. |
+| 1.26.0 | 2026-12-22 | PROMPT-014B.1 | IMP-020 added; AGENTS.md 1.0.3 and IMP-004 1.7.0 (background process lifecycle); versions of the requirements, workflow, design, technical, planning, readiness, risk, status, changelog and resume documents changed in PROMPT-014B.1 updated. |

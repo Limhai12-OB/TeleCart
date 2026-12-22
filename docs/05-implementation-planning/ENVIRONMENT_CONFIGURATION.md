@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-004 |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-21 |
+| Last updated | 2026-12-22 |
 | Purpose | Configuration conventions, environment variable catalog, platform setting keys and fail-fast validation. |
 | Related documents | [Infrastructure and Deployment](../04-technical-design/INFRASTRUCTURE_AND_DEPLOYMENT_ARCHITECTURE.md), [Security Architecture](../04-technical-design/SECURITY_ARCHITECTURE.md), [CI/CD Design](CI_CD_DESIGN.md) |
 | Source references | PROMPT-005 §36; NFR-MAINT-005, NFR-MAINT-007, NFR-SEC-012 |
@@ -166,6 +166,40 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 
 `seller-test.sh` messaging mode also sets `TELECART_TELEGRAM_DELIVERY_ENABLED=true` while the flag file `.seller-test/messaging-on` exists; `messaging-off`, `tunnel-stop` and `down` remove the webhook and the flag (PDV2-021 §6.4a step 3).
 
+## 11. Background process and environment lifecycle
+
+Operational detail for [AGENTS.md §14b](../../AGENTS.md#14b-background-processes-and-environment-lifecycle).
+
+### 11.1 TeleCart environments
+
+| Environment | What runs | Started by | Ports (loopback) | Stop without losing data |
+|---|---|---|---|---|
+| Development | `telecart-postgres-1`, `telecart-mailpit-1`, `telecart-seller-gateway-1`; `scripts/dev.sh backend` (8080), `scripts/dev.sh frontend` (3000 to 3002), `scripts/dev.sh frontend seller-app` (3003) | Owner | 5432, 1025, 8025, 3200, 8080, 3000 to 3003 | Owner's decision; agents leave it alone |
+| Isolated seller test | `telecart-sellertest-*` (postgres, mailpit, seller gateway, optional tunnel), backend `java -jar .seller-test/telecart-backend.jar` | Owner for device sessions; an agent only when asked | 55460, 11050, 18050, 13230 | `scripts/seller-test.sh messaging-off`, `tunnel-stop`, `down` (volume and `.seller-test/` kept) |
+| QA (Chromium) | `telecart-qa` compose project and its backend | Agent, `scripts/qa.sh` | per script | Removed by the script at the end; check `docker ps -a` |
+| Cross-browser | Playwright container plus `telecart-qa` backend and gateway | Agent, `frontend/e2e/cross-browser/run.sh` | 14100 to 14103 | Removed by the script; check `docker ps -a` |
+
+Other Docker containers on the machine (for example other projects' databases) are not TeleCart's and are never touched.
+
+### 11.2 Inventory commands (read-only)
+
+```
+docker ps --format '{{.Names}}\t{{.Status}}\t{{.Ports}}'
+docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
+docker ps -a --format '{{.Names}}' | grep -E 'telecart-qa|cross-browser'   # should print nothing after a run
+lsof -nP -iTCP -sTCP:LISTEN | grep -E ':(300[0-3]|8080|13230|1410[0-3])'
+ps -eo pid,etime,command | grep -E 'dev.sh|seller-test|java -jar|cloudflared' | grep -v grep
+scripts/seller-test.sh status
+scripts/seller-test.sh messaging-status
+```
+
+### 11.3 Stopping what an agent started
+
+- Background shells: stop by task id; other processes: `kill <pid>` of the exact process started. Never `pkill`, `killall` or a name pattern.
+- QA and cross-browser stacks: let the script finish, which removes the `telecart-qa` containers, networks and its throwaway synthetic volumes. If a run was interrupted, rerun the same script (it clears the previous `telecart-qa` stack first); never use `down -v` on any other project.
+- Seller test environment opened by an agent: `scripts/seller-test.sh messaging-off`, `scripts/seller-test.sh tunnel-stop`, `scripts/seller-test.sh down`.
+- Forbidden on the development and seller-test environments: `docker volume rm`, `docker system prune`, `docker compose down -v`, deleting `.seller-test/`, `.env` or upload folders.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -177,3 +211,4 @@ Fail-fast additions in IM1: missing or malformed encryption keys; missing thrott
 | 1.4.0 | 2026-12-21 | TASK-014A | §8 Seller Mini App and seller gateway variables. |
 | 1.5.0 | 2026-12-21 | TASK-014A.1 | §9 isolated Seller Mini App test environment. |
 | 1.6.0 | 2026-12-21 | PROMPT-014B | §10 test-bot messaging, webhook limit and customer store bot variables. |
+| 1.7.0 | 2026-12-22 | PROMPT-014B.1 | §11 background process and environment lifecycle (AGENTS.md §14b). |

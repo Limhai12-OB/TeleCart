@@ -19,6 +19,7 @@ All notable changes to TeleCart documentation are recorded here. Versions follow
 - Checkpoint O decisions RD-O01 to RD-O11, including the owner's answers of 2026-12-22 (2-hour customer acceptance deadline; no second acceptance for unchanged pickup orders; three return choices with a 7-day window; standard delivery fee refund rule).
 - Functional requirements §3.22 (FR-FUL-020, FR-FUL-021, FR-POL-001 to 004, FR-CHK-020, FR-CHK-021, FR-ORDER-020 to 022, FR-NOTIF-020); invariants INV-049 to INV-052; SM-04 §5a awaiting customer acceptance.
 - PDV2-021 §6.4c-1 owner-reported PROMPT-014B results (checklist not accepted; change requests CR-014B-01 and CR-014B-02) and §6.4d PROMPT-014B.1 device checklist (not executed).
+- AGENTS.md 1.0.3 §14b background process and environment lifecycle (owner direction): inventory before work, tracking, clean-up before reporting, owner-managed services left alone, and a mandatory background process and environment status section in every completion report; IMP-004 1.7.0 §11 commands.
 - Open issues OI-084 (platform policy administration), OI-085 (quote revision), OI-086 (Decline button in the bot).
 
 ### Changed

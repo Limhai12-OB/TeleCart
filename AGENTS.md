@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-002 |
-| Version | 1.0.2 |
+| Version | 1.0.3 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-22 |
 | Applies to | Every AI coding agent and automated assistant working in this repository |
 | Related documents | [README](README.md), [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Business Decisions](docs/00-discovery/BUSINESS_DECISIONS.md), [Product Scope](docs/00-discovery/PRODUCT_SCOPE.md), [Project Status](docs/PROJECT_STATUS.md) |
 
@@ -131,6 +131,34 @@ Record the issue as an open issue (`OI-xxx`) in [RISKS_AND_ASSUMPTIONS.md](docs/
 
 Every new or changed screen follows the UI definition of done in [Development Standards](docs/05-implementation-planning/DEVELOPMENT_STANDARDS.md): shared `@telecart/ui` components and tokens, consistent form structure, light and dark themes, English and Khmer, loading/empty/error states, the nine reference viewports, accessibility, functional tests and coverage by `frontend/e2e/visual`. A feature is not complete because its backend works or its functional tests pass. Never update screenshot baselines without inspecting the differences.
 
+## 14b. Background processes and environment lifecycle
+
+Applies to every implementation milestone and session (owner direction 2026-12-22, PROMPT-014B.1). The machine has 16 GB of memory and runs the owner's own services; leave it as you found it, minus everything you started and no longer need.
+
+**Before starting work**
+
+1. Inventory TeleCart background shells, development servers, Docker containers, isolated test environments and tunnels (`docker ps`, `docker stats --no-stream`, listening ports, your own task list).
+2. Classify each one as **owner-managed** (started by the owner, or by an agent in an earlier session for the owner's use) or **agent-managed** (started by you in this session). When in doubt, treat it as owner-managed.
+3. Reuse a healthy service instead of starting a second copy. Never start a server on a port that is already in use.
+
+**While working**
+
+4. Track every long-running process you start: purpose, command, PID or task id, and environment (development, `telecart-qa`, cross-browser, seller test).
+5. Start background processes only when needed. Use the isolated QA environments for automated tests; run only one intensive suite (backend suite, browser suite, Docker QA stack) at a time and check memory and CPU with `docker stats` during long runs.
+6. Stop processes by their own PID or task id. Never stop by name or pattern (`pkill`, `killall`), which can hit owner processes.
+
+**Before the completion report**
+
+7. Confirm that every required test and build has finished.
+8. Stop the agent-managed shells, test servers and log watchers that are no longer needed.
+9. Remove isolated QA containers and their temporary networks (the QA scripts do this; verify with `docker ps -a`).
+10. Close temporary tunnels and turn off isolated test-bot messaging that you opened (`scripts/seller-test.sh messaging-off`, `tunnel-stop`).
+11. Keep every development and seller-test database volume, uploaded file, credential and persistent test data set. No `docker volume rm`, `docker system prune`, `down -v` or other destructive clean-up on them. The only exception is the throwaway, synthetic `telecart-qa` stack, whose volumes the QA scripts remove by design.
+12. Leave owner-managed services, unrelated projects and their containers untouched unless the owner explicitly authorizes otherwise; if one looks risky (for example a public tunnel left open), report it and ask.
+13. If an agent-managed process must keep running (for example a CI watcher), say why.
+
+**Every milestone completion report** contains a *Background process and environment status* section listing: processes running before the work; processes started during it; processes stopped; processes still running and why; Docker container status; tunnel status; test-bot messaging status; resource concerns; clean-up failures. Report it from an actual check of processes and containers, never from memory. The expected end state is zero unnecessary agent-managed background processes. Commands: [Environment Configuration §11](docs/05-implementation-planning/ENVIRONMENT_CONFIGURATION.md#11-background-process-and-environment-lifecycle).
+
 ## 15. Definition of done for any task
 
 1. Relevant documentation read before changes.
@@ -140,7 +168,8 @@ Every new or changed screen follows the UI definition of done in [Development St
 5. Documentation synchronized.
 6. No secrets or real personal data in the diff.
 7. Local commit created, or the blocker reported.
-8. Execution report delivered. Then stop and wait for review.
+8. Agent-managed background processes, QA containers, tunnels and test-bot messaging cleaned up and verified (§14b).
+9. Execution report delivered, including the background process and environment status. Then stop and wait for review.
 
 ## Revision history
 
@@ -149,3 +178,4 @@ Every new or changed screen follows the UI definition of done in [Development St
 | 1.0.0 | 2026-12-16 | TASK-001 | Initial agent instructions. |
 | 1.0.1 | 2026-12-17 | TASK-002 | Public repository rules added (§8.1) under amendment E5.2-A1; repository visibility statement corrected. |
 | 1.0.2 | 2026-12-18 | TASK-008.1 | §14a user interface quality (owner direction PROMPT-008.1 §17). |
+| 1.0.3 | 2026-12-22 | PROMPT-014B.1 | §14b background process and environment lifecycle (owner direction); definition of done items 8 and 9. |
