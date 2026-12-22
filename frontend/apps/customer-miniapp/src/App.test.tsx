@@ -102,9 +102,9 @@ describe('customer mini app shell', () => {
       returnWindowDays: 7,
       returnConditions: { en: 'Unused items only' },
       contact: { telegramUsername: 'demostore' },
-      deliveryZones: [
-        { zoneId: 'z1', name: { en: 'Phnom Penh' }, fee: { amount: '4000', currency: 'KHR' }, active: true },
-      ],
+      policyModel: 'STANDARD',
+      returnPreference: 'EXCHANGES_7_DAYS',
+      fulfillment: { pickup: false, deliveryByApp: true, deliveryByStore: true },
     };
     await renderAt(
       '/s/demo-store',
@@ -124,8 +124,14 @@ describe('customer mini app shell', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Demo Store' })).toBeInTheDocument();
     expect(screen.getByText('Ordering is not available yet')).toBeInTheDocument();
     expect(screen.queryByText('Browsing as a guest')).not.toBeInTheDocument(); // home only (AUD-17)
-    expect(await screen.findByText(/Returns within 7 days/)).toBeInTheDocument();
-    expect(screen.getByText(/Phnom Penh — ៛4,000/)).toBeInTheDocument();
+    expect(await screen.findByText('Exchanges within 7 days of receiving your order.')).toBeInTheDocument();
+    // Delivery fees are agreed per order (PROMPT-014B.1): methods are named, no fee is listed.
+    expect(
+      screen.getByText(
+        'Delivery by app · Delivery by the store. The store confirms the delivery fee for your order before you pay.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/៛|\$/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: '@demostore' })).toHaveAttribute(
       'href',
       'https://t.me/demostore',
@@ -162,7 +168,7 @@ describe('customer mini app shell', () => {
 
   it('says when the store policies could not be loaded, and loads them on retry (B2)', async () => {
     let down = true;
-    const body = { policyVersionId: 'v', returnWindowDays: 7, deliveryZones: [] };
+    const body = { policyVersionId: 'v', returnWindowDays: 7 };
     await renderAt(
       '/s/demo-store',
       vi.fn(async (input: RequestInfo | URL) => {

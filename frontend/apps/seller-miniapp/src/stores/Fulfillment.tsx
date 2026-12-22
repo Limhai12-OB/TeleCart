@@ -1,101 +1,110 @@
-import { useState, type FormEvent } from 'react';
-import { Plus, Trash2, Truck } from 'lucide-react';
-import { Button, Checkbox, IconButton, LoadingIndicator, TextArea, TextField } from '@telecart/ui';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { Truck } from 'lucide-react';
+import { Button, Disclosure, LoadingIndicator, TextArea, TextField } from '@telecart/ui';
 import { useTranslation } from '@telecart/i18n';
-import type { FulfillmentSettings } from '@telecart/api-client';
+import type { FulfillmentSettings, LocalizedText } from '@telecart/api-client';
 import { api } from '../api';
 import { ActionResult, LoadFailed } from '../shared';
 import { useAction, useLoad, useUnsavedChanges } from '../lib';
 import { StoreGate } from './StoreGate';
 
-type ZoneDraft = {
-  zoneId?: string;
-  nameKm: string;
-  nameEn: string;
-  fee: string;
-  periodKm: string;
-  periodEn: string;
-  active: boolean;
-};
+type Lang = 'km' | 'en';
 type Draft = {
-  deliveryEnabled: boolean;
-  zones: ZoneDraft[];
-  pickupEnabled: boolean;
+  pickup: boolean;
+  byApp: boolean;
+  byStore: boolean;
   location: string;
-  instructionsKm: string;
-  instructionsEn: string;
+  /** One field in the usual case; both when the seller wrote both languages earlier (kept, never dropped). */
+  instructions: Partial<Record<Lang, string>>;
   hours: string;
 };
 
-const opt = (v: string) => (v.trim() === '' ? undefined : v.trim());
+const opt = (v: string | undefined) => (v === undefined || v.trim() === '' ? undefined : v.trim());
 
-function draftOf(s: FulfillmentSettings): Draft {
+/** The instruction keys to edit: those already written, or only the current language. */
+function instructionKeys(text: LocalizedText | undefined, lang: Lang): Lang[] {
+  const written = (['km', 'en'] as const).filter((k) => (text?.[k] ?? '').trim() !== '');
+  return written.length > 0 ? [...written] : [lang];
+}
+
+function draftOf(s: FulfillmentSettings, lang: Lang): Draft {
+  const text = s.pickup?.instructions;
+  const instructions: Draft['instructions'] = {};
+  for (const k of instructionKeys(text, lang)) instructions[k] = text?.[k] ?? '';
   return {
-    deliveryEnabled: s.deliveryEnabled,
-    zones: (s.zones ?? []).map((z) => ({
-      zoneId: z.zoneId,
-      nameKm: z.name.km ?? '',
-      nameEn: z.name.en ?? '',
-      fee: z.fee.amount,
-      periodKm: z.estimatedPeriod?.km ?? '',
-      periodEn: z.estimatedPeriod?.en ?? '',
-      active: z.active,
-    })),
-    pickupEnabled: s.pickupEnabled,
+    pickup: s.pickupEnabled,
+    byApp: s.deliveryByAppEnabled ?? false,
+    byStore: s.deliveryByStoreEnabled ?? false,
     location: s.pickup?.location ?? '',
-    instructionsKm: s.pickup?.instructions?.km ?? '',
-    instructionsEn: s.pickup?.instructions?.en ?? '',
+    instructions,
     hours: s.pickup?.collectionPeriodHours ? String(s.pickup.collectionPeriodHours) : '',
   };
 }
 
+function Method({
+  checked,
+  onChange,
+  title,
+  text,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  title: string;
+  text: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="mini-option-block">
+      <label className="tc-checkbox mini-option">
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
+        <strong>{title}</strong>
+        <small>{text}</small>
+      </label>
+      {checked && children ? <div className="mini-option__more">{children}</div> : null}
+    </div>
+  );
+}
+
 /**
- * Delivery and pickup (PROMPT-014B batch G; FR-STORE-008). Fees use the store currency; the server
- * validates zones, fees and pickup details, and keeps the version so two edits never overwrite each
- * other.
+ * How customers get their order (PROMPT-014B.1, RD-O02): store pickup, delivery by app and delivery by store.
+ * No delivery areas or fees: the seller confirms the fee per order (RD-O04). Earlier delivery areas stay stored;
+ * this screen leaves them out of its request, so the server keeps them unchanged.
  */
 function FulfillmentFor({ storeId }: { storeId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang: Lang = i18n.language === 'en' ? 'en' : 'km';
   const settings = useLoad(() => api.seller.fulfillment(storeId), `fulfillment:${storeId}`);
-  const store = useLoad(() => api.seller.store(storeId), `store:${storeId}`);
   const action = useAction();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [source, setSource] = useState<FulfillmentSettings | null>(null);
   if (settings.data !== source) {
     setSource(settings.data);
-    setDraft(settings.data ? draftOf(settings.data) : null);
+    setDraft(settings.data ? draftOf(settings.data, lang) : null);
   }
   const dirty =
-    !!draft && !!settings.data && JSON.stringify(draft) !== JSON.stringify(draftOf(settings.data));
+    !!draft && !!settings.data && JSON.stringify(draft) !== JSON.stringify(draftOf(settings.data, lang));
   useUnsavedChanges(dirty);
 
-  if (settings.failed || store.failed) return <LoadFailed onRetry={settings.reload} />;
-  if (!settings.data || !store.data || !draft) return <LoadingIndicator label={t('dashboard.loading')} />;
-  const currency = store.data.primaryCurrency;
-
-  const zone = (i: number, patch: Partial<ZoneDraft>) =>
-    setDraft((d) => (d ? { ...d, zones: d.zones.map((z, j) => (j === i ? { ...z, ...patch } : z)) } : d));
+  if (settings.failed) return <LoadFailed onRetry={settings.reload} />;
+  if (!settings.data || !draft) return <LoadingIndicator label={t('dashboard.loading')} />;
+  const legacyZones = (settings.data.zones ?? []).length;
+  const set = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const written = settings.data?.pickup?.instructions;
+    const instructions: LocalizedText = { km: written?.km, en: written?.en };
+    for (const [k, v] of Object.entries(draft.instructions) as [Lang, string][]) instructions[k] = opt(v);
     const body: FulfillmentSettings = {
-      deliveryEnabled: draft.deliveryEnabled,
-      pickupEnabled: draft.pickupEnabled,
-      zones: draft.zones.map((z) => ({
-        zoneId: z.zoneId ?? crypto.randomUUID(),
-        name: { km: opt(z.nameKm), en: opt(z.nameEn) },
-        fee: { amount: z.fee.trim(), currency },
-        estimatedPeriod:
-          opt(z.periodKm) || opt(z.periodEn) ? { km: opt(z.periodKm), en: opt(z.periodEn) } : undefined,
-        active: z.active,
-      })),
+      pickupEnabled: draft.pickup,
+      deliveryByAppEnabled: draft.byApp,
+      deliveryByStoreEnabled: draft.byStore,
+      deliveryEnabled: draft.byApp || draft.byStore,
       pickup: {
-        enabled: draft.pickupEnabled,
+        enabled: draft.pickup,
         location: opt(draft.location),
-        instructions:
-          opt(draft.instructionsKm) || opt(draft.instructionsEn)
-            ? { km: opt(draft.instructionsKm), en: opt(draft.instructionsEn) }
-            : undefined,
+        instructions: instructions.km || instructions.en ? instructions : undefined,
         collectionPeriodHours: draft.hours.trim() === '' ? undefined : Number(draft.hours),
       },
     };
@@ -106,6 +115,7 @@ function FulfillmentFor({ storeId }: { storeId: string }) {
     );
     if (saved) settings.replace(saved);
   };
+  const keys = Object.keys(draft.instructions) as Lang[];
 
   return (
     <form
@@ -119,156 +129,75 @@ function FulfillmentFor({ storeId }: { storeId: string }) {
           <Truck size={24} />
         </span>
         <h1 id="fulfillment-title">{t('nav.delivery')}</h1>
-        <p>{t('fulfillment.intro')}</p>
+        <p>{t('methods.intro')}</p>
       </section>
       <ActionResult action={action} />
       <fieldset className="mini-card mini-form">
-        <legend className="mini-section-title">{t('fulfillment.deliveryTitle')}</legend>
-        <Checkbox
-          label={t('fulfillment.deliveryEnabled')}
-          checked={draft.deliveryEnabled}
-          onChange={(e) => {
-            const checked = e.currentTarget.checked;
-            setDraft((d) => (d ? { ...d, deliveryEnabled: checked } : d));
-          }}
-        />
-        {action.fields.zones ? (
-          <p className="tc-field__error" role="alert">
-            {action.fields.zones}
-          </p>
-        ) : null}
-        {draft.zones.map((z, i) => (
-          <fieldset key={z.zoneId ?? `new-${i}`} className="mini-zone">
-            <legend>{t('fulfillment.zone', { number: i + 1 })}</legend>
-            <TextField
-              label={t('fulfillment.zoneNameKm')}
-              maxLength={100}
-              value={z.nameKm}
-              error={action.fields[`zones[${i}].name`]}
-              onChange={(e) => zone(i, { nameKm: e.currentTarget.value })}
-            />
-            <TextField
-              label={t('fulfillment.zoneNameEn')}
-              maxLength={100}
-              value={z.nameEn}
-              onChange={(e) => zone(i, { nameEn: e.currentTarget.value })}
-            />
-            <TextField
-              label={t('fulfillment.fee', { currency })}
-              inputMode={currency === 'KHR' ? 'numeric' : 'decimal'}
-              hint={currency === 'KHR' ? t('fulfillment.feeKhr') : t('fulfillment.feeUsd')}
-              value={z.fee}
-              error={action.fields[`zones[${i}].fee`]}
-              onChange={(e) => zone(i, { fee: e.currentTarget.value })}
-            />
-            <TextField
-              label={t('fulfillment.periodKm')}
-              optionalLabel={t('common.optional')}
-              maxLength={100}
-              value={z.periodKm}
-              onChange={(e) => zone(i, { periodKm: e.currentTarget.value })}
-            />
-            <TextField
-              label={t('fulfillment.periodEn')}
-              optionalLabel={t('common.optional')}
-              maxLength={100}
-              value={z.periodEn}
-              onChange={(e) => zone(i, { periodEn: e.currentTarget.value })}
-            />
-            <div className="mini-toggle-row">
-              <Checkbox
-                label={t('fulfillment.zoneActive')}
-                checked={z.active}
-                onChange={(e) => zone(i, { active: e.currentTarget.checked })}
-              />
-              <IconButton
-                icon={Trash2}
-                label={t('fulfillment.removeZone', { number: i + 1 })}
-                onClick={() => setDraft((d) => (d ? { ...d, zones: d.zones.filter((_, j) => j !== i) } : d))}
-              />
-            </div>
-          </fieldset>
-        ))}
-        <Button
-          variant="secondary"
-          icon={Plus}
-          disabled={draft.zones.length >= 100}
-          onClick={() =>
-            setDraft((d) =>
-              d
-                ? {
-                    ...d,
-                    zones: [
-                      ...d.zones,
-                      { nameKm: '', nameEn: '', fee: '', periodKm: '', periodEn: '', active: true },
-                    ],
-                  }
-                : d,
-            )
-          }
+        <legend className="mini-section-title">{t('methods.legend')}</legend>
+        <Method
+          checked={draft.pickup}
+          onChange={(pickup) => set({ pickup })}
+          title={t('methods.pickup')}
+          text={t('methods.pickupText')}
         >
-          {t('fulfillment.addZone')}
-        </Button>
-      </fieldset>
-      <fieldset className="mini-card mini-form">
-        <legend className="mini-section-title">{t('fulfillment.pickupTitle')}</legend>
-        <Checkbox
-          label={t('fulfillment.pickupEnabled')}
-          checked={draft.pickupEnabled}
-          onChange={(e) => {
-            const checked = e.currentTarget.checked;
-            setDraft((d) => (d ? { ...d, pickupEnabled: checked } : d));
-          }}
-        />
-        {draft.pickupEnabled ? (
-          <>
+          <TextArea
+            label={t('methods.location')}
+            hint={t('methods.locationHint')}
+            required
+            maxLength={500}
+            rows={2}
+            value={draft.location}
+            error={action.fields['pickup.location']}
+            onChange={(e) => set({ location: e.currentTarget.value })}
+          />
+          {keys.map((k) => (
             <TextArea
-              label={t('fulfillment.location')}
-              required
-              maxLength={500}
-              rows={2}
-              value={draft.location}
-              error={action.fields['pickup.location']}
-              onChange={(e) => {
-                const value = e.currentTarget.value;
-                setDraft((d) => (d ? { ...d, location: value } : d));
-              }}
-            />
-            <TextArea
-              label={t('fulfillment.instructionsKm')}
+              key={k}
+              label={
+                keys.length > 1
+                  ? `${t('methods.instructions')} (${k === 'km' ? 'ខ្មែរ' : 'English'})`
+                  : t('methods.instructions')
+              }
               optionalLabel={t('common.optional')}
               maxLength={500}
               rows={2}
-              value={draft.instructionsKm}
+              value={draft.instructions[k] ?? ''}
               onChange={(e) => {
                 const value = e.currentTarget.value;
-                setDraft((d) => (d ? { ...d, instructionsKm: value } : d));
+                setDraft((d) => (d ? { ...d, instructions: { ...d.instructions, [k]: value } } : d));
               }}
             />
-            <TextArea
-              label={t('fulfillment.instructionsEn')}
-              optionalLabel={t('common.optional')}
-              maxLength={500}
-              rows={2}
-              value={draft.instructionsEn}
-              onChange={(e) => {
-                const value = e.currentTarget.value;
-                setDraft((d) => (d ? { ...d, instructionsEn: value } : d));
-              }}
-            />
+          ))}
+          <Disclosure label={t('methods.more')} forceOpen={!!action.fields['pickup.collectionPeriodHours']}>
             <TextField
-              label={t('fulfillment.hours')}
+              label={t('methods.hours')}
               optionalLabel={t('common.optional')}
-              hint={t('fulfillment.hoursHint')}
+              hint={t('methods.hoursHint')}
               inputMode="numeric"
               value={draft.hours}
               error={action.fields['pickup.collectionPeriodHours']}
-              onChange={(e) => {
-                const value = e.currentTarget.value;
-                setDraft((d) => (d ? { ...d, hours: value } : d));
-              }}
+              onChange={(e) => set({ hours: e.currentTarget.value.replace(/[^0-9]/g, '') })}
             />
-          </>
+          </Disclosure>
+        </Method>
+        <Method
+          checked={draft.byApp}
+          onChange={(byApp) => set({ byApp })}
+          title={t('methods.byApp')}
+          text={t('methods.byAppText')}
+        />
+        <Method
+          checked={draft.byStore}
+          onChange={(byStore) => set({ byStore })}
+          title={t('methods.byStore')}
+          text={t('methods.byStoreText')}
+        />
+        {draft.byApp || draft.byStore ? <p className="mini-muted">{t('methods.feeNote')}</p> : null}
+        {!draft.pickup && !draft.byApp && !draft.byStore ? (
+          <p className="mini-muted">{t('methods.noneNote')}</p>
+        ) : null}
+        {legacyZones > 0 ? (
+          <p className="mini-muted">{t('methods.legacyZones', { count: legacyZones })}</p>
         ) : null}
       </fieldset>
       <Button type="submit" block disabled={!dirty} loading={action.busy === 'save'}>

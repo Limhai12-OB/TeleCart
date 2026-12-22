@@ -45,6 +45,7 @@ const PLACE: Record<string, string | undefined> = {
   FULFILLMENT: '/store/delivery',
   PAYMENT_METHOD: '/store/payments',
   POLICY: '/store/policies',
+  PLATFORM_POLICIES: '/store/policies#platform-policies',
   DISCLOSURES: '/store/policies#disclosures',
 };
 

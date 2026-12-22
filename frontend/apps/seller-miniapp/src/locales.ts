@@ -1,5 +1,6 @@
 // Seller Mini App strings. Khmer is PROVISIONAL and not linguistically reviewed (TOD-16, OI-055, RD-K07).
 import { storeResources } from './locales-014b';
+import { simplificationResources } from './locales-014b1';
 
 const base = {
   en: {
@@ -166,6 +167,12 @@ function merge(a: Tree, b: Tree): Tree {
 }
 
 export const resources = {
-  en: merge(base.en as Tree, storeResources.en as unknown as Tree),
-  km: merge(base.km as Tree, storeResources.km as unknown as Tree),
+  en: merge(
+    merge(base.en as Tree, storeResources.en as unknown as Tree),
+    simplificationResources.en as unknown as Tree,
+  ),
+  km: merge(
+    merge(base.km as Tree, storeResources.km as unknown as Tree),
+    simplificationResources.km as unknown as Tree,
+  ),
 };

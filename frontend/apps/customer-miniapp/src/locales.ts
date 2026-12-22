@@ -35,6 +35,14 @@ export const resources = {
       policiesTitle: 'Store information',
       returns: 'Returns within {{days}} days.',
       pickup: 'Pickup: {{location}}',
+      deliveryByApp: 'Delivery by app',
+      deliveryByStore: 'Delivery by the store',
+      deliveryFee: 'The store confirms the delivery fee for your order before you pay.',
+      returnPreference: {
+        RETURNS_7_DAYS: 'Returns within 7 days of receiving your order.',
+        EXCHANGES_7_DAYS: 'Exchanges within 7 days of receiving your order.',
+        STANDARD_ONLY: 'Faulty, wrong or not-as-described items follow TeleCart standard rules.',
+      },
     },
     customer: {
       guestTitle: 'Browsing as a guest',
@@ -101,6 +109,14 @@ export const resources = {
       policiesTitle: 'ព័ត៌មានហាង',
       returns: 'ប្តូរទំនិញបានក្នុងរយៈពេល {{days}} ថ្ងៃ។',
       pickup: 'មកយកផ្ទាល់៖ {{location}}',
+      deliveryByApp: 'ដឹកជញ្ជូនតាមកម្មវិធី',
+      deliveryByStore: 'ដឹកជញ្ជូនដោយហាង',
+      deliveryFee: 'ហាងបញ្ជាក់ថ្លៃដឹកជញ្ជូនសម្រាប់ការបញ្ជាទិញរបស់អ្នក មុនពេលអ្នកបង់ប្រាក់។',
+      returnPreference: {
+        RETURNS_7_DAYS: 'ប្រគល់វិញបានក្នុងរយៈពេល ៧ ថ្ងៃ បន្ទាប់ពីទទួលបានការបញ្ជាទិញ។',
+        EXCHANGES_7_DAYS: 'ប្តូរទំនិញបានក្នុងរយៈពេល ៧ ថ្ងៃ បន្ទាប់ពីទទួលបានការបញ្ជាទិញ។',
+        STANDARD_ONLY: 'ទំនិញខូច ខុស ឬមិនដូចការពិពណ៌នា អនុវត្តតាមច្បាប់ស្តង់ដាររបស់ TeleCart។',
+      },
     },
     customer: {
       guestTitle: 'កំពុងមើលជាភ្ញៀវ',

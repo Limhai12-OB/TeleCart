@@ -3451,6 +3451,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seller/stores/{storeId}/platform-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** TeleCart platform policies in force with this store's acknowledgment state (RD-O01) */
+        get: operations["getStorePlatformPolicies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/platform-policies/acknowledgment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge exactly the platform policy versions in force for this store; repeating changes nothing (RD-O01) */
+        post: operations["acknowledgeStorePlatformPolicies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/platform-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** TeleCart platform policies in force, readable before ordering (RD-O01) */
+        get: operations["listPlatformPolicies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3605,8 +3656,19 @@ export interface components {
             deliveryFeeRefundTreatment?: components["schemas"]["LocalizedText"];
             disclosures?: components["schemas"]["LocalizedText"];
             contact: components["schemas"]["StoreContact"];
+            /** @description No longer returned (RD-O04): delivery fees are confirmed per order */
             deliveryZones?: components["schemas"]["DeliveryZone"][];
             pickup?: components["schemas"]["PickupSettings"];
+            /** @enum {string} */
+            policyModel?: "CUSTOM" | "STANDARD";
+            returnPreference?: components["schemas"]["ReturnPreference"];
+            fulfillment?: components["schemas"]["PublicFulfillment"];
+        };
+        /** @description Methods a customer may choose (RD-O02); fees are confirmed by the seller per order */
+        PublicFulfillment: {
+            pickup: boolean;
+            deliveryByApp: boolean;
+            deliveryByStore: boolean;
         };
         StoreContact: {
             telegramUsername?: string;
@@ -4206,7 +4268,7 @@ export interface components {
             items: components["schemas"]["ChecklistItem"][];
         };
         ChecklistItem: {
-            /** @description SELLER_VERIFIED, RECOVERY_EMAIL (FR-AUTH-023, D-13), STORE_NAME, SLUG, CONTACT_TELEGRAM, ACTIVE_PRODUCT, FULFILLMENT, PAYMENT_METHOD, POLICY, DISCLOSURES, LEGAL_APPROVAL (IM3: legal approval is separate from completeness, OI-019) */
+            /** @description SELLER_VERIFIED, RECOVERY_EMAIL (FR-AUTH-023, D-13), STORE_NAME, SLUG, CONTACT_TELEGRAM, ACTIVE_PRODUCT, FULFILLMENT, PAYMENT_METHOD, POLICY, PLATFORM_POLICIES (RD-O01), DISCLOSURES, LEGAL_APPROVAL (IM3: legal approval is separate from completeness, OI-019). Clients must not assume a fixed list. */
             code: string;
             satisfied: boolean;
             /** @description Milestone or open issue that blocks the item (for example IM3, OI-019) */
@@ -4230,15 +4292,15 @@ export interface components {
             confirmStoreSlug: string;
             acknowledged: boolean;
         };
+        /** @description PROMPT-014B.1 (RD-O07): a new version carries only the return preference. Return windows, conditions and delivery-fee refund wording are TeleCart standard rules (RD-O08); the former text fields are refused. */
         PolicyVersionCreate: {
-            /** Format: int32 */
-            returnWindowDays: number;
-            returnConditions: components["schemas"]["LocalizedText"];
-            deliveryFeeRefundTreatment: components["schemas"]["LocalizedText"];
-            /** @enum {string} */
-            deliveryFeeRefundable: "YES" | "NO" | "CONDITIONAL";
-            disclosures?: components["schemas"]["LocalizedText"];
+            returnPreference: components["schemas"]["ReturnPreference"];
         };
+        /**
+         * @description RD-O07. Mandatory consumer rights and the platform rules for defective, wrong or not-as-described items always apply.
+         * @enum {string}
+         */
+        ReturnPreference: "RETURNS_7_DAYS" | "EXCHANGES_7_DAYS" | "STANDARD_ONLY";
         PolicyVersion: {
             /** Format: uuid */
             policyVersionId: string;
@@ -4253,6 +4315,12 @@ export interface components {
             returnConditions?: components["schemas"]["LocalizedText"];
             deliveryFeeRefundTreatment?: components["schemas"]["LocalizedText"];
             disclosures?: components["schemas"]["LocalizedText"];
+            /**
+             * @description CUSTOM: legacy seller-written version; STANDARD: return preference plus TeleCart standard rules (RD-O07, RD-O08)
+             * @enum {string}
+             */
+            policyModel?: "CUSTOM" | "STANDARD";
+            returnPreference?: components["schemas"]["ReturnPreference"];
         };
         PolicyVersionList: {
             items: components["schemas"]["PolicyVersion"][];
@@ -4287,9 +4355,16 @@ export interface components {
         KhqrImageUpload: {
             file: string;
         };
+        /** @description Fulfillment methods (RD-O02): store pickup, delivery by app, delivery by store. Requests that send either delivery method set both; deliveryEnabled alone is accepted from older clients and never turns on delivery by app. */
         FulfillmentSettings: {
+            /** @description Derived in responses: deliveryByAppEnabled or deliveryByStoreEnabled */
             deliveryEnabled: boolean;
             pickupEnabled: boolean;
+            /** @description Seller arranges delivery through an external delivery app per order (manual; no integration, RD-O10) */
+            deliveryByAppEnabled?: boolean;
+            /** @description Seller delivers with own staff or service; fee and timing confirmed per order (RD-O04) */
+            deliveryByStoreEnabled?: boolean;
+            /** @description Legacy predefined zones (superseded by per-order fees, RD-O04). Left out of a request, stored zones are kept. */
             zones?: components["schemas"]["DeliveryZone"][];
             pickup?: components["schemas"]["PickupSettings"];
             /**
@@ -5289,9 +5364,45 @@ export interface components {
              */
             version: number;
         };
+        /** @description TeleCart-managed policy version (RD-O01). synthetic marks test content that is never legally approved. */
+        PlatformPolicy: {
+            /** Format: uuid */
+            policyVersionId: string;
+            /** @enum {string} */
+            code: "PLATFORM_TERMS" | "PRIVACY_NOTICE" | "COMMERCE_STANDARDS";
+            /** Format: int32 */
+            versionNumber: number;
+            title: components["schemas"]["LocalizedText"];
+            body: components["schemas"]["LocalizedLongText"];
+            /** Format: date-time */
+            effectiveFrom: string;
+            acknowledgmentRequired: boolean;
+            synthetic: boolean;
+            /** @description Seller views only */
+            acknowledged?: boolean;
+            /** Format: date-time */
+            acknowledgedAt?: string;
+        };
+        /**
+         * @description APPROVED only through the platform legal gate (OI-019) and never for synthetic content.
+         * @enum {string}
+         */
+        PlatformPolicyStatus: "UNAVAILABLE" | "TEST_CONTENT" | "PENDING_LEGAL_APPROVAL" | "APPROVED";
+        StorePlatformPolicies: {
+            items: components["schemas"]["PlatformPolicy"][];
+            allAcknowledged: boolean;
+            status: components["schemas"]["PlatformPolicyStatus"];
+        };
+        PublicPlatformPolicies: {
+            items: components["schemas"]["PlatformPolicy"][];
+            status: components["schemas"]["PlatformPolicyStatus"];
+        };
+        PlatformPolicyAcknowledgment: {
+            policyVersionIds: string[];
+        };
         DisclosureSection: {
             /** @enum {string} */
-            code: "SELLER_IDENTITY" | "SUPPORT_CONTACT" | "DELIVERY_PICKUP" | "PAYMENT_METHODS" | "RETURN_POLICY" | "PRIVACY_NOTICE" | "TERMS" | "BUSINESS_REGISTRATION";
+            code: "SELLER_IDENTITY" | "SUPPORT_CONTACT" | "DELIVERY_PICKUP" | "PAYMENT_METHODS" | "RETURN_POLICY" | "PLATFORM_POLICIES" | "PRIVACY_NOTICE" | "TERMS" | "BUSINESS_REGISTRATION";
             /** @enum {string} */
             state: "COMPLETE" | "INCOMPLETE" | "NOT_APPLICABLE";
             blockedBy?: string;
@@ -12682,6 +12793,94 @@ export interface operations {
             412: components["responses"]["Problem412"];
             422: components["responses"]["Problem422"];
             428: components["responses"]["Problem428"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getStorePlatformPolicies: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorePlatformPolicies"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    acknowledgeStorePlatformPolicies: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformPolicyAcknowledgment"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorePlatformPolicies"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    listPlatformPolicies: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPlatformPolicies"];
+                };
+            };
             429: components["responses"]["Problem429"];
         };
     };

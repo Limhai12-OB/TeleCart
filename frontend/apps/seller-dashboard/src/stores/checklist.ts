@@ -11,6 +11,7 @@ const PLACE: Record<string, string> = {
   FULFILLMENT: 'delivery',
   PAYMENT_METHOD: 'payments',
   POLICY: 'policies',
+  PLATFORM_POLICIES: 'policies',
   DISCLOSURES: 'disclosures',
 };
 

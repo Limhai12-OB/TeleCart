@@ -161,7 +161,7 @@ export const SCREENS: Screen[] = [
     app: 'sellerApp',
     path: '/store/policies',
     variant: { sellerApp: 'signed-in' },
-    ready: /Legal approval|ការអនុម័តផ្លូវច្បាប់/,
+    ready: /This is test text|នេះជាអត្ថបទសាកល្បង/,
   },
   {
     id: 'seller-app-share',
@@ -327,14 +327,14 @@ export const SCREENS: Screen[] = [
     app: 'seller',
     path: `/stores/${IDS.store}/delivery`,
     variant: { seller: 'active' },
-    ready: /Zone name|ឈ្មោះតំបន់/,
+    ready: /Delivery by app|ដឹកជញ្ជូនតាមកម្មវិធី/,
   },
   {
     id: 'seller-store-policies',
     app: 'seller',
     path: `/stores/${IDS.store}/policies`,
     variant: { seller: 'active' },
-    ready: /Version 1|កំណែ 1/,
+    ready: /This is test text|នេះជាអត្ថបទសាកល្បង/,
   },
   {
     id: 'seller-store-publication',
@@ -466,7 +466,7 @@ export const SCREENS: Screen[] = [
     app: 'seller',
     path: `/stores/${IDS.store}/disclosures`,
     variant: { seller: 'active' },
-    ready: /We use your phone/,
+    ready: /TeleCart terms and privacy notice accepted|បានទទួលយកលក្ខខណ្ឌ/,
   },
   {
     id: 'seller-security',

@@ -194,3 +194,34 @@
     padding-inline: var(--tc-space-3);
   }
 }
+
+/* PROMPT-014B.1: one-tap choices (fulfillment methods, return preference) and read-only policy text. */
+.dash-option-text {
+  margin: calc(-1 * var(--tc-space-3)) 0 0 calc(20px + var(--tc-space-3));
+  font-size: var(--tc-font-size-sm);
+}
+.dash-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--tc-space-3);
+  row-gap: var(--tc-space-1);
+  min-height: var(--tc-touch-target);
+  padding-block: var(--tc-space-2);
+  cursor: pointer;
+}
+.dash-option > input {
+  grid-row: span 2;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--tc-color-primary);
+}
+.dash-option small {
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+.dash-policy-body {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

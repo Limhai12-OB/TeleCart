@@ -47,6 +47,12 @@ export type PublicationChecklist = Schemas['PublicationChecklist'];
 export type PolicyVersion = Schemas['PolicyVersion'];
 export type PolicyVersionList = Schemas['PolicyVersionList'];
 export type PolicyVersionCreate = Schemas['PolicyVersionCreate'];
+export type ReturnPreference = Schemas['ReturnPreference'];
+export type PlatformPolicy = Schemas['PlatformPolicy'];
+export type PlatformPolicyStatus = Schemas['PlatformPolicyStatus'];
+export type StorePlatformPolicies = Schemas['StorePlatformPolicies'];
+export type PublicPlatformPolicies = Schemas['PublicPlatformPolicies'];
+export type PublicFulfillment = Schemas['PublicFulfillment'];
 export type PaymentSettings = Schemas['PaymentSettings'];
 export type PaymentMethodSetting = Schemas['PaymentMethodSetting'];
 export type PaymentMethodUpdate = Schemas['PaymentMethodUpdate'];
@@ -381,6 +387,15 @@ export function createApiClient(options: ApiClientOptions) {
         ),
       cancelClosure: (storeId: string) => data(call<Store>('POST', `${store(storeId)}/closure/cancellation`)),
       policies: (storeId: string) => data(call<PolicyVersionList>('GET', `${store(storeId)}/policies`)),
+      // PROMPT-014B.1 (RD-O01): TeleCart's policies, read and acknowledged per store; never written by sellers.
+      platformPolicies: (storeId: string) =>
+        data(call<StorePlatformPolicies>('GET', `${store(storeId)}/platform-policies`)),
+      acknowledgePlatformPolicies: (storeId: string, policyVersionIds: string[]) =>
+        data(
+          call<StorePlatformPolicies>('POST', `${store(storeId)}/platform-policies/acknowledgment`, {
+            policyVersionIds,
+          }),
+        ),
       publishPolicy: (storeId: string, body: PolicyVersionCreate) =>
         // PROMPT-014A B8: the same key after an unanswered request, so a retry never publishes twice.
         createOnce<PolicyVersion>(`${store(storeId)}/policies`, body),
@@ -613,6 +628,7 @@ export function createApiClient(options: ApiClientOptions) {
       store: (slug: string) => data(call<PublicStore>('GET', `/public/stores/${id(slug)}`)),
       policies: (slug: string) =>
         data(call<PublicStorePolicies>('GET', `/public/stores/${id(slug)}/policies`)),
+      platformPolicies: () => data(call<PublicPlatformPolicies>('GET', '/public/platform-policies')),
     },
     customer: {
       createSession: (initData: string, storeSlug?: string) =>

@@ -79,7 +79,7 @@
 		}
 		@storeRead {
 			method GET
-			path_regexp ^/api/v1/seller/stores(/[0-9a-f-]{36}(/(publication-checklist|policies|payment-settings|fulfillment-settings|disclosures|media/[0-9a-f-]{36}))?)?$
+			path_regexp ^/api/v1/seller/stores(/[0-9a-f-]{36}(/(publication-checklist|policies|platform-policies|payment-settings|fulfillment-settings|disclosures|media/[0-9a-f-]{36}))?)?$
 		}
 		@storeProfile {
 			method PATCH
@@ -91,7 +91,7 @@
 		}
 		@storeActions {
 			method POST
-			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(publication|pause|resumption|policies)$
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(publication|pause|resumption|policies|platform-policies/acknowledgment)$
 		}
 		# Seller verification from the app: phone challenge (Telegram contact sharing, RD-K01) and
 		# submission for review. Telegram identity links and bot notification links stay closed.

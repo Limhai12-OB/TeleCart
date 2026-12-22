@@ -9,6 +9,7 @@ import {
   PauseCircle,
   Plus,
   Rocket,
+  ScrollText,
   Trash2,
   Truck,
 } from 'lucide-react';
@@ -18,7 +19,9 @@ import type {
   PaymentSettings,
   PolicyVersionList,
   PublicationChecklist,
+  ReturnPreference,
   Store,
+  StorePlatformPolicies,
 } from '@telecart/api-client';
 import { formatDateTime, useTranslation } from '@telecart/i18n';
 import {
@@ -27,6 +30,7 @@ import {
   Card,
   Checkbox,
   CopyField,
+  Disclosure,
   FileUpload,
   FormActions,
   FormGrid,
@@ -35,7 +39,6 @@ import {
   ListRow,
   LoadingIndicator,
   PageHeader,
-  Select,
   StatusBadge,
   SubNav,
   TextArea,
@@ -684,38 +687,32 @@ function PaymentMethodCard({
 
 // ---------------------------------------------------------------- delivery and pickup
 
-type ZoneDraft = { zoneId?: string; name: Text; fee: string; estimatedPeriod: Text; active: boolean };
-
 /** What the seller can change on this page, compared to know whether something is unsaved. */
-const deliveryValues = (s: FulfillmentSettings | null, zones: ZoneDraft[]) => ({
-  delivery: s?.deliveryEnabled,
+const deliveryValues = (s: FulfillmentSettings | null) => ({
+  byApp: s?.deliveryByAppEnabled,
+  byStore: s?.deliveryByStoreEnabled,
   pickup: { ...s?.pickup, enabled: s?.pickupEnabled },
-  zones,
 });
 
+/**
+ * How customers get their order (PROMPT-014B.1, RD-O02): store pickup, delivery by app, delivery by store. The
+ * same settings as the Seller Mini App. Delivery fees are confirmed per order (RD-O04), so this page has no
+ * delivery areas; earlier areas stay stored because the request leaves them out.
+ */
 function DeliveryTab({ store }: { store: Store }) {
   const { t } = useTranslation();
   const { handleAuthError } = useAuth();
   const action = useAction();
   const [settings, setSettings] = useState<FulfillmentSettings | null>(null);
-  const [zones, setZones] = useState<ZoneDraft[]>([]);
   const [error, setError] = useState<unknown>(null);
   const { attempt, retry } = useRetry(setError);
 
-  const saved = useFormGuard(deliveryValues(settings, zones));
+  const saved = useFormGuard(deliveryValues(settings));
 
   const apply = useCallback(
     (s: FulfillmentSettings) => {
-      const loaded = (s.zones ?? []).map((z) => ({
-        zoneId: z.zoneId,
-        name: z.name,
-        fee: z.fee.amount,
-        estimatedPeriod: z.estimatedPeriod ?? {},
-        active: z.active,
-      }));
       setSettings(s);
-      setZones(loaded);
-      saved(deliveryValues(s, loaded));
+      saved(deliveryValues(s));
     },
     [saved],
   );
@@ -737,6 +734,9 @@ function DeliveryTab({ store }: { store: Store }) {
   if (!settings) return <LoadingIndicator label={t('auth.common.loading')} />;
   const pickup = settings.pickup ?? { enabled: false };
   const readOnly = store.status === 'CLOSED' || action.locked;
+  const byApp = settings.deliveryByAppEnabled ?? false;
+  const byStore = settings.deliveryByStoreEnabled ?? false;
+  const legacyZones = (settings.zones ?? []).length;
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -746,16 +746,11 @@ function DeliveryTab({ store }: { store: Store }) {
       async () => {
         apply(
           await api.seller.updateFulfillment(store.storeId, settings.version ?? 0, {
-            deliveryEnabled: settings.deliveryEnabled,
+            deliveryEnabled: byApp || byStore,
+            deliveryByAppEnabled: byApp,
+            deliveryByStoreEnabled: byStore,
             pickupEnabled: settings.pickupEnabled,
             pickup: { ...pickup, enabled: settings.pickupEnabled },
-            zones: zones.map((z) => ({
-              zoneId: z.zoneId ?? crypto.randomUUID(),
-              name: z.name,
-              fee: { amount: z.fee.trim(), currency: store.primaryCurrency },
-              estimatedPeriod: z.estimatedPeriod,
-              active: z.active,
-            })),
           }),
         );
       },
@@ -763,116 +758,73 @@ function DeliveryTab({ store }: { store: Store }) {
     );
   }
 
-  const zonesError = fieldError(t, action.error, 'zones');
   const setPickup = (p: Partial<typeof pickup>) => setSettings({ ...settings, pickup: { ...pickup, ...p } });
-  const setZone = (i: number, z: Partial<ZoneDraft>) =>
-    setZones(zones.map((x, j) => (j === i ? { ...x, ...z } : x)));
   return (
     <div className="tc-stack tc-stack--lg">
       {/* Outside the form: the password prompt is a form itself and must not submit this one. */}
       <ActionFeedback action={action} />
       <form className="tc-stack tc-stack--lg" onSubmit={(e) => void save(e)} noValidate>
-        <Card
-          title={t('delivery.title')}
-          icon={Truck}
-          subtitle={t('delivery.text', { currency: store.primaryCurrency })}
-        >
-          <Checkbox
-            label={t('delivery.enabled')}
-            checked={settings.deliveryEnabled}
-            onChange={(e) => setSettings({ ...settings, deliveryEnabled: e.target.checked })}
-            disabled={readOnly}
-          />
-          {zonesError ? <Alert tone="danger" title={zonesError} /> : null}
-          {zones.map((z, i) => (
-            <fieldset key={z.zoneId ?? `new-${i}`} className="dash-zone">
-              <legend className="tc-field__label">{t('delivery.zone', { number: i + 1 })}</legend>
-              <LocalizedFields
-                label={t('delivery.zoneName')}
-                value={z.name}
-                onChange={(name) => setZone(i, { name })}
-                disabled={readOnly}
-              />
-              <FormGrid>
-                <TextField
-                  label={t('delivery.fee', { currency: store.primaryCurrency })}
-                  hint={store.primaryCurrency === 'KHR' ? t('delivery.khrHint') : t('delivery.usdHint')}
-                  inputMode="decimal"
-                  value={z.fee}
-                  error={fieldError(t, action.error, `zones[${i}].fee`)}
-                  onChange={(e) => setZone(i, { fee: e.target.value })}
-                  disabled={readOnly}
-                />
-              </FormGrid>
-              <LocalizedFields
-                label={t('delivery.estimate')}
-                value={z.estimatedPeriod}
-                onChange={(estimatedPeriod) => setZone(i, { estimatedPeriod })}
-                disabled={readOnly}
-              />
-              <FormActions>
-                <Checkbox
-                  label={t('delivery.zoneActive')}
-                  checked={z.active}
-                  onChange={(e) => setZone(i, { active: e.target.checked })}
-                  disabled={readOnly}
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={Trash2}
-                  disabled={readOnly}
-                  onClick={() => setZones(zones.filter((_, j) => j !== i))}
-                >
-                  {t('delivery.removeZone')}
-                </Button>
-              </FormActions>
-            </fieldset>
-          ))}
-          <FormActions>
-            <Button
-              variant="secondary"
-              icon={Plus}
-              disabled={readOnly || zones.length >= 100}
-              onClick={() => setZones([...zones, { name: {}, fee: '', estimatedPeriod: {}, active: true }])}
-            >
-              {t('delivery.addZone')}
-            </Button>
-          </FormActions>
-        </Card>
-        <Card title={t('delivery.pickupTitle')} icon={Truck}>
-          <Checkbox
-            label={t('delivery.pickupEnabled')}
-            checked={settings.pickupEnabled}
-            onChange={(e) => setSettings({ ...settings, pickupEnabled: e.target.checked })}
-            disabled={readOnly}
-          />
-          <FormGrid>
-            <TextField
-              label={t('delivery.pickupLocation')}
-              value={pickup.location ?? ''}
-              error={fieldError(t, action.error, 'pickup.location')}
-              onChange={(e) => setPickup({ location: e.target.value })}
+        <Card title={t('simple.methodsTitle')} icon={Truck} subtitle={t('simple.methodsText')}>
+          <div className="tc-stack">
+            <Checkbox
+              label={t('simple.pickup')}
+              checked={settings.pickupEnabled}
+              onChange={(e) => setSettings({ ...settings, pickupEnabled: e.target.checked })}
               disabled={readOnly}
             />
-            <TextField
-              label={t('delivery.collectionHours')}
-              inputMode="numeric"
-              value={pickup.collectionPeriodHours?.toString() ?? ''}
-              error={fieldError(t, action.error, 'pickup.collectionPeriodHours')}
-              onChange={(e) =>
-                setPickup({ collectionPeriodHours: e.target.value ? Number(e.target.value) : undefined })
-              }
+            <p className="app-muted dash-option-text">{t('simple.pickupText')}</p>
+            {settings.pickupEnabled ? (
+              <div className="dash-zone">
+                <FormGrid>
+                  <TextField
+                    label={t('delivery.pickupLocation')}
+                    value={pickup.location ?? ''}
+                    required
+                    error={fieldError(t, action.error, 'pickup.location')}
+                    onChange={(e) => setPickup({ location: e.target.value })}
+                    disabled={readOnly}
+                  />
+                  <TextField
+                    label={t('delivery.collectionHours')}
+                    inputMode="numeric"
+                    value={pickup.collectionPeriodHours?.toString() ?? ''}
+                    error={fieldError(t, action.error, 'pickup.collectionPeriodHours')}
+                    onChange={(e) =>
+                      setPickup({
+                        collectionPeriodHours: e.target.value ? Number(e.target.value) : undefined,
+                      })
+                    }
+                    disabled={readOnly}
+                  />
+                </FormGrid>
+                <LocalizedFields
+                  label={t('delivery.instructions')}
+                  value={pickup.instructions ?? {}}
+                  onChange={(instructions) => setPickup({ instructions })}
+                  multiline
+                  disabled={readOnly}
+                />
+              </div>
+            ) : null}
+            <Checkbox
+              label={t('simple.byApp')}
+              checked={byApp}
+              onChange={(e) => setSettings({ ...settings, deliveryByAppEnabled: e.target.checked })}
               disabled={readOnly}
             />
-          </FormGrid>
-          <LocalizedFields
-            label={t('delivery.instructions')}
-            value={pickup.instructions ?? {}}
-            onChange={(instructions) => setPickup({ instructions })}
-            multiline
-            disabled={readOnly}
-          />
+            <p className="app-muted dash-option-text">{t('simple.byAppText')}</p>
+            <Checkbox
+              label={t('simple.byStore')}
+              checked={byStore}
+              onChange={(e) => setSettings({ ...settings, deliveryByStoreEnabled: e.target.checked })}
+              disabled={readOnly}
+            />
+            <p className="app-muted dash-option-text">{t('simple.byStoreText')}</p>
+            {byApp || byStore ? <Alert tone="info" title={t('simple.feeNote')} /> : null}
+            {legacyZones > 0 ? (
+              <p className="app-muted">{t('simple.legacyZones', { count: legacyZones })}</p>
+            ) : null}
+          </div>
         </Card>
         <FormActions>
           <Button type="submit" loading={action.busy === 'save'} disabled={action.running || readOnly}>
@@ -886,41 +838,34 @@ function DeliveryTab({ store }: { store: Store }) {
 
 // ---------------------------------------------------------------- policies
 
+const PREFERENCES: ReadonlyArray<ReturnPreference> = ['RETURNS_7_DAYS', 'EXCHANGES_7_DAYS', 'STANDARD_ONLY'];
+
+/**
+ * Return preference and TeleCart policies (PROMPT-014B.1; RD-O01, RD-O07, RD-O08), the same rules as the Seller
+ * Mini App. A return choice publishes a version for new orders; earlier versions, including written ones, stay in
+ * the history and keep governing their orders.
+ */
 function PoliciesTab({ store }: { store: Store }) {
   const { t, i18n } = useTranslation();
   const { handleAuthError } = useAuth();
   const action = useAction();
   const [list, setList] = useState<PolicyVersionList | null>(null);
+  const [platform, setPlatform] = useState<StorePlatformPolicies | null>(null);
   const [error, setError] = useState<unknown>(null);
   const { attempt, retry } = useRetry(setError);
-  const [form, setForm] = useState({
-    returnWindowDays: '7',
-    returnConditions: {} as Text,
-    deliveryFeeRefundTreatment: {} as Text,
-    deliveryFeeRefundable: 'NO' as 'YES' | 'NO' | 'CONDITIONAL',
-    disclosures: {} as Text,
-  });
-  const saved = useFormGuard(form);
+  const [choice, setChoice] = useState<ReturnPreference | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const saved = useFormGuard({ choice });
 
   useEffect(() => {
     let active = true;
-    api.seller
-      .policies(store.storeId)
-      .then((l) => {
+    Promise.all([api.seller.policies(store.storeId), api.seller.platformPolicies(store.storeId)])
+      .then(([l, p]) => {
         if (!active) return;
         setList(l);
-        const current = l.items[0];
-        if (current) {
-          const published = {
-            returnWindowDays: String(current.returnWindowDays),
-            returnConditions: current.returnConditions ?? {},
-            deliveryFeeRefundTreatment: current.deliveryFeeRefundTreatment ?? {},
-            deliveryFeeRefundable: current.deliveryFeeRefundable,
-            disclosures: current.disclosures ?? {},
-          };
-          setForm(published);
-          saved(published);
-        }
+        setPlatform(p);
+        setChoice(null);
+        saved({ choice: null });
       })
       .catch((e: unknown) => {
         if (active && !handleAuthError(e)) setError(e);
@@ -931,80 +876,144 @@ function PoliciesTab({ store }: { store: Store }) {
   }, [store.storeId, handleAuthError, attempt, saved]);
 
   if (error) return <LoadError message={errorText(t, error)} onRetry={retry} />;
-  if (!list) return <LoadingIndicator label={t('auth.common.loading')} />;
+  if (!list || !platform) return <LoadingIndicator label={t('auth.common.loading')} />;
   const readOnly = store.status === 'CLOSED';
+  const current = list.items[0];
+  const selected = choice ?? current?.returnPreference ?? null;
+  const required = platform.items.filter((p) => p.acknowledgmentRequired);
+  const returnsError = fieldError(t, action.error, 'returnPreference');
 
   async function publish(event: FormEvent) {
     event.preventDefault();
+    if (!choice) return;
     await action.run(
       'publish',
       async () => {
-        await api.seller.publishPolicy(store.storeId, {
-          ...form,
-          returnWindowDays: Number(form.returnWindowDays),
-        });
-        saved(form);
+        await api.seller.publishPolicy(store.storeId, { returnPreference: choice });
+        setChoice(null);
+        saved({ choice: null });
         setList(await api.seller.policies(store.storeId));
       },
-      { success: t('policy.published'), label: `${t('policy.publish')}: ${store.name}` },
+      { success: t('simple.savedReturns'), label: `${t('simple.saveReturns')}: ${store.name}` },
+    );
+  }
+
+  async function accept() {
+    await action.run(
+      'accept',
+      async () => {
+        try {
+          setPlatform(
+            await api.seller.acknowledgePlatformPolicies(
+              store.storeId,
+              required.map((p) => p.policyVersionId),
+            ),
+          );
+          setAgreed(false);
+        } catch (e) {
+          setPlatform(await api.seller.platformPolicies(store.storeId));
+          throw e;
+        }
+      },
+      { success: t('simple.acceptedDone'), label: `${t('simple.submit')}: ${store.name}` },
     );
   }
 
   return (
     <div className="tc-stack tc-stack--lg">
       <ActionFeedback action={action} />
-      <Card title={t('policy.title')} icon={FileText} subtitle={t('policy.text')}>
+      <Card title={t('simple.returnsTitle')} icon={FileText} subtitle={t('simple.returnsText')}>
         <form className="tc-stack" onSubmit={(e) => void publish(e)} noValidate>
-          <FormGrid>
-            <TextField
-              label={t('policy.window')}
-              inputMode="numeric"
-              value={form.returnWindowDays}
-              error={fieldError(t, action.error, 'returnWindowDays')}
-              onChange={(e) => setForm({ ...form, returnWindowDays: e.target.value })}
-              disabled={readOnly}
-              required
-            />
-            <Select
-              label={t('policy.refundable')}
-              value={form.deliveryFeeRefundable}
-              onChange={(e) =>
-                setForm({ ...form, deliveryFeeRefundable: e.target.value as 'YES' | 'NO' | 'CONDITIONAL' })
-              }
-              disabled={readOnly}
-              options={(['YES', 'NO', 'CONDITIONAL'] as const).map((v) => ({
-                value: v,
-                label: t(`policy.refundable${v}`),
-              }))}
-            />
-          </FormGrid>
-          <LocalizedFields
-            label={t('policy.conditions')}
-            value={form.returnConditions}
-            onChange={(returnConditions) => setForm({ ...form, returnConditions })}
-            multiline
-            disabled={readOnly}
-          />
-          <LocalizedFields
-            label={t('policy.treatment')}
-            value={form.deliveryFeeRefundTreatment}
-            onChange={(deliveryFeeRefundTreatment) => setForm({ ...form, deliveryFeeRefundTreatment })}
-            multiline
-            disabled={readOnly}
-          />
-          <LocalizedFields
-            label={t('policy.disclosures')}
-            value={form.disclosures}
-            onChange={(disclosures) => setForm({ ...form, disclosures })}
-            multiline
-            disabled={readOnly}
-          />
+          {current && current.policyModel !== 'STANDARD' ? (
+            <p className="app-muted">{t('simple.legacyPolicy')}</p>
+          ) : null}
+          <fieldset className="tc-stack">
+            <legend className="tc-visually-hidden">{t('simple.returnsTitle')}</legend>
+            {PREFERENCES.map((p) => (
+              <label key={p} className="dash-option">
+                <input
+                  type="radio"
+                  name={`returns-${store.storeId}`}
+                  value={p}
+                  checked={selected === p}
+                  disabled={readOnly}
+                  onChange={() => setChoice(p)}
+                />
+                <strong>{t(`simple.${p}`)}</strong>
+                <small>{t(`simple.${p}Text`)}</small>
+              </label>
+            ))}
+          </fieldset>
+          {returnsError ? <Alert tone="danger" title={returnsError} /> : null}
+          <p className="app-muted">{t('simple.newOrders')}</p>
           <FormActions>
-            <Button type="submit" loading={action.busy === 'publish'} disabled={action.running || readOnly}>
-              {t('policy.publish')}
+            <Button
+              type="submit"
+              loading={action.busy === 'publish'}
+              disabled={action.running || readOnly || !choice || choice === current?.returnPreference}
+            >
+              {t('simple.saveReturns')}
             </Button>
           </FormActions>
         </form>
+      </Card>
+      <Card
+        title={t('simple.platformTitle')}
+        icon={ScrollText}
+        subtitle={t('simple.platformText')}
+        actions={
+          <StatusBadge
+            tone={
+              platform.status === 'APPROVED'
+                ? 'success'
+                : platform.status === 'UNAVAILABLE'
+                  ? 'neutral'
+                  : 'warning'
+            }
+          >
+            {t(`simple.status.${platform.status}`)}
+          </StatusBadge>
+        }
+      >
+        <div className="tc-stack">
+          {platform.status === 'UNAVAILABLE' ? <p>{t('simple.unavailable')}</p> : null}
+          {platform.status === 'TEST_CONTENT' ? <Alert tone="warning" title={t('simple.testText')} /> : null}
+          {required.some((p) => p.acknowledged) && !platform.allAcknowledged ? (
+            <p>{t('simple.changed')}</p>
+          ) : null}
+          {platform.items.map((p) => (
+            <Disclosure
+              key={p.policyVersionId}
+              label={`${t(`simple.code.${p.code}`)} · ${t('simple.version', { number: p.versionNumber })}`}
+            >
+              <strong>{localized(p.title, i18n.language)}</strong>
+              <p className="dash-policy-body">{localized(p.body, i18n.language)}</p>
+              {p.acknowledged && p.acknowledgedAt ? (
+                <p className="app-muted">
+                  {t('simple.accepted', { date: formatDateTime(p.acknowledgedAt, i18n.language) })}
+                </p>
+              ) : null}
+            </Disclosure>
+          ))}
+          {required.length > 0 && !platform.allAcknowledged && !readOnly ? (
+            <>
+              <Checkbox
+                label={t('simple.accept')}
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+              />
+              <FormActions>
+                <Button
+                  loading={action.busy === 'accept'}
+                  disabled={action.running || !agreed}
+                  onClick={() => void accept()}
+                >
+                  {t('simple.submit')}
+                </Button>
+              </FormActions>
+            </>
+          ) : null}
+        </div>
       </Card>
       {list.items.length ? (
         <Card title={t('policy.history')}>
@@ -1016,12 +1025,12 @@ function PoliciesTab({ store }: { store: Store }) {
                 meta={
                   <>
                     <div>
-                      {t('policy.summary', {
-                        days: p.returnWindowDays,
-                        date: formatDateTime(p.effectiveFrom, i18n.language),
-                      })}
+                      {p.returnPreference
+                        ? t(`simple.${p.returnPreference}`)
+                        : t('simple.written', { days: p.returnWindowDays })}{' '}
+                      · {formatDateTime(p.effectiveFrom, i18n.language)}
                     </div>
-                    <div>{localized(p.returnConditions, i18n.language)}</div>
+                    {p.returnConditions ? <div>{localized(p.returnConditions, i18n.language)}</div> : null}
                   </>
                 }
               />

@@ -177,13 +177,23 @@ describe('unsaved stock and settings (M-5)', () => {
     fee: { amount: '1.50', currency: 'USD' },
     active: true,
   };
-  const delivery = { deliveryEnabled: true, pickupEnabled: false, zones: [zone], version: 1 };
+  // Delivery fees are agreed per order now (PROMPT-014B.1); the earlier area stays stored and is not edited here.
+  const delivery = {
+    deliveryEnabled: true,
+    deliveryByAppEnabled: false,
+    deliveryByStoreEnabled: true,
+    pickupEnabled: true,
+    pickup: { enabled: true, location: 'Synthetic stall' },
+    zones: [zone],
+    version: 1,
+  };
   const policy = {
     policyVersionId: 'v1',
     versionNumber: 1,
     returnWindowDays: 7,
     returnConditions: text,
     deliveryFeeRefundable: 'NO',
+    policyModel: 'CUSTOM',
     effectiveFrom: '2026-12-18T01:00:00Z',
   };
   const disclosures = {
@@ -203,8 +213,7 @@ describe('unsaved stock and settings (M-5)', () => {
   };
   const alerts = { defaultThreshold: 5, quantityDisplay: 'STATE', soldOutDisplay: 'SHOW', version: 1 };
   it.each([
-    ['delivery', 'fulfillment-settings', delivery, /^Delivery fee|^Fee/, '2.00', /^Save/],
-    ['policies', 'policies', { items: [policy] }, /return/i, '9', /^Publish/],
+    ['delivery', 'fulfillment-settings', delivery, /^Pickup location/, 'Synthetic kiosk', /^Save/],
     ['disclosures', 'disclosures', disclosures, /name/i, 'Dara', /^Save/],
     ['payments', 'payment-settings', { methods: [transfer] }, /^Account number/, '000000000', /^Save/],
     ['inventory', 'inventory/low-stock-settings', alerts, /^Low-stock alert/, '9', /^Save settings/],
@@ -239,6 +248,42 @@ describe('unsaved stock and settings (M-5)', () => {
     expect(await find()).toHaveValue(typed);
     await userEvent.click(screen.getByRole('button', { name: save }));
     await waitFor(() => expect(document.querySelector('.tc-alert--success')).not.toBeNull());
+    await act(() => router.navigate('/stores'));
+    expect(router.state.location.pathname).toBe('/stores');
+  });
+
+  it('policies: asks only between choosing a return option and saving it', async () => {
+    const posted: unknown[] = [];
+    backend({
+      [LIST]: () => json({ items: [] }),
+      [`GET ${BASE}/policies`]: () => json({ items: [policy] }),
+      [`POST ${BASE}/policies`]: (body) => {
+        posted.push(body);
+        return json({
+          ...policy,
+          versionNumber: 2,
+          policyModel: 'STANDARD',
+          returnPreference: 'EXCHANGES_7_DAYS',
+        });
+      },
+      [`GET ${BASE}/platform-policies`]: () =>
+        json({ items: [], allAcknowledged: false, status: 'UNAVAILABLE' }),
+      'GET /seller/quotas': () => json({ stores: { counted: 1, limit: 3 } }),
+    });
+    const { router } = await renderAt(`/stores/${SID}/policies`);
+    const here = router.state.location.pathname;
+    // The earlier written policy is shown as such, and loading it is not an unsaved change.
+    expect(await screen.findByText(/earlier written return policy stays in force/)).toBeInTheDocument();
+    await act(() => router.navigate('/stores'));
+    expect(router.state.location.pathname).toBe('/stores');
+    await act(() => router.navigate(here));
+    await userEvent.click(await screen.findByRole('radio', { name: /Exchanges within 7 days/ }));
+    await act(() => router.navigate('/stores'));
+    await userEvent.click(within(await question()).getByRole('button', { name: 'Keep editing' }));
+    expect(screen.getByRole('radio', { name: /Exchanges within 7 days/ })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Save return choice' }));
+    await waitFor(() => expect(document.querySelector('.tc-alert--success')).not.toBeNull());
+    expect(posted).toEqual([{ returnPreference: 'EXCHANGES_7_DAYS' }]);
     await act(() => router.navigate('/stores'));
     expect(router.state.location.pathname).toBe('/stores');
   });

@@ -189,6 +189,10 @@ describe('seller stores and verification (IM2)', () => {
       [`GET /seller/stores/${other.storeId}`]: () => json(other),
       [`GET /seller/stores/${STORE.storeId}/policies`]: () => json({ items: [] }),
       [`GET /seller/stores/${other.storeId}/policies`]: () => json({ items: [] }),
+      [`GET /seller/stores/${STORE.storeId}/platform-policies`]: () =>
+        json({ items: [], allAcknowledged: false, status: 'UNAVAILABLE' }),
+      [`GET /seller/stores/${other.storeId}/platform-policies`]: () =>
+        json({ items: [], allAcknowledged: false, status: 'UNAVAILABLE' }),
     });
     await renderAt(`/stores/${STORE.storeId}/policies`, fetchImpl);
     const selector = await screen.findByRole('combobox', { name: 'Active store' });

@@ -203,6 +203,9 @@ test('PROMPT-014B store, verification and business profile routes reach the back
     ['GET', '/api/v1/seller/business-profile'],
     ['PUT', '/api/v1/seller/business-profile'],
     ['GET', '/api/v1/seller/store-slug-availability?slug=my-shop'],
+    // PROMPT-014B.1 (RD-O01): platform policies and their acknowledgment.
+    ['GET', `/api/v1/seller/stores/${store}/platform-policies`],
+    ['POST', `/api/v1/seller/stores/${store}/platform-policies/acknowledgment`],
   ] as const) {
     const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
     expect([401, 403], `${method} ${path}`).toContain(r.status);
@@ -228,6 +231,10 @@ test('PROMPT-014B store, verification and business profile routes reach the back
     ['GET', '/api/v1/seller/stores/not-a-store-id'],
     ['POST', '/api/v1/seller/verification/telegram-links'],
     ['DELETE', '/api/v1/seller/business-profile'],
+    // Platform policy content is never writable, and the public copy is not served by the seller gateway.
+    ['PUT', `/api/v1/seller/stores/${store}/platform-policies`],
+    ['POST', `/api/v1/seller/stores/${store}/platform-policies`],
+    ['GET', '/api/v1/public/platform-policies'],
   ] as const) {
     const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
     expect(r.status, `${method} ${path}`).toBe(404);

@@ -24,12 +24,11 @@ import { ActionFeedback } from './hooks';
 import { LoadError } from './LoadError';
 import { useFormGuard } from './unsaved';
 import { useRetry } from './useRetry';
-import { LocalizedInputs } from './catalog/common';
-import { compact, type Text } from './catalog/format';
 
 /**
- * Store disclosures (RD-K04): completeness is computed by the server from existing settings plus
- * these fields; legal approval is a separate TeleCart gate that the seller cannot set.
+ * Store disclosures (RD-K04): completeness is computed by the server from existing settings plus these fields;
+ * legal approval is a separate TeleCart gate that the seller cannot set. Since PROMPT-014B.1 (RD-O01) TeleCart
+ * provides the privacy notice and terms, so the seller no longer writes them; earlier texts are not sent and stay.
  */
 export function DisclosuresTab({ store }: { store: Store }) {
   const { t } = useTranslation();
@@ -38,12 +37,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
   const [view, setView] = useState<StoreDisclosures | null>(null);
   const [error, setError] = useState<unknown>(null);
   const { attempt, retry } = useRetry(setError);
-  const [form, setForm] = useState({
-    publicSellerName: '',
-    privacyNotice: {} as Text,
-    terms: {} as Text,
-    showRegistration: false,
-  });
+  const [form, setForm] = useState({ publicSellerName: '', showRegistration: false });
   const saved = useFormGuard(form);
 
   useEffect(() => {
@@ -53,12 +47,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
       .then((d) => {
         if (!active) return;
         setView(d);
-        const loaded = {
-          publicSellerName: d.publicSellerName ?? '',
-          privacyNotice: d.privacyNotice ?? {},
-          terms: d.terms ?? {},
-          showRegistration: d.showRegistration,
-        };
+        const loaded = { publicSellerName: d.publicSellerName ?? '', showRegistration: d.showRegistration };
         setForm(loaded);
         saved(loaded);
       })
@@ -85,8 +74,6 @@ export function DisclosuresTab({ store }: { store: Store }) {
         setView(
           await api.seller.updateDisclosures(store.storeId, view.version, {
             ...(form.publicSellerName.trim() ? { publicSellerName: form.publicSellerName.trim() } : {}),
-            privacyNotice: compact(form.privacyNotice),
-            terms: compact(form.terms),
             showRegistration: form.showRegistration,
           }),
         );
@@ -147,22 +134,7 @@ export function DisclosuresTab({ store }: { store: Store }) {
             error={fieldError(t, action.error, 'publicSellerName')}
             onChange={(e) => setForm({ ...form, publicSellerName: e.target.value })}
           />
-          <LocalizedInputs
-            label={t('disclosure.privacy')}
-            value={form.privacyNotice}
-            multiline
-            maxLength={4000}
-            disabled={readOnly}
-            onChange={(privacyNotice) => setForm({ ...form, privacyNotice })}
-          />
-          <LocalizedInputs
-            label={t('disclosure.terms')}
-            value={form.terms}
-            multiline
-            maxLength={4000}
-            disabled={readOnly}
-            onChange={(terms) => setForm({ ...form, terms })}
-          />
+          {view.privacyNotice || view.terms ? <p className="app-muted">{t('simple.legacyTexts')}</p> : null}
           {registration && registration.state !== 'NOT_APPLICABLE' ? (
             <Checkbox
               label={t('disclosure.showRegistration')}

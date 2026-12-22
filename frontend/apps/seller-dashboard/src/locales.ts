@@ -2,6 +2,7 @@
 import { im2En, im2ErrorsEn, im2ErrorsKm, im2Km } from './locales-im2';
 import { im3En, im3ErrorsEn, im3ErrorsKm, im3Km } from './locales-im3';
 import { v2En, v2Km } from './locales-v2';
+import { simpleEn, simpleErrorsEn, simpleErrorsKm, simpleKm } from './locales-014b1';
 const errorsEn = {
   AUTHENTICATION_FAILED: 'The username or password is incorrect.',
   ACCOUNT_LOCKED_DOWN: 'This account is locked for a security review. Contact TeleCart support.',
@@ -124,7 +125,7 @@ export const resources = {
           returnWindowDays: 'Use 0 to 365 days.',
         },
       },
-      errors: { ...errorsEn, ...im2ErrorsEn, ...im3ErrorsEn },
+      errors: { ...errorsEn, ...im2ErrorsEn, ...im3ErrorsEn, ...simpleErrorsEn },
       login: {
         title: 'Sign in to your seller account',
         subtitle: 'Welcome back. Enter your username and password.',
@@ -203,6 +204,7 @@ export const resources = {
       },
     },
     ...v2En,
+    ...simpleEn,
   },
   km: {
     appName: 'TeleCart អ្នកលក់',
@@ -290,7 +292,7 @@ export const resources = {
           returnWindowDays: 'ប្រើពី 0 ដល់ 365 ថ្ងៃ។',
         },
       },
-      errors: { ...errorsKm, ...im2ErrorsKm, ...im3ErrorsKm },
+      errors: { ...errorsKm, ...im2ErrorsKm, ...im3ErrorsKm, ...simpleErrorsKm },
       login: {
         title: 'ចូលគណនីអ្នកលក់',
         subtitle: 'សូមស្វាគមន៍ការត្រឡប់មកវិញ។ សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់។',
@@ -366,5 +368,6 @@ export const resources = {
       },
     },
     ...v2Km,
+    ...simpleKm,
   },
 };

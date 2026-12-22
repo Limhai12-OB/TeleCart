@@ -384,23 +384,17 @@ test('journeys: seller registration, verification, store set-up, catalog and sto
   await t.tap(cash.getByLabel('Offer this payment method'));
   await t.tap(cash.getByRole('button', { name: 'Save' }));
   await t.tap(page.getByRole('link', { name: 'Delivery and pickup' }));
-  await t.tap(page.getByLabel('Offer pickup'));
+  await t.tap(page.getByLabel('Store pickup'));
   await t.fill(page.getByLabel(/^Pickup location/), 'Old Market stall 12, Siem Reap (synthetic)');
   await t.tap(page.getByRole('button', { name: 'Save delivery settings' }));
   await t.tap(page.getByRole('link', { name: 'Returns and refunds' }));
-  await t.fill(page.getByLabel('Return conditions (English)'), 'Unused items within 7 days.');
-  await t.fill(page.getByLabel('Delivery fee refunds (English)'), 'Delivery fees are not refunded.');
-  await t.tap(page.getByRole('button', { name: 'Publish new version' }));
+  await t.tap(page.getByRole('radio', { name: /Returns within 7 days/ }));
+  await t.tap(page.getByRole('button', { name: 'Save return choice' }));
   await t.goto(`${URLS.seller}/verification`);
   await t.fill(page.getByLabel(/^Full legal name/), 'Synthetic Audit Seller');
   await t.tap(page.getByRole('button', { name: 'Save business profile' }));
   await t.goto(`${S}/disclosures`);
   await t.fill(page.getByLabel(/^Seller name shown to customers/), 'Sokha Audit Crafts');
-  await t.fill(
-    page.getByLabel('Privacy notice (English)'),
-    'We use your phone number only to deliver your order.',
-  );
-  await t.fill(page.getByLabel('Store terms (English)'), 'Orders are confirmed by the seller.');
   await t.tap(page.getByRole('button', { name: 'Save business details' }));
   await t.tap(page.getByRole('link', { name: 'Go live' }));
   await shot(page, 'seller', 'publication-before-product', 'light', 'en');

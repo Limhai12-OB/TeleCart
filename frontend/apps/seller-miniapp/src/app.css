@@ -501,3 +501,40 @@ fieldset.mini-card > legend {
     transition: color 120ms ease;
   }
 }
+
+/* PROMPT-014B.1: one-tap choices (fulfillment methods, return preference) and read-only policy text. */
+.mini-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--tc-space-3);
+  row-gap: var(--tc-space-1);
+  padding-block: var(--tc-space-2);
+}
+.mini-option > input {
+  grid-row: span 2;
+}
+.mini-option strong {
+  font-weight: 600;
+}
+.mini-option small {
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm, 0.875rem);
+  line-height: 1.5;
+}
+.mini-option-block + .mini-option-block {
+  border-top: 1px solid var(--tc-color-border);
+}
+.mini-option__more {
+  display: grid;
+  gap: var(--tc-space-3);
+  padding: 0 0 var(--tc-space-3) calc(20px + var(--tc-space-3));
+}
+.mini-policy__title {
+  margin: 0 0 var(--tc-space-2);
+  font-size: 1rem;
+}
+.mini-policy__body {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

@@ -94,6 +94,10 @@ const IMPLEMENTED = [
   'receiveTelegramUpdate',
   'getSellerQuotas',
   'checkStoreSlugAvailability',
+  // PROMPT-014B.1 — platform-managed policies (RD-O01)
+  'getStorePlatformPolicies',
+  'acknowledgeStorePlatformPolicies',
+  'listPlatformPolicies',
   'listOwnedStores',
   'createStore',
   'getStore',

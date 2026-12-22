@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Info, MapPin, MessageCircle, RefreshCw, RotateCcw, Store, Truck } from 'lucide-react';
 import { ApiError, type PublicStore, type PublicStorePolicies } from '@telecart/api-client';
-import { formatMoney, useTranslation } from '@telecart/i18n';
+import { useTranslation } from '@telecart/i18n';
 import { Button, EmptyState, ErrorMessage, LoadingIndicator, useReconnect } from '@telecart/ui';
 import { api } from './api';
 
@@ -91,6 +91,11 @@ export function StorePage() {
   }
 
   const contact = policies?.contact;
+  // How the order reaches the customer (RD-O02). Delivery fees are agreed per order (RD-O04), never listed here.
+  const delivery = [
+    policies?.fulfillment?.deliveryByApp ? t('shop.deliveryByApp') : null,
+    policies?.fulfillment?.deliveryByStore ? t('shop.deliveryByStore') : null,
+  ].filter((m): m is string => m !== null);
   return (
     <div className="mini-stack">
       <section
@@ -137,7 +142,14 @@ export function StorePage() {
             {t('shop.policiesTitle')}
           </h2>
           <ul className="mini-steps">
-            {policies.returnWindowDays !== undefined ? (
+            {policies.returnPreference ? (
+              <li>
+                <span className="mini-steps__icon" aria-hidden="true">
+                  <RotateCcw size={20} />
+                </span>
+                <span>{t(`shop.returnPreference.${policies.returnPreference}`)}</span>
+              </li>
+            ) : policies.returnWindowDays !== undefined ? (
               <li>
                 <span className="mini-steps__icon" aria-hidden="true">
                   <RotateCcw size={20} />
@@ -148,15 +160,13 @@ export function StorePage() {
                 </span>
               </li>
             ) : null}
-            {policies.deliveryZones?.length ? (
+            {delivery.length ? (
               <li>
                 <span className="mini-steps__icon" aria-hidden="true">
                   <Truck size={20} />
                 </span>
                 <span>
-                  {policies.deliveryZones
-                    .map((z) => `${pick(z.name, i18n.language)} — ${formatMoney(z.fee)}`)
-                    .join(' · ')}
+                  {delivery.join(' · ')}. {t('shop.deliveryFee')}
                 </span>
               </li>
             ) : null}

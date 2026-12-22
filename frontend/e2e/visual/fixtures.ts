@@ -139,6 +139,41 @@ const policy = {
   deliveryFeeRefundable: 'NO',
   returnConditions: { en: 'Unused items in original packaging', km: 'ទំនិញមិនទាន់ប្រើ' },
   deliveryFeeRefundTreatment: { en: 'Delivery fees are not refunded' },
+  policyModel: 'CUSTOM',
+};
+/** The current choice (PROMPT-014B.1): one tap, no written text; the written version above stays in history. */
+const returnChoice = {
+  policyVersionId: 'p2',
+  versionNumber: 2,
+  effectiveFrom: FIXED,
+  returnWindowDays: 7,
+  deliveryFeeRefundable: 'CONDITIONAL',
+  policyModel: 'STANDARD',
+  returnPreference: 'RETURNS_7_DAYS',
+};
+/** Synthetic TeleCart policies, clearly marked as test text (never legal wording). */
+const platformPolicy = (code: string, n: number, en: string, km: string) => ({
+  policyVersionId: `00000000-0000-4000-8000-0000000001${n}0`,
+  code,
+  versionNumber: 1,
+  title: { en, km },
+  body: {
+    en: 'Synthetic test text for screenshots. Not legal wording.',
+    km: 'អត្ថបទសាកល្បងសម្រាប់រូបថតអេក្រង់។ មិនមែនជាពាក្យពេចន៍ផ្លូវច្បាប់ទេ។',
+  },
+  effectiveFrom: FIXED,
+  acknowledgmentRequired: true,
+  synthetic: true,
+  acknowledged: false,
+});
+const platformPolicies = {
+  items: [
+    platformPolicy('PLATFORM_TERMS', 1, 'TeleCart terms (test)', 'លក្ខខណ្ឌ TeleCart (សាកល្បង)'),
+    platformPolicy('PRIVACY_NOTICE', 2, 'Privacy notice (test)', 'សេចក្តីជូនដំណឹងអំពីឯកជនភាព (សាកល្បង)'),
+    platformPolicy('COMMERCE_STANDARDS', 3, 'Standard shopping rules (test)', 'ច្បាប់ទិញទំនិញស្តង់ដារ (សាកល្បង)'),
+  ],
+  allAcknowledged: false,
+  status: 'TEST_CONTENT',
 };
 const checklist = {
   ready: false,
@@ -151,6 +186,7 @@ const checklist = {
     { code: 'FULFILLMENT', satisfied: true },
     { code: 'PAYMENT_METHOD', satisfied: true },
     { code: 'POLICY', satisfied: true },
+    { code: 'PLATFORM_POLICIES', satisfied: false },
     { code: 'DISCLOSURES', satisfied: false },
     { code: 'LEGAL_APPROVAL', satisfied: false, blockedBy: 'OI-019' },
   ],
@@ -262,9 +298,10 @@ const publicStore = {
 const publicPolicies = {
   policyVersionId: 'p1',
   returnWindowDays: 7,
-  returnConditions: policy.returnConditions,
+  policyModel: 'STANDARD',
+  returnPreference: 'RETURNS_7_DAYS',
   contact: { telegramUsername: 'sokha_crafts' },
-  deliveryZones: zones,
+  fulfillment: { pickup: true, deliveryByApp: true, deliveryByStore: false },
   pickup: { enabled: true, location: 'Old Market, Siem Reap' },
 };
 
@@ -493,12 +530,15 @@ function routesFor(v: Variant): Record<string, unknown> {
     [`GET ${S}/payment-settings`]: payments,
     [`GET ${S}/fulfillment-settings`]: {
       deliveryEnabled: true,
+      deliveryByAppEnabled: true,
+      deliveryByStoreEnabled: false,
       pickupEnabled: true,
       zones,
       pickup: { enabled: true, location: 'Old Market, Siem Reap', collectionPeriodHours: 48 },
       version: 2,
     },
-    [`GET ${S}/policies`]: { items: [policy] },
+    [`GET ${S}/policies`]: { items: [returnChoice, policy] },
+    [`GET ${S}/platform-policies`]: platformPolicies,
     [`GET ${S}/publication-checklist`]: checklist,
     'GET /seller/attribute-templates': {
       items: [
@@ -557,7 +597,6 @@ function routesFor(v: Variant): Record<string, unknown> {
     },
     [`GET ${S}/disclosures`]: {
       publicSellerName: 'Sokha Crafts',
-      privacyNotice: { en: 'We use your phone number only to deliver your order.' },
       showRegistration: false,
       sections: [
         { code: 'SELLER_IDENTITY', state: 'COMPLETE' },
@@ -565,8 +604,7 @@ function routesFor(v: Variant): Record<string, unknown> {
         { code: 'DELIVERY_PICKUP', state: 'COMPLETE' },
         { code: 'PAYMENT_METHODS', state: 'COMPLETE' },
         { code: 'RETURN_POLICY', state: 'COMPLETE' },
-        { code: 'PRIVACY_NOTICE', state: 'COMPLETE' },
-        { code: 'TERMS', state: 'INCOMPLETE' },
+        { code: 'PLATFORM_POLICIES', state: 'INCOMPLETE' },
         { code: 'BUSINESS_REGISTRATION', state: 'NOT_APPLICABLE', blockedBy: 'OI-019' },
       ],
       complete: false,
