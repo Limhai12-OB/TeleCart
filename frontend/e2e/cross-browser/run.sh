@@ -6,7 +6,9 @@
 # Usage: frontend/e2e/cross-browser/run.sh stub        synthetic fixtures, no backend
 #        frontend/e2e/cross-browser/run.sh real        isolated telecart-qa stack (scripts/qa.sh), real backend
 #        frontend/e2e/cross-browser/run.sh <mode> -- <playwright arguments>   replaces the selection
-# Reports: .qa/cross-browser/<time>/ (git-ignored, never deleted here). Do not run beside another QA run.
+# Reports: .qa/cross-browser/<time>/ (git-ignored, never deleted here), with <phase>/proxy.log: one line per
+# /api request through the preview proxy (path without query, status, time; no headers or bodies). The backend
+# log of every phase is appended to .qa/backend-cross-browser.log. Do not run beside another QA run.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 IMAGE=mcr.microsoft.com/playwright:v1.66.0-noble
@@ -24,7 +26,7 @@ container() {
   tar -C "$ROOT/frontend" --exclude node_modules --exclude dist --exclude qa-reports --exclude test-results -cf - . |
     tar -x -C "$OUT/$name/frontend"
   docker run --rm --name "telecart-cross-browser-$name" --ipc=host --memory=5g \
-    -e TELECART_E2E_BROWSERS=firefox,webkit -e TELECART_QA_REPORTS=1 "${ENVIRONMENT[@]}" \
+    -e TELECART_E2E_BROWSERS=firefox,webkit -e TELECART_QA_REPORTS=1 -e TELECART_PROXY_LOG=/work/proxy.log "${ENVIRONMENT[@]}" \
     -v "$OUT/$name:/work" -w /work/frontend "$IMAGE" bash -c '
       set -e
       npm i -g pnpm@12.29.0 >/dev/null 2>&1
@@ -70,7 +72,7 @@ case "$mode" in
       SPRING_PROFILES_ACTIVE=e2e TELECART_MAIL_ENABLED=true \
         TELECART_ALLOWED_ORIGINS="http://127.0.0.1:14100,http://127.0.0.1:14101,http://127.0.0.1:14102" \
         TELECART_SELLER_APP_URL=http://127.0.0.1:14101 TELECART_ADMIN_APP_URL=http://127.0.0.1:14102 \
-        java -jar "$JAR" "$@" >"$QA/backend-cross-browser.log" 2>&1 &
+        java -jar "$JAR" "$@" >>"$QA/backend-cross-browser.log" 2>&1 &
       backend_pid=$!
       for _ in $(seq 1 60); do
         curl -fsS "http://127.0.0.1:$TELECART_MANAGEMENT_PORT/actuator/health/readiness" >/dev/null 2>&1 && return
@@ -104,5 +106,5 @@ case "$mode" in
     fi
     exit "$status"
     ;;
-  *) sed -n '2,11p' "${BASH_SOURCE[0]}"; exit 2 ;;
+  *) sed -n '2,14p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac
