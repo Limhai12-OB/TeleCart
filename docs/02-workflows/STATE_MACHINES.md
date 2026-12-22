@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Define canonical business state machines and their valid combinations. |
 | Scope | SM-01 to SM-11; cross-state compatibility. |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [Business Invariants](BUSINESS_INVARIANTS.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -287,6 +287,31 @@ stateDiagram-v2
 | Failure recovery | Order creation and reservation are one atomic transaction; notifications use the outbox. |
 | Requirements | FR-ORDER-001 to FR-ORDER-018, FR-CHK-011, FR-CHK-012 |
 | Decisions | RD-A01, RD-A02, RD-A04, RD-A08 |
+
+### 5a. SM-04 revision for order requests (PROMPT-014B.1, design for the ordering milestone)
+
+Approved by Checkpoint O (RD-O03 to RD-O06, RD-O11). **Not implemented yet**: order processing is built in the ordering milestone. The existing states keep their meaning; one state is added and "Accept" splits into two seller events. "Pending confirmation" is shown to customers as "Waiting for the store".
+
+| State | Definition | Type |
+|---|---|---|
+| Awaiting customer acceptance | The seller confirmed the order request with a final amount that differs from the submitted subtotal (any delivery quote). Reservations stay Active; no payment deadline runs. | — |
+
+| From | To | Event | Actor | Guards and preconditions | Side effects |
+|---|---|---|---|---|---|
+| Pending confirmation | Confirmed | Confirm without change | SO | As "Accept" above; final amount equals the submitted amount (pickup, RD-O06) | As "Accept": online payment deadline starts now (RD-O11); cash: Cash due |
+| Pending confirmation | Awaiting customer acceptance | Confirm with final amount | SO | As "Accept" above; delivery fee ≥ 0 entered (optional estimate); quote version 1 recorded, immutable | Reservations stay Active; customer notified with the amount; acceptance deadline 2 h (RD-O05); audit |
+| Awaiting customer acceptance | Confirmed | Customer accepts | CU | Quote version shown equals the latest version; deadline not passed; idempotent | Accepted total fixed on the order; online payment deadline starts (RD-O11) and instruction snapshot captured; cash: Cash due; seller notified |
+| Awaiting customer acceptance | Cancelled | Customer declines | CU | — | Reservations Released; seller notified; no payment was due |
+| Awaiting customer acceptance | Expired | Acceptance deadline passed | SY | 2 h passed without acceptance | Reservations Released atomically; both parties notified |
+| Awaiting customer acceptance | Rejected | Seller withdraws | SO | Reason; before the customer accepts | Reservations Released; customer notified |
+
+| Aspect | Specification |
+|---|---|
+| Forbidden transitions | Changing an accepted total; payment against an unconfirmed or unaccepted amount; partial editing of items (D1.6). |
+| Quote revision | A new amount before acceptance creates quote version n+1 and needs a new acceptance; whether it restarts the 2-hour window is an open owner question (OD-014B1-01 in the [implementation record](../05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md#11-open-owner-decisions)); until decided, revision is not offered and the seller withdraws instead. |
+| Longest stock hold | Seller deadline (default 24 h) + acceptance (2 h) + online payment (30 min, RD-A02), plus reconciliation (RD-G09). No hold is indefinite. |
+| Requirements | FR-CHK-020, FR-CHK-021, FR-ORDER-020 to FR-ORDER-022, FR-NOTIF-020 |
+| Decisions | RD-O03 to RD-O06, RD-O11 |
 
 ## 6. SM-05 — Payment
 
@@ -787,3 +812,4 @@ Customers see simple labels derived from the internal states.
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial state machines. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: SM-02 closure guards (RD-G10); SM-04 restricted reject and uncollected pickup cancellation (RD-G06, RD-G01); SM-05 mismatch window and escalation (RD-G09); SM-06 dispatch guard and collection deadline (RD-G02, RD-G01); SM-08 withdrawal disabled (RD-G04); compatibility rows. |
+| 1.3.0 | 2026-12-22 | TASK-014B.1 | §5a: SM-04 revision for order requests (Awaiting customer acceptance, 2-hour deadline, payment deadline from acceptance, pickup without second acceptance); design for the ordering milestone. |

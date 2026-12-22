@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-07 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Record direct customer-to-seller payments, seller verification, reconciliation and refunds. TeleCart never receives, holds or transfers customer funds. |
 | Scope | Release applicability: P0 (receipts P1) |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -92,6 +92,15 @@ TeleCart never receives, holds or transfers customer funds in any sub-workflow.
 | WF-07.15 | Refund recording and verification | Seller transferred the refund | Seller records amount, method, date and reference; system enforces the received-amount limit; customer can acknowledge or dispute. | Completed → Closed, or Disputed → Escalated | FR-RET-012 to FR-RET-014, FR-RET-020 |
 | WF-07.16 | Payment configuration change | Owner changes KHQR or bank details | Recent re-authentication (RD-F05); ownership verification where available; change audited; security notification; other sessions revoked. A suspicious change disables the affected online methods until verified, cash methods stay available if eligible, and unverified instructions are never shown (RD-F02); existing orders keep snapshots. | New configuration applies to new confirmations only | FR-PAY-005, FR-PAY-029, FR-PAY-031, FR-AUTH-017 |
 
+## PROMPT-014B.1 revision: payment after the final amount (design, ordering milestone)
+
+Approved by Checkpoint O (RD-O05, RD-O06, RD-O11). Not implemented in PROMPT-014B.1.
+
+- No payment is requested while the order waits for the seller or for the customer's acceptance of the final amount.
+- The online payment deadline (D2.5 / RD-A02, 30 minutes) starts at the customer's acceptance, or at seller confirmation when no acceptance is needed (pickup without change).
+- Eligibility is unchanged: cash on delivery with either delivery method, cash at pickup with store pickup, manual KHQR and manual bank transfer subject to ownership verification and review (S-1 protection kept). TeleCart never holds customer funds.
+- The payment instruction snapshot is taken at the start of the payment deadline, as before.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -99,3 +108,4 @@ TeleCart never receives, holds or transfers customer funds in any sub-workflow.
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Mismatch deadline behavior per RD-G09. |
+| 1.3.0 | 2026-12-22 | TASK-014B.1 | Payment deadline starts at acceptance of the final amount (Checkpoint O), design only. |

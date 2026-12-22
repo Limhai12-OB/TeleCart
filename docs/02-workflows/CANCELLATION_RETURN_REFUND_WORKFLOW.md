@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-09 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Handle cancellations, returns, refund obligations and complaint escalation safely. |
 | Scope | Release applicability: P0 (dedicated interfaces P1) |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -76,6 +76,15 @@ flowchart TD
 - E2 — Refund larger than received amount: refused (FR-RET-013).
 - E3 — Duplicate refund recording: refused (FR-RET-014).
 
+## PROMPT-014B.1 revision: return preferences and the delivery fee rule
+
+Approved by Checkpoint O (RD-O07, RD-O08). Store settings implemented in PROMPT-014B.1; refunds are processed in the ordering milestone.
+
+- New return policy versions are one of: Returns within 7 days, Exchanges within 7 days, Standard platform rules only. Faulty, wrong or not-as-described items always follow the platform standard rules; there is no "no returns" option.
+- Delivery fee refunds: refunded when the seller is at fault (faulty, wrong or missing item, or seller cancellation); otherwise not refunded (modifies A5/RD-G03).
+- Orders keep the policy version in force when placed; earlier written versions remain valid for their orders and until replaced.
+- Wording is test-only until legal review (OI-021, OI-019).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -83,3 +92,4 @@ flowchart TD
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | A4 updated (RD-G04); A5 and A6 added (RD-G03, RD-G02). |
+| 1.3.0 | 2026-12-22 | TASK-014B.1 | Return preferences and the platform delivery fee refund rule (Checkpoint O). |

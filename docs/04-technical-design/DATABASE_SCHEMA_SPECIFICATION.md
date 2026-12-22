@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-22 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
 | Related documents | [Database Architecture](DATABASE_ARCHITECTURE.md), [Entity Relationship Diagram](ENTITY_RELATIONSHIP_DIAGRAM.md), [Data Dictionary](DATA_DICTIONARY.md), [Data Integrity and Concurrency](DATA_INTEGRITY_AND_CONCURRENCY.md) |
 | Source references | PROMPT-005 §19; DR-001 to DR-036 |
@@ -2429,6 +2429,20 @@ Migration `V202612200001` implements the catalog and inventory tables of this sp
 - Platform settings: `limits.products_per_store` 500, `limits.variants_per_product` 100, `limits.images_per_product` 10, `legal.disclosures_approved` false, `business.registration_required` / `business.address_required` false.
 - `resolve_public_media` hides images of products that are not Active or are moderation-hidden.
 
+## PROMPT-014B.1 implementation notes (TASK-014B.1)
+
+Migration `V202612220001__simplified_fulfillment_and_policies.sql` (forward-only; upgrade tested from `V202612210001` by SimplifiedFulfillmentUpgradeIntegrationTest). Decisions RD-O01, RD-O02, RD-O07, RD-O08.
+
+| Table | Change | Data preservation |
+|---|---|---|
+| `fulfillment_config` | Adds `delivery_by_app_enabled`, `delivery_by_store_enabled` (boolean, default false). Check `ck_fulfillment_config__delivery`: `delivery_enabled = (delivery_by_app_enabled OR delivery_by_store_enabled)`, so `delivery_enabled` stays a derived compatibility column. | Backfill in platform scope: `delivery_by_store_enabled = delivery_enabled`. No store gets delivery by app. Pickup columns unchanged. |
+| `delivery_zone` | Unchanged; commented as legacy (no longer configured or required). | All rows kept; the API keeps them when a request omits `zones`. |
+| `store_policy_version` | Adds `policy_model` (`CUSTOM` default, `STANDARD`) and `return_preference` (`RETURNS_7_DAYS`, `EXCHANGES_7_DAYS`, `STANDARD_ONLY`); `return_conditions` and `delivery_fee_refund_treatment` become nullable. Check `ck_store_policy_version__shape`: CUSTOM rows need both texts and no preference; STANDARD rows need a preference, no texts, `delivery_fee_refundable = 'CONDITIONAL'` (RD-O08) and a window of 7 days (0 for STANDARD_ONLY). | Existing rows become CUSTOM unchanged; still insert-only; order snapshots unaffected. |
+| `platform_policy_version` (new, PLATFORM scope) | id, `policy_code` (PLATFORM_TERMS, PRIVACY_NOTICE, COMMERCE_STANDARDS), `version_number`, `title` and `body` (jsonb with `km` and `en`), `seller_ack_required`, `synthetic`, `effective_from`, `created_at`; unique (code, version). `telecart_app` has SELECT only: sellers can never change platform text. Inserted by an operator (no administration screen yet). | New, empty in every existing database. |
+| `store_policy_acknowledgment` (new, TENANT) | id, `store_id`, `platform_policy_version_id`, `seller_id`, `acknowledged_at`; unique (store, version); RLS forced with the tenant policy; `telecart_app` has SELECT and INSERT. | New. |
+
+Seller-written `privacy_notice` and `terms` on `store_disclosure` are no longer collected; existing values are kept (a request that omits them keeps them).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2436,3 +2450,4 @@ Migration `V202612200001` implements the catalog and inventory tables of this sp
 | 1.0.0 | 2026-12-17 | TASK-005 | Initial draft (72 tables). |
 | 1.1.0 | 2026-12-18 | TASK-007 | IM1 implementation note for the identity module (refinements and three added tables). |
 | 1.2.0 | 2026-12-18 | TASK-009 | IM3 implementation notes (catalog, inventory, business profile, disclosures). |
+| 1.3.0 | 2026-12-22 | TASK-014B.1 | PROMPT-014B.1 implementation notes (fulfillment methods, return preferences, platform policies and acknowledgments). |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | SRS-001 |
-| Version | 1.3.0 (requirements baseline 1.3.0) |
+| Version | 1.4.0 (requirements baseline 1.5.0) |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-22 |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Integration Requirements](INTEGRATION_REQUIREMENTS.md), [Requirements Decision Register](REQUIREMENTS_DECISION_REGISTER.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md) |
 | Source references | Business Decisions A1–E5.5; review decisions RD-A01 to RD-G10 |
 
@@ -18,6 +18,7 @@
 | 1.0.0 | 2026-12-17 | Requirements engineer (AI-assisted, TASK-003) | Draft — Pending Product Owner Review |
 | 1.1.0 | 2026-12-17 | Requirements engineer (AI-assisted, TASK-004) | Draft — Pending Product Owner Review |
 | 1.2.0 | 2026-12-17 | Requirements engineer (AI-assisted, TASK-005) | Draft — Pending Product Owner Review |
+| 1.4.0 | 2026-12-22 | Requirements engineer (AI-assisted, TASK-014B.1) | Draft — Pending Product Owner Review |
 
 This SRS is structured using established software requirements engineering practice. No conformance to, or certification against, any formal standard is claimed. It references canonical requirement IDs and does **not** define a second requirement catalog: where this document and a canonical requirement differ, the canonical requirement document governs and the difference is a defect to be reported.
 
@@ -117,6 +118,8 @@ Assumptions ASM-001 to ASM-016 and open issues are in [Risks and Assumptions](..
 ## 14. Functional requirements
 
 336 functional requirements in 21 domains: [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md). Areas are summarized in §19 to §30.
+
+**PROMPT-014B.1 revision (Checkpoint O, 2026-12-22):** [Functional Requirements §3.22](FUNCTIONAL_REQUIREMENTS.md#322-prompt-014b1-revision-simplified-policies-fulfillment-and-order-requests) adds 12 requirements (FR-FUL-020, FR-FUL-021, FR-POL-001 to FR-POL-004, FR-CHK-020, FR-CHK-021, FR-ORDER-020 to FR-ORDER-022, FR-NOTIF-020) and supersedes FR-FUL-002, FR-FUL-005 and FR-CHK-006, which stay listed for history. The table below is the TASK-011 baseline and is not regenerated; FR-POL is a new domain. Platform policies are managed by TeleCart (RD-O01), fulfillment has three methods (RD-O02), and orders become requests confirmed by the seller with customer acceptance of a quoted final amount (RD-O03 to RD-O06, RD-O11); the last part is design for the ordering milestone.
 
 | Domain | P0 | P1 | P2 | Retired | Total |
 |---|---|---|---|---|---|
@@ -820,3 +823,4 @@ The owner approved the Telegram-first product revision (RD-L01 to RD-L08). Effec
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions; payment mismatch, suspicious payment changes, redelivery, test orders, store lifecycle additions, dispute separation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G decisions; FR-FUL-019; counts; OI-048 design proposal; OI-049 to OI-051. |
 | 1.3.0 | 2026-12-19 | TASK-011 | Checkpoint L revision summary (RD-L01 to RD-L08). |
+| 1.4.0 | 2026-12-22 | TASK-014B.1 | Checkpoint O summary in §14: 12 requirements added in FR §3.22, three superseded; design-only parts named. |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-INV |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Define the canonical rules that must always hold. |
 | Scope | INV-001 to INV-037. Extends the cross-domain invariants XI-01 to XI-23 in FRD-001, which remain valid. |
 | Related documents | [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md#2-cross-domain-invariants) |
@@ -63,6 +63,10 @@
 | INV-046 | Security | A remembered-device credential never unlocks an idle-locked seller session without password re-entry. | FR-AUTH-007 | Server-side idle check on every request. | PAC-AUTH-013, E2E-089 |
 | INV-047 | Store | Store closure happens only with recent re-authentication, explicit confirmation and an audit event; closure never deletes data. | FR-STORE-014, FR-AUTH-017 | Service-layer checks. | PAC-STORE-010, E2E-091 |
 | INV-048 | Seller | A Restricted seller may reject but never accept a pending order; a seller in security lockdown can do neither. | FR-ORDER-005, FR-AUTH-010 | Service-layer authorization. | PAC-ORD-003, E2E-088 |
+| INV-049 | Store | A store can be published only with at least one usable fulfillment method (pickup needs a location) and acceptance of the TeleCart policy versions in force; synthetic platform policies never satisfy legal approval. | FR-FUL-020, FR-POL-001, FR-POL-002, FR-STORE-009 | Server checklist (`StoreLifecycleService`); database check `ck_fulfillment_config__delivery`. Implemented PROMPT-014B.1. | SimplifiedFulfillmentAndPoliciesIntegrationTest, DisclosureAndPublicationIntegrationTest |
+| INV-050 | Store | Sellers can never modify platform policy content; acceptance is recorded once per store and version. | FR-POL-001, FR-POL-002 | `telecart_app` has SELECT only on `platform_policy_version`; unique (store, version). Implemented PROMPT-014B.1. | SimplifiedFulfillmentAndPoliciesIntegrationTest |
+| INV-051 | Order | No payment is requested against an unconfirmed or unaccepted amount, and an accepted total never changes. | FR-CHK-021, FR-ORDER-021, FR-ORDER-022 | Design: state guards (SM-04 §5a). Ordering milestone. | To be defined with the ordering milestone |
+| INV-052 | Order | A quoted order holds reservations no longer than the seller deadline plus the 2-hour acceptance window plus the payment deadline (and reconciliation); expiry releases them once. | FR-ORDER-021, FR-INV-003 | Design: conditional state transitions. Ordering milestone. | To be defined with the ordering milestone |
 
 ## Revision history
 
@@ -71,3 +75,4 @@
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial invariant catalog. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | INV-041 to INV-048 for Checkpoint G (48 invariants). |
+| 1.3.0 | 2026-12-22 | TASK-014B.1 | INV-049 and INV-050 (implemented) and INV-051, INV-052 (design) for Checkpoint O. |

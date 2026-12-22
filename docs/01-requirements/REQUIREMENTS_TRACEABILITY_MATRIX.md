@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-21 |
+| Last updated | 2026-12-22 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
 | Scope | All 111 confirmed decisions and all requirements in BRD-001, FRD-001, NFRD-001, DRD-001 and IRD-001. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Business Requirements](BUSINESS_REQUIREMENTS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Requirements Validation](REQUIREMENTS_VALIDATION.md) |
@@ -925,6 +925,18 @@ Sections 1 to 9.2 reflect the requirement set of TASK-005 and were not regenerat
 | FR-PAY-005 payment ownership | RD-J08, RD-N01 | Bank details to review; KHQR image on the website | `SellerAppAccountSecurityIntegrationTest`, `PaymentReviewAndAdminIntegrationTest` (S-1) | Pending (17) | OI-079 |
 | KPI-010 tenant isolation | — | Server ownership checks; store screens re-mounted per store | `SellerAppStoreIntegrationTest` (404), `stores.test.tsx` (late answer) | Pending (9) | — |
 
+### 9.5 PROMPT-014B.1 simplified policies and fulfillment (Checkpoint O)
+
+| Requirement | Status | Implementation | Automated evidence | Manual evidence |
+|---|---|---|---|---|
+| FR-FUL-020 | Implemented | V202612220001; `StoreSettingsService.update`; Seller Mini App `stores/Fulfillment.tsx`; website `DeliveryTab` | SimplifiedFulfillmentAndPoliciesIntegrationTest (methods, compatibility, zones kept, isolation, publication); SimplifiedFulfillmentUpgradeIntegrationTest; `simplification.test.tsx`; website `inventory.test.tsx` | Pending (PDV2-021 §6.4d items 5–10) |
+| FR-POL-001 | Implemented | `PlatformPolicies`; `platform_policy_version` (SELECT only for the app role); `GET /seller/stores/{id}/platform-policies`, `GET /public/platform-policies` | SimplifiedFulfillmentAndPoliciesIntegrationTest (unavailable, TEST_CONTENT with the gate open, permission denied) | Pending (items 1–2) |
+| FR-POL-002 | Implemented | `POST /seller/stores/{id}/platform-policies/acknowledgment`; `store_policy_acknowledgment` (RLS) | Same test (stale and partial refused, idempotent, per store, new version needs acceptance); `simplification.test.tsx` | Pending (item 2) |
+| FR-POL-003 | Implemented | `publishPolicy` STANDARD versions; `Policies.tsx`; website `PoliciesTab` | StoreManagementIntegrationTest (legacy body refused); SimplifiedFulfillmentAndPoliciesIntegrationTest; Mini App and website unit tests | Pending (item 4) |
+| FR-POL-004 | Recorded | STANDARD versions store `delivery_fee_refundable = CONDITIONAL` (check constraint) | SimplifiedFulfillmentUpgradeIntegrationTest (constraint) | — (applied at refund, ordering milestone) |
+| FR-STORE-009 (revised) | Implemented | `StoreLifecycleService` checklist (FULFILLMENT usable, PLATFORM_POLICIES, LEGAL_APPROVAL requires non-synthetic content) | DisclosureAndPublicationIntegrationTest | Pending (item 12) |
+| FR-CHK-020, FR-CHK-021, FR-FUL-021, FR-ORDER-020 to 022, FR-NOTIF-020 | Design only | STATE_MACHINES §5a; workflow revisions; IMP-020 §7 to §9 | — | — |
+
 ## 10. Review decision traceability
 
 Original decision → review decision → requirements.
@@ -1009,6 +1021,17 @@ Original decision → review decision → requirements.
 | RD-G08 | B1 | Approved | FR-AUTH-007 |
 | RD-G09 | D2.5, D2.6, D2.8 | Approved | FR-PAY-030 |
 | RD-G10 | B13, B14 | Approved | FR-AUTH-017, FR-STORE-014 |
+| RD-O01 | D5.x, RD-K04 | Approved | FR-POL-001, FR-POL-002, FR-STORE-009 |
+| RD-O02 | D3.1 | Approved | FR-FUL-001, FR-FUL-020, FR-CHK-003 |
+| RD-O03 | D1.1 | Approved | FR-CHK-020 |
+| RD-O04 | D3.2, D3.7, BR-D020 | Approved | FR-FUL-021, FR-CHK-021, FR-ORDER-020 (supersedes FR-FUL-002, FR-FUL-005, FR-CHK-006) |
+| RD-O05 | D1.5, RD-L06 | Approved | FR-ORDER-021 |
+| RD-O06 | D3.5 | Approved | FR-ORDER-021 |
+| RD-O07 | D4.4, OI-021 | Approved | FR-POL-003, FR-RET-009 |
+| RD-O08 | RD-G03 | Approved | FR-POL-004, FR-RET-009 |
+| RD-O09 | D5.1 | Approved direction | FR-NOTIF-020, FR-NOTIF-005 |
+| RD-O10 | A7, D3.4 | Approved | FR-FUL-021 |
+| RD-O11 | D2.5, RD-A02 | Approved | FR-ORDER-022 |
 
 Review decisions with no citing requirement: 1 (RD-G05, documentation governance only). Each is a governance, architecture or process decision recorded in the register and the discovery documents.
 
@@ -1026,3 +1049,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G: RD-G01 to RD-G10 traced; FR-FUL-019; new business rules; 508 requirements. |
 | 1.4.0 | 2026-12-21 | TASK-014A.2 | §9.3 Telegram seller identity traceability (FR-AUTH-020 to 026, FR-ONB-011) with automated and real-client evidence; earlier sections not regenerated. |
 | 1.5.0 | 2026-12-21 | PROMPT-014B | §9.3 rows FR-AUTH-023 to 025 and FR-ONB-011 updated with the PROMPT-014B implementation and tests; §9.4 store setup traceability. |
+| 1.6.0 | 2026-12-22 | TASK-014B.1 | §9.5 Checkpoint O traceability (implemented and design-only requirements); §10 rows RD-O01 to RD-O11. |

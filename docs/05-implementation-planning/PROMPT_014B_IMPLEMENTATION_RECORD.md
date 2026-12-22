@@ -3,11 +3,13 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-019 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-21 |
 | Task | PROMPT-014B (owner authorization §0; decisions Q-B1 to Q-B7 = RD-N01 to RD-N07) |
 | Related documents | [Scope proposal IMP-018](PROMPT_014B_SCOPE.md), [Checkpoint TC-GOV-010](../handover/PROMPT_014B_CHECKPOINT.md), [PDV2-021 §6.4a and §6.4c](../07-product-design-v2/SELLER_MINI_APP_READINESS.md), [IMP-016](PROMPT_014A_IMPLEMENTATION_RECORD.md), [IMP-017](TELEGRAM_SELLER_VERIFICATION_RECORD.md), [Decision register](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md), [OpenAPI](../04-technical-design/contracts/telecart-api-v1.openapi.yaml), [Endpoint catalog](../04-technical-design/API_ENDPOINT_CATALOG.md), [Risks](../00-discovery/RISKS_AND_ASSUMPTIONS.md) |
+
+> **Superseded in part (2026-12-22):** the delivery zones, written return policies and seller-written privacy notice and terms described in batch G were replaced by PROMPT-014B.1 ([IMP-020](PROMPT_014B1_IMPLEMENTATION_RECORD.md)); this record is kept as written for history.
 
 Nothing here is declared accepted; acceptance is the product owner's decision. No real-device session was held for this milestone: every device result below is **Pending**, and browser or Playwright runs are not counted as device results. No public tunnel was opened and no live webhook was registered.
 
@@ -192,3 +194,4 @@ See PDV2-021 §6.4a steps 1 to 3 and the checklist §6.4c.
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-21 | PROMPT-014B | Initial record. |
+| 1.0.1 | 2026-12-22 | TASK-014B.1 | Note that batch G screens were replaced by PROMPT-014B.1 (IMP-020). |

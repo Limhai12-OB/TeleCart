@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-008 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Specify the screens of the Customer Mini App using the PROMPT-004 §20 screen standard. |
 | Related documents | [Product Design Index](PRODUCT_DESIGN_INDEX.md), [SRS](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md), [State Machines](../02-workflows/STATE_MACHINES.md) |
 | Source references | Screen Inventory; requirements per screen |
@@ -660,9 +660,15 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 24 | Acceptance criteria | PAC-SHOP-003 |
 | 25 | Unresolved dependencies | — |
 
+## PROMPT-014B.1 revision: store information and order request checkout
+
+- **Implemented**: the store information card shows the return choice in one sentence, the delivery methods ("Delivery by app · Delivery by the store") with "The store confirms the delivery fee for your order before you pay", and the pickup location. Delivery fees are never listed.
+- **Design (ordering milestone)**: checkout as in [CUSTOMER_SHOPPING_WORKFLOW](../02-workflows/CUSTOMER_SHOPPING_WORKFLOW.md#prompt-014b1-revision-order-request-checkout-design-ordering-milestone) and [implementation record §7](../05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md#7-customer-checkout-design): method choice after the cart, "Delivery fee: to be confirmed", "Confirm order request", a waiting screen, then "Accept final amount" with a 2-hour countdown.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-CUS-014, 015, 016, 018, 021. |
+| 1.2.0 | 2026-12-22 | TASK-014B.1 | Store information shows methods and return choice without fees (implemented); order request checkout design. |

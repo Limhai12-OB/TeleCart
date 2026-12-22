@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-10 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Deliver seller and customer notifications reliably and process authorized bot actions exactly once. |
 | Scope | Release applicability: P0 |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -70,9 +70,20 @@ sequenceDiagram
 - E3 — Unauthorized callback: refused and logged.
 - E4 — Notification failure never rolls back the committed business change (FR-NOTIF-019).
 
+## PROMPT-014B.1 revision: order request notification (design, ordering milestone)
+
+Approved direction RD-O09; full design in the [implementation record §9](../05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md#9-telegram-order-notification-design).
+
+- Trigger: an order request is created (same transaction writes one outbox event; a retried submission never writes a second).
+- Destination: the seller's verified bot notification link only (RD-N06 rules); none → audited, and the order is still listed in the Seller Mini App.
+- Content: order reference, store name, items with variants and quantities, product subtotal, fulfillment method, preferred delivery service if any, "delivery fee to be quoted", the customer's first name. No phone, address or notes.
+- Action: one **View order** button opening the authenticated Seller Mini App on the order. Accept and Decline are not bot buttons (a delivery fee must be entered; declining needs a reason); every action goes through the authorized API.
+- Customer messages: "Your order request was sent", "The store confirmed: please accept the final amount" and expiry notices, where Telegram allows messaging; otherwise the Mini App shows them.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-22 | TASK-014B.1 | Order request notification design (Checkpoint O). |

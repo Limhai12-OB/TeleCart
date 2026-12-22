@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-06 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Take a submitted order to completion or a recorded end state. |
 | Scope | Release applicability: P0 |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -75,9 +75,20 @@ flowchart TD
 - E1 — Confirmation deadline passes: order Expired; reservations released; both notified (FR-ORDER-008).
 - E2 — Late actions on ended orders are refused; no reactivation (FR-ORDER-018).
 
+## PROMPT-014B.1 revision: seller confirmation with a final amount (design, ordering milestone)
+
+Approved by Checkpoint O (RD-O04 to RD-O06, RD-O09, RD-O11); state changes in [SM-04 §5a](STATE_MACHINES.md#5a-sm-04-revision-for-order-requests-prompt-014b1-design-for-the-ordering-milestone). Not implemented in PROMPT-014B.1.
+
+- The seller opens the order request from the bot's **View order** button or the Seller Mini App, within the confirmation deadline (D1.5, default 24 h).
+- **Confirm**: all items available (no partial editing, D1.6), the fulfillment method the customer chose, the delivery fee (≥ 0) and an optional estimate; the final amount is computed by the server. Each quote is an immutable version on the order.
+- **Decline**: with a reason; stock released; customer told.
+- Pickup confirmed without a change → Confirmed immediately. Any other confirmation → Awaiting customer acceptance (2 h).
+- The seller sees "Waiting for the customer to accept" and may withdraw with a reason before acceptance.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-22 | TASK-014B.1 | Seller confirmation with a per-order delivery quote and customer acceptance (Checkpoint O), design only. |

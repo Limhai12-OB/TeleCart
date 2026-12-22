@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-22 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
 | Scope | All four interfaces: Customer Mini App, Seller Web Dashboard, TeleCart Bot, Platform Administration Dashboard. Implementation-independent. |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Stakeholders and Actors](STAKEHOLDERS_AND_ACTORS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [Business Policies](../00-discovery/BUSINESS_POLICIES.md) |
@@ -772,6 +772,7 @@ Store creation, identity, branding, publication, lifecycle and ownership.
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | B9, RD-B08 | BREQ-004 | — | OI-019 |
 
+- **Revised (PROMPT-014B.1, RD-O01, RD-O02):** "applicable policies and disclosures" means a return policy or preference, acceptance of the TeleCart policies in force, and the seller-specific disclosures; a configured fulfillment method means a usable one (pickup needs a location); delivery zones and seller-written privacy notice and terms are no longer required. Legal approval stays a TeleCart gate (OI-019), and synthetic platform policies never satisfy it.
 - **Release (RD-L04):** R1.0 — disposition REDESIGN
 - **Requirement:** The system SHALL show the seller a store setup checklist and SHALL determine whether required setup is complete.
 - **Preconditions:** The seller prepares a store.
@@ -2370,6 +2371,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D3.1 | BREQ-014, BREQ-020 | — | — |
 
+- **Revised (PROMPT-014B.1, RD-O02, RD-O03):** the customer chooses among the store's enabled methods (pickup, delivery by app, delivery by store) after the cart review; see FR-CHK-020.
 - **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the customer choose delivery or pickup, offering only methods the store has enabled.
 - **Preconditions:** Checkout.
@@ -2415,6 +2417,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D3.2 | BREQ-014, BREQ-020 | BR-D020 | — |
 
+- **Superseded (PROMPT-014B.1, RD-O04):** no zone is chosen; the delivery fee is pending until the seller's quote (FR-CHK-021, FR-ORDER-020). Kept for history.
 - **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL require the customer to select one of the store's delivery zones and SHALL apply that zone's fee to the order.
 - **Preconditions:** Delivery chosen.
@@ -2445,6 +2448,7 @@ Converting a cart into an order with transparent charges and atomic stock reserv
 |---|---|---|---|---|---|---|
 | P0 | Derived | Customer | D3.2, C3.4 | BREQ-014 | BR-D020 | — |
 
+- **Revised (PROMPT-014B.1, RD-O04):** before a delivery quote, the disclosure shows the product subtotal and "delivery fee to be confirmed", never a zero fee or a final total (FR-CHK-021).
 - **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show, before submission, an order summary with every line, discount, delivery fee and the total in the primary currency.
 - **Preconditions:** Checkout.
@@ -3318,6 +3322,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.1 | BREQ-020 | — | — |
 
+- **Revised (PROMPT-014B.1, RD-O02):** the methods are store pickup, delivery by app and delivery by store; see FR-FUL-020. At least one usable method is still required before publication.
 - **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner enable delivery, pickup or both.
 - **Preconditions:** The seller owns the store.
@@ -3333,6 +3338,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D3.2 | BREQ-020 | BR-D020 | — |
 
+- **Superseded (PROMPT-014B.1, RD-O04):** delivery fees are quoted per order (FR-FUL-021). Zones are no longer set up or required; existing zone data is kept, unused. Kept for history.
 - **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL let the owner define named delivery zones, each with a fee in the primary currency and an estimated delivery period.
 - **Preconditions:** Delivery enabled.
@@ -3378,6 +3384,7 @@ Seller-managed delivery and single-location pickup with manual status updates. *
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D3.7 | BREQ-020 | — | — |
 
+- **Superseded (PROMPT-014B.1, RD-O04):** the estimate is optional and given per order with the delivery quote (FR-FUL-021). Kept for history.
 - **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL show the selected zone's estimated delivery period at checkout and on the order.
 - **Preconditions:** Delivery chosen.
@@ -3729,6 +3736,7 @@ Commercial safety gate behavior (G-01, G-02, G-04, G-05, G-06). The behavior is 
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D4.4, RD-G03 | BREQ-022, BREQ-031 | BR-D028 | OI-021 |
 
+- **Revised (PROMPT-014B.1, RD-O07, RD-O08):** new versions are a return preference (FR-POL-003) with the platform delivery fee refund rule (FR-POL-004); free-text authoring is no longer offered. Earlier written versions stay valid and snapshotted until replaced.
 - **Release (RD-L04):** R1.0 (minimal) — disposition SIMPLIFY
 - **Requirement:** The system SHALL let the owner define a return policy (window in days, conditions text) and SHALL display it in the storefront and at checkout.
 - **Preconditions:** The seller owns the store.
@@ -4005,6 +4013,7 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 |---|---|---|---|---|---|---|
 | P0 | Derived | System | D5.1 | BREQ-024 | — | — |
 
+- **Revised (PROMPT-014B.1, RD-O09):** for order requests the notification follows FR-NOTIF-020 (View order action; confirmation in the Seller Mini App).
 - **Release (RD-L04):** R1.0 — disposition KEEP
 - **Requirement:** The system SHALL notify the store owner of each new order with reference, items summary, total, fulfillment method and accept/reject actions.
 - **Preconditions:** Order created.
@@ -5514,6 +5523,25 @@ CSV and Excel operations for authorized store owners (P1).
 - **Authorization:** Owner; audited.
 - **Acceptance conditions:** Given a period, then exported gross and net sales equal the dashboard values.
 
+### 3.22 PROMPT-014B.1 revision: simplified policies, fulfillment and order requests
+
+Added by TASK-014B.1 (Checkpoint O, RD-O01 to RD-O11). **Implemented** marks behaviour built in PROMPT-014B.1; **Design** marks requirements approved for the ordering milestone and not yet built. Customer checkout and order processing are not implemented in PROMPT-014B.1.
+
+| ID | Title | Source | Status | Requirement and acceptance |
+|---|---|---|---|---|
+| FR-FUL-020 | Three fulfillment methods | RD-O02, D3.1 | Implemented | The owner SHALL be able to enable store pickup, delivery by app and delivery by store independently. Pickup needs a pickup location; collection instructions are optional. No method needs fees, zones or delivery times. Changes apply to the selected store only and to orders submitted afterwards. *Given* only delivery by app enabled, *then* the store is publishable on fulfillment and customers are offered only that method. *Given* pickup enabled without a location, *then* the fulfillment item stays incomplete. |
+| FR-FUL-021 | Per-order delivery quote | RD-O04, RD-O10 | Design | When confirming a delivery order, the owner SHALL enter the delivery fee (≥ 0, store currency) and MAY enter a delivery estimate; the system SHALL store each quote as an immutable version on the order. TeleCart SHALL NOT book, quote, track or pay any delivery service. |
+| FR-POL-001 | Platform-managed policies | RD-O01, OI-019 | Implemented | The system SHALL hold versioned platform terms, privacy notice and standard commerce rules in Khmer and English, readable by sellers and customers and not editable by sellers. A version marked synthetic SHALL be labelled as test text and SHALL NOT satisfy legal approval. *Given* only synthetic policies, *then* the legal approval item stays incomplete even if the legal gate is open. |
+| FR-POL-002 | Seller acceptance per store | RD-O01 | Implemented | The owner SHALL accept the platform policy versions in force for each store; the system SHALL record store, version, seller and time, idempotently. Accepting a stale or partial set SHALL be refused (POLICY_VERSION_CHANGED). A new version SHALL require a new acceptance. |
+| FR-POL-003 | Return preference | RD-O07, OI-021 | Implemented | The owner SHALL choose Returns within 7 days, Exchanges within 7 days or Standard platform rules only, published as a new policy version for new orders. Mandatory consumer rights and the standard rules for faulty, wrong or not-as-described items always apply. Free-text return policies SHALL NOT be accepted for new versions; earlier versions are kept. |
+| FR-POL-004 | Delivery fee refund rule | RD-O08, RD-G03 | Implemented (recorded); Design (applied at refund) | The delivery fee SHALL be refunded when the seller is at fault (faulty, wrong or missing item, or seller cancellation) and otherwise not refunded. STANDARD policy versions record this rule; refund processing applies it in the ordering milestone. |
+| FR-CHK-020 | Order request after product selection | RD-O03 | Design | Checkout SHALL run: cart review → fulfillment method → contact and fulfillment details → review → "Confirm order request". Pickup asks contact details and shows the pickup location and an optional note; delivery by app asks contact, address, an optional preferred delivery service and optional instructions; delivery by store asks contact, address and optional instructions. Submission SHALL be idempotent and SHALL show a waiting-for-seller state. |
+| FR-CHK-021 | Pending delivery fee presentation | RD-O04 | Design | Before a quote, the system SHALL show the product subtotal, "delivery fee to be confirmed by the store" and that the seller confirms the final amount; it SHALL NOT show a zero fee or call the subtotal the amount to pay. Pickup shows no delivery fee. |
+| FR-ORDER-020 | Seller confirmation with final amount | RD-O04, D1.5, D1.6 | Design | Within the confirmation deadline (D1.5, default 24 hours) the owner SHALL confirm the whole order request (availability, method, delivery fee and optional estimate, final amount) or decline it with a reason; no partial editing (D1.6). |
+| FR-ORDER-021 | Customer acceptance of the final amount | RD-O05, RD-O06 | Design | When the confirmed amount differs from the submitted subtotal (any delivery quote), the customer SHALL accept or decline it within 2 hours; stock stays reserved. On expiry or decline the order ends, the reservation is released and both parties are notified. Pickup orders confirmed without a change skip this step. A changed quote needs a new acceptance; an accepted total never changes silently. |
+| FR-ORDER-022 | Payment deadline start | RD-O11, D2.5, RD-A02 | Design | The online payment deadline SHALL start at the customer's acceptance, or at seller confirmation when no acceptance is needed, and never while the customer waits for a quote. Cash on delivery and cash at pickup remain available with the methods they apply to. TeleCart never holds customer funds. |
+| FR-NOTIF-020 | Order request notification | RD-O09, D5.1 | Design | A successful order request SHALL queue one durable bot message to the seller's verified notification destination: order reference, store, items with variants and quantities, product subtotal, fulfillment method, preferred delivery service if any, "delivery fee to be quoted", the customer's first name only, and a View order button that opens the authenticated Seller Mini App. Phone, address and notes are shown only in the app. Retries never send a duplicate; failures fall back to the Seller Mini App list. |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -5523,3 +5551,4 @@ CSV and Excel operations for authorized store owners (P1).
 | 1.2.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions RD-F01 to RD-F08 and audit remediation (PROMPT-003.1); changes listed in the [Review Resolution Matrix §8](REVIEW_RESOLUTION_MATRIX.md#8-task-004-changes). |
 | 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G (RD-G01 to RD-G10): FR-FUL-019 added; FR-AUTH-007, FR-AUTH-010, FR-AUTH-017, FR-STORE-002, FR-STORE-014, FR-CAT-007, FR-ORDER-005, FR-FUL-007, FR-FUL-008, FR-RET-009, FR-RET-013, FR-RET-021, FR-PAY-027 and FR-PAY-030 reconciled; 336 functional requirements. |
 | 1.4.0 | 2026-12-19 | TASK-011 | Checkpoint L: release labels (RD-L04) on all 336 requirements; FR-AUTH-020 to FR-AUTH-026, FR-ONB-011, FR-STORE-023 to FR-STORE-026, FR-CAT-020, FR-CAT-021, FR-ADMIN-020 to FR-ADMIN-022, FR-GOV-010 added; FR-AUTH-004/011 replaced; FR-DATA-002 and FR-ANLY-008 superseded; FR-PRICE-005 deferred to R2; FR-CAT-015 revised (OI-069 resolved). |
+| 1.5.0 | 2026-12-22 | TASK-014B.1 | Checkpoint O: §3.22 adds FR-FUL-020, FR-FUL-021, FR-POL-001 to FR-POL-004, FR-CHK-020, FR-CHK-021, FR-ORDER-020 to FR-ORDER-022, FR-NOTIF-020; FR-FUL-002, FR-FUL-005 and FR-CHK-006 superseded; FR-FUL-001, FR-CHK-003, FR-CHK-008, FR-RET-009, FR-NOTIF-005 and FR-STORE-009 revised. Nothing deleted or renumbered. |

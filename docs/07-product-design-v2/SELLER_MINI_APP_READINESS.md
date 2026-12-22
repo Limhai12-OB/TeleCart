@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed. PROMPT-014B store screens: device checklist §6.4c prepared, not executed** |
-| Last updated | 2026-12-21 |
+| Last updated | 2026-12-22 |
 | Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist); TASK-014A.2 (§6.4b owner results); PROMPT-014B (§6.4a step 3 messaging, §6.4c store checklist) |
 | Related documents | [Acceptance reconciliation](../handover/ACCEPTANCE_RECONCILIATION.md), [Seller architecture proposal](../06-product-revision/TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Functional requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md), [ADR-033 and ADR-034](../04-technical-design/ARCHITECTURE_DECISION_RECORDS.md), [Telegram feasibility](../06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md), [Telegram integration](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md), [Design V2 record](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 
@@ -291,6 +291,60 @@ Prepared 2026-12-21; **not executed**. One column per client; write the Telegram
 | 27 | Sign out and return | Sign out, reopen: signs in again; the last store choice was forgotten | Pending | Pending | Pending |
 | 28 | Network interruption | Airplane mode while saving shows "Check your connection"; saving again after reconnecting works once, with no duplicate store or policy version | Pending | Pending | Pending |
 
+#### 6.4c-1 Owner-reported results (recorded 2026-12-22, PROMPT-014B.1 §3)
+
+The owner reported these §6.4c checks as successful in the isolated environment with the test bot. The report did not name the Telegram client for each check, so the per-client columns above stay **Pending**; none of this was reproduced independently by the agent, and nothing here comes from browser or Playwright runs. The checklist as a whole is **not** accepted.
+
+| §6.4c item | Owner report | Note |
+|---|---|---|
+| 3 Create a draft store | Reported passed | — |
+| 6–8 Close, reopen, resume; switch stores; selection kept | Reported passed | "Store switching and persistence" |
+| 5, 8 Store details; settings isolated per store | Reported passed | "Store details and store settings isolation" |
+| 11–12 Recovery email and verification | Reported passed | — |
+| 13–15 Password and account security | Reported passed | Incorrect and correct confirmation not itemised |
+| 16 Phone verification by Telegram contact | Reported passed | Owner saw a verified phone number in the Seller Mini App; the "another person's contact is refused" part was not reported |
+| 10 Business information; seller review submission | Reported passed | Review outcome is TeleCart's and not part of the report |
+| 18 Delivery and pickup | Reported passed (PROMPT-014B design with zones) | Feedback recorded as product change request CR-014B-02, implemented as the three methods in PROMPT-014B.1 |
+| 17 Cash payment configuration; bank transfer and payment security | Reported passed | KHQR not reported |
+| 19 Store policies | Not reported as passed | Feedback recorded as product change request CR-014B-01 (simplify policies), implemented in PROMPT-014B.1 |
+| 1, 2, 4, 9, 20–28 | Not reported | Stay Pending, including Android, published-store sharing (22), uploads (OI-076) and the independent review (OI-080) |
+
+### 6.4d Simplified policies and fulfillment checklist (PROMPT-014B.1)
+
+Prepared 2026-12-22; **not executed**. Same rules as §6.4c: synthetic data only, results are the owner's observations per client, and nothing is filled in from automated runs. Items 1–4 need the synthetic platform policies (`seed-policies`, below); they are labelled test text and can never let a store go live.
+
+| # | Check | Expected | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| 1 | Simplified policy screen | Store → Policies shows three short parts: Returns, TeleCart policies, Shown to customers. No bilingual text boxes | Pending | Pending | Pending |
+| 2 | Platform policies: read and accept | Each policy opens read-only; "This is test text…" warning; tick the box, Accept policies → "Policies accepted"; the checklist item turns done; legal approval stays waiting | Pending | Pending | Pending |
+| 3 | Seller-specific details | Seller name saves; registration checkbox only when it applies; no privacy or terms fields | Pending | Pending | Pending |
+| 4 | Return choice | Pick one of three options and save; reopening shows it; a change says it applies to new orders | Pending | Pending | Pending |
+| 5 | Store pickup | Tick Store pickup → location field appears; saving without a location shows an error; with one it saves | Pending | Pending | Pending |
+| 6 | Delivery by app | Tick it → note that the fee is confirmed per order and TeleCart does not book the delivery | Pending | Pending | Pending |
+| 7 | Delivery by store | Tick it alone and save; the fulfillment checklist item is done | Pending | Pending | Pending |
+| 8 | Several methods | All three on, saved, reopened: all still ticked; earlier delivery areas reported as kept but unused | Pending | Pending | Pending |
+| 9 | Store switching and isolation | Second store has its own methods, return choice and acceptance | Pending | Pending | Pending |
+| 10 | Persistence | Close and reopen Telegram: every choice is kept | Pending | Pending | Pending |
+| 11 | Payment compatibility | Cash on delivery and cash at pickup still turn on and off; bank transfer still asks for the password and goes under review | Pending | Pending | Pending |
+| 12 | Publication readiness | Checklist shows "TeleCart policies accepted" and the simplified items; no count is promised; Publish stays unavailable (legal check) | Pending | Pending | Pending |
+| 13 | Website synchronisation | Not possible in the isolated environment: it serves only the Seller Mini App, and the development website uses the development database. Both clients call the same store endpoints (automated tests in IMP-020 §12). A manual check needs a session where both apps use one database; record it as Not run until then | Not run | Not run | Not run |
+| 14 | English and Khmer | New screens switch fully; nothing cut off; Khmer provisional (OI-055) | Pending | Pending | Pending |
+| 15 | Light and dark | New screens readable in both themes | Pending | Pending | Pending |
+| 16 | Telegram navigation and layout | Back button returns to Store; checkboxes and radio buttons are easy to tap; nothing hidden behind the keyboard or home bar | Pending | Pending | Pending |
+
+Commands (no tunnel and no messaging are opened by any of them unless named):
+
+```
+scripts/seller-test.sh down            # if a session is still running; data is kept
+scripts/seller-test.sh up              # rebuilds the backend automatically when its sources changed
+scripts/seller-test.sh status
+scripts/seller-test.sh seed-policies   # synthetic TeleCart policies, isolated database only
+scripts/seller-test.sh tunnel-start --confirmed   # only when you start testing; set the URL in BotFather
+# messaging is not needed for this checklist
+scripts/seller-test.sh tunnel-stop
+scripts/seller-test.sh down
+```
+
 ### 6.5 What to record
 
 One table for each device, with a screenshot for each failure:
@@ -331,3 +385,4 @@ Official documentation, read 2026-12-20:
 | 1.2.0 | 2026-12-21 | TASK-014A.1 | §6.4a isolated test environment and owner steps; §6.4b real-device checklist (all pending). |
 | 1.3.0 | 2026-12-21 | TASK-014A.2 | §6.4b session 1 owner results (iOS and Desktop, not itemised), row 14 account separation; §6 and §6.4a status; Android and photo test still pending. |
 | 1.4.0 | 2026-12-21 | PROMPT-014B | §6.4a step 3 isolated messaging session; §6.4c 28-item store checklist by client (not executed). |
+| 1.5.0 | 2026-12-22 | TASK-014B.1 | §6.4c-1 owner-reported PROMPT-014B results (client not itemised; checklist not accepted; policy and delivery feedback as CR-014B-01 and CR-014B-02); §6.4d 16-item PROMPT-014B.1 checklist with commands (not executed). |

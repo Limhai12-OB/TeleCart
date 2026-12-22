@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-08 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Deliver or hand over goods with the payment gate, stock deduction and failed-delivery handling. |
 | Scope | Release applicability: P0 |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -71,6 +71,21 @@ flowchart TD
 - E3 — Pickup not collected: the collection deadline recorded at Ready for pickup passes; no automatic action; the seller may cancel with customer notification, reservation release and a refund obligation if paid (FR-FUL-019, RD-G01).
 - E4 — Dispatch while a cancellation request is pending: refused with a business conflict; the seller decides the request first (FR-FUL-007, RD-G02).
 
+## PROMPT-014B.1 revision: three fulfillment methods
+
+Approved by Checkpoint O (RD-O02, RD-O04, RD-O10). **Store settings are implemented** (PROMPT-014B.1 batch A); order handling is design for the ordering milestone.
+
+| Method | Store setting | Customer gives | Seller does per order |
+|---|---|---|---|
+| Store pickup | Pickup location (required), collection instructions (optional), collection period (existing) | Contact; optional note | Confirms; marks Ready for pickup and Collected (SM-06 as before) |
+| Delivery by app | On or off only | Contact, address, optional preferred service and instructions | Quotes the fee; books the outside service manually (no TeleCart booking, tracking or payment); marks Dispatched and Delivered |
+| Delivery by store | On or off only | Contact, address, optional instructions | Quotes the fee; delivers; marks Dispatched and Delivered |
+
+- At least one usable method is needed to publish; drafts may have none.
+- Delivery zones, fees and bilingual delivery times are no longer configured; existing zone rows are kept, unused (FR-FUL-002 superseded).
+- Earlier delivery settings were mapped to delivery by store; no store was switched to delivery by app.
+- Each order keeps a snapshot of its method and quote, so later setting changes never alter existing obligations.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -78,3 +93,4 @@ flowchart TD
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | E3 resolved by RD-G01; E4 added for RD-G02. |
+| 1.3.0 | 2026-12-22 | TASK-014B.1 | Three fulfillment methods (Checkpoint O); zones no longer configured; per-order quote design. |

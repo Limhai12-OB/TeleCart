@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-009 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Specify the screens of the Seller dashboard using the PROMPT-004 §20 screen standard. |
 | Related documents | [Product Design Index](PRODUCT_DESIGN_INDEX.md), [SRS](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md), [State Machines](../02-workflows/STATE_MACHINES.md) |
 | Source references | Screen Inventory; requirements per screen |
@@ -1538,6 +1538,14 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 
 Implemented as store tabs: Products (SCR-SEL-018), product editor and media (SCR-SEL-019/020), Categories (SCR-SEL-021), Inventory with the adjustment dialog and low-stock settings (SCR-SEL-022/023/025), Stock history (SCR-SEL-024), Disclosures; the business profile is a card on the Verification page (SCR-SEL-006). "Products" in the main navigation opens the active store's products. Not yet implemented: catalog import (SCR-SEL-026), bulk adjustment, per-SKU thresholds and image-to-variant linking screens (OI-074). Archived products cannot be restored (SM-03, OI-069).
 
+## PROMPT-014B.1 revision: simplified delivery and policies (website and Seller Mini App)
+
+Implemented in both seller clients with the same rules (Checkpoint O). Before and after: [implementation record §6](../05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md#6-seller-experience-before-and-after).
+
+- **Delivery** ("How customers get orders"): three checkboxes with one-line explanations: Store pickup, Delivery by app, Delivery by store. Pickup reveals the location (required) and optional instructions; the collection period stays under "More pickup options" in the Mini App. A note says fees are confirmed per order and TeleCart does not book delivery. Earlier delivery areas are counted as "kept but no longer used". No zone editor, fees or delivery-time text.
+- **Policies**: (1) Returns: three radio options with a sentence each and a "Save return choice" button, plus "applies to new orders"; an earlier written policy is labelled as still in force until a choice is saved. (2) TeleCart policies: status badge (Not published yet, Test text, Waiting for legal approval, Approved), each policy read-only in a disclosure, one "I have read these policies" checkbox and "Accept policies"; a test-text warning while content is synthetic; "TeleCart updated its policies" when a new version needs acceptance. (3) Seller details: seller name shown to customers and, when it applies, the registration checkbox. No privacy notice or terms text boxes.
+- **Go-live checklist**: adds "TeleCart policies accepted"; "Return preference" and "Pickup or delivery" labels; count shown as "x of y" from the server, never a fixed number.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -1545,3 +1553,4 @@ Implemented as store tabs: Products (SCR-SEL-018), product editor and media (SCR
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-SEL-010, 011, 014, 016, 017, 028 to 036, 042, 047. |
 | 1.2.0 | 2026-12-18 | TASK-009 | IM3 screens implemented (notes). |
+| 1.3.0 | 2026-12-22 | TASK-014B.1 | Simplified delivery and policies screens (Checkpoint O), implemented in the website and the Seller Mini App. |

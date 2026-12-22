@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-05 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-22 |
 | Purpose | Let a customer open a store, browse, build a cart and submit an order exactly once. |
 | Scope | Release applicability: P0 (reorder and advanced filters P1) |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -79,9 +79,27 @@ sequenceDiagram
 - E4 — Store not Published at submission: refused (FR-CHK-013).
 - E5 — Checkout attempt limit exceeded: throttled.
 
+## PROMPT-014B.1 revision: order request checkout (design, ordering milestone)
+
+Approved by Checkpoint O (RD-O02 to RD-O06). Not implemented in PROMPT-014B.1; it replaces the checkout order above when ordering is built. Full design: [implementation record §7](../05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md#7-customer-checkout-design).
+
+1. Browse products; choose variants and quantities; add to cart.
+2. Review the cart (subtotal only).
+3. **Choose how to get the order**: only the store's enabled methods: store pickup, delivery by app, delivery by store.
+4. Details: pickup: contact, the pickup location shown, optional note. Delivery by app: contact, address, optional preferred delivery service (free text, e.g. Grab or PassApp; no integration), optional instructions. Delivery by store: contact, address, optional instructions.
+5. Review: product subtotal, **delivery fee to be confirmed by the store** (never 0, never a final total), the store's return choice and the TeleCart policies.
+6. **Confirm order request** (one idempotency key; double taps send once). Stock is reserved atomically (SM-07), as before.
+7. Waiting for the store (SM-04 Pending confirmation, seller deadline D1.5).
+8. The store confirms: pickup without a change goes straight to payment or the cash arrangement (RD-O06); otherwise the customer sees the final amount with the delivery fee and estimate.
+9. **Accept final amount** within 2 hours (RD-O05) or decline; expiry or decline releases the stock.
+10. Pay with an eligible method (the payment deadline starts now, RD-O11), or cash at handover; fulfillment follows.
+
+Superseded here: zone selection and zone fee at checkout (FR-CHK-006). Requirements: FR-CHK-020, FR-CHK-021, FR-ORDER-020, FR-ORDER-021.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-22 | TASK-014B.1 | Order request checkout design (Checkpoint O): fulfillment after products, pending delivery fee, Confirm order request, customer acceptance of the final amount. |
