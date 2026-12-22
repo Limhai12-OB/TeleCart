@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './diagnostics';
 import { linkFromMail, signInitData, STRONG_PASSWORD, totp, uniqueName, URLS } from './support';
 
 test.beforeEach(async ({ context }) => {

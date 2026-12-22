@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base, type APIResponse, type Page } from '@playwright/test';
+import type { APIResponse, Page } from '@playwright/test';
+import { expect, test as base } from '../diagnostics';
 import { STRONG_PASSWORD, uniqueName, URLS } from '../support';
 
 /**

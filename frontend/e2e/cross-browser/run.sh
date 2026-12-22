@@ -42,11 +42,15 @@ case "$mode" in
     ;;
   real)
     backend_pid=""
-    # Same clean-up as scripts/qa.sh: only the telecart-qa project, its storage and its secrets.
+    # Same clean-up as scripts/qa.sh: only the telecart-qa project, its storage and its secrets. Both
+    # profiles that qa.sh starts are named, or Compose leaves the QA seller gateway running (it belongs to
+    # the telegram-seller profile; found in PROMPT-014B, fixed in PROMPT-014B.1).
     cleanup() {
       [[ -n "$backend_pid" ]] && kill "$backend_pid" 2>/dev/null || true
-      docker compose -p telecart-qa --env-file "$QA/qa.env" --profile telegram -f "$ROOT/compose.yaml" \
-        down --volumes || true
+      docker compose -p telecart-qa --env-file "$QA/qa.env" --profile telegram --profile telegram-seller \
+        -f "$ROOT/compose.yaml" down --volumes || true
+      left=$(docker ps -aq --filter label=com.docker.compose.project=telecart-qa)
+      [[ -z "$left" ]] || echo "Warning: telecart-qa containers still present: $left" >&2
       rm -f "${QA:?}/qa.env"
       rm -rf "${QA:?}/storage"
     }

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+
+import { expect, test } from './diagnostics';
 import { URLS } from './support';
 
 /** Each app's landing view and the API call that proves it reached the real backend. */

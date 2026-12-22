@@ -18,9 +18,11 @@
 # Usage: scripts/seller-test.sh <command>
 #   setup          create .seller-test/ with generated secrets and a synthetic bot token
 #   set-bot        store the test bot's token and username (read from the terminal, never printed)
-#   up             build, start database, Mailpit, backend and seller gateway (loopback only)
+#   up             build, start database, Mailpit, backend and seller gateway (loopback only); the backend
+#                  is rebuilt when its sources are newer than the copied jar (SELLER_TEST_REBUILD=1 forces it)
 #   status         health of every service, the bot configuration state and the tunnel URL
 #   seed           create a synthetic website seller with a verified email and a draft store
+#   seed-policies  add synthetic TeleCart policies (marked test text; stores cannot go live on them)
 #   verify         isolation check (development bot launches refused) and seller gateway tests
 #   logs <what>    backend | gateway | tunnel | database | mail  (last 100 lines)
 #   tunnel-start --confirmed   open the temporary public HTTPS tunnel to the seller gateway
@@ -189,9 +191,20 @@ EOF
   up)
     load; guard
     mkdir -p "$DIR/storage"
-    if [[ ! -f "$JAR" || "${SELLER_TEST_REBUILD:-0}" == "1" ]]; then
+    # Rebuild when asked, when there is no jar, or when any backend source is newer than the copied jar, so
+    # a session never tests a stale build by accident (PROMPT-014B.1 workstream K).
+    stale=""
+    [[ -f "$JAR" ]] && stale=$(find backend/src/main backend/pom.xml -newer "$JAR" -type f -print -quit 2>/dev/null || true)
+    if [[ ! -f "$JAR" || "${SELLER_TEST_REBUILD:-0}" == "1" || -n "$stale" ]]; then
+      [[ -n "$stale" ]] && echo "Backend sources changed since the last build (for example ${stale#backend/}); rebuilding."
+      if backend_running; then
+        echo "The backend is running an older build. Stop it first: scripts/seller-test.sh down" >&2
+        exit 1
+      fi
       (cd backend && ./mvnw -B -q -DskipTests package)
       cp backend/target/telecart-backend.jar "$JAR"
+    else
+      echo "Backend build is up to date with its sources."
     fi
     (cd frontend && pnpm -s --filter @telecart/seller-miniapp build >/dev/null)
     compose up -d --wait postgres mailpit
@@ -214,6 +227,11 @@ EOF
     backend_running || die "Start the environment first: scripts/seller-test.sh up"
     SELLER_TEST_API="http://127.0.0.1:$HTTP_PORT/api/v1" SELLER_TEST_MAILPIT="http://127.0.0.1:$MAIL_UI_PORT" \
       SELLER_TEST_OUT="$DIR/synthetic-sellers.txt" node "$ROOT/scripts/seller-test-seed.mjs"
+    ;;
+  seed-policies)
+    # Synthetic platform policies, isolated database only (guard checks the port and the bot token).
+    load; guard
+    compose exec -T postgres psql -v ON_ERROR_STOP=1 -q -U postgres -d telecart < "$ROOT/scripts/seller-test-policies.sql"
     ;;
   verify)
     # Isolation and gateway checks against the running isolated environment (no tunnel needed).
@@ -303,5 +321,5 @@ scripts/seller-test.sh reset --yes-delete-test-data"
     rm -rf "$DIR/storage" "$DIR/synthetic-sellers.txt" "$DIR/backend.log"
     echo "Isolated test data deleted. Secrets and bot configuration kept."
     ;;
-  *) sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac
