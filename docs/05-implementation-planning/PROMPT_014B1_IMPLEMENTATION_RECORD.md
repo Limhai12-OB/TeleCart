@@ -184,7 +184,56 @@ Customer: Dara
 
 ## 12. Tests and verification
 
-To be completed with the actual results of this branch (§12 is filled in from the runs; nothing is pre-filled).
+All on this branch, 2026-12-22, in the isolated QA stacks (the owner's development and seller test databases were not used).
+
+| Check | Command | Result |
+|---|---|---|
+| Backend (JUnit, Testcontainers, PostgreSQL) | `./mvnw -B clean verify` | **225 passed, 0 failed, 0 errors, 0 skipped** (new: SimplifiedFulfillmentAndPoliciesIntegrationTest 7, SimplifiedFulfillmentUpgradeIntegrationTest 1; updated: DisclosureAndPublicationIntegrationTest, StoreManagementIntegrationTest) |
+| Frontend unit tests | `pnpm test` | **385 passed**, 32 files (Seller Mini App 26 incl. 4 new; website 126; customer 19) |
+| Lint, formatting, types | `pnpm lint`, `format:check`, `typecheck` | Pass, 0 problems |
+| Builds and bundle separation | `pnpm build`, `check:bundles` | Pass |
+| API contract | `contract:validate`, `contract:check-types` | 225 operations, 225 catalog rows, 94 implemented; types current |
+| Chromium, real backend, all suites | `scripts/qa.sh all` | First run **336 passed, 2 failed**, 492 skipped. Both failures: `stores.spec.ts` (phone and desktop) expected one "Waiting for TeleCart" row; there are now two by design (TeleCart policies and legal check). Test updated to name both rows |
+| Chromium seller suites rerun | `scripts/qa.sh seller` | **49 passed, 0 failed**, 1 skipped |
+| Linux screenshots (Playwright 1.66.0 container) | scratch runner, CI method | First comparison 33 of 43; the 10 differences were the changed screens. Inspection found two layout defects (option rows put the description in a third column in the Seller Mini App; a default fieldset border around return choices in both seller clients), fixed. 10 baselines regenerated, inspected (English, Khmer, light, dark), adopted; final comparison **43 of 43** |
+| Firefox and WebKit, stubbed | `run.sh stub` | **574 passed, 0 failed**, 270 skipped |
+| Firefox and WebKit, real backend | `run.sh real` | First run: desktop **70 passed, 2 failed** (WebKit), 4 skipped; phone 22 passed, 2 skipped; short confirmation windows 15 passed; set-up Chromium 43 passed. §12.1 |
+| Targeted rerun | `run.sh real -- catalog.acceptance … --repeat-each=2` (WebKit and Firefox desktop) | WebKit passed both repetitions; **Firefox 2 failed** (same stall), 22 passed |
+| Proxy-log check | `run.sh real -- smoke catalog --project=firefox-desktop`; local stub check | 18 passed; log written without query, headers or bodies; a stalled request shows "sent" without "answered" (local stub) |
+| Dependencies | `pnpm audit` | No known vulnerabilities |
+| Secrets | gitleaks 8.30.1 on every staged diff | No leaks |
+| QA clean-up | `docker ps -a` after each run | No `telecart-qa` container left (PROMPT-014B leftover fixed) |
+
+### 12.1 Real-backend stalls (PROMPT-013.2 and PROMPT-014B findings revisited)
+
+| Run | Failure | Request diagnostics | Classification |
+|---|---|---|---|
+| First run, WebKit desktop | Catalog: variant price override removed | The page's only request, `GET /api/v1/seller/auth/session`, unanswered after 5.1 s | Stalled request through the preview `/api` proxy |
+| First run, WebKit desktop (next test) | Catalog: category and cost price removed | The test's own API call (outside the browser) `POST …/categories` unanswered for 30 s | Same; not a browser-engine issue |
+| Rerun, Firefox desktop | Catalog: category and cost price removed | One `PATCH …/products/{id}` unanswered while the other requests answered in about 10 ms | Same |
+| Rerun, Firefox desktop (next test) | Catalog: publication readiness | Fixture `GET /api/v1/seller/auth/session` (outside the browser) unanswered for 30 s | Same |
+
+Findings: the stalls affect WebKit and Firefox and requests made by the test runner itself, last about 30–35 seconds, and then the stack recovers. They do not involve code changed in PROMPT-014B.1. The backend log has no warning or error at those times, but it does not log requests, so whether the requests reached the backend is **not proven**. The cause stays open (infrastructure suspected: the preview proxy's connection to the backend through Docker's host gateway). Remediation in this milestone is diagnostic only: browser request diagnostics, an opt-in proxy request log and an appended backend log; the next stall will show whether the proxy forwarded the request. No retry, timeout or assertion was changed. **The passing reruns do not erase these failures.**
+
+## 13. Acceptance against PROMPT-014B.1
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Owner PROMPT-014B results recorded, separated, checklist not accepted | PASS | PDV2-021 §6.4c-1; §2 |
+| Business revision with superseded requirements named, conflicts reviewed, owner decisions asked first | PASS | Checkpoint O; FR §3.22; §3.1 |
+| Platform-managed, versioned, bilingual policies; no seller legal writing; no false legal approval | PASS (automated) | §4; backend tests; device check Pending (PDV2-021 §6.4d 1–3) |
+| Return preferences without a "no returns" option | PASS (automated) | §4 |
+| Three fulfillment methods, publication needs one usable, drafts may be incomplete, zones kept | PASS (automated) | §5, §10.1; device check Pending (§6.4d 5–10) |
+| Existing sellers not classified as delivery by app | PASS | Upgrade test |
+| Publication checklist from the backend, no fixed count | PASS | `StoreLifecycleService`; checklist screens show "x of y" from the server |
+| Seller website consistent with Telegram | PASS (automated) | Same endpoints and rules; website and Mini App unit tests; manual check Not run (§6.4d 13: no shared database in the isolated environment) |
+| Customer checkout, order lifecycle and notification redesigned | PASS (design only) | §7–§9; not implemented, by instruction |
+| Database and API: forward-only migration, tenant isolation, OpenAPI, clients | PASS | §10; isolation and grant tests |
+| Testing infrastructure: clean-up, diagnostics, first failures recorded, JAR freshness | PASS | §12, §12.1; `seller-test.sh up` |
+| Stalls diagnosed to a cause | PARTIAL | §12.1: located to the proxy path, cause not proven |
+| English, Khmer, light, dark, responsive, accessibility | PASS (automated) | Visual, layout, focus and axe suites; Khmer provisional (OI-055) |
+| Real-device verification | NOT RUN | PDV2-021 §6.4d, owner session |
+| Independent security review | NOT RUN | OI-080 |
 
 ## Revision history
 

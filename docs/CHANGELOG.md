@@ -3,14 +3,28 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.25.0 |
+| Version | 1.26.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-21 |
+| Last updated | 2026-12-22 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
 
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.26.0] — 2026-12-22 — PROMPT-014B.1 seller experience simplification and fulfillment redesign
+
+### Added
+- IMP-020 [PROMPT-014B.1 Implementation Record](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md): policy and fulfillment implementation, order request design, migration, verification results with first-run failures and the real-backend stall analysis, acceptance table.
+- Checkpoint O decisions RD-O01 to RD-O11, including the owner's answers of 2026-12-22 (2-hour customer acceptance deadline; no second acceptance for unchanged pickup orders; three return choices with a 7-day window; standard delivery fee refund rule).
+- Functional requirements §3.22 (FR-FUL-020, FR-FUL-021, FR-POL-001 to 004, FR-CHK-020, FR-CHK-021, FR-ORDER-020 to 022, FR-NOTIF-020); invariants INV-049 to INV-052; SM-04 §5a awaiting customer acceptance.
+- PDV2-021 §6.4c-1 owner-reported PROMPT-014B results (checklist not accepted; change requests CR-014B-01 and CR-014B-02) and §6.4d PROMPT-014B.1 device checklist (not executed).
+- Open issues OI-084 (platform policy administration), OI-085 (quote revision), OI-086 (Decline button in the bot).
+
+### Changed
+- Superseded or revised with history kept: FR-FUL-001, 002, 005; FR-CHK-003, 006, 008; FR-RET-009; FR-NOTIF-005; FR-STORE-009. SRS 1.4.0; RTM 1.6.0 §9.5.
+- Workflow revisions (customer shopping, order management, fulfillment, payment, notification, cancellation and refunds); seller and customer UX specifications; database schema and API catalog notes; roadmap stage 7.
+- OI-019, OI-021, OI-055, OI-080, OI-082 notes (risks 1.20.0); IMP-019 1.0.1 superseded-in-part note; PROJECT_STATUS 1.26.0; PROJECT_RESUME 1.0.7; DOCUMENTATION_INDEX 1.26.0.
 
 ## [1.25.0] — 2026-12-21 — PROMPT-014B Telegram-first seller onboarding, store setup and management
 

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.25.0 |
+| Version | 1.26.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-21 |
+| Last updated | 2026-12-22 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
 
 ---
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | PROMPT-014B — Telegram-first seller onboarding, store setup and management **implemented on branch `feat/prompt-014b-seller-store-management`; automated verification done; stopped before the real-device session** ([IMP-019](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md)). Store creation, switching, guided setup, payments, delivery, policies, verification, readiness, sharing, pause and resume in the Seller Mini App; FR-ONB-011; security notices; test-bot messaging mode. **Open:** device checklist PDV2-021 §6.4c (iOS, Android, Desktop), live phone verification (OI-082), independent security review (OI-080), legal gate (OI-019), photos and uploads (OI-076), two Firefox first-run failures (IMP-019 §7.2). PROMPT-014C **not started** |
+| Current task | PROMPT-014B.1 — Seller experience simplification and fulfillment redesign **implemented on branch `feat/prompt-014b1-seller-experience-simplification`; automated verification done; stopped for owner review** ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)). TeleCart-managed policies with per-store acceptance, a one-tap return choice, three fulfillment methods (store pickup, delivery by app, delivery by store) in the Seller Mini App, the seller website and the storefront; order request checkout, seller quote, 2-hour customer acceptance and the order notification designed for the ordering milestone (Checkpoint O, RD-O01 to RD-O11). PROMPT-014B owner results recorded (PDV2-021 §6.4c-1); its checklist is not accepted. Device checklist PDV2-021 §6.4d not executed. PROMPT-014C not authorized. |
 | Project state | **Resumed 2026-12-20** after the TASK-011.1 pause. Local environment restored with the documented procedure; database volume, uploads and `.env` preserved and verified. See [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
@@ -119,12 +119,12 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 | Product owner review of TASK-003 and TASK-004 documents | Required for Gate 1, Phase 1 approval and design approval |
 | OD-025 (conditional, RD-G04) and unresolved technical/owner decisions TOD-01 to TOD-20 | Need product owner or technical owner decisions ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md#2-consolidated-register-of-unresolved-technical-and-owner-decisions)) |
 | Technical design review | Required before PROMPT-006 (Gate 1, RG1-07) |
-| 62 issues not fully resolved (of 83; OI-083 implemented with closure proposed, pending owner review; not recounted; see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
+| 65 issues not fully resolved (of 86; OI-084 to OI-086 added in PROMPT-014B.1; OI-083 implemented with closure proposed, pending owner review; not recounted; see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
 | Legal review not engaged | Blocks real paid orders (commercial safety gate) |
 
 ## 8. Next planned task
 
-Owner real-device session for PROMPT-014B (PDV2-021 §6.4a and §6.4c), then owner review and acceptance of IMP-019. **PROMPT-014C** (catalogue, inventory, deferred images) is proposed but **not authorized and not started**.
+Owner review of PROMPT-014B.1 ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)) and answers to OI-085 and OI-086; owner device session for PDV2-021 §6.4c (remaining items) and §6.4d; independent security review (OI-080). **PROMPT-014C** (catalogue, inventory, deferred images) is **not authorized and not started**.
 
 ## 9. Revision history
 
@@ -161,3 +161,4 @@ Owner real-device session for PROMPT-014B (PDV2-021 §6.4a and §6.4c), then own
 | 1.23.0 | 2026-12-21 | TASK-014A.1 | Isolated Telegram seller testing environment; owner-assisted setup pending. |
 | 1.24.0 | 2026-12-21 | TASK-014A.2 | Real Telegram verification closure; PROMPT-014B proposal; open issues 62 of 83. |
 | 1.25.0 | 2026-12-21 | PROMPT-014B | Current task, history, blockers and next task for PROMPT-014B. |
+| 1.26.0 | 2026-12-22 | TASK-014B.1 | PROMPT-014B.1 implemented on its branch; next steps; open issue count. |
