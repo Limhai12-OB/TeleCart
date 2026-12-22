@@ -927,7 +927,7 @@ function PoliciesTab({ store }: { store: Store }) {
           {current && current.policyModel !== 'STANDARD' ? (
             <p className="app-muted">{t('simple.legacyPolicy')}</p>
           ) : null}
-          <fieldset className="tc-stack">
+          <fieldset className="tc-stack dash-choice">
             <legend className="tc-visually-hidden">{t('simple.returnsTitle')}</legend>
             {PREFERENCES.map((p) => (
               <label key={p} className="dash-option">

@@ -225,3 +225,9 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+fieldset.dash-choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

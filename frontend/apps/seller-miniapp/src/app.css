@@ -238,6 +238,10 @@
 .mini-choice {
   display: grid;
   gap: var(--tc-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .mini-facts {
@@ -503,14 +507,15 @@ fieldset.mini-card > legend {
 }
 
 /* PROMPT-014B.1: one-tap choices (fulfillment methods, return preference) and read-only policy text. */
-.mini-option {
+.tc-checkbox.mini-option {
   display: grid;
+  align-items: start;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--tc-space-3);
   row-gap: var(--tc-space-1);
   padding-block: var(--tc-space-2);
 }
-.mini-option > input {
+.tc-checkbox.mini-option > input {
   grid-row: span 2;
 }
 .mini-option strong {

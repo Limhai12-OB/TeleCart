@@ -77,9 +77,13 @@ test('seller creates and sets up a store; publication waits for products and leg
 
   await page.getByRole('link', { name: 'Go live' }).click();
   await expect(page.getByText('At least one product in your store with a price')).toBeVisible();
-  await expect(
-    page.getByText('Waiting for TeleCart — we are completing legal checks. Nothing to do on your side.'),
-  ).toBeVisible();
+  // Both wait for TeleCart while no platform policies are published (PROMPT-014B.1, OI-019): accepting the
+  // TeleCart policies and the legal check itself.
+  const waiting = 'Waiting for TeleCart — we are completing legal checks. Nothing to do on your side.';
+  for (const item of ['TeleCart policies accepted', 'Legal check by TeleCart']) {
+    await expect(page.getByRole('listitem').filter({ hasText: item }).getByText(waiting)).toBeVisible();
+  }
+  await expect(page.getByText(waiting)).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Publish store' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Close store' })).toHaveCount(0);
   await axeClean(page);
