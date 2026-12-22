@@ -96,8 +96,7 @@ class DisclosureAndPublicationIntegrationTest extends Im3TestSupport {
         }
         Response cash = c.send(HttpMethod.PUT, base + "/payment-settings/methods/CASH_ON_PICKUP", Map.of("enabled", true), ifMatch(cashVersion));
         assertThat(cash.status()).as(cash.body().toString()).isEqualTo(200);
-        Response policy = c.send(HttpMethod.POST, base + "/policies", Map.of("returnWindowDays", 7, "returnConditions", text("Unused items"),
-                "deliveryFeeRefundTreatment", text("Not refunded"), "deliveryFeeRefundable", "NO"), idem());
+        Response policy = c.send(HttpMethod.POST, base + "/policies", Map.of("returnPreference", "RETURNS_7_DAYS"), idem());
         assertThat(policy.status()).as(policy.body().toString()).isEqualTo(200);
 
         String items = c.get(base + "/publication-checklist").body().get("items").toString();
@@ -118,8 +117,8 @@ class DisclosureAndPublicationIntegrationTest extends Im3TestSupport {
         assertThat(disclosures.body().get("legalStatus").asString()).isEqualTo("INCOMPLETE");
         assertThat(disclosures.body().get("sections").toString()).contains("\"code\":\"BUSINESS_REGISTRATION\",\"state\":\"NOT_APPLICABLE\"");
         c.send(HttpMethod.PUT, "/api/v1/seller/business-profile", profile("INDIVIDUAL", "Test Person", null), ifMatch(0));
-        Map<String, Object> body = new HashMap<>(Map.of("publicSellerName", "Ready Shop", "privacyNotice", text("Synthetic privacy notice"),
-                "terms", text("Synthetic terms")));
+        // RD-O01: the seller no longer writes a privacy notice or terms; only seller-specific information is saved.
+        Map<String, Object> body = new HashMap<>(Map.of("publicSellerName", "Ready Shop"));
         body.put("legalApproved", true);
         Response saved = c.send(HttpMethod.PUT, base + "/disclosures", body, ifMatch(0));
         assertThat(saved.status()).isIn(200, 400);
@@ -128,17 +127,28 @@ class DisclosureAndPublicationIntegrationTest extends Im3TestSupport {
             body.remove("legalApproved");
             saved = c.send(HttpMethod.PUT, base + "/disclosures", body, ifMatch(0));
         }
-        assertThat(saved.body().get("complete").asBoolean()).isTrue();
-        assertThat(saved.body().get("legalStatus").asString()).isEqualTo("PENDING_LEGAL_APPROVAL");
+        // Without TeleCart's policies the disclosures stay incomplete and the checklist names the open issue.
+        assertThat(saved.body().get("complete").asBoolean()).isFalse();
+        assertThat(saved.body().get("sections").toString()).contains("\"code\":\"PLATFORM_POLICIES\",\"state\":\"INCOMPLETE\"");
+        assertThat(c.get(base + "/publication-checklist").body().get("items").toString())
+                .contains("\"code\":\"PLATFORM_POLICIES\",\"satisfied\":false,\"blockedBy\":\"OI-019\"");
         assertThat(saved.body().toString()).doesNotContain("Test Person");
 
-        Response checklist = c.get(base + "/publication-checklist");
-        assertThat(checklist.body().get("items").toString()).contains("\"code\":\"DISCLOSURES\",\"satisfied\":true}")
-                .contains("\"code\":\"LEGAL_APPROVAL\",\"satisfied\":false,\"blockedBy\":\"OI-019\"");
-        assertThat(checklist.body().get("ready").asBoolean()).isFalse();
-        assertThat(c.post(base + "/publication", null).code()).isEqualTo("PUBLICATION_REQUIREMENTS_UNMET");
-
         try {
+            publishPlatformPolicies(1, false);
+            Response acknowledged = acknowledgePlatformPolicies(c, base);
+            assertThat(acknowledged.status()).as(acknowledged.body().toString()).isEqualTo(200);
+            Response complete = c.get(base + "/disclosures");
+            assertThat(complete.body().get("complete").asBoolean()).as(complete.body().toString()).isTrue();
+            assertThat(complete.body().get("legalStatus").asString()).isEqualTo("PENDING_LEGAL_APPROVAL");
+
+            Response checklist = c.get(base + "/publication-checklist");
+            assertThat(checklist.body().get("items").toString()).contains("\"code\":\"DISCLOSURES\",\"satisfied\":true}")
+                    .contains("\"code\":\"PLATFORM_POLICIES\",\"satisfied\":true}")
+                    .contains("\"code\":\"LEGAL_APPROVAL\",\"satisfied\":false,\"blockedBy\":\"OI-019\"");
+            assertThat(checklist.body().get("ready").asBoolean()).isFalse();
+            assertThat(c.post(base + "/publication", null).code()).isEqualTo("PUBLICATION_REQUIREMENTS_UNMET");
+
             // Operator mechanism only (migration owner), standing in for a recorded legal decision.
             ownerExecute("UPDATE platform_setting SET value = '{\"value\": true}' WHERE key = 'legal.disclosures_approved'");
             // FR-AUTH-023 (BD Q5): an unconfirmed recovery email still blocks publication, also through a direct API call.
@@ -173,6 +183,7 @@ class DisclosureAndPublicationIntegrationTest extends Im3TestSupport {
             assertThat(reinstate.body().toString()).contains("RECOVERY_EMAIL");
         } finally {
             ownerExecute("UPDATE platform_setting SET value = '{\"value\": false}' WHERE key = 'legal.disclosures_approved'");
+            clearPlatformPolicies();
         }
         assertThat(List.of(c.get(base + "/disclosures").status())).containsExactly(200);
         assertThat(other.seller().client().get(base + "/disclosures").status()).isEqualTo(404);

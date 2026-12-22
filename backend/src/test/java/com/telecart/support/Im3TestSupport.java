@@ -91,4 +91,42 @@ public abstract class Im3TestSupport extends Im2TestSupport {
     protected <T> T inStore(Shop shop, java.util.function.Supplier<T> work) {
         return tenants.inStore(shop.seller().id(), shop.storeId(), work);
     }
+
+    /**
+     * Operator fixture (RD-O01): synthetic platform policies, inserted as the migration owner because the application
+     * role cannot write platform legal content. Version {@code n} takes effect on 2000-01-{@code n} so it is in force
+     * whatever the test clock. Remove them with {@link #clearPlatformPolicies()}.
+     */
+    protected static void publishSyntheticPlatformPolicies(int n) {
+        publishPlatformPolicies(n, true);
+    }
+
+    /**
+     * {@code synthetic = false} stands in for reviewed legal content, the same way the legal gate fixture stands in for
+     * a recorded legal decision. The text is still synthetic and exists only in the isolated test database.
+     */
+    protected static void publishPlatformPolicies(int n, boolean synthetic) {
+        for (String code : List.of("PLATFORM_TERMS", "PRIVACY_NOTICE", "COMMERCE_STANDARDS")) {
+            ownerExecute("INSERT INTO platform_policy_version (id, policy_code, version_number, title, body, seller_ack_required, synthetic, "
+                    + "effective_from) VALUES ('" + UUID.randomUUID() + "', '" + code + "', " + n + ", '{\"en\": \"Synthetic " + code
+                    + " v" + n + "\", \"km\": \"សាកល្បង " + code + "\"}', '{\"en\": \"Synthetic test text only. Not for real use.\", "
+                    + "\"km\": \"អត្ថបទសាកល្បងប៉ុណ្ណោះ\"}', true, " + synthetic + ", '2000-01-0" + n + "T00:00:00Z')");
+        }
+    }
+
+    protected static void clearPlatformPolicies() {
+        ownerExecute("DELETE FROM store_policy_acknowledgment");
+        ownerExecute("DELETE FROM platform_policy_version");
+    }
+
+    /** Acknowledges the platform policy versions in force for a store, as the seller would after reading them. */
+    protected static Response acknowledgePlatformPolicies(HttpClientSession c, String base) {
+        List<String> ids = new java.util.ArrayList<>();
+        for (var item : c.get(base + "/platform-policies").body().get("items")) {
+            if (item.get("acknowledgmentRequired").asBoolean()) {
+                ids.add(item.get("policyVersionId").asString());
+            }
+        }
+        return c.post(base + "/platform-policies/acknowledgment", Map.of("policyVersionIds", ids));
+    }
 }

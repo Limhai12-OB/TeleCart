@@ -49,10 +49,12 @@ public class SellerStoreController {
     private final SellerStanding standing;
     private final StoredObjects objects;
     private final StoreDisclosures disclosures;
+    private final PlatformPolicies platformPolicies;
 
-    public SellerStoreController(StoreDisclosures disclosures, StoreAccess access, RecentAuthentication principals, IdempotentCommands idempotent, StoreService stores,
+    public SellerStoreController(StoreDisclosures disclosures, PlatformPolicies platformPolicies, StoreAccess access, RecentAuthentication principals, IdempotentCommands idempotent, StoreService stores,
                                  StoreLifecycleService lifecycle, StoreSettingsService settings, PaymentSettingsService payments,
                                  SellerStanding standing, StoredObjects objects) {
+        this.platformPolicies = platformPolicies;
         this.access = access;
         this.principals = principals;
         this.idempotent = idempotent;
@@ -220,6 +222,22 @@ public class SellerStoreController {
         StoreDisclosures.View view = access.inOwnedStore(storeId,
                 () -> disclosures.save(seller, stores.lockMutable(storeId), version, body));
         return ResponseEntity.ok().eTag(Versions.etag(view.version())).body(view);
+    }
+
+    // ---------------------------------------------------------------- platform policies (RD-O01)
+
+    @GetMapping("/stores/{storeId}/platform-policies")
+    PlatformPolicies.SellerView platformPolicies(@PathVariable UUID storeId) {
+        return access.inOwnedStore(storeId, () -> platformPolicies.view(storeId));
+    }
+
+    @PostMapping("/stores/{storeId}/platform-policies/acknowledgment")
+    PlatformPolicies.SellerView acknowledgePlatformPolicies(@PathVariable UUID storeId, @RequestBody PlatformPolicies.Acknowledgment body) {
+        UUID seller = access.currentSeller();
+        return access.inOwnedStore(storeId, () -> {
+            stores.lockMutable(storeId);
+            return platformPolicies.acknowledge(seller, storeId, body);
+        });
     }
 
     // ---------------------------------------------------------------- policies

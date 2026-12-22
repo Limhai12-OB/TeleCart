@@ -40,13 +40,15 @@ public class StoreLifecycleService {
     private final JsonMapper json;
 
     private final StoreDisclosures disclosures;
+    private final PlatformPolicies platformPolicies;
     private final org.springframework.beans.factory.ObjectProvider<ProductReadiness> products;
 
     public StoreLifecycleService(StoreRepository stores, StoreService storeService, StoreSettingsService settings,
                                  PaymentSettingsService payments, SellerStanding standing, AuditRecorder audit, IdGenerator ids,
-                                 Clock clock, JsonMapper json, StoreDisclosures disclosures,
+                                 Clock clock, JsonMapper json, StoreDisclosures disclosures, PlatformPolicies platformPolicies,
                                  org.springframework.beans.factory.ObjectProvider<ProductReadiness> products) {
         this.disclosures = disclosures;
+        this.platformPolicies = platformPolicies;
         this.products = products;
         this.stores = stores;
         this.storeService = storeService;
@@ -69,13 +71,16 @@ public class StoreLifecycleService {
         items.add(new StoreViews.ChecklistItem("CONTACT_TELEGRAM", contact != null && contact.telegramUsername() != null, null));
         ProductReadiness catalog = products.getIfAvailable();
         items.add(new StoreViews.ChecklistItem("ACTIVE_PRODUCT", catalog != null && catalog.hasEligibleActiveProduct(store.id()), null));
+        // RD-O02: at least one usable method; predefined delivery zones and fees are no longer required (RD-O04).
         Optional<StoreSettingsService.Fulfillment> f = settings.fulfillment(store.id());
-        boolean delivery = f.map(StoreSettingsService.Fulfillment::delivery).orElse(false)
-                && !settings.zones(store.id(), true).isEmpty();
+        boolean delivery = f.map(StoreSettingsService.Fulfillment::delivery).orElse(false);
         boolean pickup = f.map(StoreSettingsService.Fulfillment::pickup).orElse(false);
-        items.add(new StoreViews.ChecklistItem("FULFILLMENT", delivery || pickup, null));
+        items.add(new StoreViews.ChecklistItem("FULFILLMENT", f.map(StoreSettingsService.Fulfillment::usable).orElse(false), null));
         items.add(new StoreViews.ChecklistItem("PAYMENT_METHOD", payments.hasUsableMethod(store.id(), delivery, pickup), null));
         items.add(new StoreViews.ChecklistItem("POLICY", settings.currentPolicy(store.id()).isPresent(), null));
+        // RD-O01: TeleCart's policies must be published and acknowledged for this store.
+        boolean published = !platformPolicies.current().isEmpty();
+        items.add(new StoreViews.ChecklistItem("PLATFORM_POLICIES", platformPolicies.acknowledged(store.id()), published ? null : "OI-019"));
         items.add(new StoreViews.ChecklistItem("DISCLOSURES", disclosures.complete(store), null));
         // Legal approval is separate from completeness and cannot be set by sellers (RD-K04, OI-019).
         boolean legal = disclosures.legallyApproved();

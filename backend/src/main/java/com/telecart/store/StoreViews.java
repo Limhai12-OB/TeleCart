@@ -69,22 +69,23 @@ public final class StoreViews {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record FulfillmentSettings(Boolean deliveryEnabled, Boolean pickupEnabled, List<DeliveryZone> zones, PickupSettings pickup,
-                                      Long version) {
+    public record FulfillmentSettings(Boolean deliveryEnabled, Boolean pickupEnabled, Boolean deliveryByAppEnabled,
+                                      Boolean deliveryByStoreEnabled, List<DeliveryZone> zones, PickupSettings pickup, Long version) {
     }
 
     /** Contract PolicyVersion; the three texts are IM2 optional additions. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PolicyVersion(UUID policyVersionId, int versionNumber, Instant effectiveFrom, int returnWindowDays,
                                 String deliveryFeeRefundable, LocalizedText returnConditions, LocalizedText deliveryFeeRefundTreatment,
-                                LocalizedText disclosures) {
+                                LocalizedText disclosures, String policyModel, String returnPreference) {
     }
 
     public record PolicyVersionList(List<PolicyVersion> items) {
     }
 
-    public record PolicyVersionCreate(Integer returnWindowDays, LocalizedText returnConditions, LocalizedText deliveryFeeRefundTreatment,
-                                      String deliveryFeeRefundable, LocalizedText disclosures) {
+    /** PROMPT-014B.1 (RD-O07): new versions carry only a return preference; the legacy text fields are refused. */
+    public record PolicyVersionCreate(String returnPreference, Integer returnWindowDays, LocalizedText returnConditions,
+                                      LocalizedText deliveryFeeRefundTreatment, String deliveryFeeRefundable, LocalizedText disclosures) {
     }
 
     /** blockedBy (IM2 optional addition) names the milestone or open issue that blocks an item. */
@@ -117,9 +118,15 @@ public final class StoreViews {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    /** Fulfillment methods a customer may choose (RD-O02); fees are confirmed per order, so none are listed. */
+    public record PublicFulfillment(boolean pickup, boolean deliveryByApp, boolean deliveryByStore) {
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PublicStorePolicies(UUID policyVersionId, Integer returnWindowDays, LocalizedText returnConditions,
                                       LocalizedText deliveryFeeRefundTreatment, LocalizedText disclosures, StoreContact contact,
-                                      List<DeliveryZone> deliveryZones, PickupSettings pickup) {
+                                      List<DeliveryZone> deliveryZones, PickupSettings pickup, String policyModel, String returnPreference,
+                                      PublicFulfillment fulfillment) {
     }
 
     public record ClosureObligations(int openOrders, int unresolvedPayments, int openReturns, int openRefunds, int openDisputes,

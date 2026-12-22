@@ -23,10 +23,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Store disclosures (RD-K04, FR-STORE-009). One structure per store that reuses existing data
- * (store contact, fulfillment, payment methods and currency, return policy, seller profile) and
- * adds only what is missing: the public seller name, privacy notice, terms and the registration
- * opt-in. Completeness is computed here; legal approval is a separate platform gate
+ * Store disclosures (RD-K04, FR-STORE-009, simplified by RD-O01). One structure per store that reuses
+ * existing data (store contact, fulfillment, payment methods and currency, return preference, seller
+ * profile) and adds only what is seller-specific: the public seller name and the registration opt-in.
+ * The privacy notice and terms are platform-managed and acknowledged per store ({@link PlatformPolicies});
+ * texts sellers wrote before PROMPT-014B.1 stay stored and are kept unless a request replaces them.
+ * Completeness is computed here; legal approval is a separate platform gate
  * ({@code legal.disclosures_approved}) that no seller action can set (OI-019).
  */
 @Service
@@ -56,27 +58,32 @@ public class StoreDisclosures {
     private final PaymentSettingsService payments;
     private final BusinessProfiles profiles;
     private final PlatformSettings platform;
+    private final PlatformPolicies platformPolicies;
     private final AuditRecorder audit;
     private final IdGenerator ids;
     private final Clock clock;
     private final JsonMapper json;
 
     public StoreDisclosures(JdbcClient jdbc, StoreSettingsService settings, PaymentSettingsService payments, BusinessProfiles profiles,
-                            PlatformSettings platform, AuditRecorder audit, IdGenerator ids, Clock clock, JsonMapper json) {
+                            PlatformSettings platform, PlatformPolicies platformPolicies, AuditRecorder audit, IdGenerator ids, Clock clock, JsonMapper json) {
         this.jdbc = jdbc;
         this.settings = settings;
         this.payments = payments;
         this.profiles = profiles;
         this.platform = platform;
+        this.platformPolicies = platformPolicies;
         this.audit = audit;
         this.ids = ids;
         this.clock = clock;
         this.json = json;
     }
 
-    /** Legal approval of disclosures (platform-wide gate, OI-019). */
+    /**
+     * Legal approval of disclosures (platform-wide gate, OI-019). Never true while synthetic platform policy text is in
+     * force (RD-O01): test content cannot stand in for reviewed legal content, whatever the gate says.
+     */
     public boolean legallyApproved() {
-        return platform.flag(LEGAL_GATE);
+        return platform.flag(LEGAL_GATE) && !platformPolicies.testContentInForce();
     }
 
     public View view(StoreRecord store) {
@@ -106,8 +113,12 @@ public class StoreDisclosures {
             throw Versions.conflict();
         }
         Instant now = clock.instant();
-        String privacy = u.privacyNotice() == null || u.privacyNotice().isBlank() ? null : json.writeValueAsString(u.privacyNotice());
-        String terms = u.terms() == null || u.terms().isBlank() ? null : json.writeValueAsString(u.terms());
+        // Legacy seller-written texts (RD-O01): left out of a request, they are kept as stored; an empty value clears them.
+        Optional<Stored> before = load(store.id());
+        String privacy = u.privacyNotice() == null ? before.map(Stored::privacyJson).orElse(null)
+                : u.privacyNotice().isBlank() ? null : json.writeValueAsString(u.privacyNotice());
+        String terms = u.terms() == null ? before.map(Stored::termsJson).orElse(null)
+                : u.terms().isBlank() ? null : json.writeValueAsString(u.terms());
         boolean showRegistration = Boolean.TRUE.equals(u.showRegistration());
         if (current.isEmpty()) {
             jdbc.sql("""
@@ -126,8 +137,8 @@ public class StoreDisclosures {
                 .param("s", store.id()).query(Integer.class).single();
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("publicSellerName", name);
-        snapshot.put("privacyNotice", u.privacyNotice());
-        snapshot.put("terms", u.terms());
+        snapshot.put("privacyNotice", text(privacy));
+        snapshot.put("terms", text(terms));
         snapshot.put("showRegistration", showRegistration);
         jdbc.sql("""
                 INSERT INTO store_disclosure_version (id, store_id, version_number, snapshot, created_by, created_at)
@@ -148,13 +159,13 @@ public class StoreDisclosures {
         s.add(new Section("SUPPORT_CONTACT", contact != null && (contact.telegramUsername() != null || contact.phone() != null)
                 ? "COMPLETE" : "INCOMPLETE", null));
         Optional<StoreSettingsService.Fulfillment> f = settings.fulfillment(store.id());
-        boolean delivery = f.map(StoreSettingsService.Fulfillment::delivery).orElse(false) && !settings.zones(store.id(), true).isEmpty();
+        boolean delivery = f.map(StoreSettingsService.Fulfillment::delivery).orElse(false);
         boolean pickup = f.map(StoreSettingsService.Fulfillment::pickup).orElse(false);
-        s.add(new Section("DELIVERY_PICKUP", delivery || pickup ? "COMPLETE" : "INCOMPLETE", null));
+        s.add(new Section("DELIVERY_PICKUP", f.map(StoreSettingsService.Fulfillment::usable).orElse(false) ? "COMPLETE" : "INCOMPLETE", null));
         s.add(new Section("PAYMENT_METHODS", payments.hasUsableMethod(store.id(), delivery, pickup) ? "COMPLETE" : "INCOMPLETE", null));
         s.add(new Section("RETURN_POLICY", settings.currentPolicy(store.id()).isPresent() ? "COMPLETE" : "INCOMPLETE", null));
-        s.add(new Section("PRIVACY_NOTICE", d.map(Stored::privacyJson).isPresent() ? "COMPLETE" : "INCOMPLETE", null));
-        s.add(new Section("TERMS", d.map(Stored::termsJson).isPresent() ? "COMPLETE" : "INCOMPLETE", null));
+        // Privacy notice and terms are TeleCart's (RD-O01): the seller acknowledges them instead of writing them.
+        s.add(new Section("PLATFORM_POLICIES", platformPolicies.acknowledged(store.id()) ? "COMPLETE" : "INCOMPLETE", null));
         boolean registrationApplies = profile.map(p -> "BUSINESS".equals(p.sellerType())).orElse(false) && profiles.policy().registrationRequired();
         if (!registrationApplies) {
             s.add(new Section("BUSINESS_REGISTRATION", "NOT_APPLICABLE", "OI-019"));

@@ -281,8 +281,12 @@ class StoreManagementIntegrationTest extends Im2TestSupport {
         assertThat(both.status()).isEqualTo(200);
         assertThat(both.body().get("pickup").get("location").asString()).isEqualTo("Synthetic market stall 12");
 
-        Map<String, Object> policy = Map.of("returnWindowDays", 7, "returnConditions", Map.of("en", "Unused items in original packaging"),
-                "deliveryFeeRefundTreatment", Map.of("en", "Delivery fee is not refunded"), "deliveryFeeRefundable", "NO");
+        // RD-O07: a version carries a return preference only; seller-written windows and wording are refused.
+        Response written = seller.client().send(HttpMethod.POST, base + "/policies", Map.of("returnWindowDays", 7,
+                "returnConditions", Map.of("en", "Unused items in original packaging"), "deliveryFeeRefundTreatment",
+                Map.of("en", "Delivery fee is not refunded"), "deliveryFeeRefundable", "NO"), Map.of("Idempotency-Key", UUID.randomUUID().toString()));
+        assertThat(written.status()).isEqualTo(422);
+        Map<String, Object> policy = Map.of("returnPreference", "EXCHANGES_7_DAYS");
         for (int i = 0; i < 2; i++) {
             Response p = seller.client().send(HttpMethod.POST, base + "/policies", policy, Map.of("Idempotency-Key", UUID.randomUUID().toString()));
             assertThat(p.body().get("versionNumber").asInt()).isEqualTo(i + 1);

@@ -72,10 +72,13 @@ public class PublicStoreService {
             StoreViews.StoreContact contact = s.contactJson() == null ? new StoreViews.StoreContact(null, null, null)
                     : json.readValue(s.contactJson(), StoreViews.StoreContact.class);
             Optional<StoreSettingsService.Fulfillment> f = settings.fulfillment(r.storeId());
+            // RD-O04: delivery fees are confirmed per order, so legacy zone fees are no longer shown to customers.
+            StoreViews.PublicFulfillment methods = new StoreViews.PublicFulfillment(f.map(StoreSettingsService.Fulfillment::pickup).orElse(false),
+                    f.map(StoreSettingsService.Fulfillment::byApp).orElse(false), f.map(StoreSettingsService.Fulfillment::byStore).orElse(false));
             return Optional.of(new StoreViews.PublicStorePolicies(p.policyVersionId(), p.returnWindowDays(), p.returnConditions(),
-                    p.deliveryFeeRefundTreatment(), p.disclosures(), contact,
-                    f.filter(StoreSettingsService.Fulfillment::delivery).map(x -> settings.zones(r.storeId(), true)).orElse(null),
-                    f.filter(StoreSettingsService.Fulfillment::pickup).map(settings::pickup).orElse(null)));
+                    p.deliveryFeeRefundTreatment(), p.disclosures(), contact, null,
+                    f.filter(StoreSettingsService.Fulfillment::pickup).map(settings::pickup).orElse(null), p.policyModel(),
+                    p.returnPreference(), methods));
         }));
     }
 

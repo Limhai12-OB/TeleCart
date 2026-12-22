@@ -11,14 +11,22 @@ import java.net.URI;
 import java.util.Optional;
 import java.util.UUID;
 
-/** getPublicStore, getStorePolicies and public branding media. */
+/** getPublicStore, getStorePolicies, listPlatformPolicies and public branding media. */
 @RestController
 public class PublicStoreController {
 
     private final PublicStoreService service;
+    private final PlatformPolicies platformPolicies;
 
-    public PublicStoreController(PublicStoreService service) {
+    public PublicStoreController(PublicStoreService service, PlatformPolicies platformPolicies) {
         this.service = service;
+        this.platformPolicies = platformPolicies;
+    }
+
+    /** PROMPT-014B.1 (RD-O01): TeleCart's policies in force, readable by customers before they order. */
+    @GetMapping("/api/v1/public/platform-policies")
+    PlatformPolicies.PublicView platformPolicies() {
+        return platformPolicies.publicView();
     }
 
     @GetMapping("/api/v1/public/stores/{storeSlug}")
