@@ -81,6 +81,16 @@ const MATRIX: ReadonlyArray<[string, 'light' | 'dark', 'en' | 'km', 'mobile' | '
   ['seller-app-share', 'dark', 'en', 'mobile'],
   ['seller-app-account', 'light', 'en', 'mobile'],
   ['seller-app-verification', 'light', 'km', 'mobile'],
+  // PROMPT-014C: products, product, options, stock and its change dialog, history, categories.
+  ['seller-app-products', 'light', 'en', 'mobile'],
+  ['seller-app-products', 'dark', 'km', 'mobile'],
+  ['seller-app-product-new', 'light', 'en', 'mobile'],
+  ['seller-app-product', 'light', 'km', 'mobile'],
+  ['seller-app-options', 'light', 'en', 'mobile'],
+  ['seller-app-stock', 'dark', 'en', 'mobile'],
+  ['seller-app-stock-change', 'light', 'en', 'mobile'],
+  ['seller-app-stock-history', 'light', 'km', 'mobile'],
+  ['seller-app-categories', 'light', 'en', 'mobile'],
 ];
 
 test.describe('screenshots', () => {
@@ -161,8 +171,15 @@ test.describe('keyboard focus', () => {
             const rect = el.getBoundingClientRect();
             const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
             const ring = style.boxShadow !== 'none' && style.boxShadow !== '';
+            // A list row link draws its ring on ::after so it covers the whole row (@telecart/ui ListRow).
+            const after = getComputedStyle(el, '::after');
+            const afterRing = after.outlineStyle !== 'none' && parseFloat(after.outlineWidth) > 0;
             const name = `${el.tagName.toLowerCase()}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}${el.textContent ? ` "${el.textContent.trim().slice(0, 24)}"` : ''}`;
-            return { name, visible: rect.width > 0 && rect.height > 0, indicator: outline || ring };
+            return {
+              name,
+              visible: rect.width > 0 && rect.height > 0,
+              indicator: outline || ring || afterRing,
+            };
           });
           if (!focus) continue;
           reached++;

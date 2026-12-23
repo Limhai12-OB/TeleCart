@@ -163,6 +163,70 @@ export const SCREENS: Screen[] = [
     variant: { sellerApp: 'signed-in' },
     ready: /This is test text|នេះជាអត្ថបទសាកល្បង/,
   },
+  // PROMPT-014C: products, categories and stock (same synthetic catalog fixtures as the website).
+  {
+    id: 'seller-app-products',
+    app: 'sellerApp',
+    path: '/products',
+    variant: { sellerApp: 'signed-in' },
+    ready: /Palm sugar, 500 g|ស្ករត្នោត ៥០០ ក្រាម/,
+  },
+  {
+    id: 'seller-app-product-new',
+    app: 'sellerApp',
+    path: '/products/new',
+    variant: { sellerApp: 'signed-in' },
+    ready: /Start with the name, price and quantity|ចាប់ផ្តើមដោយឈ្មោះ តម្លៃ និងចំនួន/,
+  },
+  {
+    id: 'seller-app-product',
+    app: 'sellerApp',
+    path: `/products/${IDS.product}`,
+    variant: { sellerApp: 'signed-in' },
+    ready: /Hide from store|លាក់ពីហាង/,
+  },
+  {
+    id: 'seller-app-options',
+    app: 'sellerApp',
+    path: `/products/${IDS.product}/options`,
+    variant: { sellerApp: 'signed-in' },
+    ready: /new combination|បន្សំថ្មី/,
+  },
+  {
+    id: 'seller-app-stock',
+    app: 'sellerApp',
+    path: '/stock',
+    variant: { sellerApp: 'signed-in' },
+    ready: /On hand 12|នៅក្នុងដៃ 12/,
+  },
+  {
+    id: 'seller-app-stock-change',
+    app: 'sellerApp',
+    path: '/stock',
+    variant: { sellerApp: 'signed-in' },
+    ready: /On hand 12|នៅក្នុងដៃ 12/,
+    act: async (page) => {
+      await page
+        .getByRole('button', { name: /^(Change|ប្តូរ)$/ })
+        .first()
+        .click();
+      await page.getByRole('dialog').waitFor();
+    },
+  },
+  {
+    id: 'seller-app-stock-history',
+    app: 'sellerApp',
+    path: '/stock/history',
+    variant: { sellerApp: 'signed-in' },
+    ready: /Supplier delivery/,
+  },
+  {
+    id: 'seller-app-categories',
+    app: 'sellerApp',
+    path: '/store/categories',
+    variant: { sellerApp: 'signed-in' },
+    ready: /Food and drinks|អាហារ និងភេសជ្ជៈ/,
+  },
   {
     id: 'seller-app-share',
     app: 'sellerApp',
