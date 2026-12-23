@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.26.0 |
+| Version | 1.27.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
 
 ---
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | PROMPT-014B.1 — Seller experience simplification and fulfillment redesign **implemented on branch `feat/prompt-014b1-seller-experience-simplification`; automated verification done; stopped for owner review** ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)). TeleCart-managed policies with per-store acceptance, a one-tap return choice, three fulfillment methods (store pickup, delivery by app, delivery by store) in the Seller Mini App, the seller website and the storefront; order request checkout, seller quote, 2-hour customer acceptance and the order notification designed for the ordering milestone (Checkpoint O, RD-O01 to RD-O11). PROMPT-014B owner results recorded (PDV2-021 §6.4c-1); its checklist is not accepted. Device checklist PDV2-021 §6.4d not executed. PROMPT-014C not authorized. |
+| Current task | PROMPT-014B.2 — security remediation and acceptance preparation: Spring Boot 4.2.1 (Tomcat 11.0.30) fixes GHSA-hjgg-fgrg-v37h found by CI on the PROMPT-014B.1 integration ([IMP-021](05-implementation-planning/PROMPT_014B2_SECURITY_REMEDIATION_RECORD.md)); decision brief for OI-084 to OI-086 and the RD-O05 and RD-O07 deadlines. PROMPT-014B.1 implemented ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)), **not accepted**; owner device session (PDV2-021 §6.4d) pending. PROMPT-014C not authorized. |
 | Project state | **Resumed 2026-12-20** after the TASK-011.1 pause. Local environment restored with the documented procedure; database volume, uploads and `.env` preserved and verified. See [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
@@ -162,3 +162,4 @@ Owner review of PROMPT-014B.1 ([IMP-020](05-implementation-planning/PROMPT_014B1
 | 1.24.0 | 2026-12-21 | TASK-014A.2 | Real Telegram verification closure; PROMPT-014B proposal; open issues 62 of 83. |
 | 1.25.0 | 2026-12-21 | PROMPT-014B | Current task, history, blockers and next task for PROMPT-014B. |
 | 1.26.0 | 2026-12-22 | TASK-014B.1 | PROMPT-014B.1 implemented on its branch; next steps; open issue count. |
+| 1.27.0 | 2026-12-23 | PROMPT-014B.2 | Tomcat advisory remediation; decision brief. |

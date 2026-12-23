@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.7 |
+| Version | 1.0.8 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md), [AGENTS.md](../AGENTS.md), [README](../README.md) |
 
@@ -60,6 +60,7 @@ Requirement documents: 354 FRs (18 added in TASK-011, release labels on all), 86
 
 | Run | Result |
 |---|---|
+| Local, 2026-12-23 (PROMPT-014B.2) | Spring Boot 4.2.1 / Tomcat 11.0.30: backend 225 passed · OSV no issues (was 1 critical) · contract, format, lint, build pass; see IMP-021 |
 | Local, 2026-12-22 (PROMPT-014B.1) | Backend 225 passed · frontend unit 385 passed · Chromium browser first run 336 passed, 2 failed (outdated store test, fixed; rerun 49 passed) · Firefox/WebKit stubbed 574 passed · real-backend cross-browser: 2 WebKit first-run failures and 2 Firefox rerun failures, all stalled `/api` proxy requests, see IMP-020 §12.1 · Linux screenshots 43/43 after 10 inspected updates |
 | Local, 2026-12-21 (PROMPT-014B) | Backend 217 passed · frontend unit 381 passed · Chromium browser 338 passed · Firefox/WebKit stubbed 574 passed · real-backend cross-browser: 2 Firefox first-run failures, see IMP-019 §7.2 · Linux screenshots 43/43 |
 | Local, 2026-12-19 (TASK-011) | Frontend lint, typecheck, format: pass · unit tests 82 passed · catalog acceptance suite 14 passed, 0 failed · UX audit capture 3 passed · photo feasibility 8 passed |
@@ -164,3 +165,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | 1.0.5 | 2026-12-21 | TASK-014A.2 | First real Telegram seller session recorded; PROMPT-014B proposal; open items OI-080, OI-082, OI-083. |
 | 1.0.6 | 2026-12-21 | PROMPT-014B | Seller Mini App store screens implemented; latest results; device session pending. |
 | 1.0.7 | 2026-12-22 | TASK-014B.1 | Simplified policies and fulfillment; latest results. |
+| 1.0.8 | 2026-12-23 | PROMPT-014B.2 | Security remediation results. |

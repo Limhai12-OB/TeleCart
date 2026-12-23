@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.26.1 |
+| Version | 1.27.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,14 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.27.0] — 2026-12-23 — PROMPT-014B.2 security remediation and acceptance preparation
+
+### Added
+- IMP-021 [PROMPT-014B.2 Security Remediation and Decision Brief](05-implementation-planning/PROMPT_014B2_SECURITY_REMEDIATION_RECORD.md): verified advisory GHSA-hjgg-fgrg-v37h (CVE-2026-118028), Spring Boot 4.2.0 → 4.2.1 (Tomcat 11.0.27 → 11.0.30, no override), dependency changes, verification, synthetic seller accumulation from `verify`, decision brief for OI-084, OI-085, OI-086, RD-O05 and RD-O07.
+
+### Changed
+- IMP-020 1.0.2 CI row; PROJECT_STATUS 1.27.0; PROJECT_RESUME 1.0.8; DOCUMENTATION_INDEX 1.27.0.
 
 ## [1.26.1] — 2026-12-23 — PROMPT-014B.1 resume checks
 

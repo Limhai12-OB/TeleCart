@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.26.1 |
+| Version | 1.27.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -17,7 +17,7 @@
 | TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.11.0 | Draft — Pending Product Owner Review |
 | TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.3 | Draft — Pending Product Owner Review |
 | TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.25.0 | Draft — Pending Product Owner Review |
-| TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.7 | Current — project resumed 2026-12-20 |
+| TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.8 | Current — project resumed 2026-12-20 |
 | TC-GOV-005 | PROMPT-013 Checkpoint | [PROMPT_013_CHECKPOINT.md](handover/PROMPT_013_CHECKPOINT.md) | 1.0.1 | Historical — PROMPT-013 was resumed and finished |
 | TC-GOV-006 | PROMPT-013.1 Task Register | [PROMPT_013_TASK_REGISTER.md](handover/PROMPT_013_TASK_REGISTER.md) | 1.0.1 | Final record of the multi-agent execution |
 | TC-GOV-007 | Acceptance Reconciliation (TASK-011, IM2, IM3) | [ACCEPTANCE_RECONCILIATION.md](handover/ACCEPTANCE_RECONCILIATION.md) | 1.2.0 | Draft — Pending Product Owner Review |
@@ -138,7 +138,8 @@
 | IMP-017 | Real Telegram Seller Verification Record (PROMPT-014A.2) | [TELEGRAM_SELLER_VERIFICATION_RECORD.md](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | IMP-018 | PROMPT-014B Proposed Scope (Seller Mini App store screens) | [PROMPT_014B_SCOPE.md](05-implementation-planning/PROMPT_014B_SCOPE.md) | 1.0.1 | Proposal — approved by the owner with Q-B1 to Q-B7 (RD-N01 to RD-N07); implemented in IMP-019 |
 | IMP-019 | PROMPT-014B Implementation Record (Seller Mini App store setup and management) | [PROMPT_014B_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md) | 1.0.1 | Draft — Pending Technical and Product Owner Review |
-| IMP-020 | PROMPT-014B.1 Implementation Record (seller simplification and fulfillment redesign) | [PROMPT_014B1_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md) | 1.0.1 | Draft — Pending Technical and Product Owner Review |
+| IMP-020 | PROMPT-014B.1 Implementation Record (seller simplification and fulfillment redesign) | [PROMPT_014B1_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md) | 1.0.2 | Draft — Pending Technical and Product Owner Review |
+| IMP-021 | PROMPT-014B.2 Security Remediation and Decision Brief | [PROMPT_014B2_SECURITY_REMEDIATION_RECORD.md](05-implementation-planning/PROMPT_014B2_SECURITY_REMEDIATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | PRV-001 | Product Vision V2 and Telegram-First Strategy | [PRODUCT_VISION_V2.md](06-product-revision/PRODUCT_VISION_V2.md) | 1.0.0 | Approved (RD-L01 to RD-L08) |
 | PRV-003 | Product Scope Revision | [PRODUCT_SCOPE_REVISION.md](06-product-revision/PRODUCT_SCOPE_REVISION.md) | 1.0.0 | Approved with revisions (RD-L04) |
 | PRV-004 | Feature Disposition Matrix | [FEATURE_DISPOSITION_MATRIX.md](06-product-revision/FEATURE_DISPOSITION_MATRIX.md) | 1.0.0 | Approved (RD-L04) |
@@ -398,3 +399,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.25.0 | 2026-12-21 | PROMPT-014B | IMP-019 and TC-GOV-010 added; IMP-018 status; versions of PDV2-021, RDR-001, RTM, TD-004, TD-015, IMP-004, risks, status, changelog and resume updated. |
 | 1.26.0 | 2026-12-22 | PROMPT-014B.1 | IMP-020 added; AGENTS.md 1.0.3 and IMP-004 1.7.0 (background process lifecycle); versions of the requirements, workflow, design, technical, planning, readiness, risk, status, changelog and resume documents changed in PROMPT-014B.1 updated. |
 | 1.26.1 | 2026-12-23 | PROMPT-014B.1 resume | Versions of PDV2-021, IMP-020 and risks updated. |
+| 1.27.0 | 2026-12-23 | PROMPT-014B.2 | IMP-021 added; IMP-020, status and resume versions. |

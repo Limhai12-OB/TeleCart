@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-020 |
-| Version | 1.0.1 |
+| Version | 1.0.2 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-23 |
 | Task | PROMPT-014B.1 (owner direction §1; owner answers of 2026-12-22 recorded as RD-O05 to RD-O08) |
@@ -202,7 +202,7 @@ All on this branch, 2026-12-22, in the isolated QA stacks (the owner's developme
 | Proxy-log check | `run.sh real -- smoke catalog --project=firefox-desktop`; local stub check | 18 passed; log written without query, headers or bodies; a stalled request shows "sent" without "answered" (local stub) |
 | Dependencies | `pnpm audit` | No known vulnerabilities |
 | Secrets | gitleaks 8.30.1 on every staged diff | No leaks |
-| CI on the final `main` commit `2d2dc8a` | push run 50984416761; nightly run 51205797161 (2026-12-23) | **Failed: Security job, OSV-Scanner.** Backend, frontend, API contract and end-to-end passed; nightly responsive sweep passed. Cause, reproduced locally with the same command: critical advisory GHSA-hjgg-fgrg-v37h (CVE-2026-118028, CVSS 9.1) in `tomcat-embed-core` 11.0.27 from Spring Boot 4.2.0, fixed in 11.0.29; advisory updated 2026-12-21 19:55 UTC, after `e35ce57` passed. TeleCart does not configure Tomcat's RewriteValve (source search); exposure believed low, not proven. Fix (pin 11.0.29) proposed, awaiting owner approval |
+| CI on the final `main` commit `2d2dc8a` | push run 50984416761; nightly run 51205797161 (2026-12-23) | **Failed: Security job, OSV-Scanner.** Backend, frontend, API contract and end-to-end passed; nightly responsive sweep passed. Cause, reproduced locally with the same command: critical advisory GHSA-hjgg-fgrg-v37h (CVE-2026-118028, CVSS 9.1) in `tomcat-embed-core` 11.0.27 from Spring Boot 4.2.0, fixed in 11.0.29; advisory updated 2026-12-21 19:55 UTC, after `e35ce57` passed. TeleCart does not configure Tomcat's RewriteValve (source search); exposure believed low, not proven. Remediated in PROMPT-014B.2 by Spring Boot 4.2.1 (Tomcat 11.0.30), see [IMP-021](PROMPT_014B2_SECURITY_REMEDIATION_RECORD.md) |
 | QA clean-up | `docker ps -a` after each run | No `telecart-qa` container left (PROMPT-014B leftover fixed) |
 
 ### 12.1 Real-backend stalls (PROMPT-013.2 and PROMPT-014B findings revisited)
@@ -235,7 +235,7 @@ Findings: the stalls affect WebKit and Firefox and requests made by the test run
 | English, Khmer, light, dark, responsive, accessibility | PASS (automated) | Visual, layout, focus and axe suites; Khmer provisional (OI-055) |
 | Real-device verification | NOT RUN | PDV2-021 §6.4d, owner session |
 | Independent security review | NOT RUN | OI-080 |
-| CI green on the final integrated commit | FAIL | §12: OSV critical in Tomcat 11.0.27; fix awaiting approval |
+| CI green on the final integrated commit | FAIL on `2d2dc8a` | §12: OSV critical in Tomcat 11.0.27; remediation and the CI result on the remediated commit are in IMP-021 |
 
 ## Revision history
 
@@ -243,3 +243,4 @@ Findings: the stalls affect WebKit and Firefox and requests made by the test run
 |---|---|---|---|
 | 1.0.0 | 2026-12-22 | TASK-014B.1 | Initial record. |
 | 1.0.1 | 2026-12-23 | PROMPT-014B.1 resume | CI result on the final commit (OSV failure) and acceptance row. |
+| 1.0.2 | 2026-12-23 | PROMPT-014B.2 | CI row points to the remediation (IMP-021). |
