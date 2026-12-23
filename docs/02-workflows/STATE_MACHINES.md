@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Define canonical business state machines and their valid combinations. |
 | Scope | SM-01 to SM-11; cross-state compatibility. |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [Business Invariants](BUSINESS_INVARIANTS.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -309,6 +309,8 @@ Approved by Checkpoint O (RD-O03 to RD-O06, RD-O11). **Not implemented yet**: or
 |---|---|
 | Forbidden transitions | Changing an accepted total; payment against an unconfirmed or unaccepted amount; partial editing of items (D1.6). |
 | Quote revision | A new amount before acceptance creates quote version n+1 and needs a new acceptance; whether it restarts the 2-hour window is an open owner question (OD-014B1-01 in the [implementation record](../05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md#11-open-owner-decisions)); until decided, revision is not offered and the seller withdraws instead. |
+| Quote revision (revised 2026-12-23, RD-P02) | The interim rule above is superseded: the seller may revise before acceptance at most twice (versions 2 and 3). Transition "Awaiting customer acceptance → Awaiting customer acceptance, event Revise quote, actor SO": guards — order not accepted, latest version < 3, items unchanged (D1.6); effects — new immutable version, previous version superseded and no longer acceptable, customer notified, reminder rescheduled, reservations untouched. "Customer accepts" must name the latest version (otherwise QUOTE_SUPERSEDED). Revise, accept and expire are serialized on the order. Whether Revise restarts the 2-hour window is open (OI-087). |
+| Acceptance deadline (RD-P05) | Server time only; one reminder before expiry (timing open, OI-088); no extension by anyone; expiry and acceptance resolve to exactly one outcome. |
 | Longest stock hold | Seller deadline (default 24 h) + acceptance (2 h) + online payment (30 min, RD-A02), plus reconciliation (RD-G09). No hold is indefinite. |
 | Requirements | FR-CHK-020, FR-CHK-021, FR-ORDER-020 to FR-ORDER-022, FR-NOTIF-020 |
 | Decisions | RD-O03 to RD-O06, RD-O11 |
@@ -805,6 +807,10 @@ Customers see simple labels derived from the internal states.
 | Cancelled / Not accepted / Expired | Cancelled, Rejected or Expired, with the reason |
 | Refund in progress | Any refund obligation not Closed |
 
+## PROMPT-014B.3 note
+
+SM-04 §5a: the quote revision rule is replaced by RD-P02 (up to two revisions, version check on acceptance, serialized with expiry) and the deadline rules of RD-P05 are added. Approved, not implemented. Open: OI-087, OI-088.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -813,3 +819,4 @@ Customers see simple labels derived from the internal states.
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: SM-02 closure guards (RD-G10); SM-04 restricted reject and uncollected pickup cancellation (RD-G06, RD-G01); SM-05 mismatch window and escalation (RD-G09); SM-06 dispatch guard and collection deadline (RD-G02, RD-G01); SM-08 withdrawal disabled (RD-G04); compatibility rows. |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | §5a: SM-04 revision for order requests (Awaiting customer acceptance, 2-hour deadline, payment deadline from acceptance, pickup without second acceptance); design for the ordering milestone. |
+| 1.4.0 | 2026-12-23 | TASK-014B.3 | SM-04 §5a: quote revisions (RD-P02) and deadline rules (RD-P05). |

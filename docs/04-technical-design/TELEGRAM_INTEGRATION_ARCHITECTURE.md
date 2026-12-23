@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-020 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-23 |
 | Purpose | Record Telegram platform verification (OI-029) and design the central bot and Mini App integration. |
 | Related documents | [Integration Requirements](../01-requirements/INTEGRATION_REQUIREMENTS.md), [Telegram Bot Experience](../03-product-design/TELEGRAM_BOT_EXPERIENCE.md), [Authentication Architecture](AUTHENTICATION_ARCHITECTURE.md), [Event and Notification Architecture](EVENT_AND_NOTIFICATION_ARCHITECTURE.md) |
 | Source references | PROMPT-005 §9.1, §28; RD-B11, RD-B12, RD-D07, RD-E15; OI-007, OI-029 |
@@ -274,6 +274,10 @@ The development environment keeps Cloudflare Quick Tunnels (RD-K09). Each tunnel
 
 Evidence is the product owner's report; client platform and version were not recorded. No token, secret, tunnel URL or phone number is stored in Git.
 
+## PROMPT-014B.3 note
+
+For the MVP the bot sends seller order notifications with a View order action only (RD-P03, D5.3-A1); no callback changes an order. Callback handling that remains (for example notification preferences) keeps its authentication, authorization and idempotency.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -282,3 +286,4 @@ Evidence is the product owner's report; client platform and version were not rec
 | 1.1.0 | 2026-12-18 | TASK-007.1 | §10 development bot, customer-only gateway, temporary tunnel and live-verification procedure. |
 | 1.2.0 | 2026-12-18 | TASK-007.1 | §10.4 owner-confirmed live verification record. |
 | 1.3.0 | 2026-12-18 | TASK-009 | §10.1 webhook commands; §10.5 webhook readiness, bounded retries, hostname changes and the BotFather Main Mini App (A8, RD-K09); §10.6 IM2 live verification record (owner-reported). |
+| 1.4.0 | 2026-12-23 | TASK-014B.3 | View order only for seller order notifications (RD-P03). |

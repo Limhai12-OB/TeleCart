@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-07 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Record direct customer-to-seller payments, seller verification, reconciliation and refunds. TeleCart never receives, holds or transfers customer funds. |
 | Scope | Release applicability: P0 (receipts P1) |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -101,6 +101,10 @@ Approved by Checkpoint O (RD-O05, RD-O06, RD-O11). Not implemented in PROMPT-014
 - Eligibility is unchanged: cash on delivery with either delivery method, cash at pickup with store pickup, manual KHQR and manual bank transfer subject to ownership verification and review (S-1 protection kept). TeleCart never holds customer funds.
 - The payment instruction snapshot is taken at the start of the payment deadline, as before.
 
+## PROMPT-014B.3 revision (Checkpoint P)
+
+The online payment deadline still starts only at acceptance of the latest quote version (RD-O11, RD-P02); an expired or superseded quote creates no payment obligation (RD-P05). Payment confirmation is never a bot button (RD-P03); the seller confirms in the Seller Mini App. Approved, not implemented.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -109,3 +113,4 @@ Approved by Checkpoint O (RD-O05, RD-O06, RD-O11). Not implemented in PROMPT-014
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Mismatch deadline behavior per RD-G09. |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | Payment deadline starts at acceptance of the final amount (Checkpoint O), design only. |
+| 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: payment deadline from acceptance of the latest version; no bot payment confirmation. |

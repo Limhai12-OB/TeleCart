@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.8 |
+| Version | 1.0.9 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
 | Last updated | 2026-12-23 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
@@ -51,7 +51,7 @@ This document lets a person or AI coding agent resume TeleCart without the earli
 | IM2 seller onboarding, stores, store configuration | Implemented, verified; **not declared accepted** |
 | IM3 catalog, SKUs, inventory | Implemented, verified; **not declared accepted**. One acceptance criterion FAIL (admin moderation and business-profile screens never built, OI-070); two BLOCKED |
 | Storefront products, cart, checkout, orders, payments, notifications | **Pending** (roadmap stages 8–12) |
-| Seller Mini App | Identity foundation and shell implemented (PROMPT-014A); sign-in, registration, linking and sign-out **owner-observed in Telegram iOS and Desktop on 2026-12-21** ([IMP-017](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android, photos and the independent security review open. Store screens: PROMPT-014B proposed ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md)), not started. **PROMPT-014B (2026-12-21):** store creation, switching, guided setup, payments, delivery, policies, verification, readiness, sharing, pause and resume implemented on branch `feat/prompt-014b-seller-store-management` with automated verification ([IMP-019](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4c not executed **PROMPT-014B.1 (2026-12-22):** simplified policies (TeleCart-managed, per-store acceptance, return choice) and three fulfillment methods on both seller clients and the storefront; order request flow designed ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4d not executed |
+| Seller Mini App | Identity foundation and shell implemented (PROMPT-014A); sign-in, registration, linking and sign-out **owner-observed in Telegram iOS and Desktop on 2026-12-21** ([IMP-017](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android, photos and the independent security review open. Store screens: PROMPT-014B proposed ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md)), not started. **PROMPT-014B (2026-12-21):** store creation, switching, guided setup, payments, delivery, policies, verification, readiness, sharing, pause and resume implemented on branch `feat/prompt-014b-seller-store-management` with automated verification ([IMP-019](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4c not executed **PROMPT-014B.1 (2026-12-22):** simplified policies (TeleCart-managed, per-store acceptance, return choice) and three fulfillment methods on both seller clients and the storefront; order request flow designed ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4d not executed **PROMPT-014B.3 (2026-12-23):** decisions RD-P01 to RD-P05 finalized, not implemented ([IMP-022](05-implementation-planning/PROMPT_014B3_DECISION_FINALIZATION_RECORD.md)); synthetic policies seeded in the isolated environment for the acceptance session |
 | IM4 / PROMPT-012 | **Not started** |
 
 Requirement documents: 354 FRs (18 added in TASK-011, release labels on all), 86 NFRs, 87 use cases, 172 acceptance criteria, 96 E2E scenarios, 34 ADRs — all *Draft — pending owner documentation review*.
@@ -166,3 +166,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | 1.0.6 | 2026-12-21 | PROMPT-014B | Seller Mini App store screens implemented; latest results; device session pending. |
 | 1.0.7 | 2026-12-22 | TASK-014B.1 | Simplified policies and fulfillment; latest results. |
 | 1.0.8 | 2026-12-23 | PROMPT-014B.2 | Security remediation results. |
+| 1.0.9 | 2026-12-23 | TASK-014B.3 | Decision finalization and acceptance preparation. |

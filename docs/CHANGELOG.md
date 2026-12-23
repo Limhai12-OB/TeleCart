@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.27.0 |
+| Version | 1.28.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,19 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.28.0] — 2026-12-23 — PROMPT-014B.3 business decision finalization and acceptance preparation
+
+### Added
+- Checkpoint P: RD-P01 (platform policy administration, independent approval), RD-P02 (up to two quote revisions), RD-P03 (View order only in seller bot notifications), RD-P04 (7 days from recorded completion), RD-P05 (2-hour deadline on server time, one reminder, no extension). Approved, not implemented.
+- Amendment D5.3-A1 in BUSINESS_DECISIONS (bot order actions superseded for the MVP); FR-POL-005, FR-ORDER-023, FR-ORDER-024, FR-RET-020, FR-NOTIF-021 (FR §3.23); INV-053 to INV-056; PAC-ADMIN-012, PAC-ORD-007 to 009, PAC-RET-014, PAC-NOTIF-008; RTM §9.6.
+- IMP-022 [decision finalization record](05-implementation-planning/PROMPT_014B3_DECISION_FINALIZATION_RECORD.md); OI-087 to OI-090; PDV2-021 §6.4d groups A–E and §6.3b upload result sheet.
+
+### Changed
+- FR-NOTIF-010 to 012 superseded for the MVP, FR-NOTIF-013 revised; SM-04 §5a revision and deadline rules; workflow, UX, bot, API, database and integration notes; OI-084 to OI-086 decided, OI-082 and OI-083 reconciled; IMP-021 §4.1 CI success on `571bf13` and §4.2 email rewrite; roadmap; PROJECT_STATUS; PROJECT_RESUME; DOCUMENTATION_INDEX 1.28.0.
+
+### Fixed
+- `scripts/seller-test-policies.sql` sets the `telecart` schema (its first run failed safely and inserted nothing).
 
 ## [1.27.0] — 2026-12-23 — PROMPT-014B.2 security remediation and acceptance preparation
 

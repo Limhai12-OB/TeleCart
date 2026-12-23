@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-DISC-008 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-23 |
 | Source | Product owner decisions confirmed at Checkpoints A–E (PROMPT-001, TASK-001) |
 | Related documents | [Product Scope](PRODUCT_SCOPE.md), [Business Policies](BUSINESS_POLICIES.md), [Risks and Assumptions](RISKS_AND_ASSUMPTIONS.md), [Documentation Index](../DOCUMENTATION_INDEX.md) |
 
@@ -206,7 +206,7 @@ Future role expansion may be acknowledged in design, but employee management **i
 |---|---|---|---|---|---|---|---|
 | D5.1 | Seller notifications | Seller notifications for new orders, payment submissions, cancellations, returns, and stock alerts. | Sellers act quickly without watching the dashboard. | P0; low-stock alerts P1 | Approved | B11, C2.7 | — |
 | D5.2 | Customer notifications | Customer notifications for order confirmation, payment, and fulfillment updates. | Reduces "where is my order" messages. | P0 | Approved | D5.5 | Bot may message a customer only where Telegram permission exists (OI-007). |
-| D5.3 | Bot actions | Sellers can accept, reject, and update fulfillment status directly through the Telegram Bot. | Speed and mobility. | P0 | Approved | A9, B10 | Callback authorization and replay protection. |
+| D5.3 | Bot actions | Sellers can accept, reject, and update fulfillment status directly through the Telegram Bot. | Speed and mobility. | P0 | Approved — amended (D5.3-A1) | A9, B10 | Callback authorization and replay protection. **Amended 2026-12-23 (D5.3-A1, RD-P03):** for the MVP the bot offers only a View order action; accepting, rejecting and fulfillment updates happen in the authenticated Seller Mini App. The direct bot actions in this row are superseded for the MVP. |
 | D5.4 | Direct communication | Direct Telegram communication using configured contact details. | Sellers and customers already talk on Telegram; no internal messaging in MVP. | P0 (proposed) | Approved | B8 | Internal messaging is P2. |
 | D5.5 | Reliability | Automatic notification retry, delivery logs, and dashboard fallback. | Notifications can fail; transactions must not depend on them. | P0 (proposed) | Approved | D5.1, D5.2 | Retry policy parameters. |
 
@@ -299,6 +299,7 @@ Amendments are recorded here; the original decision text stays in the register.
 | E5.2-A1 | E5.2 — Private repository initially | 2026-12-17 | Product owner resolution D-01 (PROMPT-002), responding to audit finding C-1 (PROMPT-001.1) | TeleCart may remain **temporarily public** during development. | (1) TeleCart remains proprietary software; public visibility grants no license and no open-source license may be added without explicit approval. (2) Never commit credentials, API keys, access tokens or secrets; production customer or seller data; confidential operational information; or private banking information. (3) Repository visibility must be reassessed before commercial deployment. (4) Content that has been public may remain in third-party copies even if visibility later changes. (5) Agents must not change GitHub repository visibility. Risks are recorded as RISK-056. |
 | B1-A1 | B1 — Seller authentication | 2026-12-17 | Product owner review decision RD-B01 (PROMPT-003) | Seller dashboard authentication uses **username and password only**. Telegram login, email one-time code and magic-link login are not seller login methods. | Customers keep validated Telegram identity; administrators use controlled provisioning and mandatory MFA (RD-B10); sellers still verify Telegram identity (RD-B05); email is for recovery and security notices (RD-D13). |
 | B1-A2 | B1 — Seller authentication | 2026-12-19 | Product owner decision PR-01 (RD-L01, PROMPT-011) | Sellers can create an account and sign in inside Telegram through an explicit, verified link between their Telegram user and a seller account; a recovery email is required before publication; username and password remain for the optional seller website and for sensitive operations; payment-detail changes require additional authentication. B1-A1 remains in force for the website login. | Telegram-first selling without weakening recovery or payment safeguards. |
+| D5.3-A1 | D5.3 — Bot actions | 2026-12-23 | Product owner decision 3, PROMPT-014B.3 (RD-P03) | For the MVP, seller order notifications carry only a secure **View order** action. Accept, reject, payment confirmation and fulfillment updates are not offered as bot buttons; they happen in the authenticated Seller Mini App, still inside Telegram. | Server-side authorization on opening the order; durable notifications with retries and audit; may be revisited after the MVP by the owner. |
 
 ## 11. Product owner resolutions referenced
 
@@ -322,6 +323,7 @@ On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15 (
 | E1.x, E2.x, E3.x, E4.x | RD-E01 to RD-E14 |
 | D2.6, D2.8, D3.4, D4.2, D4.5, B13, B14, E4.7 | Checkpoint F: RD-F01 to RD-F08 (PROMPT-004, approved 2026-12-17) |
 | D3.5, D3.7, D3.4, D4.2, D4.4, D4.5, B1, B13, B14, D2.5, D2.6, D2.8, E2.1, E2.2, E5.1 | Checkpoint G: RD-G01 to RD-G10 (PROMPT-005, approved 2026-12-17; RD-G04 conditional) |
+| D1.5, D2.5, D3.1, D3.2, D5.3 and related | Checkpoint O: RD-O01 to RD-O11 (PROMPT-014B.1, 2026-12-22); Checkpoint P: RD-P01 to RD-P05 (PROMPT-014B.3, 2026-12-23; D5.3 amended by D5.3-A1) |
 
 ## 13. Revision history
 
@@ -333,3 +335,4 @@ On 2026-12-17 the product owner approved 60 review decisions, RD-A01 to RD-E15 (
 | 1.2.0 | 2026-12-17 | TASK-004 | §12 links Checkpoint F decisions RD-F01 to RD-F08; all 111 records preserved. |
 | 1.3.0 | 2026-12-17 | TASK-005 | §12 links Checkpoint G decisions RD-G01 to RD-G10; all 111 records preserved. |
 | 1.4.0 | 2026-12-19 | TASK-011 | Amendment B1-A2 (Telegram-first seller authentication, RD-L01). |
+| 1.5.0 | 2026-12-23 | TASK-014B.3 | Amendment D5.3-A1 (View order only in bot notifications for the MVP, RD-P03); §12 links Checkpoints O and P; all 111 records preserved. |

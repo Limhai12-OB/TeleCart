@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-021 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Record of the Tomcat advisory remediation found by CI on the PROMPT-014B.1 integration, and a decision brief for the open PROMPT-014B.1 business questions. |
@@ -75,7 +75,11 @@ All on 2026-12-23, branch `fix/prompt-014b2-tomcat-advisory`, with throwaway Tes
 - `status`: backend UP, gateway HTTP 200, test bot configured, messaging off, tunnel closed; Postgres and Mailpit healthy.
 - `verify`: **8 of 8 passed** (content security policy, sign-in routes, Telegram registration without cookies, closed website, customer, admin and unknown routes, PROMPT-014B routes, methods, path normalisation, body limit).
 - Data kept: three draft stores, two earlier delivery areas; seller accounts 8 (the run added one synthetic seller, §5).
-- CI on the integrated commit: reported in the PROMPT-014B.2 completion report and recorded with the next documentation update (a result cannot be written into the commit it tests).
+- CI on the integrated commit: push run **51220401660** on `571bf13` (the remediation commits after the email-metadata rewrite, see §4.2) — **success**: backend, frontend, API contract, end-to-end and security (gitleaks, frontend dependency audit, OSV scan) passed; the responsive sweep was skipped as on every push. Recorded 2026-12-23 (PROMPT-014B.3).
+
+### 4.2 Commit email rewrite
+
+The first push was refused by GitHub (GH007, private email). With owner approval the three unpushed commits were re-authored with the GitHub no-reply address set for this repository only: `c33e9e0` → `7f9359e`, `a0d4e3e` → `f6e772f`, `6e7d1fe` → `571bf13`; tree, changes, messages and order identical. The old commits remain only in local branches that are not pushed (`backup/pre-email-rewrite-2026-12-23` and two working branches).
 
 The backend has no separate formatter configured; formatting is covered by compilation in `verify` and by the frontend checks.
 
@@ -144,3 +148,4 @@ The two deadlines below were chosen by the owner on 2026-12-22 and are recorded 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-23 | PROMPT-014B.2 | Initial record: advisory, Spring Boot 4.2.1 remediation, verification, synthetic seller note, decision brief. |
+| 1.0.1 | 2026-12-23 | PROMPT-014B.3 | §4.1 CI success on `571bf13`; §4.2 commit email rewrite. |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-010 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-23 |
 | Purpose | Specify the screens of the Administration dashboard using the PROMPT-004 §20 screen standard. |
 | Related documents | [Product Design Index](PRODUCT_DESIGN_INDEX.md), [SRS](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md), [State Machines](../02-workflows/STATE_MACHINES.md) |
 | Source references | Screen Inventory; requirements per screen |
@@ -652,9 +652,24 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 25 | Unresolved dependencies | OI-005 |
 | Sensitive-action controls | Permission: Administrator; recent MFA. Data visibility: minimized; personal data only with a case reference where applicable. Audit: every action with administrator and reason. Confirmation: CMP-DIALOG for state changes; destructive actions use destructive confirmation. Reason capture: CMP-REASON where the action is audited. |
 
+## PROMPT-014B.3 addition: platform policies (RD-P01, design only)
+
+Screen group for the administration milestone; not built.
+
+| Screen | Content | Rules |
+|---|---|---|
+| Platform policies — list | Policy code, version in force, drafts, effective date, synthetic flag | Platform administrators only |
+| Draft editor | Title and body in Khmer and English side by side; reason for the change; effective date | Author cannot approve their own draft |
+| Review and approve | Difference from the version in force; author; reason; approve or return with comment | Different administrator; MFA and recent re-authentication; audited |
+| Publish | Effective version and time; notice that stores must accept again | Published versions are read-only |
+| History | Every version with author, reviewer, approval time and reason | Read-only |
+
+Legal approval of the content (OI-019, FR-ADMIN-022) is a separate step and gate.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-ADM-014, SCR-ADM-016. |
+| 1.2.0 | 2026-12-23 | TASK-014B.3 | Platform policy administration screens (RD-P01, design only). |

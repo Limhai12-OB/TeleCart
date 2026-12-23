@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-05 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Let a customer open a store, browse, build a cart and submit an order exactly once. |
 | Scope | Release applicability: P0 (reorder and advanced filters P1) |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -96,6 +96,10 @@ Approved by Checkpoint O (RD-O02 to RD-O06). Not implemented in PROMPT-014B.1; i
 
 Superseded here: zone selection and zone fee at checkout (FR-CHK-006). Requirements: FR-CHK-020, FR-CHK-021, FR-ORDER-020, FR-ORDER-021.
 
+## PROMPT-014B.3 revision (Checkpoint P, approved, not implemented)
+
+After "Waiting for the store": the customer sees the quote with its version and expiry time (server time), may receive up to two revised quotes before accepting (RD-P02), always accepts the latest one, and receives one reminder before expiry (RD-P05; timing open, OI-088). An expired quote ends the order with no payment due. After completion the customer sees the end of the return window, counted from the recorded completion time (RD-P04).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -103,3 +107,4 @@ Superseded here: zone selection and zone fee at checkout (FR-CHK-006). Requireme
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Order request checkout design (Checkpoint O): fulfillment after products, pending delivery fee, Confirm order request, customer acceptance of the final amount. |
+| 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: revised quotes, expiry time, reminder, return window display. |

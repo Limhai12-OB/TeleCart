@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
 | Related documents | [Database Architecture](DATABASE_ARCHITECTURE.md), [Entity Relationship Diagram](ENTITY_RELATIONSHIP_DIAGRAM.md), [Data Dictionary](DATA_DICTIONARY.md), [Data Integrity and Concurrency](DATA_INTEGRITY_AND_CONCURRENCY.md) |
 | Source references | PROMPT-005 §19; DR-001 to DR-036 |
@@ -2443,6 +2443,10 @@ Migration `V202612220001__simplified_fulfillment_and_policies.sql` (forward-only
 
 Seller-written `privacy_notice` and `terms` on `store_disclosure` are no longer collected; existing values are kept (a request that omits them keeps them).
 
+## PROMPT-014B.3 note (Checkpoint P, design only)
+
+Ordering milestone: an order quote table with (order, version 1–3) unique, immutable rows, a superseded marker and the acceptance deadline; acceptance and expiry recorded once. Administration milestone: platform policy versions gain author, reviewer, approval time and reason, with a check that reviewer ≠ author. No migration in this task.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2451,3 +2455,4 @@ Seller-written `privacy_notice` and `terms` on `store_disclosure` are no longer 
 | 1.1.0 | 2026-12-18 | TASK-007 | IM1 implementation note for the identity module (refinements and three added tables). |
 | 1.2.0 | 2026-12-18 | TASK-009 | IM3 implementation notes (catalog, inventory, business profile, disclosures). |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | PROMPT-014B.1 implementation notes (fulfillment methods, return preferences, platform policies and acknowledgments). |
+| 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P design notes. |

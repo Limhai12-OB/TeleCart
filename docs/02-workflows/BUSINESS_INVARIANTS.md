@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-INV |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Define the canonical rules that must always hold. |
 | Scope | INV-001 to INV-037. Extends the cross-domain invariants XI-01 to XI-23 in FRD-001, which remain valid. |
 | Related documents | [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md#2-cross-domain-invariants) |
@@ -67,6 +67,14 @@
 | INV-050 | Store | Sellers can never modify platform policy content; acceptance is recorded once per store and version. | FR-POL-001, FR-POL-002 | `telecart_app` has SELECT only on `platform_policy_version`; unique (store, version). Implemented PROMPT-014B.1. | SimplifiedFulfillmentAndPoliciesIntegrationTest |
 | INV-051 | Order | No payment is requested against an unconfirmed or unaccepted amount, and an accepted total never changes. | FR-CHK-021, FR-ORDER-021, FR-ORDER-022 | Design: state guards (SM-04 §5a). Ordering milestone. | To be defined with the ordering milestone |
 | INV-052 | Order | A quoted order holds reservations no longer than the seller deadline plus the 2-hour acceptance window plus the payment deadline (and reconciliation); expiry releases them once. | FR-ORDER-021, FR-INV-003 | Design: conditional state transitions. Ordering milestone. | To be defined with the ordering milestone |
+| INV-053 | Order | An order has at most three quote versions; only the latest unaccepted version can be accepted; versions are immutable. | FR-ORDER-023 | Design: version number on acceptance, row lock on the order, unique (order, version). Ordering milestone. | To be defined with the ordering milestone |
+| INV-054 | Order | Quote acceptance and expiry are decided on server time; an order is accepted or expired, never both; no one can extend the deadline. | FR-ORDER-024 | Design: single transition under lock; no extension operation exists. Ordering milestone. | To be defined with the ordering milestone |
+| INV-055 | Notification | No Telegram callback changes an order (MVP). | FR-NOTIF-021 | Design: the bot exposes View order only; order commands exist only behind the Seller Mini App session. Ordering milestone. | To be defined with the ordering milestone |
+| INV-056 | Platform policy | A platform policy version becomes active only after approval by an administrator other than its author; published versions never change. | FR-POL-005 | Design: approver ≠ author check, immutable rows. Administration milestone. | To be defined with the administration milestone |
+
+## PROMPT-014B.3 note
+
+INV-053 to INV-056 added for Checkpoint P (RD-P02, RD-P05, RD-P03, RD-P01); approved, not implemented. INV-052 now also covers revisions: if OI-087 lets a revision restart the 2-hour window, the hold is at most the seller deadline plus three acceptance windows plus the payment deadline (and reconciliation).
 
 ## Revision history
 
@@ -76,3 +84,4 @@
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | INV-041 to INV-048 for Checkpoint G (48 invariants). |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | INV-049 and INV-050 (implemented) and INV-051, INV-052 (design) for Checkpoint O. |
+| 1.4.0 | 2026-12-23 | TASK-014B.3 | INV-053 to INV-056 (Checkpoint P). |

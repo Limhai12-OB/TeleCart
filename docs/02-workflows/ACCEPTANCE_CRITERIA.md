@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-PAC |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-23 |
 | Purpose | Define product-level acceptance criteria. These are distinct from TASK-003 documentation criteria (AC-T003-*). |
 | Scope | 162 criteria. Verification status of every criterion: **Not Executed**. |
 | Related documents | [Use Case Catalog](USE_CASE_CATALOG.md), [End-to-End Scenarios](END_TO_END_SCENARIOS.md), [Release Readiness](../01-requirements/RELEASE_READINESS_CRITERIA.md) |
@@ -135,7 +135,7 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-NOTIF-002 | Validation failure | FR-NOTIF-002 | — | UC-NOTIF-001 | Expired or used linking code | Submitted | Refused | Test bot | P0 | Automated test | Not Executed |
 | PAC-NOTIF-003 | Provider failure | FR-NOTIF-019, FR-NOTIF-023 | BR-D017 | UC-NOTIF-003 | Bot API unavailable | Order submitted | Order committed; notification retried; dashboard shows order | Simulated outage | P0 | Automated test | Not Executed |
 | PAC-NOTIF-004 | Cross-tenant access | FR-NOTIF-013, NFR-SEC-009 | BR-D016 | UC-NOTIF-002 | Seller A's chat | Callback for store B's order | Refused; security event | Test bot | P0 | Automated test | Not Executed |
-| PAC-NOTIF-005 | Duplicate requests | FR-NOTIF-014 | — | UC-NOTIF-002 | Accept callback | Delivered twice | One state change | Test bot | P0 | Automated test | Not Executed |
+| PAC-NOTIF-005 | Duplicate requests | FR-NOTIF-014 | — | UC-NOTIF-002 | Accept callback (superseded for the MVP by RD-P03: keep for any remaining callback) | Delivered twice | One state change | Test bot | P0 | Automated test | Not Executed |
 | PAC-NOTIF-006 | Performance | NFR-REL-004 | — | UC-NOTIF-003 | Pilot load | Events generated | ≥ 99% accepted by provider within 5 minutes (provider acceptance, not delivery) | Load test data | P0 | Measurement | Not Executed |
 | PAC-NOTIF-007 | Data privacy | FR-NOTIF-015 | — | UC-NOTIF-003 | Customer has not permitted bot messages | Order status changes | No message sent; Mini App shows status | Test bot | P0 | Automated test | Not Executed |
 | PAC-ADMIN-001 | Security | FR-ADMIN-013, NFR-SEC-015 | — | UC-ADMIN-001 | No administrators | First administrator provisioned through the controlled procedure; public registration attempted | Public registration impossible; MFA enrolment mandatory; accounts individual | Synthetic administrator | P0 | Automated test; review | Not Executed |
@@ -213,6 +213,16 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | PAC-CAT-009 | Functional success | FR-CAT-021, FR-CAT-015 | BR-L06 | UC-CAT-007 | Active product with history | Hide, Show again, Archive permanently (confirmed) | Hide and show reversible with history unchanged; archive permanent, confirmed, not counted towards the quota | Synthetic product | P0 (R1.0) | Automated test | Not Executed |
 | PAC-ADMIN-010 | Security | FR-ADMIN-022 | BR-L07 | UC-ADMIN-011 | Legal review reference | One administrator records approval; the same administrator tries to confirm; a second administrator confirms | Gate closed until a different administrator confirms; audit records both | Synthetic administrators | P0 (R1.0) | Automated test | Not Executed |
 | PAC-ADMIN-011 | Privacy | FR-ADMIN-021 | — | — | Business profile with address | Administrator opens the profile; reveals the address with a reason | Masked until revealed; reason audited | Synthetic profile | P0 (R1.0) | Automated test | Not Executed |
+| PAC-ADMIN-012 | Security | FR-POL-005 | — | — | Platform policy draft written by administrator A | A approves it; then administrator B approves it with MFA and recent re-authentication | A refused; B's approval activates the version from its effective time; author, reviewer, time, version and reason audited; sellers still cannot edit it | Synthetic policy text | P0 (R1.0) | Automated test | Not Executed |
+| PAC-ORD-007 | Concurrency | FR-ORDER-023, FR-ORDER-021 | — | — | Order awaiting acceptance with quote version 1 | Seller sends version 2 while the customer accepts version 1 | Exactly one outcome: either version 1 accepted and the revision refused, or version 2 recorded and the acceptance refused (QUOTE_SUPERSEDED); reservations unchanged; customer notified of any change | Synthetic order | P0 (R1.0) | Automated test | Not Executed |
+| PAC-ORD-008 | Validation failure | FR-ORDER-023 | — | — | Order with quote versions 1 to 3, not accepted | Seller sends another revision | Refused; version 3 stays the acceptable version; no reservation created | Synthetic order | P0 (R1.0) | Automated test | Not Executed |
+| PAC-ORD-009 | Timeout | FR-ORDER-024, FR-ORDER-021 | — | — | Order awaiting acceptance | The deadline passes while the customer accepts; expiry runs twice | One outcome only; after expiry the acceptance is refused, reservations released once, no payment due; no extension operation exists; one reminder was sent before expiry | Synthetic order, controlled clock | P0 (R1.0) | Automated test | Not Executed |
+| PAC-RET-014 | Functional success | FR-RET-020 | — | — | Completed order under "Returns within 7 days" | Customer asks for a return on day 6 and on day 8 (server time), after the seller changed the preference | Day 6 allowed under the order's stored policy version; day 8 refused with the end of the window shown; the later change does not shorten the window; faulty-item rights still apply | Synthetic order, controlled clock | P0 (R1.0) | Automated test | Not Executed |
+| PAC-NOTIF-008 | Security | FR-NOTIF-021 | — | — | New order request for store A | The seller notification is sent; a forged callback tries to change the order | The message has View order only and minimal customer data; no callback changes the order; opening the order requires the store owner's Mini App session | Test bot | P0 (R1.0) | Automated test | Not Executed |
+
+## PROMPT-014B.3 note
+
+PAC-ADMIN-012, PAC-ORD-007 to 009, PAC-RET-014 and PAC-NOTIF-008 added for Checkpoint P (all Not Executed: the behaviour is approved, not built). PAC-NOTIF-005 applies only to callbacks that remain after RD-P03.
 
 ## Revision history
 
@@ -222,3 +232,4 @@ Test data is always synthetic (for example `example.test` email addresses and re
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: PAC-ORD-003 and PAC-RET-011 updated; 9 criteria added (162). |
 | 1.3.0 | 2026-12-19 | TASK-011 | PAC-AUTH-014 to 017, PAC-STORE-012/013, PAC-CAT-008/009, PAC-ADMIN-010/011 (Checkpoint L). |
+| 1.4.0 | 2026-12-23 | TASK-014B.3 | Six criteria for Checkpoint P; PAC-NOTIF-005 note. |

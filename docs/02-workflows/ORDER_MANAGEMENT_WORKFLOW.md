@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-06 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Take a submitted order to completion or a recorded end state. |
 | Scope | Release applicability: P0 |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -85,6 +85,13 @@ Approved by Checkpoint O (RD-O04 to RD-O06, RD-O09, RD-O11); state changes in [S
 - Pickup confirmed without a change → Confirmed immediately. Any other confirmation → Awaiting customer acceptance (2 h).
 - The seller sees "Waiting for the customer to accept" and may withdraw with a reason before acceptance.
 
+## PROMPT-014B.3 revision (Checkpoint P, approved, not implemented)
+
+- **Quote revisions (RD-P02, FR-ORDER-023):** before the customer accepts, the seller may revise the delivery fee, estimate and final amount twice (versions 2 and 3); items stay unchanged; each version is kept; only the latest can be accepted; the customer is told of each change. Whether a revision restarts the 2-hour window is open (OI-087).
+- **Deadline (RD-P05, FR-ORDER-024):** expiry time shown to the customer; one reminder before expiry (timing open, OI-088); no administrator extension; expiry releases the reservation once.
+- **Seller actions (RD-P03):** accept, decline, quote and fulfillment updates happen only in the Seller Mini App; the bot notification opens the order with View order.
+- **Unchanged:** seller confirmation deadline D1.5 (default 24 hours) and no partial editing (D1.6).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -92,3 +99,4 @@ Approved by Checkpoint O (RD-O04 to RD-O06, RD-O09, RD-O11); state changes in [S
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Seller confirmation with a per-order delivery quote and customer acceptance (Checkpoint O), design only. |
+| 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: quote revisions, deadline, actions in the Seller Mini App only. |

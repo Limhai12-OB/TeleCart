@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-009 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Specify the screens of the Seller dashboard using the PROMPT-004 §20 screen standard. |
 | Related documents | [Product Design Index](PRODUCT_DESIGN_INDEX.md), [SRS](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md), [State Machines](../02-workflows/STATE_MACHINES.md) |
 | Source references | Screen Inventory; requirements per screen |
@@ -1546,6 +1546,12 @@ Implemented in both seller clients with the same rules (Checkpoint O). Before an
 - **Policies**: (1) Returns: three radio options with a sentence each and a "Save return choice" button, plus "applies to new orders"; an earlier written policy is labelled as still in force until a choice is saved. (2) TeleCart policies: status badge (Not published yet, Test text, Waiting for legal approval, Approved), each policy read-only in a disclosure, one "I have read these policies" checkbox and "Accept policies"; a test-text warning while content is synthetic; "TeleCart updated its policies" when a new version needs acceptance. (3) Seller details: seller name shown to customers and, when it applies, the registration checkbox. No privacy notice or terms text boxes.
 - **Go-live checklist**: adds "TeleCart policies accepted"; "Return preference" and "Pickup or delivery" labels; count shown as "x of y" from the server, never a fixed number.
 
+## PROMPT-014B.3 revision (Checkpoint P, Seller Mini App and website)
+
+- Order screens (ordering milestone): quote form shows the version (1 of 3) and refuses a fourth; revise is offered only before the customer accepts (RD-P02).
+- The bot notification has one button, View order, which opens the order in the Seller Mini App; all order actions are there (RD-P03).
+- Policies screen: the return choice text should say the 7 days count from order completion (RD-P04); today it says "of receiving" (OI-090, correction proposed).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -1554,3 +1560,4 @@ Implemented in both seller clients with the same rules (Checkpoint O). Before an
 | 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-SEL-010, 011, 014, 016, 017, 028 to 036, 042, 047. |
 | 1.2.0 | 2026-12-18 | TASK-009 | IM3 screens implemented (notes). |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | Simplified delivery and policies screens (Checkpoint O), implemented in the website and the Seller Mini App. |
+| 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: quote versions, View order only, return wording. |

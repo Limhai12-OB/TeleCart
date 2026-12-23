@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.5.1 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed. PROMPT-014B store screens: device checklist §6.4c prepared, not executed** |
 | Last updated | 2026-12-23 |
 | Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist); TASK-014A.2 (§6.4b owner results); PROMPT-014B (§6.4a step 3 messaging, §6.4c store checklist) |
@@ -174,6 +174,23 @@ The page is `frontend/e2e/feasibility/photo-input-harness.html`. It sends no pho
    docker network rm tc-photo-test
    ```
 
+### 6.3b Upload feasibility result sheet (OI-076, after the acceptance session)
+
+Prepared 2026-12-23 (PROMPT-014B.3); **not executed**. Follow the steps of §6.3 with a separate throwaway bot and synthetic pictures only (for example a photo of a plain object, a 5 MB JPEG and a PNG screenshot; no faces, documents or payment screens). Record the Telegram version and device for each client. Browser or Playwright results do not count; Android needs a real Android device.
+
+| # | Check | Record | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| U1 | Photo library, one picture | Picker opens; preview; name, type, size in the log | Pending | Pending | Pending |
+| U2 | Several pictures | How many arrive out of three | Pending | Pending | Pending |
+| U3 | Camera capture | Camera or library opens; permission prompt; picture received (Desktop: record what happens) | Pending | Pending | Pending |
+| U4 | File selection | A PNG and a large JPEG (about 5 MB) chosen from files: type and size shown correctly | Pending | Pending | Pending |
+| U5 | Cancel | Close each picker without choosing: app still open; `cancel` logged or not | Pending | Pending | Pending |
+| U6 | Permission refused | Remove photo and camera permission, retry U1 and U3: message shown, app still usable; restore permission | Pending | Pending | Not applicable |
+| U7 | Failed and retried upload (simulated) | Pictures stay; retry succeeds | Pending | Pending | Pending |
+| U8 | Theme and size changes | `themeChanged`, `viewportChanged`, safe-area values | Pending | Pending | Pending |
+
+No production upload endpoint exists and none is opened in the seller gateway; this sheet only decides whether uploads can be built (OI-076).
+
 ### 6.4 Part 2: customer Mini App (TeleCart bot)
 
 1. Start the backend with `scripts/dev.sh backend` if it is not running.
@@ -311,44 +328,77 @@ The owner reported these §6.4c checks as successful in the isolated environment
 | 19 Store policies | Not reported as passed | Feedback recorded as product change request CR-014B-01 (simplify policies), implemented in PROMPT-014B.1 |
 | 1, 2, 4, 9, 20–28 | Not reported | Stay Pending, including Android, published-store sharing (22), uploads (OI-076) and the independent review (OI-080) |
 
-### 6.4d Simplified policies and fulfillment checklist (PROMPT-014B.1)
+### 6.4d Simplified policies and fulfillment acceptance session (PROMPT-014B.1)
 
-**Readiness 2026-12-23:** isolated environment rebuilt from `2d2dc8a` (`SELLER_TEST_REBUILD=1 … up`), migration V202612220001 applied, `verify` 8 of 8 passed; the existing synthetic data is intact: three draft stores (one seller account owns two, which serves item 10), one store already has pickup and delivery by store, and its two earlier delivery areas are kept (item 8). No platform policies are loaded yet: run `seed-policies` before items 1–4. Use the existing accounts and stores; no new account is needed. Note: each `verify` run registers one extra synthetic seller without a store (gateway test); harmless but it accumulates.
+Regrouped 2026-12-23 (PROMPT-014B.3) into groups A to E; it replaces the 17-item list of version 1.5.1 and keeps every check. **Not executed.** Results are the owner's observations per client; nothing is filled in from automated runs. Synthetic data only; do not publish any store.
 
-Prepared 2026-12-22; **not executed**. Same rules as §6.4c: synthetic data only, results are the owner's observations per client, and nothing is filled in from automated runs. Items 1–4 need the synthetic platform policies (`seed-policies`, below); they are labelled test text and can never let a store go live.
+**Environment state 2026-12-23:** isolated environment running from `571bf13` (Spring Boot 4.2.1, Tomcat 11.0.30); backend UP, gateway HTTP 200, Postgres and Mailpit healthy, tunnel closed, messaging off. Synthetic platform policies seeded (Terms, Privacy notice, Standard shopping rules, version 1, marked test text). Existing data: three draft stores on two seller accounts — the account with two stores serves C1–C2; one store already has Store pickup and Delivery by store and two earlier delivery areas (B6). Use these; no new account is needed. Gateway checks: 8 of 8 on 2026-12-23 (not repeated, because each run adds a synthetic seller, IMP-021 §5).
+
+Path in the app: Home → Manage → **Policies** (groups A, E) and **How customers get orders** (group B); Home → store name → switch store (group C).
+
+#### Group A — Simplified policies
+
+| # | Check | Expected (actual screen text) | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| A1 | Standard policies shown | Policies has three parts: **Returns**, **TeleCart policies**, **Shown to customers**. TeleCart policies lists Terms, Privacy notice and Standard shopping rules, each "Version 1", opening read-only; badge **Test text** and the warning "This is test text, not legal wording. Stores cannot go live with it." | Pending | Pending | Pending |
+| A2 | No seller-written legal forms | No privacy notice, terms or other bilingual text boxes on Policies or Shown to customers; Returns has no free-text box | Pending | Pending | Pending |
+| A3 | Khmer and English policy content | Switch language: policy titles and texts change language; nothing cut off; Khmer provisional (OI-055) | Pending | Pending | Pending |
+| A4 | Policy acceptance | Tick "I have read these policies and accept them for this store." → **Accept policies** → "Policies accepted." and "Accepted on {date}"; Home checklist item **TeleCart policies accepted** turns done | Pending | Pending | Pending |
+| A5 | Return preference | Choose Returns within 7 days, Exchanges within 7 days or Standard rules only → **Save return choice** → "Return choice saved."; note "A change applies to new orders only."; "Faulty, wrong or not-as-described items are always covered…" shown. Note: text says "of receiving"; the approved start is order completion (OI-090) — record, do not fail for it | Pending | Pending | Pending |
+| A6 | Seller-specific details | Shown to customers: seller name saves; registration checkbox only when it applies; details otherwise come from the store and seller profile | Pending | Pending | Pending |
+| A7 | Persistence | Close Telegram completely and reopen: acceptance, return choice and seller name kept | Pending | Pending | Pending |
+| A8 | Legal approval still enforced | Home checklist shows **TeleCart legal approval** "Waiting for TeleCart: nothing for you to do yet"; publishing stays unavailable even with policies accepted | Pending | Pending | Pending |
+
+#### Group B — Simplified fulfillment (How customers get orders)
+
+| # | Check | Expected (actual screen text) | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| B1 | Store pickup | Tick **Store pickup** → **Pickup location** (required) and **Collection instructions** (optional) appear; saving without a location shows an error; with one it saves | Pending | Pending | Pending |
+| B2 | Delivery by app | Tick **Delivery by app**: "You book a delivery app, such as Grab or PassApp, for each order. TeleCart does not book it for you." | Pending | Pending | Pending |
+| B3 | Delivery by store | Tick only **Delivery by store** and save; Home item **Pickup or delivery** done | Pending | Pending | Pending |
+| B4 | Several methods | All three ticked, saved, reopened: all still ticked | Pending | Pending | Pending |
+| B5 | Conditional fields | Untick Store pickup → location fields disappear; tick again → saved values return. Untick all three on a draft → it saves, "Choose at least one before your store can go live." and the checklist item is not done | Pending | Pending | Pending |
+| B6 | No zones, fees or delivery times | No delivery area, fee or delivery time fields; with a delivery method ticked, the note "You confirm the delivery fee for each order…"; on the store with old areas: "2 delivery areas from earlier setup are kept but no longer used." | Pending | Pending | Pending |
+| B7 | Save and reload | Every change survives closing and reopening; failed saves show an error and keep the entries | Pending | Pending | Pending |
+
+#### Group C — Store and payment consistency
 
 | # | Check | Expected | iOS | Android | Desktop |
 |---|---|---|---|---|---|
-| 1 | Simplified policy screen | Store → Policies shows three short parts: Returns, TeleCart policies, Shown to customers. No bilingual text boxes | Pending | Pending | Pending |
-| 2 | Platform policies: read and accept | Each policy opens read-only; "This is test text…" warning; tick the box, Accept policies → "Policies accepted"; the checklist item turns done; legal approval stays waiting | Pending | Pending | Pending |
-| 3 | Seller-specific details | Seller name saves; registration checkbox only when it applies; no privacy or terms fields | Pending | Pending | Pending |
-| 4 | Return choice | Pick one of three options and save; reopening shows it; a change says it applies to new orders | Pending | Pending | Pending |
-| 5 | Store pickup | Tick Store pickup → location field appears; saving without a location shows an error; with one it saves | Pending | Pending | Pending |
-| 6 | Delivery by app | Tick it → note that the fee is confirmed per order and TeleCart does not book the delivery | Pending | Pending | Pending |
-| 7 | Delivery by store | Tick it alone and save; the fulfillment checklist item is done | Pending | Pending | Pending |
-| 8 | Several methods | All three on, saved, reopened: all still ticked; earlier delivery areas reported as kept but unused | Pending | Pending | Pending |
-| 9 | Conditional fields | Untick Store pickup → the location and instructions fields disappear; tick it again → they return with the saved values. Untick all three methods on a draft → it saves and the checklist item shows not done. Returns has no text box; the registration checkbox appears only when it applies | Pending | Pending | Pending |
-| 10 | Store switching and isolation | Second store has its own methods, return choice and acceptance | Pending | Pending | Pending |
-| 11 | Persistence | Close and reopen Telegram: every choice is kept | Pending | Pending | Pending |
-| 12 | Payment compatibility | Cash on delivery and cash at pickup still turn on and off; bank transfer still asks for the password and goes under review | Pending | Pending | Pending |
-| 13 | Publication readiness | Checklist shows "TeleCart policies accepted" and the simplified items; no count is promised; Publish stays unavailable (legal check) | Pending | Pending | Pending |
-| 14 | Website synchronisation | Not possible in the isolated environment: it serves only the Seller Mini App, and the development website uses the development database. Both clients call the same store endpoints (automated tests in IMP-020 §12). A manual check needs a session where both apps use one database; record it as Not run until then | Not run | Not run | Not run |
-| 15 | English and Khmer | New screens switch fully; nothing cut off; Khmer provisional (OI-055) | Pending | Pending | Pending |
-| 16 | Light and dark | New screens readable in both themes | Pending | Pending | Pending |
-| 17 | Telegram navigation and layout | Back button returns to Store; checkboxes and radio buttons are easy to tap; nothing hidden behind the keyboard or home bar | Pending | Pending | Pending |
+| C1 | Settings isolation | On the account with two stores, give each different methods, return choice and acceptance; neither shows the other's | Pending | Pending | Pending |
+| C2 | Store switching | Switching stores changes every screen to the chosen store; the choice is kept after reopening | Pending | Pending | Pending |
+| C3 | Compatible payment methods | With only **Cash at pickup** enabled and pickup off, Home item **A payment method customers can use** is not done; turning pickup on makes it done (same for Cash on delivery with a delivery method) | Pending | Pending | Pending |
+| C4 | Existing payment settings kept | Earlier payment settings unchanged; bank transfer changes still ask for the password and go under review | Pending | Pending | Pending |
+| C5 | Publication readiness | Checklist shows the simplified items (policies accepted, return preference, pickup or delivery, seller details) and a count from the server; no item promises publication | Pending | Pending | Pending |
+| C6 | Website consistency | **Not possible in this environment** (no seller website; the development website uses the development database). Covered by automated tests (IMP-020 §12); a manual check needs a session with both clients on one database | Not run | Not run | Not run |
 
-Commands (no tunnel and no messaging are opened by any of them unless named):
+#### Group D — Telegram experience
+
+| # | Check | Expected | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| D1 | English and Khmer | New screens switch fully; no keys or cut text; Khmer provisional (OI-055) | Pending | Pending | Pending |
+| D2 | Light and dark | Readable in both Telegram themes | Pending | Pending | Pending |
+| D3 | Navigation and back button | Telegram back button returns from Policies and How customers get orders to Home; no dead ends | Pending | Pending | Pending |
+| D4 | Safe areas and keyboard | Nothing hidden behind the notch, home bar or keyboard; fields scroll into view | Pending | Pending | Pending |
+| D5 | Action buttons | Checkboxes, radio buttons and Save buttons easy to tap; Save disabled while saving | Pending | Pending | Pending |
+| D6 | Close and reopen | Reopening returns signed in to the same store | Pending | Pending | Pending |
+
+#### Group E — Publication protection
+
+| # | Check | Expected | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| E1 | Cannot publish | With the checklist incomplete, no publish action is available or it is refused with the missing items: seller verification, policies accepted, usable payment method, usable fulfillment method, at least one product for sale, legal approval | Pending | Pending | Pending |
+| E2 | Legal gate survives | Even with every seller item done, **TeleCart legal approval** stays waiting and the store stays a draft. Do not publish a real store | Pending | Pending | Pending |
+
+Commands (no tunnel or messaging is opened unless named):
 
 ```
-scripts/seller-test.sh down            # if a session is still running; data is kept
-scripts/seller-test.sh up              # rebuilds the backend automatically when its sources changed
 scripts/seller-test.sh status
-scripts/seller-test.sh verify          # gateway checks; adds one synthetic seller without a store
-scripts/seller-test.sh seed-policies   # synthetic TeleCart policies, isolated database only
-scripts/seller-test.sh tunnel-start --confirmed   # only when you start testing; set the URL in BotFather
-# messaging is not needed for this checklist
+scripts/seller-test.sh seed-policies              # already done 2026-12-23; safe to repeat
+scripts/seller-test.sh tunnel-start --confirmed   # when you start; set the printed URL in BotFather
+# messaging is not needed for this session
 scripts/seller-test.sh tunnel-stop
-scripts/seller-test.sh down
+scripts/seller-test.sh down                       # data kept
 ```
 
 ### 6.5 What to record
@@ -393,3 +443,4 @@ Official documentation, read 2026-12-20:
 | 1.4.0 | 2026-12-21 | PROMPT-014B | §6.4a step 3 isolated messaging session; §6.4c 28-item store checklist by client (not executed). |
 | 1.5.0 | 2026-12-22 | TASK-014B.1 | §6.4c-1 owner-reported PROMPT-014B results (client not itemised; checklist not accepted; policy and delivery feedback as CR-014B-01 and CR-014B-02); §6.4d 16-item PROMPT-014B.1 checklist with commands (not executed). |
 | 1.5.1 | 2026-12-23 | PROMPT-014B.1 resume | §6.4d readiness note and item 9 (conditional fields), 17 items; §6.3 photo session reviewed. |
+| 1.6.0 | 2026-12-23 | PROMPT-014B.3 | §6.4d regrouped into groups A–E with actual screen text and environment state; §6.3b upload feasibility result sheet. |

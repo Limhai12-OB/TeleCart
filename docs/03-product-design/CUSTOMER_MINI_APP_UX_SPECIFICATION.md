@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-008 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Specify the screens of the Customer Mini App using the PROMPT-004 §20 screen standard. |
 | Related documents | [Product Design Index](PRODUCT_DESIGN_INDEX.md), [SRS](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md), [State Machines](../02-workflows/STATE_MACHINES.md) |
 | Source references | Screen Inventory; requirements per screen |
@@ -665,6 +665,13 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 - **Implemented**: the store information card shows the return choice in one sentence, the delivery methods ("Delivery by app · Delivery by the store") with "The store confirms the delivery fee for your order before you pay", and the pickup location. Delivery fees are never listed.
 - **Design (ordering milestone)**: checkout as in [CUSTOMER_SHOPPING_WORKFLOW](../02-workflows/CUSTOMER_SHOPPING_WORKFLOW.md#prompt-014b1-revision-order-request-checkout-design-ordering-milestone) and [implementation record §7](../05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md#7-customer-checkout-design): method choice after the cart, "Delivery fee: to be confirmed", "Confirm order request", a waiting screen, then "Accept final amount" with a 2-hour countdown.
 
+## PROMPT-014B.3 revision (Checkpoint P, design only)
+
+- Quote screen: amount, version, and "Accept by {time}" in Cambodia time from the server; a revised quote replaces the old one with a visible "Updated" note; accepting an outdated quote shows "The store updated this quote" and the new one (RD-P02, RD-P05).
+- One reminder before expiry (timing open, OI-088); after expiry: "This quote expired. Nothing is due."
+- Order details after completion: "Return or exchange until {date and time}" from the recorded completion time (RD-P04).
+- Storefront wording today says "within 7 days of receiving your order"; the approved start is order completion (OI-090).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -672,3 +679,4 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-CUS-014, 015, 016, 018, 021. |
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Store information shows methods and return choice without fees (implemented); order request checkout design. |
+| 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: quote versions, expiry, reminder, return window display. |

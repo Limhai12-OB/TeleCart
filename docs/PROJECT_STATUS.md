@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.27.0 |
+| Version | 1.28.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | PROMPT-014B.2 — security remediation and acceptance preparation: Spring Boot 4.2.1 (Tomcat 11.0.30) fixes GHSA-hjgg-fgrg-v37h found by CI on the PROMPT-014B.1 integration ([IMP-021](05-implementation-planning/PROMPT_014B2_SECURITY_REMEDIATION_RECORD.md)); decision brief for OI-084 to OI-086 and the RD-O05 and RD-O07 deadlines. PROMPT-014B.1 implemented ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)), **not accepted**; owner device session (PDV2-021 §6.4d) pending. PROMPT-014C not authorized. |
+| Current task | PROMPT-014B.3 — business decision finalization and acceptance preparation ([IMP-022](05-implementation-planning/PROMPT_014B3_DECISION_FINALIZATION_RECORD.md)): Checkpoint P (RD-P01 to RD-P05) approved and reconciled, **not implemented**; D5.3 amended (D5.3-A1, View order only); OI-084 to OI-086 decided; OI-087 to OI-090 open. Isolated seller test environment running with synthetic policies for the owner session (PDV2-021 §6.4d groups A–E; upload sheet §6.3b). PROMPT-014B.1 **not accepted**. PROMPT-014C not authorized. |
 | Project state | **Resumed 2026-12-20** after the TASK-011.1 pause. Local environment restored with the documented procedure; database volume, uploads and `.env` preserved and verified. See [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
@@ -119,12 +119,12 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 | Product owner review of TASK-003 and TASK-004 documents | Required for Gate 1, Phase 1 approval and design approval |
 | OD-025 (conditional, RD-G04) and unresolved technical/owner decisions TOD-01 to TOD-20 | Need product owner or technical owner decisions ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md#2-consolidated-register-of-unresolved-technical-and-owner-decisions)) |
 | Technical design review | Required before PROMPT-006 (Gate 1, RG1-07) |
-| 65 issues not fully resolved (of 86; OI-084 to OI-086 added in PROMPT-014B.1; OI-083 implemented with closure proposed, pending owner review; not recounted; see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
+| 69 issues not fully resolved (of 90; OI-084 to OI-086 decided with implementation pending and OI-087 to OI-090 added in PROMPT-014B.3; OI-084 to OI-086 added in PROMPT-014B.1; OI-083 implemented with closure proposed, pending owner review; not recounted; see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
 | Legal review not engaged | Blocks real paid orders (commercial safety gate) |
 
 ## 8. Next planned task
 
-Owner review of PROMPT-014B.1 ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)) and answers to OI-085 and OI-086; owner device session for PDV2-021 §6.4c (remaining items) and §6.4d; independent security review (OI-080). **PROMPT-014C** (catalogue, inventory, deferred images) is **not authorized and not started**.
+Owner acceptance session for PROMPT-014B.1 (PDV2-021 §6.4d), then the upload feasibility session (§6.3, §6.3b); owner answers to OI-087 to OI-090 before the ordering milestone; owner review of IMP-019 for OI-083. **PROMPT-014C** is **not authorized and not started**.
 
 ## 9. Revision history
 
@@ -163,3 +163,4 @@ Owner review of PROMPT-014B.1 ([IMP-020](05-implementation-planning/PROMPT_014B1
 | 1.25.0 | 2026-12-21 | PROMPT-014B | Current task, history, blockers and next task for PROMPT-014B. |
 | 1.26.0 | 2026-12-22 | TASK-014B.1 | PROMPT-014B.1 implemented on its branch; next steps; open issue count. |
 | 1.27.0 | 2026-12-23 | PROMPT-014B.2 | Tomcat advisory remediation; decision brief. |
+| 1.28.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P decisions finalized; acceptance preparation; open issue count. |

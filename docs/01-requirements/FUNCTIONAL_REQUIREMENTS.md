@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
 | Scope | All four interfaces: Customer Mini App, Seller Web Dashboard, TeleCart Bot, Platform Administration Dashboard. Implementation-independent. |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Stakeholders and Actors](STAKEHOLDERS_AND_ACTORS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [Business Policies](../00-discovery/BUSINESS_POLICIES.md) |
@@ -4085,6 +4085,8 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 
 #### FR-NOTIF-010 — Accept from bot
 
+- **Superseded for the MVP (PROMPT-014B.3, RD-P03, D5.3-A1):** no order-changing bot action is offered; the action happens in the authenticated Seller Mini App. Kept for history and possible post-MVP use; see FR-NOTIF-021.
+
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D5.3 | BREQ-024 | BR-D016 | — |
@@ -4099,6 +4101,8 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 - **Acceptance conditions:** Given a pending order, when Accept is pressed, then the order is Confirmed and the message shows Confirmed.
 
 #### FR-NOTIF-011 — Reject from bot
+
+- **Superseded for the MVP (PROMPT-014B.3, RD-P03, D5.3-A1):** no order-changing bot action is offered; the action happens in the authenticated Seller Mini App. Kept for history and possible post-MVP use; see FR-NOTIF-021.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
@@ -4115,6 +4119,8 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 
 #### FR-NOTIF-012 — Fulfillment actions from bot
 
+- **Superseded for the MVP (PROMPT-014B.3, RD-P03, D5.3-A1):** no order-changing bot action is offered; the action happens in the authenticated Seller Mini App. Kept for history and possible post-MVP use; see FR-NOTIF-021.
+
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
 | P0 | Derived | Store owner | D5.3 | BREQ-024 | BR-D007, BR-D016 | — |
@@ -4129,6 +4135,8 @@ One centralized TeleCart Bot (B10) sends seller notifications to the owner's per
 - **Acceptance conditions:** Given an unverified KHQR order, when Dispatched is pressed, then it is refused with the reason.
 
 #### FR-NOTIF-013 — Callback authorization
+
+- **Revised (PROMPT-014B.3, RD-P03):** with View order only, no callback changes an order; opening an order is authorized by the Seller Mini App session (seller, store ownership, order). Any callback that remains is still authenticated, authorized and idempotent.
 
 | Priority | Classification | Primary actor | Source decisions | Business requirements | Business rules | Dependencies |
 |---|---|---|---|---|---|---|
@@ -5542,6 +5550,20 @@ Added by TASK-014B.1 (Checkpoint O, RD-O01 to RD-O11). **Implemented** marks beh
 | FR-ORDER-022 | Payment deadline start | RD-O11, D2.5, RD-A02 | Design | The online payment deadline SHALL start at the customer's acceptance, or at seller confirmation when no acceptance is needed, and never while the customer waits for a quote. Cash on delivery and cash at pickup remain available with the methods they apply to. TeleCart never holds customer funds. |
 | FR-NOTIF-020 | Order request notification | RD-O09, D5.1 | Design | A successful order request SHALL queue one durable bot message to the seller's verified notification destination: order reference, store, items with variants and quantities, product subtotal, fulfillment method, preferred delivery service if any, "delivery fee to be quoted", the customer's first name only, and a View order button that opens the authenticated Seller Mini App. Phone, address and notes are shown only in the app. Retries never send a duplicate; failures fall back to the Seller Mini App list. |
 
+### 3.23 PROMPT-014B.3 finalized decisions (Checkpoint P)
+
+Added by TASK-014B.3 (RD-P01 to RD-P05). Status **Approved — not implemented** means the owner approved the behaviour; it is built in the milestone named. Open details: OI-087 (revision and deadline), OI-088 (reminder timing), OI-089 (return window interpretation).
+
+| ID | Title | Source | Status | Requirement and acceptance |
+|---|---|---|---|---|
+| FR-POL-005 | Platform policy administration with independent approval | RD-P01, RD-O01, OI-019 | Approved — not implemented (administration milestone) | A platform administrator SHALL create platform policy drafts in Khmer and English; a draft SHALL become active only after approval by a different administrator, with MFA and recent re-authentication for approve and publish. Published versions SHALL be immutable; author, reviewer, approval time, effective version and reason SHALL be audited; sellers SHALL NOT modify platform content. *Given* a draft by administrator A, *when* A tries to approve it, *then* it is refused; *when* B approves, *then* it becomes the version in force from its effective time, and stores must accept it again (FR-POL-002). Legal approval stays a separate gate (FR-ADMIN-022). |
+| FR-ORDER-023 | Quote revisions | RD-P02, RD-O04, D1.6 | Approved — not implemented (ordering milestone) | Before acceptance the owner MAY revise the delivery fee, estimate and final amount at most twice (versions 2 and 3 after version 1). Items and quantities SHALL NOT change (D1.6). Each version SHALL be immutable and kept; the customer SHALL be notified of each; acceptance SHALL name the version and SHALL be refused for a superseded version (QUOTE_SUPERSEDED); revision and acceptance SHALL be serialized on the order; a fourth version SHALL be refused; revisions SHALL NOT create reservations. Whether a revision restarts the acceptance window is open (OI-087). |
+| FR-ORDER-024 | Acceptance deadline, reminder and expiry | RD-P05, RD-O05, RD-O11 | Approved — not implemented (ordering milestone) | The acceptance deadline SHALL be computed on server time and shown as an expiry time. One reminder SHALL be sent before expiry through the authorized channel, with the Mini App as fallback (timing open, OI-088). Acceptance at or after the deadline SHALL be refused; expiry SHALL release reservations once, create no payment obligation and be idempotent; a simultaneous acceptance and expiry SHALL resolve to exactly one outcome. No administrator or automatic extension SHALL exist. |
+| FR-RET-020 | Return window from recorded completion | RD-P04, RD-O07, OI-021 | Approved — not implemented (returns milestone); seller choice implemented (FR-POL-003) | The 7-day return or exchange window SHALL start at the server-recorded order completion time; device time SHALL NOT be used. The policy version in force SHALL be stored with the order and shown to the customer with the end of the window. A later policy change SHALL NOT shorten the window of an existing order. Mandatory consumer rights override any preference. Interpretation of days, time zone and exceptions is open (OI-089). |
+| FR-NOTIF-021 | View order only in seller notifications | RD-P03, D5.3-A1, RD-O09 | Approved — not implemented (ordering milestone) | Seller order notifications SHALL contain order reference, store, product and variant summary, quantities, product subtotal, fulfillment method, delivery fee status, order status, minimal customer data (first name only) and one View order action that opens the Seller Mini App. They SHALL NOT contain accept, decline, payment confirmation or other order-changing actions. Opening the order SHALL verify seller identity, store ownership and order authorization. Delivery SHALL stay durable with retries and audit. |
+
+Revisions to §3.22: FR-ORDER-021 — a changed quote now follows FR-ORDER-023 instead of withdrawal; FR-NOTIF-020 — its View order button is the only action (FR-NOTIF-021); FR-POL-003 — the 7 days count from recorded completion (FR-RET-020).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -5552,3 +5574,4 @@ Added by TASK-014B.1 (Checkpoint O, RD-O01 to RD-O11). **Implemented** marks beh
 | 1.3.0 | 2026-12-17 | TASK-005 | Checkpoint G (RD-G01 to RD-G10): FR-FUL-019 added; FR-AUTH-007, FR-AUTH-010, FR-AUTH-017, FR-STORE-002, FR-STORE-014, FR-CAT-007, FR-ORDER-005, FR-FUL-007, FR-FUL-008, FR-RET-009, FR-RET-013, FR-RET-021, FR-PAY-027 and FR-PAY-030 reconciled; 336 functional requirements. |
 | 1.4.0 | 2026-12-19 | TASK-011 | Checkpoint L: release labels (RD-L04) on all 336 requirements; FR-AUTH-020 to FR-AUTH-026, FR-ONB-011, FR-STORE-023 to FR-STORE-026, FR-CAT-020, FR-CAT-021, FR-ADMIN-020 to FR-ADMIN-022, FR-GOV-010 added; FR-AUTH-004/011 replaced; FR-DATA-002 and FR-ANLY-008 superseded; FR-PRICE-005 deferred to R2; FR-CAT-015 revised (OI-069 resolved). |
 | 1.5.0 | 2026-12-22 | TASK-014B.1 | Checkpoint O: §3.22 adds FR-FUL-020, FR-FUL-021, FR-POL-001 to FR-POL-004, FR-CHK-020, FR-CHK-021, FR-ORDER-020 to FR-ORDER-022, FR-NOTIF-020; FR-FUL-002, FR-FUL-005 and FR-CHK-006 superseded; FR-FUL-001, FR-CHK-003, FR-CHK-008, FR-RET-009, FR-NOTIF-005 and FR-STORE-009 revised. Nothing deleted or renumbered. |
+| 1.6.0 | 2026-12-23 | TASK-014B.3 | §3.23 FR-POL-005, FR-ORDER-023, FR-ORDER-024, FR-RET-020, FR-NOTIF-021 (Checkpoint P); FR-NOTIF-010 to 012 superseded for the MVP; FR-NOTIF-013 revised. |

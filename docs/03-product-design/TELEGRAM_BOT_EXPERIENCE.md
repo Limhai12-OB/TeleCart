@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-011 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-23 |
 | Purpose | Specify the TeleCart Bot experience for customers and sellers. |
 | Related documents | [Product Design Index](PRODUCT_DESIGN_INDEX.md), [SRS](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md), [State Machines](../02-workflows/STATE_MACHINES.md) |
 | Source references | B10, B11, D5.1 to D5.5, RD-B11, RD-B12, RD-D07, RD-D13 |
@@ -73,9 +73,20 @@ Khmer text is proposed and requires native-language review. Placeholders in brac
 
 Failed or suppressed messages appear in SCR-SEL-040 for sellers; business changes are never rolled back (FR-NOTIF-019).
 
+## PROMPT-014B.3 revision: View order only (RD-P03, D5.3-A1)
+
+For the MVP the seller bot offers **no order-changing actions**. Superseded (kept above for history): the "Accept / Reject" and "Mark preparing / dispatched / ready / collected" callback actions in §3 and the Accept and Reject buttons of BOT-01. Replacement template for the ordering milestone:
+
+| ID | Audience | Event | English | Buttons | Data restrictions |
+|---|---|---|---|---|---|
+| BOT-01b | Seller | Order request | New order request {ref} in {store}: {items} (subtotal {amount}). {method}. Delivery fee: {fee status}. Status: {status}. | View order (opens the Seller Mini App) | Customer first name only; no phone, address or payment data |
+
+Opening the order requires the store owner's Seller Mini App session (identity, store ownership, order authorization). Khmer text to be written with the ordering milestone and reviewed (OI-055). Customer messages for revised quotes and the acceptance reminder follow RD-P02 and RD-P05.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-004 | Initial draft. |
 | 1.1.0 | 2026-12-17 | TASK-005 | Accept/Reject guard per RD-G06. |
+| 1.2.0 | 2026-12-23 | TASK-014B.3 | View order only (RD-P03): direct actions and BOT-01 buttons superseded for the MVP; BOT-01b. |

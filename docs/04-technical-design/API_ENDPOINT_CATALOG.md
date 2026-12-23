@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-015 |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Catalog every P0 and P1 API operation with its controls and traceability. |
 | Related documents | [API Design Standard](API_DESIGN_STANDARD.md), [OpenAPI contract](contracts/telecart-api-v1.openapi.yaml), [Authorization and Tenant Isolation](AUTHORIZATION_AND_TENANT_ISOLATION.md), [Data Integrity and Concurrency](DATA_INTEGRITY_AND_CONCURRENCY.md) |
 | Source references | PROMPT-005 §23 |
@@ -345,6 +345,10 @@ HTTP/1.1 201 Created
 
 Phone numbers, references and identifiers in examples are synthetic.
 
+## PROMPT-014B.3 note (Checkpoint P, design only)
+
+Ordering milestone: quote operations carry a version (`revise` refused after version 3 or after acceptance; `accept` refused with QUOTE_SUPERSEDED for an older version and after expiry); no deadline extension operation. Administration milestone: platform policy draft, approve (approver ≠ author, step-up) and publish operations. The bot callback actions noted in §1 (FR-NOTIF-010 to 012) are superseded for the MVP (RD-P03): no callback changes an order. No operation is added to the contract in this task.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -356,3 +360,4 @@ Phone numbers, references and identifiers in examples are synthetic.
 | 1.4.0 | 2026-12-21 | TASK-014A | Added `configureVariants`, `createQuickProduct` and 11 seller identity operations (`startSellerAppSession` to `confirmRecoveryEmailCode`): 221 operations, 90 implemented; `sellerAppBearer` accepted on seller-session operations. |
 | 1.5.0 | 2026-12-21 | PROMPT-014B | Added `checkStoreSlugAvailability` (222 operations, 91 implemented); seller identity view gains verification facts. |
 | 1.6.0 | 2026-12-22 | TASK-014B.1 | Added `getStorePlatformPolicies`, `acknowledgeStorePlatformPolicies`, `listPlatformPolicies` (225 operations, 94 implemented). `FulfillmentSettings` gains the three methods (zones optional and kept when omitted); `PolicyVersionCreate` takes only `returnPreference`; public policies return methods and the return preference instead of zone fees; checklist and disclosure section `PLATFORM_POLICIES`. |
+| 1.7.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P design notes; bot callback actions superseded for the MVP. |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-10 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Purpose | Deliver seller and customer notifications reliably and process authorized bot actions exactly once. |
 | Scope | Release applicability: P0 |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -80,6 +80,10 @@ Approved direction RD-O09; full design in the [implementation record §9](../05-
 - Action: one **View order** button opening the authenticated Seller Mini App on the order. Accept and Decline are not bot buttons (a delivery fee must be entered; declining needs a reason); every action goes through the authorized API.
 - Customer messages: "Your order request was sent", "The store confirmed: please accept the final amount" and expiry notices, where Telegram allows messaging; otherwise the Mini App shows them.
 
+## PROMPT-014B.3 revision (Checkpoint P)
+
+For the MVP, seller notifications carry only a **View order** action (RD-P03, D5.3-A1, FR-NOTIF-021): step 3 of the main flow above (inline accept, reject and fulfillment actions) is superseded. The customer receives a notice for each revised quote (RD-P02) and one reminder before the acceptance deadline (RD-P05), through the bot when allowed and always in the Mini App. Durable outbox, retries and audit are unchanged. Approved, not implemented.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -87,3 +91,4 @@ Approved direction RD-O09; full design in the [implementation record §9](../05-
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Order request notification design (Checkpoint O). |
+| 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: View order only; revision notices and acceptance reminder. |
