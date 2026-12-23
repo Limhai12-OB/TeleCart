@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.26.0 |
+| Version | 1.26.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
 
 ---
@@ -34,7 +34,7 @@
 | TC-DISC-009 | MVP Roadmap | [MVP_ROADMAP.md](00-discovery/MVP_ROADMAP.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-006 | Product Scope | [PRODUCT_SCOPE.md](00-discovery/PRODUCT_SCOPE.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-001 | Product Vision | [PRODUCT_VISION.md](00-discovery/PRODUCT_VISION.md) | 1.2.0 | Draft — Pending Product Owner Review |
-| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.20.0 | Draft — Pending Product Owner Review |
+| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.20.1 | Draft — Pending Product Owner Review |
 | TC-DISC-010 | Success Metrics | [SUCCESS_METRICS.md](00-discovery/SUCCESS_METRICS.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-004 | Target Market | [TARGET_MARKET.md](00-discovery/TARGET_MARKET.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | BRD-001 | Business Requirements | [BUSINESS_REQUIREMENTS.md](01-requirements/BUSINESS_REQUIREMENTS.md) | 1.3.0 | Draft — Pending Product Owner Review |
@@ -138,7 +138,7 @@
 | IMP-017 | Real Telegram Seller Verification Record (PROMPT-014A.2) | [TELEGRAM_SELLER_VERIFICATION_RECORD.md](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | IMP-018 | PROMPT-014B Proposed Scope (Seller Mini App store screens) | [PROMPT_014B_SCOPE.md](05-implementation-planning/PROMPT_014B_SCOPE.md) | 1.0.1 | Proposal — approved by the owner with Q-B1 to Q-B7 (RD-N01 to RD-N07); implemented in IMP-019 |
 | IMP-019 | PROMPT-014B Implementation Record (Seller Mini App store setup and management) | [PROMPT_014B_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md) | 1.0.1 | Draft — Pending Technical and Product Owner Review |
-| IMP-020 | PROMPT-014B.1 Implementation Record (seller simplification and fulfillment redesign) | [PROMPT_014B1_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-020 | PROMPT-014B.1 Implementation Record (seller simplification and fulfillment redesign) | [PROMPT_014B1_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md) | 1.0.1 | Draft — Pending Technical and Product Owner Review |
 | PRV-001 | Product Vision V2 and Telegram-First Strategy | [PRODUCT_VISION_V2.md](06-product-revision/PRODUCT_VISION_V2.md) | 1.0.0 | Approved (RD-L01 to RD-L08) |
 | PRV-003 | Product Scope Revision | [PRODUCT_SCOPE_REVISION.md](06-product-revision/PRODUCT_SCOPE_REVISION.md) | 1.0.0 | Approved with revisions (RD-L04) |
 | PRV-004 | Feature Disposition Matrix | [FEATURE_DISPOSITION_MATRIX.md](06-product-revision/FEATURE_DISPOSITION_MATRIX.md) | 1.0.0 | Approved (RD-L04) |
@@ -178,7 +178,7 @@
 | PDV2-018 | Design V2 Developer Handoff | [DEVELOPER_HANDOFF.md](07-product-design-v2/DEVELOPER_HANDOFF.md) | 1.0.1 | Approved as the baseline (B-01) |
 | PDV2-019 | Design Implementation Roadmap | [DESIGN_IMPLEMENTATION_ROADMAP.md](07-product-design-v2/DESIGN_IMPLEMENTATION_ROADMAP.md) | 1.1.0 | Steps 1, 2, 4 implemented, awaiting owner acceptance |
 | PDV2-020 | Design System V2 Implementation Record | [DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) | 1.1.0 | Draft — Pending Product Owner Review |
-| PDV2-021 | Seller Mini App Readiness | [SELLER_MINI_APP_READINESS.md](07-product-design-v2/SELLER_MINI_APP_READINESS.md) | 1.5.0 | Draft — questions answered; waves 1–3 implemented (IMP-016); device checklist session 1 (iOS, Desktop) recorded; Android and photos pending |
+| PDV2-021 | Seller Mini App Readiness | [SELLER_MINI_APP_READINESS.md](07-product-design-v2/SELLER_MINI_APP_READINESS.md) | 1.5.1 | Draft — questions answered; waves 1–3 implemented (IMP-016); device checklist session 1 (iOS, Desktop) recorded; Android and photos pending |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 
 
@@ -397,3 +397,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.24.0 | 2026-12-21 | TASK-014A.2 | IMP-017 and IMP-018 added; versions of PDV2-021, IMP-016, TC-GOV-009, TC-GOV-007, WF-E2E, RTM, risks, status, changelog and resume updated. |
 | 1.25.0 | 2026-12-21 | PROMPT-014B | IMP-019 and TC-GOV-010 added; IMP-018 status; versions of PDV2-021, RDR-001, RTM, TD-004, TD-015, IMP-004, risks, status, changelog and resume updated. |
 | 1.26.0 | 2026-12-22 | PROMPT-014B.1 | IMP-020 added; AGENTS.md 1.0.3 and IMP-004 1.7.0 (background process lifecycle); versions of the requirements, workflow, design, technical, planning, readiness, risk, status, changelog and resume documents changed in PROMPT-014B.1 updated. |
+| 1.26.1 | 2026-12-23 | PROMPT-014B.1 resume | Versions of PDV2-021, IMP-020 and risks updated. |

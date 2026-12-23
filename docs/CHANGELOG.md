@@ -3,14 +3,21 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.26.0 |
+| Version | 1.26.1 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
 
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.26.1] — 2026-12-23 — PROMPT-014B.1 resume checks
+
+### Changed
+- IMP-020 1.0.1: CI on the final commit `2d2dc8a` failed in the OSV scan (critical Tomcat advisory, fix awaiting approval); acceptance row FAIL.
+- PDV2-021 1.5.1: §6.4d readiness after the rebuilt isolated environment and a separate item for conditional fields (17 items); §6.3 photo session re-checked.
+- OI-076 note (risks 1.20.1); DOCUMENTATION_INDEX 1.26.1.
 
 ## [1.26.0] — 2026-12-22 — PROMPT-014B.1 seller experience simplification and fulfillment redesign
 

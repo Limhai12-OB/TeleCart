@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-020 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Task | PROMPT-014B.1 (owner direction §1; owner answers of 2026-12-22 recorded as RD-O05 to RD-O08) |
 | Branch | `feat/prompt-014b1-seller-experience-simplification` from `e35ce57` |
 | Related documents | [Decision register Checkpoint O](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md#checkpoint-o--seller-experience-simplification-and-fulfillment-redesign-prompt-014b1-2026-12-22), [Functional requirements §3.22](../01-requirements/FUNCTIONAL_REQUIREMENTS.md#322-prompt-014b1-revision-simplified-policies-fulfillment-and-order-requests), [State machines §5a](../02-workflows/STATE_MACHINES.md#5a-sm-04-revision-for-order-requests-prompt-014b1-design-for-the-ordering-milestone), [PDV2-021 §6.4c-1 and §6.4d](../07-product-design-v2/SELLER_MINI_APP_READINESS.md), [IMP-019](PROMPT_014B_IMPLEMENTATION_RECORD.md), [Risks](../00-discovery/RISKS_AND_ASSUMPTIONS.md) |
@@ -202,6 +202,7 @@ All on this branch, 2026-12-22, in the isolated QA stacks (the owner's developme
 | Proxy-log check | `run.sh real -- smoke catalog --project=firefox-desktop`; local stub check | 18 passed; log written without query, headers or bodies; a stalled request shows "sent" without "answered" (local stub) |
 | Dependencies | `pnpm audit` | No known vulnerabilities |
 | Secrets | gitleaks 8.30.1 on every staged diff | No leaks |
+| CI on the final `main` commit `2d2dc8a` | push run 50984416761; nightly run 51205797161 (2026-12-23) | **Failed: Security job, OSV-Scanner.** Backend, frontend, API contract and end-to-end passed; nightly responsive sweep passed. Cause, reproduced locally with the same command: critical advisory GHSA-hjgg-fgrg-v37h (CVE-2026-118028, CVSS 9.1) in `tomcat-embed-core` 11.0.27 from Spring Boot 4.2.0, fixed in 11.0.29; advisory updated 2026-12-21 19:55 UTC, after `e35ce57` passed. TeleCart does not configure Tomcat's RewriteValve (source search); exposure believed low, not proven. Fix (pin 11.0.29) proposed, awaiting owner approval |
 | QA clean-up | `docker ps -a` after each run | No `telecart-qa` container left (PROMPT-014B leftover fixed) |
 
 ### 12.1 Real-backend stalls (PROMPT-013.2 and PROMPT-014B findings revisited)
@@ -234,9 +235,11 @@ Findings: the stalls affect WebKit and Firefox and requests made by the test run
 | English, Khmer, light, dark, responsive, accessibility | PASS (automated) | Visual, layout, focus and axe suites; Khmer provisional (OI-055) |
 | Real-device verification | NOT RUN | PDV2-021 §6.4d, owner session |
 | Independent security review | NOT RUN | OI-080 |
+| CI green on the final integrated commit | FAIL | §12: OSV critical in Tomcat 11.0.27; fix awaiting approval |
 
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-22 | TASK-014B.1 | Initial record. |
+| 1.0.1 | 2026-12-23 | PROMPT-014B.1 resume | CI result on the final commit (OSV failure) and acceptance row. |
