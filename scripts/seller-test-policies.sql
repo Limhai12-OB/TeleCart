@@ -3,6 +3,7 @@
 -- and the seller screens say "This is test text, not legal wording". Never run against a real database.
 -- Idempotent: an existing version 1 is left as it is.
 SET ROLE telecart_owner;
+SET search_path = telecart;
 INSERT INTO platform_policy_version (id, policy_code, version_number, title, body, seller_ack_required, synthetic, effective_from)
 VALUES
   (gen_random_uuid(), 'PLATFORM_TERMS', 1,
