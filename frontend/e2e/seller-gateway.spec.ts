@@ -172,7 +172,7 @@ test('website-only, customer, administrator, management and unknown routes are n
   }
 });
 
-test('PROMPT-014B store, verification and business profile routes reach the backend; others stay closed', async () => {
+test('PROMPT-014B store, verification and business profile routes and PROMPT-014C catalog routes reach the backend; others stay closed', async () => {
   const store = '0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b';
   const media = '0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5c';
   // Forwarded: without a credential the backend answers with its own problem body (401, or 403 from
@@ -206,6 +206,23 @@ test('PROMPT-014B store, verification and business profile routes reach the back
     // PROMPT-014B.1 (RD-O01): platform policies and their acknowledgment.
     ['GET', `/api/v1/seller/stores/${store}/platform-policies`],
     ['POST', `/api/v1/seller/stores/${store}/platform-policies/acknowledgment`],
+    // PROMPT-014C: catalog and stock, JSON only.
+    ['GET', `/api/v1/seller/stores/${store}/categories`],
+    ['POST', `/api/v1/seller/stores/${store}/categories`],
+    ['PATCH', `/api/v1/seller/stores/${store}/categories/${media}`],
+    ['DELETE', `/api/v1/seller/stores/${store}/categories/${media}`],
+    ['GET', `/api/v1/seller/stores/${store}/products`],
+    ['POST', `/api/v1/seller/stores/${store}/products`],
+    ['GET', `/api/v1/seller/stores/${store}/products/${media}`],
+    ['PATCH', `/api/v1/seller/stores/${store}/products/${media}`],
+    ['POST', `/api/v1/seller/stores/${store}/products/${media}/status-transitions`],
+    ['POST', `/api/v1/seller/stores/${store}/products/${media}/variants`],
+    ['PATCH', `/api/v1/seller/stores/${store}/products/${media}/variants/${media}`],
+    ['POST', `/api/v1/seller/stores/${store}/products/${media}/variant-configuration`],
+    ['POST', `/api/v1/seller/stores/${store}/quick-products`],
+    ['GET', `/api/v1/seller/stores/${store}/inventory`],
+    ['POST', `/api/v1/seller/stores/${store}/inventory/adjustments`],
+    ['GET', `/api/v1/seller/stores/${store}/inventory/movements`],
   ] as const) {
     const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
     expect([401, 403], `${method} ${path}`).toContain(r.status);
@@ -220,11 +237,19 @@ test('PROMPT-014B store, verification and business profile routes reach the back
     ['POST', `/api/v1/seller/stores/${store}/closure/finalization`],
     ['POST', `/api/v1/seller/stores/${store}/closure/cancellation`],
     ['GET', `/api/v1/seller/stores/${store}/closure-obligations`],
-    ['GET', `/api/v1/seller/stores/${store}/products`],
-    ['POST', `/api/v1/seller/stores/${store}/products`],
-    ['GET', `/api/v1/seller/stores/${store}/inventory`],
-    ['POST', `/api/v1/seller/stores/${store}/inventory/adjustments`],
-    ['GET', `/api/v1/seller/stores/${store}/categories`],
+    // PROMPT-014C keeps closed: image upload, change and removal (OI-076), draft deletion, bulk stock
+    // and low-stock settings (release deferrals), and catalog methods that are not listed.
+    ['POST', `/api/v1/seller/stores/${store}/products/${media}/images`],
+    ['PATCH', `/api/v1/seller/stores/${store}/products/${media}/images/${media}`],
+    ['DELETE', `/api/v1/seller/stores/${store}/products/${media}/images/${media}`],
+    ['DELETE', `/api/v1/seller/stores/${store}/products/${media}`],
+    ['POST', `/api/v1/seller/stores/${store}/inventory/bulk-adjustments`],
+    ['GET', `/api/v1/seller/stores/${store}/inventory/low-stock-settings`],
+    ['PUT', `/api/v1/seller/stores/${store}/inventory/low-stock-settings`],
+    ['PUT', `/api/v1/seller/stores/${store}/products/${media}`],
+    ['PUT', `/api/v1/seller/stores/${store}/categories/${media}`],
+    ['DELETE', `/api/v1/seller/stores/${store}/products/${media}/variants/${media}`],
+    ['GET', `/api/v1/seller/stores/${store}/products/${media}/images`],
     ['PUT', `/api/v1/seller/stores/${store}/payment-settings/methods/SIMULATED`],
     ['DELETE', `/api/v1/seller/stores/${store}`],
     ['PATCH', '/api/v1/seller/stores'],
@@ -240,6 +265,32 @@ test('PROMPT-014B store, verification and business profile routes reach the back
     expect(r.status, `${method} ${path}`).toBe(404);
     expect(r.body, `${method} ${path}`).not.toContain('correlationId');
   }
+  // Catalog writes must be JSON: a multipart body (an upload) is refused by the gateway on every
+  // catalog path, including one-step product creation, whose website form accepts a photo.
+  const multipart = { 'Content-Type': 'multipart/form-data; boundary=x' };
+  for (const path of [
+    `/api/v1/seller/stores/${store}/quick-products`,
+    `/api/v1/seller/stores/${store}/products`,
+    `/api/v1/seller/stores/${store}/categories`,
+    `/api/v1/seller/stores/${store}/inventory/adjustments`,
+    `/api/v1/seller/stores/${store}/products/${media}/variants`,
+  ]) {
+    const r = await raw(
+      'POST',
+      path,
+      multipart,
+      '--x\r\nContent-Disposition: form-data; name="photo"\r\n\r\nA\r\n--x--',
+    );
+    expect(r.status, `multipart ${path}`).toBe(404);
+    expect(r.body, `multipart ${path}`).not.toContain('correlationId');
+  }
+  for (const path of [
+    `/api/v1/seller/stores/${store}/quick-products`,
+    `/api/v1/seller/stores/${store}/products/${media}`,
+  ]) {
+    const noType = await raw(path.endsWith('quick-products') ? 'POST' : 'PATCH', path, {}, '{}');
+    expect(noType.status, `untyped ${path}`).toBe(404);
+  }
 });
 
 test('unexpected methods are refused', async () => {
@@ -249,6 +300,26 @@ test('unexpected methods are refused', async () => {
   expect((await raw('POST', '/')).status).toBe(405);
   expect((await raw('DELETE', '/index.html')).status).toBe(405);
   expect((await raw('TRACE', '/')).status).toBe(405);
+  // PROMPT-014C catalog routes: only the listed method on each path is forwarded.
+  const S = '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b';
+  const P = '0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5d';
+  const closed: [string, string][] = [
+    ['GET', `${S}/quick-products`],
+    ['GET', `${S}/inventory/adjustments`],
+    ['PATCH', `${S}/inventory/adjustments`],
+    ['DELETE', `${S}/inventory`],
+    ['PATCH', `${S}/products/${P}/status-transitions`],
+    ['GET', `${S}/products/${P}/variant-configuration`],
+    ['DELETE', `${S}/products/${P}/variants/${P}`],
+    ['PUT', `${S}/products/${P}/variants/${P}`],
+    ['POST', `${S}/products/${P}`],
+    ['PATCH', `${S}/categories`],
+  ];
+  for (const [method, path] of closed) {
+    const r = await raw(method, path, JSON_TYPE, '{}');
+    expect(r.status, `${method} ${path}`).toBe(404);
+    expect(r.body, `${method} ${path}`).not.toContain('correlationId');
+  }
 });
 
 test('encoded, traversal and ambiguous paths are rejected before routing', async () => {
@@ -263,6 +334,16 @@ test('encoded, traversal and ambiguous paths are rejected before routing', async
     '/.env',
     '/.git/config',
     '/assets/../../../../etc/passwd',
+    // PROMPT-014C: catalog paths cannot be bent towards closed image, deletion or other-store routes.
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/products/../media/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5c',
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/products/%2e%2e/inventory',
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/products%2F0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5d',
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/products/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5d/',
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/products/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5d/images',
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/products/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5d;x=1',
+    '/api/v1/seller/stores/not-a-store-id/products',
+    '/api/v1/seller/stores/0198A4B2-1C3D-7E4F-8A9B-0C1D2E3F4A5B/inventory%00',
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/inventory/movements/../../../../admin/stores',
   ]) {
     const r = await raw('GET', path);
     expect([400, 404], path).toContain(r.status);
@@ -274,4 +355,12 @@ test('oversized request bodies are refused', async () => {
   const big = JSON.stringify({ initData: 'x'.repeat(40_000) });
   const r = await raw('POST', '/api/v1/seller/telegram-auth/sessions', JSON_TYPE, big);
   expect(r.status).toBe(413);
+  // PROMPT-014C: catalog writes take at most 64 KB, reads and deletion 1 KB.
+  const S = '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b';
+  const name = JSON.stringify({ name: { en: 'x'.repeat(70_000) } });
+  expect((await raw('POST', `${S}/quick-products`, JSON_TYPE, name)).status).toBe(413);
+  expect(
+    (await raw('PATCH', `${S}/categories/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5d`, JSON_TYPE, name)).status,
+  ).toBe(413);
+  expect((await raw('GET', `${S}/products`, JSON_TYPE, 'x'.repeat(4_000))).status).toBe(413);
 });

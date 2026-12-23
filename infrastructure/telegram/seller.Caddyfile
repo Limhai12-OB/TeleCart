@@ -70,8 +70,8 @@
 			path_regexp ^/api/v1/seller/auth/(sessions|sessions/revocation|sessions/[0-9a-f-]{36}|reauthentication)$
 		}
 		# Store routes the seller app offers (PROMPT-014B batch K): an explicit list of paths and methods.
-		# Ownership, lifecycle and quota are checked by the backend. Not forwarded: catalog, inventory and
-		# all uploads (PROMPT-014C; owner decision Q-B1, RD-N01), store closure (Q-B5, RD-N05), slug
+		# Ownership, lifecycle and quota are checked by the backend. Not forwarded: all uploads (owner
+		# decision Q-B1, RD-N01; catalog routes are listed separately below), store closure (Q-B5, RD-N05), slug
 		# history, closure obligations and every other store route.
 		@storeCreate {
 			method POST
@@ -92,6 +92,30 @@
 		@storeActions {
 			method POST
 			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(publication|pause|resumption|policies|platform-policies/acknowledgment)$
+		}
+		# Catalog and stock (PROMPT-014C): an explicit list of paths and methods. Writes must be JSON, so no
+		# multipart body (no upload) passes even on an allowed path; one-step product creation is JSON-only
+		# here (the backend's JSON form never carries a photo). Not forwarded: product image upload, change
+		# and removal (OI-076, RD-N01), draft deletion, bulk stock changes and low-stock settings (release
+		# deferrals), and every other catalog route. Ownership is checked by the backend on every request.
+		@catalogRead {
+			method GET
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(categories|products|products/[0-9a-f-]{36}|inventory|inventory/movements)$
+		}
+		@catalogCreate {
+			method POST
+			header Content-Type application/json*
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(categories|products|quick-products|inventory/adjustments|products/[0-9a-f-]{36}/(status-transitions|variants|variant-configuration))$
+		}
+		@catalogUpdate {
+			method PATCH
+			header Content-Type application/json*
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(categories/[0-9a-f-]{36}|products/[0-9a-f-]{36}|products/[0-9a-f-]{36}/variants/[0-9a-f-]{36})$
+		}
+		# Removing a category: the backend refuses one that still has products or subcategories.
+		@categoryDelete {
+			method DELETE
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/categories/[0-9a-f-]{36}$
 		}
 		# Seller verification from the app: phone challenge (Telegram contact sharing, RD-K01) and
 		# submission for review. Telegram identity links and bot notification links stay closed.
@@ -169,6 +193,31 @@
 		handle @storeActions {
 			request_body {
 				max_size 64KB
+			}
+			import seller_api
+		}
+		# Catalog bodies are small JSON (names, prices, options); no uploads.
+		handle @catalogRead {
+			request_body {
+				max_size 1KB
+			}
+			import seller_api
+		}
+		handle @catalogCreate {
+			request_body {
+				max_size 64KB
+			}
+			import seller_api
+		}
+		handle @catalogUpdate {
+			request_body {
+				max_size 64KB
+			}
+			import seller_api
+		}
+		handle @categoryDelete {
+			request_body {
+				max_size 1KB
 			}
 			import seller_api
 		}

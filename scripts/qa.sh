@@ -31,8 +31,8 @@ case "$suite" in
   all) specs=() ;;
   seller) specs=(e2e/identity.spec.ts e2e/stores.spec.ts e2e/catalog.spec.ts e2e/acceptance) ;;
   admin) specs=(e2e/identity.spec.ts e2e/acceptance/admin.acceptance.spec.ts) ;;
-  customer) specs=(e2e/smoke.spec.ts e2e/gateway.spec.ts e2e/seller-gateway.spec.ts e2e/acceptance/customer.acceptance.spec.ts) ;;
-  catalog) specs=(e2e/catalog.spec.ts e2e/acceptance/catalog.acceptance.spec.ts) ;;
+  customer) specs=(e2e/smoke.spec.ts e2e/gateway.spec.ts e2e/seller-gateway.spec.ts e2e/seller-app-catalog.spec.ts e2e/acceptance/customer.acceptance.spec.ts) ;;
+  catalog) specs=(e2e/catalog.spec.ts e2e/seller-app-catalog.spec.ts e2e/acceptance/catalog.acceptance.spec.ts) ;;
   visual) specs=(e2e/visual/visual.spec.ts) ;;
   a11y) specs=(e2e/visual/visual.spec.ts --grep "a11y:|focus:") ;;
   # UX audit capture (test-only harness, PROMPT-011): journeys, screenshots and axe results in qa-reports/audit
