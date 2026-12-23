@@ -33,11 +33,23 @@ const KNOWN_CODES = [
   'REAUTHENTICATION_REQUIRED',
   'REAUTHENTICATION_CANCELLED',
   'IDEMPOTENCY_KEY_IN_USE',
+  // PROMPT-014C catalog and stock
+  'CATEGORY_NOT_EMPTY',
+  'ADJUSTMENT_BELOW_RESERVED',
+  'MODERATION_HOLD',
+  'SKU_DUPLICATE',
+  'PRODUCT_HAS_HISTORY',
+  'NOT_FOUND',
 ] as const;
 
-export function errorMessage(t: (key: string) => string, e: unknown): string {
+/** A screen may explain a code in its own words (a product limit is not a store limit). */
+export type CodeMessages = Partial<Record<string, string>>;
+
+export function errorMessage(t: (key: string) => string, e: unknown, own: CodeMessages = {}): string {
   if (e instanceof ApiError) {
     if (e.kind === 'network') return t('errors.networkText');
+    const mine = own[e.code];
+    if (mine) return t(mine);
     if ((KNOWN_CODES as ReadonlyArray<string>).includes(e.code)) return t(`errors.${e.code}`);
     if (e.status === 422 && e.fieldErrors.length > 0) return t('errors.VALIDATION_FAILED');
   }
@@ -105,7 +117,12 @@ export function useAction() {
   const [done, setDone] = useState<string | null>(null);
   const running = useRef(false);
   const run = useCallback(
-    async <R>(name: string, work: () => Promise<R>, success?: string): Promise<R | undefined> => {
+    async <R>(
+      name: string,
+      work: () => Promise<R>,
+      success?: string,
+      own?: CodeMessages,
+    ): Promise<R | undefined> => {
       if (running.current) return undefined;
       running.current = true;
       setBusy(name);
@@ -123,7 +140,7 @@ export function useAction() {
           return undefined;
         }
         setFields(fieldErrors(e));
-        setError(errorMessage(t, e));
+        setError(errorMessage(t, e, own));
         hapticNotify(webApp, 'error');
         throw e;
       } finally {
@@ -140,8 +157,8 @@ export function useAction() {
     done,
     running: busy !== null,
     run: useCallback(
-      <R>(name: string, work: () => Promise<R>, success?: string) =>
-        run(name, work, success).catch(() => undefined),
+      <R>(name: string, work: () => Promise<R>, success?: string, own?: CodeMessages) =>
+        run(name, work, success, own).catch(() => undefined),
       [run],
     ),
     clear: useCallback(() => {

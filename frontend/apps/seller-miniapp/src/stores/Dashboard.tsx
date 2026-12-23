@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import {
   CheckCircle2,
+  FolderTree,
   ChevronRight,
   Circle,
   Clock,
@@ -146,6 +147,7 @@ function Shortcuts() {
   const { t } = useTranslation();
   const items = [
     { to: '/store/profile', icon: StoreIcon, label: t('nav.profile') },
+    { to: '/store/categories', icon: FolderTree, label: t('nav.categories') },
     { to: '/store/payments', icon: CreditCard, label: t('nav.payments') },
     { to: '/store/delivery', icon: Truck, label: t('nav.delivery') },
     { to: '/store/policies', icon: FileText, label: t('nav.policies') },

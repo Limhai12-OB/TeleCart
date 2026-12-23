@@ -438,6 +438,11 @@ fieldset.mini-card > legend {
 .mini-actions--start {
   justify-content: flex-start;
 }
+/* Product visibility actions (PROMPT-014C): one per line at full width, so long Khmer labels stay on one line. */
+.mini-actions--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
 .mini-steps--numbered {
   list-style: decimal;
   padding-inline-start: var(--tc-space-5);
@@ -478,6 +483,9 @@ fieldset.mini-card > legend {
 }
 .mini-tabs--two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mini-tabs--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .mini-tabs__item {
   display: flex;
@@ -526,6 +534,16 @@ fieldset.mini-card > legend {
   font-size: var(--tc-font-size-sm, 0.875rem);
   line-height: 1.5;
 }
+/* One option (name and values) on the Options screen (PROMPT-014C). */
+.mini-attribute {
+  display: grid;
+  gap: var(--tc-space-2);
+  margin: 0;
+  padding: var(--tc-space-3);
+  border: 1px solid var(--tc-color-border);
+  border-radius: var(--tc-radius-md);
+  min-width: 0;
+}
 .mini-option-block + .mini-option-block {
   border-top: 1px solid var(--tc-color-border);
 }
@@ -542,4 +560,66 @@ fieldset.mini-card > legend {
   margin: 0;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+/* PROMPT-014C: catalog and stock. */
+.mini-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tc-space-3);
+  flex-wrap: wrap;
+}
+.mini-page-head > div {
+  display: grid;
+  gap: var(--tc-space-1);
+  flex: 1 1 0;
+  min-width: 0;
+}
+.mini-page-head h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mini-filter-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--tc-space-3);
+}
+/* Placeholder and photo tile; photos come only through the seller media route. */
+.mini-thumb {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--tc-radius-md);
+  background: var(--tc-color-surface-muted, var(--tc-color-border));
+  color: var(--tc-color-text-muted);
+}
+.mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mini-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tc-space-2);
+}
+.mini-variant-row {
+  display: grid;
+  gap: var(--tc-space-2);
+  padding-block: var(--tc-space-2);
+  border-top: 1px solid var(--tc-color-border);
+}
+.mini-variant-row:first-of-type {
+  border-top: 0;
+}
+.mini-delta {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+.mini-delta small {
+  color: var(--tc-color-text-muted);
 }

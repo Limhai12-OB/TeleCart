@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router';
-import { Home, KeyRound, MessageCircle, Settings2, Store, UserPlus, UserRound } from 'lucide-react';
+import {
+  Boxes,
+  Home,
+  KeyRound,
+  MessageCircle,
+  Package,
+  Settings2,
+  Store,
+  UserPlus,
+  UserRound,
+} from 'lucide-react';
 import {
   Alert,
   Brand,
@@ -16,12 +26,14 @@ import { ApiError } from '@telecart/api-client';
 import {
   bindBackButton,
   bindMainButton,
+  bindSettingsButton,
   sellerStartRoute,
   telecartButtonColors,
   telegramCapabilities,
   type TelegramEnvironment,
 } from '@telecart/telegram';
 import { useSellerSession } from './sessionContext';
+import { parentOf, tabScreens } from './nav';
 import { ReopenButton, StateScreen } from './shared';
 import { errorMessage } from './lib';
 import { ReauthProvider } from './reauth';
@@ -36,6 +48,13 @@ import { Policies } from './stores/Policies';
 import { Share } from './stores/Share';
 import { AccountPage } from './account/AccountPage';
 import { Verification } from './account/Verification';
+import { Products } from './catalog/Products';
+import { AddProduct } from './catalog/AddProduct';
+import { ProductPage } from './catalog/ProductPage';
+import { Options } from './catalog/Options';
+import { Stock } from './catalog/Stock';
+import { StockHistory } from './catalog/StockHistory';
+import { Categories } from './catalog/Categories';
 
 /** Placeholder terms for development only (owner decision Q10, RD-M10; OI-057). */
 export const TERMS_VERSION = 'provisional-2026-12';
@@ -178,15 +197,17 @@ function Welcome() {
   );
 }
 
-/** Store settings section: only screens that work (catalog and stock come with PROMPT-014C). */
+/** Store settings section: only screens that work. */
 function StoreSettings() {
   const { t } = useTranslation();
   const items = [
     { to: '/store/profile', key: 'profile' },
+    { to: '/store/categories', key: 'categories' },
     { to: '/store/payments', key: 'payments' },
     { to: '/store/delivery', key: 'delivery' },
     { to: '/store/policies', key: 'policies' },
     { to: '/store/share', key: 'share' },
+    { to: '/account', key: 'account' },
   ];
   return (
     <div className="mini-stack">
@@ -208,27 +229,37 @@ function StoreSettings() {
           ))}
         </ul>
       </nav>
-      <p className="mini-muted">{t('nav.catalogLater')}</p>
     </div>
   );
 }
-
-/** Top-level screens only: task screens use Telegram's back button, so no bar covers their actions. */
-const TAB_SCREENS = new Set(['/', '/store', '/account']);
 
 function BottomNav() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { current } = useStores();
-  if (!TAB_SCREENS.has(pathname)) return null;
-  const tabs = [
-    { to: '/', icon: Home, label: t('nav.home'), end: true },
-    // Store settings exist only once there is a store (no destination that does nothing).
-    ...(current ? [{ to: '/store', icon: Store, label: t('nav.store'), end: true }] : []),
-    { to: '/account', icon: UserRound, label: t('nav.account'), end: true },
-  ];
+  if (!tabScreens(!!current).has(pathname)) return null;
+  const tabs = current
+    ? [
+        { to: '/', icon: Home, label: t('nav.home'), end: true },
+        { to: '/products', icon: Package, label: t('nav.products'), end: true },
+        { to: '/stock', icon: Boxes, label: t('nav.stock'), end: true },
+        { to: '/store', icon: Store, label: t('nav.storeTab'), end: true },
+      ]
+    : [
+        { to: '/', icon: Home, label: t('nav.home'), end: true },
+        { to: '/account', icon: UserRound, label: t('nav.account'), end: true },
+      ];
   return (
-    <nav className={tabs.length === 2 ? 'mini-tabs mini-tabs--two' : 'mini-tabs'} aria-label={t('nav.label')}>
+    <nav
+      className={
+        tabs.length === 2
+          ? 'mini-tabs mini-tabs--two'
+          : tabs.length === 4
+            ? 'mini-tabs mini-tabs--four'
+            : 'mini-tabs'
+      }
+      aria-label={t('nav.label')}
+    >
       {tabs.map(({ to, icon: Icon, label, end }) => (
         <NavLink key={to} to={to} end={end} className="mini-tabs__item">
           <Icon size={22} aria-hidden="true" />
@@ -254,16 +285,13 @@ function SignedIn({ startRoute }: { startRoute: string }) {
     if (startRoute !== '/') void navigate(startRoute, { replace: true });
   }, [startRoute, navigate]);
 
-  // Back goes one level up: a store or account page returns to its section, a section to home.
-  const parent = location.pathname.startsWith('/store/')
-    ? '/store'
-    : location.pathname === '/account/verification'
-      ? '/account'
-      : '/';
+  const parent = parentOf(location.pathname);
   useEffect(
     () => bindBackButton(webApp, atHome ? null : () => void navigate(parent)),
     [webApp, atHome, navigate, parent],
   );
+  // Telegram's settings button opens the account (NAV_SELLER_MINI_APP §1).
+  useEffect(() => bindSettingsButton(webApp, () => void navigate('/account')), [webApp, navigate]);
   const needsBackLink = !atHome && !telegramCapabilities(webApp).backButton;
 
   return (
@@ -274,7 +302,11 @@ function SignedIn({ startRoute }: { startRoute: string }) {
             ? t('nav.backStore')
             : parent === '/account'
               ? t('nav.backAccount')
-              : t('account.back')}
+              : parent.startsWith('/products')
+                ? t('nav.backProducts')
+                : parent === '/stock'
+                  ? t('nav.backStock')
+                  : t('account.back')}
         </Link>
       ) : null}
       <ReauthProvider>
@@ -290,6 +322,13 @@ function SignedIn({ startRoute }: { startRoute: string }) {
             <Route path="/store/share" element={<Share />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/account/verification" element={<Verification />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/products/new" element={<AddProduct />} />
+            <Route path="/products/:productId" element={<ProductPage />} />
+            <Route path="/products/:productId/options" element={<Options />} />
+            <Route path="/stock" element={<Stock />} />
+            <Route path="/stock/history" element={<StockHistory />} />
+            <Route path="/store/categories" element={<Categories />} />
             <Route path="*" element={<Dashboard />} />
           </Routes>
           <BottomNav />

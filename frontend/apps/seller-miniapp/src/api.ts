@@ -22,3 +22,28 @@ export const api = createApiClient({
   accessToken: () => accessToken,
   credentials: 'omit',
 });
+
+/** Seller-only, store-scoped media paths (the only images this app loads with its credential). */
+const MEDIA_PATH = /^\/api\/v1\/seller\/stores\/[0-9a-f-]{36}\/media\/[0-9a-f-]{36}$/;
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+/**
+ * Loads an existing product photo through the approved seller media route (PROMPT-014C). The credential
+ * cannot go on a plain image link, so the picture is fetched with it and shown from memory. Any other
+ * address, an answer that is not an image, or a failure gives null: the row shows its placeholder.
+ */
+export async function fetchMedia(path: string, signal?: AbortSignal): Promise<Blob | null> {
+  if (!MEDIA_PATH.test(path) || accessToken === null) return null;
+  try {
+    const response = await fetch(path, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      credentials: 'omit',
+      signal,
+    });
+    const type = (response.headers.get('Content-Type') ?? '').split(';')[0]?.trim() ?? '';
+    if (!response.ok || !IMAGE_TYPES.has(type)) return null;
+    return await response.blob();
+  } catch {
+    return null;
+  }
+}
