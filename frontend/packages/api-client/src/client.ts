@@ -102,6 +102,10 @@ export type InventoryPage = Schemas['InventoryPage'];
 export type InventoryMovement = Schemas['InventoryMovement'];
 export type InventoryMovementPage = Schemas['InventoryMovementPage'];
 export type StockAdjustmentCreate = Schemas['StockAdjustmentCreate'];
+// PROMPT-014C — one-step product creation (JSON, never a photo) and one-step option saving (D-14, D-15)
+export type QuickProductWrite = Schemas['QuickProductWrite'];
+export type QuickProductResult = Schemas['QuickProductResult'];
+export type VariantConfiguration = Schemas['VariantConfiguration'];
 export type BulkAdjustmentResult = Schemas['BulkAdjustmentResult'];
 export type LowStockSettings = Schemas['LowStockSettings'];
 
@@ -255,11 +259,17 @@ export function createApiClient(options: ApiClientOptions) {
    * Only the latest unanswered requests are remembered, in memory.
    */
   const unanswered = new Map<string, string>();
-  const createOnce = async <T>(path: string, body: unknown): Promise<T> => {
-    const request = JSON.stringify([path, body]);
+  const createOnce = async <T>(
+    path: string,
+    body: unknown,
+    extra: Record<string, string> = {},
+  ): Promise<T> => {
+    const request = JSON.stringify([path, body, extra]);
     const key = unanswered.get(request) ?? newCorrelationId();
     try {
-      const created = await data(call<T>('POST', path, body, { headers: { 'Idempotency-Key': key } }));
+      const created = await data(
+        call<T>('POST', path, body, { headers: { ...extra, 'Idempotency-Key': key } }),
+      );
       unanswered.delete(request);
       return created;
     } catch (e) {
@@ -460,6 +470,17 @@ export function createApiClient(options: ApiClientOptions) {
             action,
           }),
         ),
+      /**
+       * D-14 as JSON (PROMPT-014C): a simple product with price and first stock, added to the store or kept as a draft.
+       * Never carries a photo. A retry after a lost answer returns the first product.
+       */
+      quickProduct: (storeId: string, body: QuickProductWrite) =>
+        createOnce<QuickProductResult>(`${store(storeId)}/quick-products`, body),
+      /** D-15: option types, new options, prices and first stock in one all-or-nothing change, at a known product version. */
+      configureVariants: (storeId: string, productId: string, version: number, body: VariantConfiguration) =>
+        createOnce<SellerProduct>(`${store(storeId)}/products/${id(productId)}/variant-configuration`, body, {
+          'If-Match': `"${version}"`,
+        }),
       /** The server requires an Idempotency-Key (D-16): a retry after a lost answer returns the first option. */
       createVariant: (storeId: string, productId: string, body: VariantWrite) =>
         createOnce<Variant>(`${store(storeId)}/products/${id(productId)}/variants`, body),
@@ -499,8 +520,12 @@ export function createApiClient(options: ApiClientOptions) {
       // IM3 — inventory
       inventory: (storeId: string, q: InventoryQuery = {}) =>
         data(call<InventoryPage>('GET', `${store(storeId)}/inventory${query({ ...q })}`)),
+      /**
+       * A retry of the same change after a lost answer reuses its key (PROMPT-014C), so the server applies it once.
+       * A new change, or the same change after an answer, gets a new key.
+       */
       adjustStock: (storeId: string, body: StockAdjustmentCreate) =>
-        data(call<InventoryBalance>('POST', `${store(storeId)}/inventory/adjustments`, body, idem())),
+        createOnce<InventoryBalance>(`${store(storeId)}/inventory/adjustments`, body),
       bulkAdjustStock: (storeId: string, adjustments: StockAdjustmentCreate[]) =>
         data(
           call<BulkAdjustmentResult>(

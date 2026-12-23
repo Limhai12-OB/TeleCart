@@ -268,6 +268,23 @@ public class SellerCatalogController {
         } catch (IOException e) {
             throw new BusinessRuleViolation(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "The upload could not be read.");
         }
+        return quick(storeId, seller, key, body, bytes);
+    }
+
+    /**
+     * PROMPT-014C: the same operation as JSON, which can never carry a photo. The Seller Mini App uses it: its gateway forwards only
+     * JSON to this path, so no upload reaches the backend from Telegram until device testing allows it (OI-076, RD-N01). A JSON
+     * request and a multipart request without a photo have the same fingerprint, so one key means one product either way.
+     */
+    @PostMapping(value = "/stores/{storeId}/quick-products", consumes = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<CatalogViews.QuickProductResult> quickProductJson(@PathVariable UUID storeId,
+                                                                     @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                                     @RequestBody CatalogViews.QuickProductWrite body) {
+        return quick(storeId, access.currentSeller(), key, body, null);
+    }
+
+    private ResponseEntity<CatalogViews.QuickProductResult> quick(UUID storeId, UUID seller, String key, CatalogViews.QuickProductWrite body,
+                                                                  byte[] bytes) {
         // The key covers the product fields and the photo content, so a retry with another photo is a different request.
         Map<String, Object> fingerprint = new java.util.LinkedHashMap<>();
         fingerprint.put("product", body);

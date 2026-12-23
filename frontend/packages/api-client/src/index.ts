@@ -82,6 +82,9 @@ export type {
   InventoryMovement,
   InventoryMovementPage,
   StockAdjustmentCreate,
+  QuickProductWrite,
+  QuickProductResult,
+  VariantConfiguration,
   BulkAdjustmentResult,
   LowStockSettings,
   ProductQuery,
@@ -89,4 +92,14 @@ export type {
 } from './client';
 export type { components, operations, paths } from './generated/schema';
 export { loadServiceState } from './status';
+export {
+  combinationKey,
+  combinations,
+  missingCombinations,
+  parseValues,
+  skuFor,
+  valueKey,
+  VARIANT_LIMIT,
+} from './variants';
+export type { Attribute, Text } from './variants';
 export type { ServiceState } from './status';

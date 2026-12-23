@@ -5613,6 +5613,7 @@ paths:
     post:
       operationId: "createQuickProduct"
       summary: "Create a simple product with price, first stock and an optional first photo, added to the store or kept as a draft"
+      description: "Two request forms. multipart/form-data carries the product part and an optional photo (seller website). application/json carries the product fields only and never a photo (Seller Mini App, PROMPT-014C: its gateway forwards only JSON to this path while Telegram uploads are blocked, OI-076). A JSON request and a multipart request without a photo have the same idempotency fingerprint."
       tags:
         - "Seller"
       parameters:
@@ -5627,7 +5628,7 @@ paths:
       x-telecart:
         priority: "P0"
         requirements: "FR-CAT-020, FR-CAT-002, FR-CAT-007, FR-CAT-010, FR-INV-004, PDV2-021 D-14"
-        screens: "Seller Mini App quick add"
+        screens: "Seller Mini App SM-07 Add product (JSON form)"
         rateLimitCategory: "upload"
         audit: true
         idempotency: "Idempotency-Key required; the key covers the product fields and the photo content"
@@ -5665,6 +5666,9 @@ paths:
             encoding:
               product:
                 contentType: "application/json"
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/QuickProductWrite"
       responses:
         "201":
           description: "Success"

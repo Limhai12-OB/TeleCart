@@ -209,6 +209,51 @@ describe('api client', () => {
     expect(keys[1]).toBe(keys[0]);
   });
 
+  it('applies a retried stock change once and sends JSON-only quick products with their version (PROMPT-014C)', async () => {
+    const sent: { url: string; key: string; ifMatch: string | null; type: string | null; body: string }[] =
+      [];
+    let calls = 0;
+    const client = createApiClient({
+      baseUrl: '/api/v1',
+      fetchImpl: ((url: string, init: RequestInit) => {
+        const h = new Headers(init.headers);
+        sent.push({
+          url,
+          key: h.get('Idempotency-Key') ?? '',
+          ifMatch: h.get('If-Match'),
+          type: h.get('Content-Type'),
+          body: String(init.body),
+        });
+        calls += 1;
+        return calls === 1
+          ? Promise.reject(new TypeError('connection lost'))
+          : Promise.resolve(
+              new Response('{}', { status: 201, headers: { 'Content-Type': 'application/json' } }),
+            );
+      }) as unknown as typeof fetch,
+    });
+    const restock = { skuId: 'k1', type: 'RESTOCK', quantityDelta: '5', reasonNote: 'New stock' } as never;
+    await client.seller.adjustStock('s1', restock).catch(() => undefined); // lost
+    await client.seller.adjustStock('s1', restock); // retried: same key, applied once by the server
+    await client.seller.adjustStock('s1', restock); // a deliberate second delivery: new key
+    expect(sent[1]?.key).toBe(sent[0]?.key);
+    expect(sent[2]?.key).not.toBe(sent[0]?.key);
+
+    await client.seller.quickProduct('s1', {
+      name: { en: 'Tea' },
+      price: { amount: '2', currency: 'USD' },
+      intent: 'DRAFT',
+    });
+    const quick = sent[3];
+    expect(quick?.url).toBe('/api/v1/seller/stores/s1/quick-products');
+    expect(quick?.type).toContain('application/json');
+    expect(quick?.body).not.toContain('photo');
+
+    await client.seller.configureVariants('s1', 'p1', 7, { variants: [] } as never);
+    expect(sent[4]?.ifMatch).toBe('"7"');
+    expect(sent[4]?.key).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
   it('exposes field errors and Retry-After from problems', async () => {
     const fetchImpl = vi.fn(
       async () =>

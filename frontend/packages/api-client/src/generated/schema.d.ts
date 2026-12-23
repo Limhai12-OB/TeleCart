@@ -1565,7 +1565,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a simple product with price, first stock and an optional first photo, added to the store or kept as a draft */
+        /**
+         * Create a simple product with price, first stock and an optional first photo, added to the store or kept as a draft
+         * @description Two request forms. multipart/form-data carries the product part and an optional photo (seller website). application/json carries the product fields only and never a photo (Seller Mini App, PROMPT-014C: its gateway forwards only JSON to this path while Telegram uploads are blocked, OI-076). A JSON request and a multipart request without a photo have the same idempotency fingerprint.
+         */
         post: operations["createQuickProduct"];
         delete?: never;
         options?: never;
@@ -8820,6 +8823,7 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": components["schemas"]["QuickProductUpload"];
+                "application/json": components["schemas"]["QuickProductWrite"];
             };
         };
         responses: {
