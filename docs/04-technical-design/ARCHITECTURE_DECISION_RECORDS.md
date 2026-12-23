@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-004 |
-| Version | 1.5.1 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-21 |
+| Last updated | 2026-12-23 |
 | Purpose | Record architecture decisions, their alternatives and consequences, and the consolidated register of unresolved technical and owner decisions. |
 | Related documents | [System Architecture](SYSTEM_ARCHITECTURE.md), [Technology Stack](TECHNOLOGY_STACK.md), [Technical Design Validation](TECHNICAL_DESIGN_VALIDATION.md) |
 | Source references | PROMPT-005 §11, §48 |
@@ -623,7 +623,7 @@
 | Status | Implemented for development (PROMPT-014A, D-23); pending technical and product owner review |
 | Context | The customer gateway is the only service a temporary tunnel may reach; seller traffic must not widen it. |
 | Decision | A second gateway (`infrastructure/telegram/seller.Caddyfile`, loopback port 3200) serves only the Seller Mini App and an allowlist of seller routes with methods. Website-only, customer, administrator, webhook and management routes return 404. Cookies are removed in both directions, bodies are bounded per route, there is no access log, and no tunnel points at it automatically. The customer gateway is unchanged. |
-| Consequences | Every new seller app route must be added to the allowlist and to `e2e/seller-gateway.spec.ts`. A public seller tunnel needs the owner's confirmation (RD-M09) and, before release, an independent security review. **PROMPT-014B (2026-12-21):** store, verification and business-profile routes added as separate method and path groups (UUID-only store paths, 64 KB); the bot webhook route exists only when `TELECART_SELLER_WEBHOOK=on`, set by the isolated environment's messaging mode for an owner-confirmed session (RD-N02); uploads, evidence, closure, catalogue and inventory stay closed. No new ADR: the decision is unchanged. |
+| Consequences | Every new seller app route must be added to the allowlist and to `e2e/seller-gateway.spec.ts`. A public seller tunnel needs the owner's confirmation (RD-M09) and, before release, an independent security review. **PROMPT-014B (2026-12-21):** store, verification and business-profile routes added as separate method and path groups (UUID-only store paths, 64 KB); the bot webhook route exists only when `TELECART_SELLER_WEBHOOK=on`, set by the isolated environment's messaging mode for an owner-confirmed session (RD-N02); uploads, evidence, closure, catalogue and inventory stay closed. No new ADR: the decision is unchanged. **PROMPT-014C (2026-12-23):** catalogue and inventory routes added per path and method (GET reads; POST, PATCH with `Content-Type: application/json` only; DELETE for categories), 1 KB bodies for reads and deletion and 64 KB for writes; image routes, multipart bodies, product deletion, bulk stock and low-stock settings stay closed (OI-076, PR-04). No new ADR. |
 | Dependencies | ADR-033, TD-020 |
 
 ## 2. Consolidated register of unresolved technical and owner decisions
@@ -664,3 +664,4 @@ Identifiers `TOD-nn` are local to this register; each links to the governing ope
 | 1.4.0 | 2026-12-19 | TASK-011 | ADR-033 (Seller and Customer Mini Apps on one bot) and ADR-034 (Telegram seller sessions with explicit linking), approved direction (RD-L01, RD-L02). |
 | 1.5.0 | 2026-12-21 | TASK-014A | ADR-033 and ADR-034 implementation status; ADR-035 (Seller Mini App credential) and ADR-036 (seller-only gateway) added. |
 | 1.5.1 | 2026-12-21 | PROMPT-014B | ADR-036 consequences: PROMPT-014B route groups and the messaging-mode webhook route. |
+| 1.6.0 | 2026-12-23 | PROMPT-014C | ADR-036 consequences: catalogue and inventory routes in the seller gateway; uploads stay closed. |

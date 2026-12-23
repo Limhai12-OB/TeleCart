@@ -3,8 +3,8 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.6.0 |
-| Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed. PROMPT-014B store screens: device checklist §6.4c prepared, not executed** |
+| Version | 1.7.0 |
+| Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed. PROMPT-014B store screens: device checklist §6.4c prepared, not executed**. PROMPT-014C products, categories and stock: checklist §6.4e, not executed; consolidated deferred checks §6.4f |
 | Last updated | 2026-12-23 |
 | Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist); TASK-014A.2 (§6.4b owner results); PROMPT-014B (§6.4a step 3 messaging, §6.4c store checklist) |
 | Related documents | [Acceptance reconciliation](../handover/ACCEPTANCE_RECONCILIATION.md), [Seller architecture proposal](../06-product-revision/TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Functional requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md), [ADR-033 and ADR-034](../04-technical-design/ARCHITECTURE_DECISION_RECORDS.md), [Telegram feasibility](../06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md), [Telegram integration](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md), [Design V2 record](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
@@ -401,6 +401,45 @@ scripts/seller-test.sh tunnel-stop
 scripts/seller-test.sh down                       # data kept
 ```
 
+### 6.4e Products, categories and stock real-device checklist (PROMPT-014C)
+
+**Not executed.** Owner observations per client only; browser runs and Playwright WebKit do not count. Synthetic products only, on a draft store; do not publish. No photo is added from Telegram (OI-076); existing photos added on the website may be shown.
+
+| # | Check | Expected | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| P1 | Tabs | With a store: Home, Products, Stock, Store; Account from Telegram's settings button (⋯ menu), Home and Store | Pending | Pending | Pending |
+| P2 | Empty list | Products shows "No products yet" and one add button | Pending | Pending | Pending |
+| P3 | Save draft | Name, price, quantity → **Save draft** → "Saved as a draft. Customers do not see it."; badge Draft | Pending | Pending | Pending |
+| P4 | Add to store | **Add to store** with a price → badge In store; with price 0 it stays a draft and says why | Pending | Pending | Pending |
+| P5 | Validation | No name, or a price with 3 decimals (USD) or decimals (KHR): message under the field, nothing saved | Pending | Pending | Pending |
+| P6 | Double tap | Tapping Save twice quickly creates one product | Pending | Pending | Pending |
+| P7 | Edit | Change name, price, category; leave with unsaved changes → asked to confirm; reopen → saved values | Pending | Pending | Pending |
+| P8 | Categories | Store → Categories: create, add a subcategory, rename, assign to a product, filter the list by it; removing a category in use is refused with a reason | Pending | Pending | Pending |
+| P9 | Options | Has options → Size S, M, L (template) → price and stock per option → save; product shows a price range | Pending | Pending | Pending |
+| P10 | Option edit | Change one option's price, SKU code and availability | Pending | Pending | Pending |
+| P11 | Stock change | Stock → Change: New stock arrived +5, Sold outside TeleCart −2; numbers update; history lists both | Pending | Pending | Pending |
+| P12 | Below reserved | A removal larger than available is refused before sending | Pending | Pending | Pending |
+| P13 | Hide and show | Hide from store → Hidden; Show again → In store | Pending | Pending | Pending |
+| P14 | Archive | Archive permanently asks for confirmation; afterwards the product is under Archived and cannot be edited | Pending | Pending | Pending |
+| P15 | Store switching | Products and stock of store 1 never appear under store 2 | Pending | Pending | Pending |
+| P16 | Search and pages | Search finds a product by name; "Show more" loads the next page | Pending | Pending | Pending |
+| P17 | Website | Product created in the app appears on the seller website and the other way round (needs a session where both use one database; not possible in the isolated environment) | Not run | Not run | Not run |
+| P18 | Khmer, themes, back button, keyboard | Every new screen in Khmer and English, light and dark; back button one level up; fields not hidden by the keyboard; tab bar never covers Save | Pending | Pending | Pending |
+| P19 | Photo placeholder | Products without photos show the placeholder; the add screen says photos come later | Pending | Pending | Pending |
+
+### 6.4f Consolidated deferred manual checks (2026-12-23)
+
+Everything still waiting for a person on a real Telegram client. Owner-reported results so far: PROMPT-014A (iOS, Desktop; IMP-017), PROMPT-014B (11 areas, §6.4c-1) and PROMPT-014B.1 (46 checks on one client, IMP-023 §1).
+
+| Source | Still deferred |
+|---|---|
+| PROMPT-014A (§6.4b) | Android throughout; the remaining OI-076 seller checks |
+| PROMPT-014B (§6.4c) | Android throughout; published-store sharing (check 22, needs an authorized published fixture); second-client confirmation of the owner-reported areas |
+| PROMPT-014B.1 (§6.4d) | A1, A2, A7, B2–B7, C1–C6 (C6 needs a shared-database session), D2–D6 and the English part of D1, E1–E2 server-side refusal; every Android and second-client result |
+| PROMPT-014C (§6.4e) | P1–P19 on every client (P17 needs a shared-database session) |
+| OI-076 photo session (§6.3, §6.3b) | U1–U8 on iOS, Android and Desktop; gates every Telegram upload |
+| Native Khmer review (OI-055) | All Khmer text, including the new catalog strings |
+
 ### 6.5 What to record
 
 One table for each device, with a screenshot for each failure:
@@ -444,3 +483,4 @@ Official documentation, read 2026-12-20:
 | 1.5.0 | 2026-12-22 | TASK-014B.1 | §6.4c-1 owner-reported PROMPT-014B results (client not itemised; checklist not accepted; policy and delivery feedback as CR-014B-01 and CR-014B-02); §6.4d 16-item PROMPT-014B.1 checklist with commands (not executed). |
 | 1.5.1 | 2026-12-23 | PROMPT-014B.1 resume | §6.4d readiness note and item 9 (conditional fields), 17 items; §6.3 photo session reviewed. |
 | 1.6.0 | 2026-12-23 | PROMPT-014B.3 | §6.4d regrouped into groups A–E with actual screen text and environment state; §6.3b upload feasibility result sheet. |
+| 1.7.0 | 2026-12-23 | PROMPT-014C | §6.4e products, categories and stock device checklist (P1–P19); §6.4f consolidated deferred manual checks, including the owner-reported PROMPT-014B.1 results (IMP-023 §1). |

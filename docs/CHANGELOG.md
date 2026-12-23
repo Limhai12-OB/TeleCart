@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.28.0 |
+| Version | 1.29.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,15 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.29.0] — 2026-12-23 — PROMPT-014C Seller Mini App products, categories and stock
+
+### Added
+- IMP-023 [PROMPT-014C implementation record](05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md): owner-reported PROMPT-014B.1 results (46 checks on one client), implementation audit, screens, gateway routes, inventory integrity, OI-076 blocked list, proposed PROMPT-014D, test results.
+- PDV2-021 §6.4e products, categories and stock device checklist (P1–P19) and §6.4f consolidated deferred manual checks; RTM §9.7; OI-091 (tab count once Orders is built).
+
+### Changed
+- `createQuickProduct` also accepts a JSON body without a photo (API catalog TD-015); ADR-036 consequences (catalogue and inventory routes in the seller gateway); OI-074 and OI-076 status; roadmap stage 7; PROJECT_STATUS; PROJECT_RESUME; documentation index.
 
 ## [1.28.0] — 2026-12-23 — PROMPT-014B.3 business decision finalization and acceptance preparation
 

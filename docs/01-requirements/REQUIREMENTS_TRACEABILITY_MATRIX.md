@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
@@ -948,6 +948,27 @@ Sections 1 to 9.2 reflect the requirement set of TASK-005 and were not regenerat
 | FR-NOTIF-021 | RD-P03, D5.3-A1 | Approved — not implemented | Ordering milestone (notification template, Mini App order route) | PAC-NOTIF-008 | — |
 | FR-NOTIF-010 to 012 | D5.3 (amended) | Superseded for the MVP | — | — | Kept for history |
 
+### 9.7 Seller Mini App products, categories and stock (PROMPT-014C)
+
+Implementation reuses the IM3 backend; device evidence refers to PDV2-021 §6.4e (all pending). Details: [IMP-023](../05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md).
+
+| Requirement | Decisions | Implementation | Automated evidence | Device evidence | Open |
+|---|---|---|---|---|---|
+| FR-CAT-001 categories and subcategories | — | Mini App Categories (create, subcategory, rename, remove when empty) | `catalog.test.tsx`, `seller-app-catalog.spec.ts` (journey 3), visual suite | Pending (P8) | Category visibility not supported (no requirement) |
+| FR-CAT-002, FR-CAT-020 quick product with explicit intent | PR-03, D-14 | Add product: Add to store / Save draft; JSON form without photo | `SellerAppCatalogIntegrationTest`, `catalog.test.tsx`, journey 1 | Pending (P3–P6) | Photo blocked (OI-076) |
+| FR-CAT-003 to FR-CAT-006 variants, attributes, templates, limit | D-15 | Options screen; combinations shared with the website | Backend options test, journey 4, `catalog.test.tsx` | Pending (P9–P10) | — |
+| FR-CAT-008, FR-CAT-009 automatic and manual SKU | — | Server-generated codes; manual code per option | IM3 tests (generation, uniqueness, manual code); journey 4 (generated codes) | Pending (P10) | — |
+| FR-CAT-010 to FR-CAT-012 images | — | Existing photos shown through the authorized media route; placeholder | Visual suite | Pending (P19) | **Uploads blocked (OI-076)**; malware scanning OI-064 |
+| FR-CAT-013 Khmer and English content | — | Name and description in the app language; other language optional | `catalog.test.tsx` (merge keeps the other language) | Pending (P18) | Khmer review OI-055 |
+| FR-CAT-014, FR-CAT-019, FR-CAT-021 status and visibility | PR-05 | Hide from store, Show again; moderation shown | `catalog.test.tsx`, journey 6 | Pending (P13) | — |
+| FR-CAT-015 archive | PR-05 | Archive permanently with confirmation | `catalog.test.tsx`, journey 7 | Pending (P14) | — |
+| FR-CAT-016 delete unused draft | — | Not offered in Telegram (gateway closed) | `seller-gateway.spec.ts` | — | Website only |
+| FR-INV-001, FR-INV-002, FR-INV-004 balances, never negative, concurrency | — | Stock screen; server locks and checks | `SellerAppCatalogIntegrationTest` (parallel removals), IM3 tests | Pending (P11–P12) | — |
+| FR-INV-010 to FR-INV-013 adjustments and history | — | Change dialog (New stock arrived, Sold outside TeleCart, Damaged, Lost, I counted my stock); history | Backend idempotency test, `client.test.ts`, `catalog.test.tsx`, journey 5 | Pending (P11) | — |
+| FR-INV-014, FR-INV-015, FR-INV-019 thresholds, alerts, bulk | PR-04 (R1.1) | Not built; gateway closed | `seller-gateway.spec.ts` | — | OI-071, OI-074 |
+| Tenant isolation (BR-C, KPI-010) | — | Store-scoped server queries; gateway does not trust store ids | `SellerAppCatalogIntegrationTest`, journey 8 | Pending (P15) | — |
+| Website consistency | PR-02 | One backend; shared variant logic | Journey 9 | Not run (P17) | Needs a shared-database session |
+
 ## 10. Review decision traceability
 
 Original decision → review decision → requirements.
@@ -1066,3 +1087,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.5.0 | 2026-12-21 | PROMPT-014B | §9.3 rows FR-AUTH-023 to 025 and FR-ONB-011 updated with the PROMPT-014B implementation and tests; §9.4 store setup traceability. |
 | 1.6.0 | 2026-12-22 | TASK-014B.1 | §9.5 Checkpoint O traceability (implemented and design-only requirements); §10 rows RD-O01 to RD-O11. |
 | 1.7.0 | 2026-12-23 | TASK-014B.3 | §9.6 Checkpoint P; D5.3 row. |
+| 1.8.0 | 2026-12-23 | PROMPT-014C | §9.7 Seller Mini App products, categories and stock traceability. |
