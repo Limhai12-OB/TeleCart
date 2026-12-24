@@ -1,5 +1,7 @@
+import { storefrontResources } from './locales-015';
+
 // App strings. Khmer is PROVISIONAL and not linguistically reviewed (TOD-16, OI-055).
-export const resources = {
+const base = {
   en: {
     appName: 'TeleCart',
     home: {
@@ -39,8 +41,8 @@ export const resources = {
       deliveryByStore: 'Delivery by the store',
       deliveryFee: 'The store confirms the delivery fee for your order before you pay.',
       returnPreference: {
-        RETURNS_7_DAYS: 'Returns within 7 days of receiving your order.',
-        EXCHANGES_7_DAYS: 'Exchanges within 7 days of receiving your order.',
+        RETURNS_7_DAYS: 'Returns within 7 days after your order is completed.',
+        EXCHANGES_7_DAYS: 'Exchanges within 7 days after your order is completed.',
         STANDARD_ONLY: 'Faulty, wrong or not-as-described items follow TeleCart standard rules.',
       },
     },
@@ -113,8 +115,8 @@ export const resources = {
       deliveryByStore: 'ដឹកជញ្ជូនដោយហាង',
       deliveryFee: 'ហាងបញ្ជាក់ថ្លៃដឹកជញ្ជូនសម្រាប់ការបញ្ជាទិញរបស់អ្នក មុនពេលអ្នកបង់ប្រាក់។',
       returnPreference: {
-        RETURNS_7_DAYS: 'ប្រគល់វិញបានក្នុងរយៈពេល ៧ ថ្ងៃ បន្ទាប់ពីទទួលបានការបញ្ជាទិញ។',
-        EXCHANGES_7_DAYS: 'ប្តូរទំនិញបានក្នុងរយៈពេល ៧ ថ្ងៃ បន្ទាប់ពីទទួលបានការបញ្ជាទិញ។',
+        RETURNS_7_DAYS: 'ប្រគល់វិញបានក្នុងរយៈពេល ៧ ថ្ងៃ បន្ទាប់ពីការបញ្ជាទិញរបស់អ្នកបានបញ្ចប់។',
+        EXCHANGES_7_DAYS: 'ប្តូរទំនិញបានក្នុងរយៈពេល ៧ ថ្ងៃ បន្ទាប់ពីការបញ្ជាទិញរបស់អ្នកបានបញ្ចប់។',
         STANDARD_ONLY: 'ទំនិញខូច ខុស ឬមិនដូចការពិពណ៌នា អនុវត្តតាមច្បាប់ស្តង់ដាររបស់ TeleCart។',
       },
     },
@@ -146,4 +148,20 @@ export const resources = {
       },
     },
   },
+};
+
+type Tree = { [key: string]: string | Tree };
+
+function merge(a: Tree, b: Tree): Tree {
+  const out: Tree = { ...a };
+  for (const [key, value] of Object.entries(b)) {
+    const current = out[key];
+    out[key] = typeof value === 'object' && typeof current === 'object' ? merge(current, value) : value;
+  }
+  return out;
+}
+
+export const resources = {
+  en: merge(base.en as Tree, storefrontResources.en as unknown as Tree),
+  km: merge(base.km as Tree, storefrontResources.km as unknown as Tree),
 };

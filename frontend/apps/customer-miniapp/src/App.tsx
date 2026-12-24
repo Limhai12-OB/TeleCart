@@ -6,7 +6,12 @@ import { LanguageSwitcher, useTranslation } from '@telecart/i18n';
 import { bindBackButton, telegramCapabilities, type TelegramEnvironment } from '@telecart/telegram';
 import { ServiceStatus } from './ServiceStatus';
 import { CustomerStatus, SignInProblem } from './customer/CustomerStatus';
-import { StorePage } from './StorePage';
+import { ShopLayout } from './shop/ShopLayout';
+import { parentOf } from './shop/logic';
+import { StoreHome } from './shop/StoreHome';
+import { ProductPage } from './shop/ProductPage';
+import { CartPage } from './shop/CartPage';
+import { StoreInfo } from './shop/StoreInfo';
 import { useCustomer } from './customer/useCustomer';
 
 const STEPS = [
@@ -97,6 +102,8 @@ export function App({ telegram }: { telegram: TelegramEnvironment }) {
   const location = useLocation();
   const navigate = useNavigate();
   const atHome = location.pathname === '/';
+  const from = (location.state as { from?: string } | null)?.from;
+  const parent = parentOf(location.pathname, from);
 
   // A store link (t.me/<bot>?startapp=<slug>) opens that store's page once (FR-STORE-020).
   // `navigate` changes with every location, so without the guard "Back to home" would reopen the store.
@@ -108,10 +115,11 @@ export function App({ telegram }: { telegram: TelegramEnvironment }) {
     void navigate(`/s/${startParam}`, { replace: true });
   }, [startParam, navigate]);
 
-  // Telegram's native back button replaces an in-page back link on inner screens.
+  // Telegram's native back button replaces an in-page back link on inner screens. It goes one level up:
+  // product → the list it was opened from (filters kept), cart or store information → store, store → start.
   useEffect(
-    () => bindBackButton(webApp, atHome ? null : () => void navigate('/')),
-    [webApp, atHome, navigate],
+    () => bindBackButton(webApp, parent === null ? null : () => void navigate(parent)),
+    [webApp, parent, navigate],
   );
 
   // Telegram draws its own header with the bot name; a second one is shown only in a browser (DD-06).
@@ -133,14 +141,19 @@ export function App({ telegram }: { telegram: TelegramEnvironment }) {
           <p>{t('common:offline.text')}</p>
         </OfflineBanner>
         {needsBackLink ? (
-          <Link to="/" className="mini-back">
+          <Link to={parent ?? '/'} className="mini-back">
             <ArrowLeft size={18} aria-hidden="true" />
-            {t('store.home')}
+            {t('shop015.nav.back')}
           </Link>
         ) : null}
         <Routes>
           <Route path="/" element={<Home telegram={telegram} />} />
-          <Route path="/s/:slug" element={<StorePage />} />
+          <Route path="/s/:slug" element={<ShopLayout />}>
+            <Route index element={<StoreHome />} />
+            <Route path="p/:productId" element={<ProductPage />} />
+            <Route path="cart" element={<CartPage />} />
+            <Route path="info" element={<StoreInfo />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
         {atHome ? null : <SignInProblem />}

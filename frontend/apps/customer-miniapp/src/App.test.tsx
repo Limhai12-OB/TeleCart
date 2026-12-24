@@ -46,7 +46,7 @@ describe('customer mini app shell', () => {
     expect(screen.getByRole('heading', { name: 'How TeleCart works' })).toBeInTheDocument();
     expect(screen.getByText(/not affiliated with Telegram/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Ordering is not available yet' })).toBeInTheDocument();
-    expect(screen.getByText(/there is nothing to buy yet/)).toBeInTheDocument();
+    expect(screen.getByText(/Sending orders opens in a later update/)).toBeInTheDocument();
     // developer diagnostics are collapsed and exist only in development builds (import.meta.env.DEV)
     expect(screen.getByText('Developer diagnostics').closest('details')).not.toHaveAttribute('open');
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
@@ -112,9 +112,15 @@ describe('customer mini app shell', () => {
         const url = String(input);
         const body = url.endsWith('/policies')
           ? policies
-          : url.includes('/public/stores/')
-            ? store
-            : { maintenanceScheduled: false };
+          : url.includes('/categories')
+            ? { items: [] }
+            : url.includes('/products')
+              ? { items: [] }
+              : url.includes('/public/stores/')
+                ? store
+                : url.includes('/platform-policies')
+                  ? { items: [], status: 'UNAVAILABLE' }
+                  : { maintenanceScheduled: false };
         return new Response(JSON.stringify(body), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
@@ -122,9 +128,13 @@ describe('customer mini app shell', () => {
       }),
     );
     expect(await screen.findByRole('heading', { level: 1, name: 'Demo Store' })).toBeInTheDocument();
-    expect(screen.getByText('Ordering is not available yet')).toBeInTheDocument();
+    expect(screen.getByText('Ordering opens soon')).toBeInTheDocument();
     expect(screen.queryByText('Browsing as a guest')).not.toBeInTheDocument(); // home only (AUD-17)
-    expect(await screen.findByText('Exchanges within 7 days of receiving your order.')).toBeInTheDocument();
+    expect(await screen.findByText('No products yet')).toBeInTheDocument();
+    // Store information (CM-13) holds the delivery, return and contact details.
+    await userEvent.click(screen.getByRole('link', { name: 'Delivery, returns and contact' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'About Demo Store' })).toBeInTheDocument();
+    expect(screen.getByText('Exchanges within 7 days after your order is completed.')).toBeInTheDocument();
     // Delivery fees are agreed per order (PROMPT-014B.1): methods are named, no fee is listed.
     expect(
       screen.getByText(
@@ -151,7 +161,9 @@ describe('customer mini app shell', () => {
     await renderAt(
       '/s/demo-store',
       vi.fn(async (input: RequestInfo | URL) => {
-        if (String(input).endsWith('/policies')) return new Response('{}', { status: 404 });
+        const url = String(input);
+        if (url.endsWith('/policies')) return new Response('{}', { status: 404 });
+        if (/categories|products|platform-policies/.test(url)) return Response.json({ items: [] });
         if (++attempts === 1) throw new TypeError('offline');
         return new Response(
           JSON.stringify({ slug: 'demo-store', name: 'Demo Store', status: 'PUBLISHED', attribution: 'x' }),
@@ -170,9 +182,11 @@ describe('customer mini app shell', () => {
     let down = true;
     const body = { policyVersionId: 'v', returnWindowDays: 7 };
     await renderAt(
-      '/s/demo-store',
+      '/s/demo-store/info',
       vi.fn(async (input: RequestInfo | URL) => {
-        const policies = String(input).endsWith('/policies');
+        const url = String(input);
+        const policies = url.endsWith('/policies');
+        if (/categories|products|platform-policies/.test(url)) return Response.json({ items: [] });
         if (policies && down) throw new TypeError('connection lost');
         const store = { slug: 'demo-store', name: 'Demo Store', status: 'PUBLISHED', attribution: 'x' };
         return new Response(JSON.stringify(policies ? body : store), {
@@ -221,12 +235,12 @@ describe('customer mini app shell', () => {
     home.unmount();
     // a client without the native back button gets an in-page link
     view('/nothing-here');
-    expect(screen.getAllByRole('link', { name: 'Back to home' }).length).toBeGreaterThan(1);
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/');
   });
 
-  it('offers no products, orders, cart or future features', async () => {
+  it('keeps the start screen free of store navigation and of orders, which do not exist yet', async () => {
     await renderAt('/', ok());
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/soon|cart\b(?<!TeleCart)|orders?\b/i);
+    expect(screen.queryByRole('link', { name: /^(my orders|orders|cart)\b/i })).not.toBeInTheDocument();
   });
 });
