@@ -220,6 +220,21 @@ export const SCREENS: Screen[] = [
     variant: { sellerApp: 'signed-in' },
     ready: /Supplier delivery/,
   },
+  // PROMPT-016A: read-only order requests.
+  {
+    id: 'seller-app-orders',
+    app: 'sellerApp',
+    path: '/orders',
+    variant: { sellerApp: 'signed-in' },
+    ready: /TC-3HB8N5RW/,
+  },
+  {
+    id: 'seller-app-order',
+    app: 'sellerApp',
+    path: '/orders/0190a0b0-0000-7000-8000-0000000002a1',
+    variant: { sellerApp: 'signed-in' },
+    ready: /House 12, Street 60/,
+  },
   {
     id: 'seller-app-categories',
     app: 'sellerApp',
@@ -299,6 +314,28 @@ export const SCREENS: Screen[] = [
     path: '/s/sokha-crafts/cart',
     variant: { telegram: 'signed-in' },
     ready: /Woven Palm Basket|កន្ត្រកស្លឹកត្នោត/,
+  },
+  // PROMPT-016A: checkout, the order request and the customer's orders.
+  {
+    id: 'customer-checkout',
+    app: 'customer',
+    path: '/s/sokha-crafts/checkout',
+    variant: { telegram: 'signed-in' },
+    ready: /Confirm order request|បញ្ជាក់សំណើបញ្ជាទិញ/,
+  },
+  {
+    id: 'customer-order',
+    app: 'customer',
+    path: '/s/sokha-crafts/orders/TC-7KQ4M2XP',
+    variant: { telegram: 'signed-in' },
+    ready: /TC-7KQ4M2XP/,
+  },
+  {
+    id: 'customer-orders',
+    app: 'customer',
+    path: '/s/sokha-crafts/orders',
+    variant: { telegram: 'signed-in' },
+    ready: /TC-3HB8N5RW/,
   },
   {
     id: 'customer-store-info',

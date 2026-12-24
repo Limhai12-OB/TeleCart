@@ -132,6 +132,18 @@ test('seller, administrator, management and unknown API routes are not reachable
     ['GET', '/api/v1/customer/stores/UPPER/cart'],
     ['GET', '/api/v1/customer/orders'],
     ['POST', '/api/v1/customer/stores/demo-store/checkout'],
+    // PROMPT-016A: only the exact checkout and order paths and methods are open
+    ['GET', '/api/v1/customer/stores/demo-store/checkout/quotes'],
+    ['PUT', '/api/v1/customer/stores/demo-store/orders'],
+    ['DELETE', '/api/v1/customer/stores/demo-store/orders'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345'],
+    ['PATCH', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345'],
+    ['GET', '/api/v1/customer/stores/demo-store/orders/tc-abcd2345'],
+    ['GET', '/api/v1/customer/stores/demo-store/orders/0190a0b0-0000-7000-8000-000000000003'],
+    ['GET', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/cancellation'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/acceptance'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/payments'],
+    ['GET', '/api/v1/seller/stores/0190a0b0-0000-7000-8000-000000000001/orders'],
     [
       'POST',
       '/api/v1/seller/stores/0190a0b0-0000-7000-8000-000000000001/products/0190a0b0-0000-7000-8000-000000000002/images',
@@ -246,6 +258,59 @@ test('PROMPT-015: catalog reads and cart calls reach the backend; the cart needs
     JSON.stringify({ quantity: 1, padding: 'x'.repeat(20_000) }),
   );
   expect([401, 413]).toContain(unauthenticated.status);
+});
+
+test('PROMPT-016A: checkout and order calls reach the backend and need a customer session', async () => {
+  for (const [method, path] of [
+    ['POST', '/api/v1/customer/stores/no-such-store-e2e/checkout/quotes'],
+    ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders'],
+    ['GET', '/api/v1/customer/stores/no-such-store-e2e/orders'],
+    ['GET', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345'],
+    ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/cancellation'],
+  ] as const) {
+    const r = await raw(
+      method,
+      path,
+      method === 'POST' ? { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() } : {},
+      method === 'POST' ? '{}' : undefined,
+    );
+    expect(r.status, `${method} ${path}`).toBe(401);
+    expect(JSON.parse(r.body).correlationId, path).toBeTruthy(); // answered by the backend
+  }
+  for (const path of [
+    '/api/v1/customer/stores/demo-store/orders/..%2F..%2F..%2Fseller%2Fstores',
+    '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345%2Fcancellation',
+    '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/../../cart',
+  ]) {
+    const r = await raw('GET', path);
+    expect([400, 404], path).toContain(r.status);
+  }
+  // An oversized order body from a signed-in customer is refused by the gateway's size limit.
+  const session = await raw(
+    'POST',
+    '/api/v1/customer/auth/telegram-sessions',
+    { 'Content-Type': 'application/json' },
+    JSON.stringify({ initData: signInitData(800_000_000 + Math.floor(Math.random() * 1e8), 'Gateway') }),
+  );
+  expect(session.status).toBe(201);
+  const bearer = String(JSON.parse(session.body).accessToken);
+  const big = await raw(
+    'POST',
+    '/api/v1/customer/stores/no-such-store-e2e/orders',
+    {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': crypto.randomUUID(),
+      Authorization: `Bearer ${bearer}`,
+    },
+    JSON.stringify({ note: 'x'.repeat(20_000) }),
+  );
+  expect(big.status).toBe(413);
+  // A forged forwarded address is not trusted: the gateway sets X-Forwarded-For itself.
+  const forged = await raw('GET', '/api/v1/customer/stores/no-such-store-e2e/orders', {
+    Authorization: `Bearer ${bearer}`,
+    'X-Forwarded-For': '203.0.113.7',
+  });
+  expect(forged.status).toBe(404);
 });
 
 test('unexpected methods are refused', async () => {

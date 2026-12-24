@@ -1,7 +1,15 @@
-import { execFileSync } from 'node:child_process';
-import type { Browser, BrowserContext, Page } from '@playwright/test';
-import { expect, test, type Json, type SellerApi } from './acceptance/fixtures';
-import { signInitData, URLS } from './support';
+import { expect, test, type Json } from './acceptance/fixtures';
+import { URLS } from './support';
+import {
+  buildShop,
+  customerWindow,
+  newUser,
+  openStore,
+  PSQL,
+  setStatus,
+  signInBearer,
+  usd,
+} from './shopFixture';
 
 /**
  * PROMPT-015 real-backend journeys: a synthetic seller builds a store through the real API; the
@@ -10,106 +18,8 @@ import { signInitData, URLS } from './support';
  * published state is a TEST-ONLY database fixture, the same one the backend integration tests use,
  * run with the isolated QA or CI database's own superuser. Without that database the test is skipped.
  */
-const PSQL = process.env.TELECART_E2E_PSQL;
-const UUID = /^[0-9a-f-]{36}$/;
-
 test.skip(!PSQL, 'TELECART_E2E_PSQL not set (isolated QA or CI database only)');
 test.skip(!process.env.TELECART_TELEGRAM_BOT_TOKEN, 'synthetic TELECART_TELEGRAM_BOT_TOKEN not set');
-
-/** Test-only fixture: marks a synthetic store published or another status directly in the QA database. */
-function setStatus(storeId: string, status: 'PUBLISHED' | 'PAUSED' | 'SUSPENDED') {
-  if (!UUID.test(storeId)) throw new Error('not a store id');
-  const [command, ...args] = (PSQL ?? '').split(' ');
-  execFileSync(command ?? 'false', args, {
-    input: `UPDATE telecart.store SET status = '${status}', published_at = COALESCE(published_at, now()) WHERE id = '${storeId}';\n`,
-    stdio: ['pipe', 'ignore', 'inherit'],
-  });
-}
-
-const usd = (amount: string) => ({ amount, currency: 'USD' });
-
-interface Shop {
-  storeId: string;
-  slug: string;
-  mug: string;
-  mugSku: string;
-  shirt: string;
-  sBlack: string;
-  mBlack: string;
-  sWhite: string;
-}
-
-/** Builds a published synthetic store: a simple product, a variable one with a sold-out option, a category. */
-async function buildShop(seller: SellerApi, name: string): Promise<Shop> {
-  const store = await seller.store('USD', name);
-  const storeId = String(store.storeId);
-  const clothing = await seller.category(storeId, 'Clothing');
-  const mug = await seller.simple(storeId, 'Enamel Mug', '5.00');
-  const mugSku = String(((mug.variants as Json[])[0] as Json).skuId);
-  await seller.adjust(storeId, mugSku, 'INITIAL_STOCK', '10');
-  const shirt = await seller.variable(storeId, 'Classic Cotton T-Shirt', '12.00', {
-    Size: ['S', 'M'],
-    Color: ['Black', 'White'],
-  });
-  const shirtId = String(shirt.productId);
-  const sBlack = String((await seller.variant(storeId, shirtId, ['S', 'Black'])).skuId);
-  const mBlack = String((await seller.variant(storeId, shirtId, ['M', 'Black'], undefined, '14.50')).skuId);
-  const sWhite = String((await seller.variant(storeId, shirtId, ['S', 'White'])).skuId);
-  await seller.adjust(storeId, sBlack, 'INITIAL_STOCK', '5');
-  await seller.adjust(storeId, mBlack, 'INITIAL_STOCK', '3');
-  const current = await seller.call('GET', `/seller/stores/${storeId}/products/${shirtId}`);
-  await seller.call(
-    'PATCH',
-    `/seller/stores/${storeId}/products/${shirtId}`,
-    { categoryId: clothing.categoryId },
-    { 'If-Match': `"${String(current.version)}"` },
-  );
-  await seller.transition(storeId, String(mug.productId), 'ACTIVATE');
-  await seller.transition(storeId, shirtId, 'ACTIVATE');
-  setStatus(storeId, 'PUBLISHED');
-  return {
-    storeId,
-    slug: String(store.slug),
-    mug: String(mug.productId),
-    mugSku,
-    shirt: shirtId,
-    sBlack,
-    mBlack,
-    sWhite,
-  };
-}
-
-/** A customer Mini App window signed in as one Telegram user; every open uses fresh signed data. */
-async function customerWindow(
-  browser: Browser,
-  userId: number,
-): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext();
-  await context.addInitScript(
-    ([data]) => {
-      localStorage.setItem('telecart.language', 'en');
-      (window as unknown as { Telegram: unknown }).Telegram = {
-        WebApp: {
-          initData: data,
-          platform: 'android',
-          version: '10.1',
-          colorScheme: 'light',
-          initDataUnsafe: {},
-        },
-      };
-    },
-    [signInitData(userId, 'Synthetic')],
-  );
-  return { context, page: await context.newPage() };
-}
-
-async function openStore(page: Page, slug: string, rest = '') {
-  const signed = page.waitForResponse((r) => r.url().endsWith('/api/v1/customer/auth/telegram-sessions'));
-  await page.goto(`${URLS.customer}/s/${slug}${rest}`);
-  expect((await signed).status()).toBe(201);
-}
-
-const newUser = () => 800_000_000 + Math.floor(Math.random() * 100_000_000);
 
 test.describe('@customer storefront and cart (PROMPT-015)', () => {
   test('browse, search, choose options and keep a cart across reopening (journeys 1–9)', async ({
@@ -162,7 +72,8 @@ test.describe('@customer storefront and cart (PROMPT-015)', () => {
     await p2.getByRole('button', { name: 'Remove Enamel Mug' }).click();
     await expect(p2.getByText('Products (1 item)')).toBeVisible();
     await expect(p2.getByText('Confirmed by the store')).toBeVisible();
-    await expect(p2.getByRole('button', { name: 'Checkout' })).toBeDisabled();
+    // This shop offers no way to receive orders, so checkout stays closed (PROMPT-016A).
+    await expect(p2.getByRole('button', { name: 'Continue to checkout' })).toBeDisabled();
 
     // 9: closing and reopening Telegram (new signed data, same Telegram user) keeps the cart.
     await first.context.close();
@@ -293,10 +204,3 @@ test.describe('@customer storefront and cart (PROMPT-015)', () => {
 });
 
 /** A customer session from freshly signed Telegram data (validated by the backend). */
-async function signInBearer(api: import('@playwright/test').APIRequestContext, userId: number) {
-  const r = await api.post(`${URLS.customer}/api/v1/customer/auth/telegram-sessions`, {
-    data: { initData: signInitData(userId, 'Synthetic') },
-  });
-  expect(r.status()).toBe(201);
-  return String(((await r.json()) as Json).accessToken);
-}

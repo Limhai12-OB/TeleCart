@@ -30,6 +30,11 @@ container() {
     -v "$OUT/$name:/work" -w /work/frontend "$IMAGE" bash -c '
       set -e
       npm i -g pnpm@12.29.0 >/dev/null 2>&1
+      # Real mode only (PROMPT-016A): the published-store fixture needs psql, which the image lacks.
+      if [ -n "${TELECART_E2E_PSQL:-}" ]; then
+        { apt-get update -qq && apt-get install -y -qq --no-install-recommends postgresql-client; } >/tmp/apt.log 2>&1 ||
+          { tail -20 /tmp/apt.log; exit 1; }
+      fi
       pnpm install --frozen-lockfile >/tmp/install.log 2>&1 || { tail -20 /tmp/install.log; exit 1; }
       pnpm -s build >/tmp/build.log 2>&1 || { tail -30 /tmp/build.log; exit 1; }
       exec pnpm exec playwright test --workers=1 "$@"' run "$@"
@@ -86,7 +91,11 @@ case "$mode" in
     ENVIRONMENT=(-e "TELECART_API_PROXY_TARGET=http://host.docker.internal:$TELECART_HTTP_PORT"
       -e "TELECART_E2E_MAILPIT_URL=http://host.docker.internal:$TELECART_MAILPIT_UI_PORT"
       -e TELECART_E2E_CUSTOMER_PORT=14100 -e TELECART_E2E_SELLER_PORT=14101 -e TELECART_E2E_ADMIN_PORT=14102
-      -e TELECART_E2E_ADMIN_PASSWORD -e TELECART_TELEGRAM_BOT_TOKEN)
+      -e TELECART_E2E_ADMIN_PASSWORD -e TELECART_TELEGRAM_BOT_TOKEN
+      # Test-only published-store fixture (storefront and checkout specs): the throwaway telecart-qa
+      # database's own superuser, reached through the host port; never the development database.
+      -e "TELECART_E2E_PSQL=psql -h host.docker.internal -p $TELECART_DB_PORT -U postgres -d telecart -v ON_ERROR_STOP=1 -q"
+      -e "PGPASSWORD=$POSTGRES_SUPERUSER_PASSWORD")
     SHORT=(--telecart.identity.recent-authentication="${WINDOW}s" --telecart.identity.admin.step-up="${WINDOW}s")
     SENSITIVE=(-e TELECART_E2E_ADMIN_PREFIX=e2e.admin.step. -e "TELECART_E2E_CONFIRMATION_WINDOW=$WINDOW")
     status=0
@@ -96,8 +105,9 @@ case "$mode" in
     else
       backend
       container real-desktop e2e/smoke.spec.ts e2e/identity.spec.ts e2e/stores.spec.ts e2e/catalog.spec.ts \
-        e2e/acceptance $(projects firefox-desktop webkit-desktop) || status=$?
+        e2e/storefront.spec.ts e2e/checkout.spec.ts e2e/acceptance $(projects firefox-desktop webkit-desktop) || status=$?
       container real-phone e2e/identity.spec.ts e2e/stores.spec.ts e2e/catalog.spec.ts \
+        e2e/storefront.spec.ts e2e/checkout.spec.ts \
         $(projects firefox-phone webkit-phone) || status=$?
       # Short confirmation windows: the server asks for the password or the code again after seconds.
       backend "${SHORT[@]}"

@@ -223,6 +223,9 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     ['GET', `/api/v1/seller/stores/${store}/inventory`],
     ['POST', `/api/v1/seller/stores/${store}/inventory/adjustments`],
     ['GET', `/api/v1/seller/stores/${store}/inventory/movements`],
+    // PROMPT-016A: read-only order requests
+    ['GET', `/api/v1/seller/stores/${store}/orders`],
+    ['GET', `/api/v1/seller/stores/${store}/orders/${media}`],
   ] as const) {
     const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
     expect([401, 403], `${method} ${path}`).toContain(r.status);
@@ -251,6 +254,13 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     ['DELETE', `/api/v1/seller/stores/${store}/products/${media}/variants/${media}`],
     ['GET', `/api/v1/seller/stores/${store}/products/${media}/images`],
     ['PUT', `/api/v1/seller/stores/${store}/payment-settings/methods/SIMULATED`],
+    // PROMPT-016A: orders are read-only here; confirm, decline and quotes come with PROMPT-016B.
+    ['POST', `/api/v1/seller/stores/${store}/orders`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/acceptance`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/rejection`],
+    ['PATCH', `/api/v1/seller/stores/${store}/orders/${media}`],
+    ['DELETE', `/api/v1/seller/stores/${store}/orders/${media}`],
+    ['GET', `/api/v1/seller/stores/${store}/orders/TC-ABCD2345`],
     ['DELETE', `/api/v1/seller/stores/${store}`],
     ['PATCH', '/api/v1/seller/stores'],
     ['GET', '/api/v1/seller/stores/not-a-store-id'],

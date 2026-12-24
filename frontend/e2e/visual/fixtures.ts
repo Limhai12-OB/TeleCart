@@ -477,6 +477,117 @@ export type Variant = {
 
 const S = `/seller/stores/${IDS.store}`;
 
+// ---------------------------------------------------------------- PROMPT-016A checkout and order requests (synthetic)
+const ORDER_ID = '0190a0b0-0000-7000-8000-0000000002a1';
+const orderLines = [
+  {
+    lineId: '0190a0b0-0000-7000-8000-0000000002b1',
+    productId: IDS.product,
+    skuId: SKU2,
+    productName: { en: 'Classic Cotton T-Shirt', km: 'អាវយឺតកប្បាស' },
+    variantLabel: { en: 'M / Black', km: 'M / ខ្មៅ' },
+    quantity: 2,
+    unitPrice: khr('48000'),
+    lineTotal: khr('96000'),
+  },
+  {
+    lineId: '0190a0b0-0000-7000-8000-0000000002b2',
+    productId: IDS.product2,
+    skuId: '0190a0b0-0000-7000-8000-0000000001a4',
+    productName: { en: 'Woven Palm Basket', km: 'កន្ត្រកស្លឹកត្នោត' },
+    quantity: 1,
+    unitPrice: khr('20000'),
+    lineTotal: khr('20000'),
+  },
+];
+export const orderFixtures = {
+  quote: {
+    storeName: 'Sokha Crafts',
+    currency: 'KHR',
+    items: orderLines.map((l) => ({ ...l, purchasable: true })),
+    merchandiseTotal: khr('116000'),
+    itemCount: 3,
+    fulfillmentOptions: [
+      { method: 'PICKUP', paymentMethods: ['CASH_ON_PICKUP'] },
+      { method: 'DELIVERY_BY_APP', paymentMethods: ['CASH_ON_DELIVERY'] },
+      { method: 'DELIVERY_BY_STORE', paymentMethods: ['CASH_ON_DELIVERY'] },
+    ],
+    pickup: { location: 'Stall 14, Old Market, Siem Reap', instructions: 'Ask for Sokha at the blue stall.' },
+    policyVersionId: '0190a0b0-0000-7000-8000-0000000002c1',
+    savedContact: { contactName: 'Dara Synthetic', contactPhone: '012 345 678' },
+    confirmationHours: 24,
+    blockers: [],
+    warnings: [],
+  },
+  order: {
+    orderId: ORDER_ID,
+    reference: 'TC-7KQ4M2XP',
+    status: 'PENDING_CONFIRMATION',
+    storeName: 'Sokha Crafts',
+    lines: orderLines,
+    merchandiseTotal: khr('116000'),
+    deliveryFeeStatus: 'PENDING',
+    itemCount: 3,
+    fulfillment: {
+      method: 'DELIVERY_BY_STORE',
+      deliveryAddress: 'House 12, Street 60, Svay Dangkum, Siem Reap',
+      deliveryInstructions: 'Call when you arrive.',
+    },
+    paymentMethod: 'CASH_ON_DELIVERY',
+    contactName: 'Dara Synthetic',
+    contactPhone: '012 345 678',
+    confirmationDeadline: '2026-12-25T03:00:00Z',
+    createdAt: '2026-12-24T03:00:00Z',
+    cancellable: true,
+    history: [{ status: 'PENDING_CONFIRMATION', at: '2026-12-24T03:00:00Z', actor: 'CUSTOMER' }],
+  },
+};
+const orderSummary = {
+  orderId: ORDER_ID,
+  reference: 'TC-7KQ4M2XP',
+  status: 'PENDING_CONFIRMATION',
+  merchandiseTotal: khr('116000'),
+  fulfillmentMethod: 'DELIVERY_BY_STORE',
+  itemCount: 3,
+  contactName: 'Dara Synthetic',
+  createdAt: '2026-12-24T03:00:00Z',
+  confirmationDeadline: '2026-12-25T03:00:00Z',
+};
+const orderPages = {
+  customer: {
+    items: [
+      orderSummary,
+      {
+        ...orderSummary,
+        orderId: 'o2',
+        reference: 'TC-3HB8N5RW',
+        status: 'CANCELLED',
+        fulfillmentMethod: 'PICKUP',
+        itemCount: 1,
+        merchandiseTotal: khr('20000'),
+      },
+    ],
+    nextCursor: null,
+  },
+  seller: {
+    items: [
+      orderSummary,
+      {
+        ...orderSummary,
+        orderId: 'o2',
+        reference: 'TC-3HB8N5RW',
+        status: 'EXPIRED',
+        fulfillmentMethod: 'PICKUP',
+        itemCount: 1,
+        merchandiseTotal: khr('20000'),
+        contactName: 'Vanna Synthetic',
+      },
+    ],
+    nextCursor: null,
+    pendingCount: 1,
+  },
+};
+
 // ---------------------------------------------------------------- IM3 catalog and inventory (synthetic)
 const media = (id: string) => `/api/v1${S}/media/${id}`;
 const variant = (
@@ -808,6 +919,11 @@ function routesFor(v: Variant): Record<string, unknown> {
     [`GET /public/stores/sokha-crafts/products/${IDS.product}`]: publicCatalog.product,
     'GET /public/platform-policies': publicCatalog.platformPolicies,
     'GET /customer/stores/sokha-crafts/cart': publicCatalog.cart,
+    'POST /customer/stores/sokha-crafts/checkout/quotes': orderFixtures.quote,
+    'GET /customer/stores/sokha-crafts/orders': orderPages.customer,
+    'GET /customer/stores/sokha-crafts/orders/TC-7KQ4M2XP': orderFixtures.order,
+    [`GET ${S}/orders`]: orderPages.seller,
+    [`GET ${S}/orders/${ORDER_ID}`]: orderFixtures.order,
   };
 }
 
