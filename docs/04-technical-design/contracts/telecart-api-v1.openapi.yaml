@@ -1075,6 +1075,7 @@ paths:
         stateTransition: "Awaiting acceptance → Confirmed; quote ACCEPTED; delivery fee and total fixed on the order; pending reminder cancelled; reservations stay Active. Payment stages are PROMPT-016C"
         tenantScope: "Store resolved from slug; customer's own records only"
         errorCodes:
+          - "PAYMENT_METHOD_UNAVAILABLE"
           - "AUTHENTICATION_REQUIRED"
           - "FORBIDDEN"
           - "INVALID_STATE_TRANSITION"
@@ -7018,6 +7019,7 @@ paths:
         stateTransition: "SM-04 Pending confirmation → Confirmed (pickup, final amount unchanged; RD-O06). Payment stages are PROMPT-016C"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
+          - "PAYMENT_METHOD_UNAVAILABLE"
           - "AUTHENTICATION_REQUIRED"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
@@ -17587,6 +17589,7 @@ components:
             - "LATE_PAYMENT"
             - "MISMATCH_CANCELLED"
             - "RETURNED_UNDELIVERED"
+            - "UNCOLLECTED"
         createdAt:
           type: "string"
           format: "date-time"

@@ -171,7 +171,7 @@ CREATE INDEX ix_order_payment_event__verified_reference ON order_payment_event (
 
 -- ---------------------------------------------------------------- refund_obligation
 
--- Money the seller owes the customer (FR-PAY-016, FR-PAY-028, FR-PAY-030, FR-FUL-018). Created by this milestone so
+-- Money the seller owes the customer (FR-PAY-016, FR-PAY-028, FR-PAY-030, FR-FUL-018, FR-FUL-019). Created by this milestone so
 -- no obligation is lost; settled by the refunds milestone (FR-RET-005). TeleCart holds no funds.
 CREATE TABLE refund_obligation (
     id          uuid           NOT NULL,
@@ -188,7 +188,7 @@ CREATE TABLE refund_obligation (
     -- One obligation per order and reason: a retried command cannot create a second one.
     CONSTRAINT uq_refund_obligation__order_reason UNIQUE (order_id, reason),
     CONSTRAINT fk_refund_obligation__order FOREIGN KEY (store_id, order_id) REFERENCES customer_order (store_id, id) ON DELETE RESTRICT,
-    CONSTRAINT ck_refund_obligation__reason CHECK (reason IN ('LATE_PAYMENT', 'MISMATCH_CANCELLED', 'RETURNED_UNDELIVERED')),
+    CONSTRAINT ck_refund_obligation__reason CHECK (reason IN ('LATE_PAYMENT', 'MISMATCH_CANCELLED', 'RETURNED_UNDELIVERED', 'UNCOLLECTED')),
     CONSTRAINT ck_refund_obligation__currency CHECK (currency IN ('USD', 'KHR')),
     CONSTRAINT ck_refund_obligation__amount CHECK (amount > 0),
     CONSTRAINT ck_refund_obligation__status CHECK (status IN ('OPEN', 'SETTLED'))

@@ -5258,7 +5258,7 @@ export interface components {
         RefundObligationView: {
             amount: components["schemas"]["Money"];
             /** @enum {string} */
-            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED";
+            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED";
             /** Format: date-time */
             createdAt: string;
         };
