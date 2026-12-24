@@ -91,6 +91,12 @@ export type OrderStatus = Schemas['OrderStatus'];
 export type SellerOrderRequest = Schemas['SellerOrderRequest'];
 export type SellerOrderSummary = Schemas['SellerOrderSummary'];
 export type SellerOrderPage = Schemas['SellerOrderPage'];
+// PROMPT-016B — confirmation, rejection and delivery quotes.
+export type OrderQuote = Schemas['OrderQuote'];
+export type OrderRejectionReason = Schemas['OrderRejectionReason'];
+export type OrderActionRequest = Schemas['OrderActionRequest'];
+export type OrderRejectionRequest = Schemas['OrderRejectionRequest'];
+export type OrderQuoteRequest = Schemas['OrderQuoteRequest'];
 export interface StorefrontQuery {
   q?: string;
   categoryId?: string;
@@ -566,11 +572,49 @@ export function createApiClient(options: ApiClientOptions) {
             idem(),
           ),
         ),
-      /** Read-only order requests (PROMPT-016A); order actions come with PROMPT-016B. */
-      orders: (storeId: string, status?: 'PENDING_CONFIRMATION' | 'EXPIRED' | 'CANCELLED', cursor?: string) =>
+      /** Order requests (PROMPT-016A) with confirmation, rejection and delivery quotes (PROMPT-016B). */
+      orders: (storeId: string, status?: OrderStatus, cursor?: string) =>
         data(call<SellerOrderPage>('GET', `${store(storeId)}/orders${query({ status, cursor })}`)),
       order: (storeId: string, orderId: string) =>
         data(call<SellerOrderRequest>('GET', `${store(storeId)}/orders/${id(orderId)}`)),
+      /**
+       * Order actions (PROMPT-016B). `expectedVersion` is the order version the seller saw (a stale view is
+       * refused with ORDER_CHANGED). Pass the same `idempotencyKey` when retrying one action after a lost
+       * answer, so it is applied once.
+       */
+      confirmOrder: (
+        storeId: string,
+        orderId: string,
+        body: OrderActionRequest,
+        idempotencyKey: string = newCorrelationId(),
+      ) =>
+        data(
+          call<SellerOrderRequest>('POST', `${store(storeId)}/orders/${id(orderId)}/acceptance`, body, {
+            headers: { 'Idempotency-Key': idempotencyKey },
+          }),
+        ),
+      rejectOrder: (
+        storeId: string,
+        orderId: string,
+        body: OrderRejectionRequest,
+        idempotencyKey: string = newCorrelationId(),
+      ) =>
+        data(
+          call<SellerOrderRequest>('POST', `${store(storeId)}/orders/${id(orderId)}/rejection`, body, {
+            headers: { 'Idempotency-Key': idempotencyKey },
+          }),
+        ),
+      quoteOrder: (
+        storeId: string,
+        orderId: string,
+        body: OrderQuoteRequest,
+        idempotencyKey: string = newCorrelationId(),
+      ) =>
+        data(
+          call<SellerOrderRequest>('POST', `${store(storeId)}/orders/${id(orderId)}/quotes`, body, {
+            headers: { 'Idempotency-Key': idempotencyKey },
+          }),
+        ),
       movements: (storeId: string, skuId?: string, cursor?: string) =>
         data(
           call<InventoryMovementPage>(
@@ -736,6 +780,23 @@ export function createApiClient(options: ApiClientOptions) {
             `/customer/stores/${id(slug)}/orders/${id(reference)}/cancellation`,
             body,
           ),
+        ),
+      /** Accept or decline the latest open delivery quote (PROMPT-016B); the version names the quote shown. */
+      acceptQuote: (slug: string, reference: string, quoteVersion: number) =>
+        data(
+          call<CustomerOrder>(
+            'POST',
+            `/customer/stores/${id(slug)}/orders/${id(reference)}/quote-acceptance`,
+            {
+              quoteVersion,
+            },
+          ),
+        ),
+      declineQuote: (slug: string, reference: string, quoteVersion: number) =>
+        data(
+          call<CustomerOrder>('POST', `/customer/stores/${id(slug)}/orders/${id(reference)}/quote-decline`, {
+            quoteVersion,
+          }),
         ),
     },
     customer: {

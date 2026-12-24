@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
   Boxes,
+  ClipboardList,
   Home,
   KeyRound,
   MessageCircle,
@@ -198,7 +199,10 @@ function Welcome() {
   );
 }
 
-/** Store settings section: only screens that work. */
+/**
+ * Store settings list: only screens that work. Since PROMPT-016B (OI-091) it is no longer a tab; the
+ * same destinations are on Home's Manage card, and this screen stays for links that open it.
+ */
 function StoreSettings() {
   const { t } = useTranslation();
   const items = [
@@ -243,8 +247,8 @@ function BottomNav() {
     ? [
         { to: '/', icon: Home, label: t('nav.home'), end: true },
         { to: '/products', icon: Package, label: t('nav.products'), end: true },
+        { to: '/orders', icon: ClipboardList, label: t('nav.orders'), end: true },
         { to: '/stock', icon: Boxes, label: t('nav.stock'), end: true },
-        { to: '/store', icon: Store, label: t('nav.storeTab'), end: true },
       ]
     : [
         { to: '/', icon: Home, label: t('nav.home'), end: true },
@@ -299,8 +303,8 @@ function SignedIn({ startRoute }: { startRoute: string }) {
     <>
       {needsBackLink ? (
         <Link to={parent} className="mini-back">
-          {parent === '/store'
-            ? t('nav.backStore')
+          {parent === '/orders'
+            ? t('nav.backOrders')
             : parent === '/account'
               ? t('nav.backAccount')
               : parent.startsWith('/products')

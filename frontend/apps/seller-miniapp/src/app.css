@@ -656,3 +656,40 @@ fieldset.mini-card > legend {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+/* PROMPT-016B order actions, delivery quotes and history. */
+.mini-focus-target:focus {
+  outline: none;
+}
+.mini-quote-preview {
+  margin: 0;
+  padding: var(--tc-space-3);
+  border: 1px solid var(--tc-color-border);
+  border-radius: var(--tc-radius-md);
+  background: var(--tc-color-surface-muted, var(--tc-color-surface));
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.mini-quotes,
+.mini-history {
+  display: grid;
+  gap: var(--tc-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mini-history {
+  gap: var(--tc-space-2);
+}
+.mini-quotes > li + li {
+  padding-top: var(--tc-space-4);
+  border-top: 1px solid var(--tc-color-border);
+}
+.mini-quotes__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tc-space-2);
+  margin-bottom: var(--tc-space-2);
+}

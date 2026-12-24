@@ -182,6 +182,8 @@ export function CheckoutPage() {
       } else {
         setProblem(code);
       }
+      // PROMPT-016B: nothing was created, so a later attempt (after an open request ends) gets a new key.
+      if (code === 'PENDING_ORDER_LIMIT') forgetSubmission(slug);
       // Something changed since the review: show the new details before anything is sent.
       if (REVIEW_AGAIN.has(code) || code === 'INSUFFICIENT_STOCK' || code === 'PRODUCT_NOT_PURCHASABLE') {
         forgetSubmission(slug);
@@ -248,7 +250,17 @@ export function CheckoutPage() {
       </h1>
       <div ref={problemRef} tabIndex={-1} className="mini-focus-target">
         {problem ? (
-          <Alert tone={problem === 'NETWORK' ? 'warning' : 'danger'} title={t(`order016.problem.${problem}`)}>
+          <Alert
+            tone={problem === 'NETWORK' ? 'warning' : 'danger'}
+            title={t(`order016.problem.${problem}`)}
+            action={
+              problem === 'PENDING_ORDER_LIMIT' ? (
+                <Link className="tc-button tc-button--secondary tc-button--sm" to={shopPath(slug, '/orders')}>
+                  {t('order016b.toOrders')}
+                </Link>
+              ) : undefined
+            }
+          >
             {t(`order016.problem.${problem}Text`, { defaultValue: '' })}
           </Alert>
         ) : null}

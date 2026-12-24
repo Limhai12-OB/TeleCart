@@ -3,6 +3,7 @@ import { storeResources } from './locales-014b';
 import { simplificationResources } from './locales-014b1';
 import { catalogResources } from './locales-014c';
 import { ordersResources } from './locales-016a';
+import { orderActionsResources } from './locales-016b';
 
 const base = {
   en: {
@@ -172,21 +173,27 @@ export const resources = {
   en: merge(
     merge(
       merge(
-        merge(base.en as Tree, storeResources.en as unknown as Tree),
-        simplificationResources.en as unknown as Tree,
+        merge(
+          merge(base.en as Tree, storeResources.en as unknown as Tree),
+          simplificationResources.en as unknown as Tree,
+        ),
+        catalogResources.en as unknown as Tree,
       ),
-      catalogResources.en as unknown as Tree,
+      ordersResources.en as unknown as Tree,
     ),
-    ordersResources.en as unknown as Tree,
+    orderActionsResources.en as unknown as Tree,
   ),
   km: merge(
     merge(
       merge(
-        merge(base.km as Tree, storeResources.km as unknown as Tree),
-        simplificationResources.km as unknown as Tree,
+        merge(
+          merge(base.km as Tree, storeResources.km as unknown as Tree),
+          simplificationResources.km as unknown as Tree,
+        ),
+        catalogResources.km as unknown as Tree,
       ),
-      catalogResources.km as unknown as Tree,
+      ordersResources.km as unknown as Tree,
     ),
-    ordersResources.km as unknown as Tree,
+    orderActionsResources.km as unknown as Tree,
   ),
 };

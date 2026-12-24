@@ -835,6 +835,7 @@ paths:
           - "INSUFFICIENT_STOCK"
           - "NOT_FOUND"
           - "PAYMENT_METHOD_UNAVAILABLE"
+          - "PENDING_ORDER_LIMIT"
           - "POLICY_VERSION_CHANGED"
           - "PRICE_CHANGED"
           - "PRODUCT_NOT_PURCHASABLE"
@@ -1020,6 +1021,146 @@ paths:
           "application/json":
             schema:
               $ref: "#/components/schemas/CancelOrderRequest"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/CustomerOrder"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/customer/stores/{storeSlug}/orders/{orderRef}/quote-acceptance":
+    post:
+      operationId: "acceptOrderQuote"
+      summary: "Accept the latest open delivery quote"
+      tags:
+        - "Customer"
+      parameters:
+        - name: "storeSlug"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "orderRef"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            pattern: "^TC-[0-9A-Z]{8}$"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-ORDER-021, FR-ORDER-023, RD-O05, RD-P02, RD-P05"
+        screens: "SCR-CUS-014"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "State-conditional: the body names the quote version; repeating a successful decision on that version returns the same order; no Idempotency-Key"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "Awaiting acceptance → Confirmed; quote ACCEPTED; delivery fee and total fixed on the order; pending reminder cancelled; reservations stay Active. Payment stages are PROMPT-016C"
+        tenantScope: "Store resolved from slug; customer's own records only"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "QUOTE_EXPIRED"
+          - "QUOTE_SUPERSEDED"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+      security:
+        - customerBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/QuoteDecisionRequest"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/CustomerOrder"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/customer/stores/{storeSlug}/orders/{orderRef}/quote-decline":
+    post:
+      operationId: "declineOrderQuote"
+      summary: "Decline the latest open delivery quote"
+      tags:
+        - "Customer"
+      parameters:
+        - name: "storeSlug"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "orderRef"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            pattern: "^TC-[0-9A-Z]{8}$"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-ORDER-021, FR-ORDER-023, RD-O05, RD-P02, RD-P05"
+        screens: "SCR-CUS-014"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "State-conditional: the body names the quote version; repeating a successful decision on that version returns the same order; no Idempotency-Key"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "Awaiting acceptance → Cancelled (QUOTE_DECLINED); quote DECLINED; pending reminder cancelled; reservations Released once"
+        tenantScope: "Store resolved from slug; customer's own records only"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "QUOTE_EXPIRED"
+          - "QUOTE_SUPERSEDED"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+      security:
+        - customerBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/QuoteDecisionRequest"
       responses:
         "200":
           description: "Success"
@@ -6601,6 +6742,9 @@ paths:
             type: "string"
             enum:
               - "PENDING_CONFIRMATION"
+              - "AWAITING_ACCEPTANCE"
+              - "CONFIRMED"
+              - "REJECTED"
               - "EXPIRED"
               - "CANCELLED"
         - $ref: "#/components/parameters/AcceptLanguage"
@@ -6701,7 +6845,7 @@ paths:
   "/seller/stores/{storeId}/orders/{orderId}/acceptance":
     post:
       operationId: "acceptOrder"
-      summary: "Accept a pending order (refused for restricted sellers)"
+      summary: "Confirm a pending pickup order without a change (refused for restricted sellers); delivery orders need a quote"
       tags:
         - "Seller"
       parameters:
@@ -6729,14 +6873,17 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "SM-04 Pending confirmation → Confirmed; payment → Awaiting payment / Cash due"
+        stateTransition: "SM-04 Pending confirmation → Confirmed (pickup, final amount unchanged; RD-O06). Payment stages are PROMPT-016C"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
+          - "CONFIRMATION_DEADLINE_PASSED"
           - "INVALID_STATE_TRANSITION"
+          - "ORDER_CHANGED"
+          - "QUOTE_REQUIRED"
           - "NOT_FOUND"
           - "RATE_LIMITED"
           - "SELLER_RESTRICTED"
@@ -6752,14 +6899,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/EmptyCommand"
+              $ref: "#/components/schemas/OrderActionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -6777,7 +6924,7 @@ paths:
   "/seller/stores/{storeId}/orders/{orderId}/rejection":
     post:
       operationId: "rejectOrder"
-      summary: "Reject a pending order (allowed for restricted sellers)"
+      summary: "Reject a pending order or withdraw an unaccepted quote, with a reason (allowed for restricted sellers)"
       tags:
         - "Seller"
       parameters:
@@ -6805,7 +6952,7 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "SM-04 → Rejected; reservations Released"
+        stateTransition: "SM-04 Pending confirmation or Awaiting acceptance → Rejected; open quote WITHDRAWN; reservations Released once"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "ACCOUNT_LOCKED_DOWN"
@@ -6814,6 +6961,7 @@ paths:
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
+          - "ORDER_CHANGED"
           - "NOT_FOUND"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
@@ -6827,14 +6975,95 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/ReasonRequest"
+              $ref: "#/components/schemas/OrderRejectionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/orders/{orderId}/quotes":
+    post:
+      operationId: "createOrderQuote"
+      summary: "Quote the delivery fee of a pending delivery order, or revise an unaccepted quote (at most two revisions)"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "orderId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-ORDER-020, FR-ORDER-021, FR-ORDER-023, RD-O04, RD-O05, RD-P02, RD-Q01, RD-Q02, RD-R01"
+        screens: "SCR-SEL-028"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "SM-04 Pending confirmation → Awaiting acceptance (version 1, ends the confirmation deadline); Awaiting acceptance → Awaiting acceptance (versions 2 and 3, previous version SUPERSEDED). Expiry min(issuedAt + 2 h, version 1 + 4 h); reminder 30 min before when more than 30 min remain. Reservations untouched"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "CONFIRMATION_DEADLINE_PASSED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "QUOTE_EXPIRED"
+          - "QUOTE_NOT_APPLICABLE"
+          - "QUOTE_REVISION_LIMIT"
+          - "RATE_LIMITED"
+          - "SELLER_RESTRICTED"
+          - "SESSION_LOCKED"
+          - "STORE_SUSPENDED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderQuoteRequest"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -12898,8 +13127,10 @@ components:
   schemas:
     OrderStatus:
       type: "string"
+      description: "SM-04 (STATE_MACHINES §5, §5a). AWAITING_ACCEPTANCE: the seller confirmed a delivery order with a quote that the customer must accept (PROMPT-016B)."
       enum:
         - "PENDING_CONFIRMATION"
+        - "AWAITING_ACCEPTANCE"
         - "CONFIRMED"
         - "COMPLETED"
         - "REJECTED"
@@ -13911,6 +14142,9 @@ components:
           enum:
             - "CUSTOMER_CANCELLED"
             - "CONFIRMATION_DEADLINE_PASSED"
+            - "SELLER_REJECTED"
+            - "QUOTE_DECLINED"
+            - "QUOTE_EXPIRED"
         lines:
           type: "array"
           items:
@@ -13946,6 +14180,21 @@ components:
         endedAt:
           type: "string"
           format: "date-time"
+        quotes:
+          type: "array"
+          description: "Delivery quotes, oldest first (version 1 is the initial quote, 2 and 3 are revisions; RD-P02, RD-Q01). Only the latest OPEN quote can be accepted."
+          items:
+            $ref: "#/components/schemas/OrderQuote"
+          maxItems: 3
+        quoteExpiresAt:
+          type: "string"
+          format: "date-time"
+          description: "Acceptance deadline of the latest open quote (server time)."
+        confirmedAt:
+          type: "string"
+          format: "date-time"
+        rejectionReason:
+          $ref: "#/components/schemas/OrderRejectionReason"
         cancellable:
           type: "boolean"
         history:
@@ -16256,6 +16505,9 @@ components:
           enum:
             - "CUSTOMER_CANCELLED"
             - "CONFIRMATION_DEADLINE_PASSED"
+            - "SELLER_REJECTED"
+            - "QUOTE_DECLINED"
+            - "QUOTE_EXPIRED"
         lines:
           type: "array"
           items:
@@ -16291,6 +16543,40 @@ components:
         endedAt:
           type: "string"
           format: "date-time"
+        quotes:
+          type: "array"
+          description: "Delivery quotes, oldest first (version 1 is the initial quote, 2 and 3 are revisions; RD-P02, RD-Q01). Only the latest OPEN quote can be accepted."
+          items:
+            $ref: "#/components/schemas/OrderQuote"
+          maxItems: 3
+        quoteExpiresAt:
+          type: "string"
+          format: "date-time"
+          description: "Acceptance deadline of the latest open quote (server time)."
+        confirmedAt:
+          type: "string"
+          format: "date-time"
+        rejectionReason:
+          $ref: "#/components/schemas/OrderRejectionReason"
+        rejectionNote:
+          type: "string"
+          maxLength: 500
+        allowedActions:
+          type: "array"
+          description: "Seller actions the server allows now (PROMPT-016B). The server re-checks every action."
+          items:
+            type: "string"
+            enum:
+              - "CONFIRM"
+              - "QUOTE"
+              - "REVISE_QUOTE"
+              - "REJECT"
+          maxItems: 4
+        version:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+          description: "Order version; send it as expectedVersion with an action (stale views are refused with ORDER_CHANGED)."
         history:
           type: "array"
           items:
@@ -16310,6 +16596,8 @@ components:
         - "confirmationDeadline"
         - "createdAt"
         - "history"
+        - "allowedActions"
+        - "version"
     SellerOrderSummary:
       type: "object"
       additionalProperties: false
@@ -16334,6 +16622,17 @@ components:
           type: "string"
           maxLength: 64
         createdAt:
+          type: "string"
+          format: "date-time"
+        endReason:
+          type: "string"
+          enum:
+            - "CUSTOMER_CANCELLED"
+            - "CONFIRMATION_DEADLINE_PASSED"
+            - "SELLER_REJECTED"
+            - "QUOTE_DECLINED"
+            - "QUOTE_EXPIRED"
+        quoteExpiresAt:
           type: "string"
           format: "date-time"
         confirmationDeadline:
@@ -16391,6 +16690,17 @@ components:
         createdAt:
           type: "string"
           format: "date-time"
+        endReason:
+          type: "string"
+          enum:
+            - "CUSTOMER_CANCELLED"
+            - "CONFIRMATION_DEADLINE_PASSED"
+            - "SELLER_REJECTED"
+            - "QUOTE_DECLINED"
+            - "QUOTE_EXPIRED"
+        quoteExpiresAt:
+          type: "string"
+          format: "date-time"
         confirmationDeadline:
           type: "string"
           format: "date-time"
@@ -16417,6 +16727,112 @@ components:
           type:
             - "string"
             - "null"
+    OrderQuote:
+      type: "object"
+      additionalProperties: false
+      description: "Immutable delivery quote version (FR-ORDER-020, FR-ORDER-023; RD-O04, RD-O05, RD-P02, RD-Q01). total = merchandiseTotal − order discount + deliveryFee in the order currency, computed by the server (no discounts exist yet, so total = merchandiseTotal + deliveryFee); the items never change."
+      properties:
+        version:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+          maximum: 3
+        status:
+          type: "string"
+          enum:
+            - "OPEN"
+            - "SUPERSEDED"
+            - "ACCEPTED"
+            - "DECLINED"
+            - "EXPIRED"
+            - "WITHDRAWN"
+        merchandiseTotal:
+          $ref: "#/components/schemas/Money"
+        deliveryFee:
+          $ref: "#/components/schemas/Money"
+        total:
+          $ref: "#/components/schemas/Money"
+        estimate:
+          type: "string"
+          maxLength: 120
+          description: "Optional delivery estimate written by the seller (free text, shown as given)."
+        issuedAt:
+          type: "string"
+          format: "date-time"
+        expiresAt:
+          type: "string"
+          format: "date-time"
+          description: "min(issuedAt + 2 h, version 1 issuedAt + 4 h) (RD-Q01)."
+      required:
+        - "version"
+        - "status"
+        - "merchandiseTotal"
+        - "deliveryFee"
+        - "total"
+        - "issuedAt"
+        - "expiresAt"
+    OrderRejectionReason:
+      type: "string"
+      description: "FR-ORDER-006 reasons; OTHER needs a note."
+      enum:
+        - "OUT_OF_STOCK"
+        - "CANNOT_DELIVER_TO_AREA"
+        - "OTHER"
+    OrderActionRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+      required:
+        - "expectedVersion"
+    OrderRejectionRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        reason:
+          $ref: "#/components/schemas/OrderRejectionReason"
+        note:
+          type: "string"
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "reason"
+    OrderQuoteRequest:
+      type: "object"
+      additionalProperties: false
+      description: "Delivery fee in the order currency as a decimal string (USD up to 2 decimals, KHR whole riel). The server computes the total."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        deliveryFee:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+        estimate:
+          type: "string"
+          maxLength: 120
+      required:
+        - "expectedVersion"
+        - "deliveryFee"
+    QuoteDecisionRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        quoteVersion:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+          maximum: 3
+      required:
+        - "quoteVersion"
     CancelOrderRequest:
       type: "object"
       additionalProperties: false

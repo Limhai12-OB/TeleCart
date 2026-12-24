@@ -242,7 +242,8 @@ describe('checkout and order requests (PROMPT-016A)', () => {
       acceptedPolicyVersionId: POLICY,
     });
     expect(screen.getByText('Order requested')).toBeInTheDocument();
-    expect(screen.getByText('Awaiting seller confirmation')).toBeInTheDocument();
+    // PROMPT-016B wording for PENDING_CONFIRMATION.
+    expect(screen.getByText('Waiting for the store')).toBeInTheDocument();
     expect(screen.getByText(/If the seller does not confirm by .* \(Cambodia time\)/)).toBeInTheDocument();
     expect(screen.queryByText('Total')).not.toBeInTheDocument();
   });

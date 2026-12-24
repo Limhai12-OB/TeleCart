@@ -296,6 +296,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/customer/stores/{storeSlug}/orders/{orderRef}/quote-acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the latest open delivery quote */
+        post: operations["acceptOrderQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer/stores/{storeSlug}/orders/{orderRef}/quote-decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline the latest open delivery quote */
+        post: operations["declineOrderQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/customer/stores/{storeSlug}/orders/{orderRef}/payment-instructions": {
         parameters: {
             query?: never;
@@ -1809,7 +1843,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Accept a pending order (refused for restricted sellers) */
+        /** Confirm a pending pickup order without a change (refused for restricted sellers); delivery orders need a quote */
         post: operations["acceptOrder"];
         delete?: never;
         options?: never;
@@ -1826,8 +1860,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reject a pending order (allowed for restricted sellers) */
+        /** Reject a pending order or withdraw an unaccepted quote, with a reason (allowed for restricted sellers) */
         post: operations["rejectOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/orders/{orderId}/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quote the delivery fee of a pending delivery order, or revise an unaccepted quote (at most two revisions) */
+        post: operations["createOrderQuote"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3510,8 +3561,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @enum {string} */
-        OrderStatus: "PENDING_CONFIRMATION" | "CONFIRMED" | "COMPLETED" | "REJECTED" | "EXPIRED" | "CANCELLED";
+        /**
+         * @description SM-04 (STATE_MACHINES §5, §5a). AWAITING_ACCEPTANCE: the seller confirmed a delivery order with a quote that the customer must accept (PROMPT-016B).
+         * @enum {string}
+         */
+        OrderStatus: "PENDING_CONFIRMATION" | "AWAITING_ACCEPTANCE" | "CONFIRMED" | "COMPLETED" | "REJECTED" | "EXPIRED" | "CANCELLED";
         /** @enum {string} */
         PaymentStatus: "UNPAID" | "AWAITING_PAYMENT" | "PENDING_VERIFICATION" | "VERIFICATION_FAILED" | "MISMATCH_RECONCILIATION" | "RECONCILIATION_REQUIRED" | "RECONCILIATION_ESCALATED" | "VERIFIED" | "CASH_DUE" | "CASH_COLLECTED" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED" | "EXPIRED" | "VOID";
         /** @enum {string} */
@@ -3914,7 +3968,7 @@ export interface components {
             storeSlug?: string;
             status: components["schemas"]["OrderStatus"];
             /** @enum {string} */
-            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED";
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED";
             lines: components["schemas"]["OrderLine"][];
             merchandiseTotal: components["schemas"]["Money"];
             deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
@@ -3931,6 +3985,16 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             endedAt?: string;
+            /** @description Delivery quotes, oldest first (version 1 is the initial quote, 2 and 3 are revisions; RD-P02, RD-Q01). Only the latest OPEN quote can be accepted. */
+            quotes?: components["schemas"]["OrderQuote"][];
+            /**
+             * Format: date-time
+             * @description Acceptance deadline of the latest open quote (server time).
+             */
+            quoteExpiresAt?: string;
+            /** Format: date-time */
+            confirmedAt?: string;
+            rejectionReason?: components["schemas"]["OrderRejectionReason"];
             cancellable: boolean;
             history: components["schemas"]["StatusEvent"][];
         };
@@ -4842,7 +4906,7 @@ export interface components {
             reference: string;
             status: components["schemas"]["OrderStatus"];
             /** @enum {string} */
-            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED";
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED";
             lines: components["schemas"]["OrderLine"][];
             merchandiseTotal: components["schemas"]["Money"];
             deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
@@ -4859,6 +4923,24 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             endedAt?: string;
+            /** @description Delivery quotes, oldest first (version 1 is the initial quote, 2 and 3 are revisions; RD-P02, RD-Q01). Only the latest OPEN quote can be accepted. */
+            quotes?: components["schemas"]["OrderQuote"][];
+            /**
+             * Format: date-time
+             * @description Acceptance deadline of the latest open quote (server time).
+             */
+            quoteExpiresAt?: string;
+            /** Format: date-time */
+            confirmedAt?: string;
+            rejectionReason?: components["schemas"]["OrderRejectionReason"];
+            rejectionNote?: string;
+            /** @description Seller actions the server allows now (PROMPT-016B). The server re-checks every action. */
+            allowedActions: ("CONFIRM" | "QUOTE" | "REVISE_QUOTE" | "REJECT")[];
+            /**
+             * Format: int64
+             * @description Order version; send it as expectedVersion with an action (stale views are refused with ORDER_CHANGED).
+             */
+            version: number;
             history: components["schemas"]["StatusEvent"][];
         };
         SellerOrderSummary: {
@@ -4873,6 +4955,10 @@ export interface components {
             contactName?: string;
             /** Format: date-time */
             createdAt: string;
+            /** @enum {string} */
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED";
+            /** Format: date-time */
+            quoteExpiresAt?: string;
             /** Format: date-time */
             confirmationDeadline: string;
         };
@@ -4893,12 +4979,61 @@ export interface components {
             itemCount: number;
             /** Format: date-time */
             createdAt: string;
+            /** @enum {string} */
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED";
+            /** Format: date-time */
+            quoteExpiresAt?: string;
             /** Format: date-time */
             confirmationDeadline: string;
         };
         CustomerOrderPage: {
             items: components["schemas"]["CustomerOrderSummary"][];
             nextCursor?: string | null;
+        };
+        /** @description Immutable delivery quote version (FR-ORDER-020, FR-ORDER-023; RD-O04, RD-O05, RD-P02, RD-Q01). total = merchandiseTotal + deliveryFee in the order currency; the items never change. */
+        OrderQuote: {
+            /** Format: int32 */
+            version: number;
+            /** @enum {string} */
+            status: "OPEN" | "SUPERSEDED" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "WITHDRAWN";
+            merchandiseTotal: components["schemas"]["Money"];
+            deliveryFee: components["schemas"]["Money"];
+            total: components["schemas"]["Money"];
+            /** @description Optional delivery estimate written by the seller (free text, shown as given). */
+            estimate?: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /**
+             * Format: date-time
+             * @description min(issuedAt + 2 h, version 1 issuedAt + 4 h) (RD-Q01).
+             */
+            expiresAt: string;
+        };
+        /**
+         * @description FR-ORDER-006 reasons; OTHER needs a note.
+         * @enum {string}
+         */
+        OrderRejectionReason: "OUT_OF_STOCK" | "CANNOT_DELIVER_TO_AREA" | "OTHER";
+        OrderActionRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+        };
+        OrderRejectionRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            reason: components["schemas"]["OrderRejectionReason"];
+            note?: string;
+        };
+        /** @description Delivery fee in the order currency as a decimal string (USD up to 2 decimals, KHR whole riel). The server computes the total. */
+        OrderQuoteRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            deliveryFee: string;
+            estimate?: string;
+        };
+        QuoteDecisionRequest: {
+            /** Format: int32 */
+            quoteVersion: number;
         };
         CancelOrderRequest: {
             /** @enum {string} */
@@ -6296,6 +6431,80 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["CancelOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOrder"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    acceptOrderQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeSlug: string;
+                orderRef: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOrder"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    declineOrderQuote: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeSlug: string;
+                orderRef: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteDecisionRequest"];
             };
         };
         responses: {
@@ -9468,7 +9677,7 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
-                status?: "PENDING_CONFIRMATION" | "EXPIRED" | "CANCELLED";
+                status?: "PENDING_CONFIRMATION" | "AWAITING_ACCEPTANCE" | "CONFIRMED" | "REJECTED" | "EXPIRED" | "CANCELLED";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -9543,7 +9752,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EmptyCommand"];
+                "application/json": components["schemas"]["OrderActionRequest"];
             };
         };
         responses: {
@@ -9553,7 +9762,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -9582,7 +9791,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["OrderRejectionRequest"];
             };
         };
         responses: {
@@ -9592,7 +9801,46 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    createOrderQuote: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderQuoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];

@@ -723,3 +723,39 @@
   justify-content: space-between;
   gap: var(--tc-space-2);
 }
+
+/* PROMPT-016B delivery quote decision. */
+.mini-quote {
+  border-color: var(--tc-color-link);
+}
+.mini-quote p {
+  margin: 0;
+}
+.mini-quote__actions {
+  display: grid;
+  gap: var(--tc-space-2);
+}
+.mini-quote__earlier {
+  margin: var(--tc-space-2) 0 0;
+  font-size: var(--tc-font-size-sm);
+  font-weight: 600;
+}
+.mini-quote__list {
+  display: grid;
+  gap: var(--tc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mini-quote__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tc-space-2);
+  color: var(--tc-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.mini-order-row__due {
+  font-size: var(--tc-font-size-sm);
+}

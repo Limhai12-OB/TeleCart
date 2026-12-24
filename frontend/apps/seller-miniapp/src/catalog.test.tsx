@@ -150,7 +150,7 @@ describe('seller mini app catalog and stock', () => {
     localStorage.clear();
   });
 
-  it('shows Products, Stock and Store tabs and an empty product list with one way to add', async () => {
+  it('shows Home, Products, Orders and Stock tabs and an empty product list with one way to add', async () => {
     server((m, p) =>
       p.startsWith(`${BASE}/products`) && m === 'GET' ? [200, { items: [], total: 0 }] : undefined,
     );
@@ -161,7 +161,7 @@ describe('seller mini app catalog and stock', () => {
       within(nav)
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['Home', 'Products', 'Stock', 'Store']);
+    ).toEqual(['Home', 'Products', 'Orders', 'Stock']);
     expect(screen.getByRole('link', { name: 'Add your first product' })).toHaveAttribute(
       'href',
       '/products/new',
@@ -382,12 +382,13 @@ describe('catalog logic', () => {
     expect(parentOf(`/products/${PRODUCT}/options`)).toBe(`/products/${PRODUCT}`);
     expect(parentOf(`/products/${PRODUCT}`)).toBe('/products');
     expect(parentOf('/stock/history')).toBe('/stock');
-    expect(parentOf('/store/categories')).toBe('/store');
-    expect([...tabScreens(true)]).toEqual(['/', '/products', '/stock', '/store']);
+    // PROMPT-016B (OI-091): store settings live under Home.
+    expect(parentOf('/store/categories')).toBe('/');
+    expect([...tabScreens(true)]).toEqual(['/', '/products', '/orders', '/stock']);
     expect([...tabScreens(false)]).toEqual(['/', '/account']);
   });
 
-  it('PROMPT-016A: lists order requests read-only and shows one with contact details and no actions', async () => {
+  it('PROMPT-016A/016B: lists order requests and shows one with contact details and only the actions the server allows', async () => {
     const ORDER = '0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4f01';
     server((m, p) => {
       if (m !== 'GET') return undefined;
@@ -416,6 +417,8 @@ describe('catalog logic', () => {
             confirmationDeadline: '2026-12-25T09:00:00Z',
             createdAt: '2026-12-24T09:00:00Z',
             history: [],
+            allowedActions: [],
+            version: 3,
           },
         ];
       if (p.startsWith(`${BASE}/orders`))
@@ -448,7 +451,7 @@ describe('catalog logic', () => {
     expect(screen.getByText('Street 2004, Synthetic Village')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '+85512345678' })).toHaveAttribute('href', 'tel:+85512345678');
     expect(screen.getByText('Not quoted yet')).toBeInTheDocument();
-    // Read-only: no confirm, decline or quote action exists yet (PROMPT-016B).
+    // PROMPT-016B: actions come only from allowedActions; none are allowed here.
     expect(screen.queryByRole('button', { name: /confirm|decline|accept|quote/i })).not.toBeInTheDocument();
     expect(parentOf('/orders/' + ORDER)).toBe('/orders');
   });

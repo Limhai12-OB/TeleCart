@@ -169,6 +169,12 @@ const IMPLEMENTED = [
   'cancelPendingOrder',
   'listOrders',
   'getOrder',
+  // PROMPT-016B — seller confirmation, quotes and customer acceptance
+  'acceptOrder',
+  'rejectOrder',
+  'createOrderQuote',
+  'acceptOrderQuote',
+  'declineOrderQuote',
 ];
 for (const id of IMPLEMENTED)
   if (!ids.includes(id)) errors.push(`implemented operation ${id} missing from contract`);

@@ -1,36 +1,104 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ChevronRight, ClipboardList, Info } from 'lucide-react';
-import { Button, EmptyState, List, ListRow, ListSkeleton, StatusBadge } from '@telecart/ui';
+import { ChevronRight, ClipboardList } from 'lucide-react';
+import {
+  Alert,
+  Button,
+  ChipGroup,
+  EmptyState,
+  List,
+  ListRow,
+  ListSkeleton,
+  StatusBadge,
+  type StatusTone,
+} from '@telecart/ui';
 import { formatDateTime, formatMoney, useTranslation } from '@telecart/i18n';
-import type { SellerOrderPage, SellerOrderSummary } from '@telecart/api-client';
+import type {
+  OrderQuote,
+  OrderStatus,
+  SellerOrderPage,
+  SellerOrderRequest,
+  SellerOrderSummary,
+} from '@telecart/api-client';
 import { api } from '../api';
 import { LoadFailed } from '../shared';
 import { useLoad } from '../lib';
 import { StoreGate } from '../stores/StoreGate';
 import { localized, useLang } from '../catalog/logic';
+import { OrderActions } from './OrderActions';
 
-const tone = (status: string) =>
-  status === 'PENDING_CONFIRMATION' ? 'info' : status === 'EXPIRED' ? 'warning' : 'neutral';
+function statusTone(status: string): StatusTone {
+  switch (status) {
+    case 'PENDING_CONFIRMATION':
+      return 'warning';
+    case 'AWAITING_ACCEPTANCE':
+      return 'info';
+    case 'CONFIRMED':
+    case 'COMPLETED':
+      return 'success';
+    default:
+      return 'neutral';
+  }
+}
+
+const QUOTE_TONE: Record<OrderQuote['status'], StatusTone> = {
+  OPEN: 'info',
+  SUPERSEDED: 'neutral',
+  ACCEPTED: 'success',
+  DECLINED: 'neutral',
+  EXPIRED: 'warning',
+  WITHDRAWN: 'neutral',
+};
+
+type Filter = 'ALL' | 'PENDING_CONFIRMATION' | 'AWAITING_ACCEPTANCE' | 'CONFIRMED';
+const FILTERS: readonly Filter[] = ['ALL', 'PENDING_CONFIRMATION', 'AWAITING_ACCEPTANCE', 'CONFIRMED'];
+
+/** When the next step is due, if one is: the seller's answer, or the customer's quote decision. */
+function deadlineText(
+  t: (key: string, options: { time: string }) => string,
+  o: Pick<SellerOrderSummary, 'status' | 'confirmationDeadline' | 'quoteExpiresAt'>,
+  language: string,
+): string | null {
+  if (o.status === 'PENDING_CONFIRMATION')
+    return t('orders016b.confirmBy', { time: formatDateTime(o.confirmationDeadline, language) });
+  if (o.status === 'AWAITING_ACCEPTANCE' && o.quoteExpiresAt)
+    return t('orders016b.answerBy', { time: formatDateTime(o.quoteExpiresAt, language) });
+  return null;
+}
 
 /**
- * Order requests, read-only (PROMPT-016A; RD-P03 "View order"). The seller sees what was requested,
- * the contact details and when the request ends if not confirmed. Confirming, declining and delivery
- * quotes arrive with PROMPT-016B, so this screen has no order actions; the reserved stock is visible
- * on the Stock screen.
+ * Order requests of the current store (PROMPT-016A list; PROMPT-016B filters, deadlines and actions).
+ * Ended requests appear under All. The store comes from StoreGate, so another store's orders never
+ * show here.
  */
-function ListFor({ storeId }: { storeId: string }) {
+function Page({
+  storeId,
+  status,
+  onCount,
+}: {
+  storeId: string;
+  status: Filter;
+  onCount: (count: number) => void;
+}) {
   const { t, i18n } = useTranslation();
-  const first = useLoad(() => api.seller.orders(storeId), `orders:${storeId}`);
+  const wanted: OrderStatus | undefined = status === 'ALL' ? undefined : status;
+  const first = useLoad(() => api.seller.orders(storeId, wanted), `orders:${storeId}:${status}`);
   const [more, setMore] = useState<{ items: SellerOrderSummary[]; next?: string | null }>({ items: [] });
   const [loading, setLoading] = useState(false);
+  const pendingCount = first.data?.pendingCount;
+  useEffect(() => {
+    if (pendingCount !== undefined) onCount(pendingCount);
+  }, [pendingCount, onCount]);
   const next = more.next === undefined ? first.data?.nextCursor : more.next;
-  const items = [...(first.data?.items ?? []), ...more.items];
+  const items = [
+    ...(first.data?.items ?? []),
+    ...more.items.filter((i) => !first.data?.items.some((x) => x.orderId === i.orderId)),
+  ];
   const loadMore = async () => {
     if (!next || loading) return;
     setLoading(true);
     try {
-      const page: SellerOrderPage = await api.seller.orders(storeId, undefined, next);
+      const page: SellerOrderPage = await api.seller.orders(storeId, wanted, next);
       setMore((m) => ({ items: [...m.items, ...page.items], next: page.nextCursor ?? null }));
     } catch {
       // The button stays; the seller can try again.
@@ -38,6 +106,58 @@ function ListFor({ storeId }: { storeId: string }) {
       setLoading(false);
     }
   };
+  if (first.failed) return <LoadFailed onRetry={first.reload} />;
+  if (!first.data) return <ListSkeleton label={t('orders016.loading')} rows={3} />;
+  if (items.length === 0) {
+    return status === 'ALL' ? (
+      <EmptyState icon={ClipboardList} title={t('orders016.empty')}>
+        <p>{t('orders016.emptyText')}</p>
+      </EmptyState>
+    ) : (
+      <EmptyState icon={ClipboardList} title={t('orders016b.emptyFiltered')}>
+        <p>{t('orders016b.emptyFilteredText')}</p>
+      </EmptyState>
+    );
+  }
+  return (
+    <>
+      <List label={t('orders016.title')}>
+        {items.map((o) => {
+          const due = deadlineText(t, o, i18n.language);
+          return (
+            <ListRow
+              key={o.orderId}
+              renderLink={(props) => <Link to={`/orders/${o.orderId}`} {...props} />}
+              title={`${o.reference} · ${o.contactName ?? ''}`}
+              meta={
+                <>
+                  <span>{t('orders016.items', { count: o.itemCount })}</span>
+                  <span>{` · ${formatMoney(o.merchandiseTotal)}`}</span>
+                  <span>{` · ${t(`orders016.method.${o.fulfillmentMethod}`)}`}</span>
+                  <span>{` · ${due ?? formatDateTime(o.createdAt, i18n.language)}`}</span>
+                </>
+              }
+              trailing={
+                <StatusBadge tone={statusTone(o.status)}>{t(`orders016.status.${o.status}`)}</StatusBadge>
+              }
+            />
+          );
+        })}
+      </List>
+      {next ? (
+        <Button variant="secondary" block loading={loading} onClick={() => void loadMore()}>
+          {t('orders016.more')}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+function ListFor({ storeId }: { storeId: string }) {
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<Filter>('ALL');
+  // Every page carries the store's waiting count (pendingCount), whatever the filter.
+  const [count, setCount] = useState<number | undefined>(undefined);
   return (
     <div className="mini-stack">
       <section className="mini-intro">
@@ -47,47 +167,130 @@ function ListFor({ storeId }: { storeId: string }) {
         <h1>{t('orders016.title')}</h1>
         <p>{t('orders016.text')}</p>
       </section>
-      <p className="mini-note">
-        <Info size={18} aria-hidden="true" /> {t('orders016.readOnly')}
-      </p>
-      {first.failed ? (
-        <LoadFailed onRetry={first.reload} />
-      ) : !first.data ? (
-        <ListSkeleton label={t('orders016.loading')} rows={3} />
-      ) : items.length === 0 ? (
-        <EmptyState icon={ClipboardList} title={t('orders016.empty')}>
-          <p>{t('orders016.emptyText')}</p>
-        </EmptyState>
-      ) : (
-        <>
-          <List label={t('orders016.title')}>
-            {items.map((o) => (
-              <ListRow
-                key={o.orderId}
-                renderLink={(props) => <Link to={`/orders/${o.orderId}`} {...props} />}
-                title={`${o.reference} · ${o.contactName ?? ''}`}
-                meta={
-                  <>
-                    <span>{t('orders016.items', { count: o.itemCount })}</span>
-                    <span>{` · ${formatMoney(o.merchandiseTotal)}`}</span>
-                    <span>{` · ${t(`orders016.method.${o.fulfillmentMethod}`)}`}</span>
-                    <span>{` · ${formatDateTime(o.createdAt, i18n.language)}`}</span>
-                  </>
-                }
-                trailing={
-                  <StatusBadge tone={tone(o.status)}>{t(`orders016.status.${o.status}`)}</StatusBadge>
-                }
-              />
-            ))}
-          </List>
-          {next ? (
-            <Button variant="secondary" block loading={loading} onClick={() => void loadMore()}>
-              {t('orders016.more')}
-            </Button>
-          ) : null}
-        </>
-      )}
+      {count !== undefined ? (
+        <p className="mini-note" role="status">
+          {count > 0 ? t('orders016.waiting', { count }) : t('orders016b.noneWaiting')}
+        </p>
+      ) : null}
+      <ChipGroup
+        label={t('orders016b.filter.label')}
+        value={status}
+        onChange={setStatus}
+        options={FILTERS.map((f) => ({
+          value: f,
+          label: t(`orders016b.filter.${f}`),
+          ...(f === 'PENDING_CONFIRMATION' && count !== undefined ? { count } : {}),
+        }))}
+      />
+      <Page key={status} storeId={storeId} status={status} onCount={setCount} />
+      <p className="mini-muted">{t('orders016b.cambodiaTime')}</p>
     </div>
+  );
+}
+
+function StateText({ order }: { order: SellerOrderRequest }) {
+  const { t, i18n } = useTranslation();
+  const time = (iso: string) => formatDateTime(iso, i18n.language);
+  switch (order.status) {
+    case 'PENDING_CONFIRMATION':
+      return (
+        <p>
+          {t(
+            order.fulfillment.method === 'PICKUP'
+              ? 'orders016b.state.pending'
+              : 'orders016b.state.pendingDelivery',
+            {
+              time: time(order.confirmationDeadline),
+            },
+          )}
+        </p>
+      );
+    case 'AWAITING_ACCEPTANCE':
+      return (
+        <p>
+          {t('orders016b.state.awaiting', {
+            time: order.quoteExpiresAt ? time(order.quoteExpiresAt) : '',
+          })}
+        </p>
+      );
+    case 'CONFIRMED':
+      return (
+        <>
+          <p>
+            <strong>
+              {t('orders016b.state.confirmed', { total: formatMoney(order.total ?? order.merchandiseTotal) })}
+            </strong>
+          </p>
+          {order.confirmedAt ? (
+            <p className="mini-muted">
+              {t('orders016b.state.confirmedAt', { time: time(order.confirmedAt) })}
+            </p>
+          ) : null}
+          <p>{t('orders016b.state.confirmedNext')}</p>
+        </>
+      );
+    default:
+      return (
+        <>
+          <p>{t(`orders016.ended.${order.endReason ?? order.status}`)}</p>
+          {order.rejectionReason ? (
+            <p>
+              {t('orders016b.state.rejectedReason', {
+                reason: t(`orders016b.reject.${order.rejectionReason}`),
+              })}
+            </p>
+          ) : null}
+          {order.rejectionNote ? <p className="mini-muted">{order.rejectionNote}</p> : null}
+        </>
+      );
+  }
+}
+
+function Quotes({ quotes }: { quotes: OrderQuote[] }) {
+  const { t, i18n } = useTranslation();
+  if (quotes.length === 0) return null;
+  return (
+    <section className="mini-card" aria-labelledby="quotes-title">
+      <h2 id="quotes-title" className="mini-section-title">
+        {t('orders016b.quotes.title')}
+      </h2>
+      <ol className="mini-quotes">
+        {[...quotes].reverse().map((q) => (
+          <li key={q.version}>
+            <div className="mini-quotes__head">
+              <strong>{t('orders016b.quotes.version', { version: q.version })}</strong>
+              <StatusBadge tone={QUOTE_TONE[q.status]}>
+                {t(`orders016b.quotes.status.${q.status}`)}
+              </StatusBadge>
+            </div>
+            <dl className="mini-order-facts">
+              <div>
+                <dt>{t('orders016b.quotes.fee')}</dt>
+                <dd>{formatMoney(q.deliveryFee)}</dd>
+              </div>
+              <div>
+                <dt>{t('orders016b.quotes.total')}</dt>
+                <dd>{formatMoney(q.total)}</dd>
+              </div>
+              {q.estimate ? (
+                <div>
+                  <dt>{t('orders016b.quotes.estimate')}</dt>
+                  <dd>{q.estimate}</dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>{t('orders016b.quotes.issued')}</dt>
+                <dd>{formatDateTime(q.issuedAt, i18n.language)}</dd>
+              </div>
+              <div>
+                <dt>{t('orders016b.quotes.expires')}</dt>
+                <dd>{formatDateTime(q.expiresAt, i18n.language)}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -95,28 +298,53 @@ function DetailFor({ storeId, orderId }: { storeId: string; orderId: string }) {
   const { t, i18n } = useTranslation();
   const lang = useLang();
   const order = useLoad(() => api.seller.order(storeId, orderId), `order:${storeId}:${orderId}`);
-  if (order.failed) return <LoadFailed onRetry={order.reload} />;
+  const [notice, setNotice] = useState<{ tone: 'success' | 'warning'; text: string } | null>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const announce = (tone: 'success' | 'warning', text: string) => {
+    setNotice({ tone, text });
+    // Focus moves to the result so keyboard and screen reader users hear what happened.
+    requestAnimationFrame(() => noticeRef.current?.focus());
+  };
+  if (order.failed && !order.data) return <LoadFailed onRetry={order.reload} />;
   if (!order.data) return <ListSkeleton label={t('orders016.loading')} rows={3} />;
   const o = order.data;
   const f = o.fulfillment;
-  const pending = o.status === 'PENDING_CONFIRMATION';
   return (
     <div className="mini-stack">
       <section className="mini-store-head" aria-labelledby="order-title">
         <div className="mini-store-head__row">
           <h1 id="order-title">{o.reference}</h1>
-          <StatusBadge tone={tone(o.status)}>{t(`orders016.status.${o.status}`)}</StatusBadge>
+          <StatusBadge tone={statusTone(o.status)}>{t(`orders016.status.${o.status}`)}</StatusBadge>
         </div>
         <p className="mini-muted">{formatDateTime(o.createdAt, i18n.language)}</p>
       </section>
+      <div ref={noticeRef} tabIndex={-1} className="mini-focus-target">
+        {notice ? (
+          <Alert
+            tone={notice.tone}
+            title={notice.tone === 'success' ? notice.text : t('orders016b.updatedTitle')}
+          >
+            {notice.tone === 'success' ? null : <p>{notice.text}</p>}
+          </Alert>
+        ) : null}
+      </div>
+      {order.failed ? <LoadFailed onRetry={order.reload} /> : null}
       <section className="mini-card">
-        <p>
-          {pending
-            ? t('orders016.pending', { time: formatDateTime(o.confirmationDeadline, i18n.language) })
-            : t(`orders016.ended.${o.endReason ?? o.status}`)}
-        </p>
-        {pending ? <p className="mini-muted">{t('orders016.readOnly')}</p> : null}
+        <StateText order={o} />
       </section>
+      <OrderActions
+        key={`${o.orderId}:${o.version}`}
+        storeId={storeId}
+        order={o}
+        onUpdated={(updated, message) => {
+          order.replace(updated);
+          announce('success', message);
+        }}
+        onStale={(message) => {
+          announce('warning', message);
+          order.reload();
+        }}
+      />
       <section className="mini-card" aria-labelledby="lines-title">
         <h2 id="lines-title" className="mini-section-title">
           {t('orders016.requested')}
@@ -149,8 +377,17 @@ function DetailFor({ storeId, orderId }: { storeId: string; orderId: string }) {
                   : t('orders016.feePending')}
             </dd>
           </div>
+          {o.total ? (
+            <div>
+              <dt>{t('orders016b.total')}</dt>
+              <dd>
+                <strong>{formatMoney(o.total)}</strong>
+              </dd>
+            </div>
+          ) : null}
         </dl>
       </section>
+      <Quotes quotes={o.quotes ?? []} />
       <section className="mini-card" aria-labelledby="customer-title">
         <h2 id="customer-title" className="mini-section-title">
           {t('orders016.customer')}
@@ -206,6 +443,28 @@ function DetailFor({ storeId, orderId }: { storeId: string; orderId: string }) {
           ) : null}
         </dl>
       </section>
+      {o.history.some((e) => e.dimension === 'ORDER') ? (
+        <section className="mini-card" aria-labelledby="history-title">
+          <h2 id="history-title" className="mini-section-title">
+            {t('orders016b.history.title')}
+          </h2>
+          <ol className="mini-history">
+            {o.history
+              .filter((e) => e.dimension === 'ORDER')
+              .map((e, n) => (
+                <li key={`${e.at}-${n}`}>
+                  <span>
+                    {e.from
+                      ? t(`orders016.status.${e.to}`, { defaultValue: t('orders016b.history.created') })
+                      : t('orders016b.history.created')}
+                  </span>
+                  <span className="mini-muted">{` · ${formatDateTime(e.at, i18n.language)}`}</span>
+                </li>
+              ))}
+          </ol>
+        </section>
+      ) : null}
+      <p className="mini-muted">{t('orders016b.cambodiaTime')}</p>
       <Link className="tc-button tc-button--secondary" to="/orders">
         {t('orders016.back')}
       </Link>

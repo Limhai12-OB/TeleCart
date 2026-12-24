@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { CheckCircle2, ClipboardList, Package, RefreshCw } from 'lucide-react';
-import { ApiError, type CustomerOrder, type CustomerOrderSummary } from '@telecart/api-client';
+import {
+  ApiError,
+  type CustomerOrder,
+  type CustomerOrderSummary,
+  type OrderQuote,
+} from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
 import {
   Alert,
@@ -18,7 +23,15 @@ import { hapticNotify } from '@telecart/telegram';
 import { api } from '../api';
 import { useCustomer } from '../customer/useCustomer';
 import { money, pick, shopPath, useShop } from './logic';
-import { cambodiaTime, orderProblem, statusTone } from './orderLogic';
+import {
+  QUOTE_RELOAD,
+  cambodiaTime,
+  openQuote,
+  orderProblem,
+  quoteProblem,
+  statusKey,
+  statusTone,
+} from './orderLogic';
 
 const REASONS = ['', 'CHANGED_MIND', 'ORDERED_BY_MISTAKE', 'FOUND_ELSEWHERE', 'OTHER'] as const;
 
@@ -43,6 +56,12 @@ export function OrderPage() {
   const [cancelling, setCancelling] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  // PROMPT-016B: the customer's answer to the store's delivery quote.
+  const [declining, setDeclining] = useState(false);
+  const [deciding, setDeciding] = useState(false);
+  const decidingRef = useRef(false);
+  const [notice, setNotice] = useState<{ tone: 'success' | 'warning' | 'danger'; text: string } | null>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!signedIn) return undefined;
@@ -83,6 +102,40 @@ export function OrderPage() {
       reload();
     } finally {
       setCancelling(false);
+    }
+  };
+
+  /** Accept or decline exactly the quote shown; a second tap while one is on its way does nothing. */
+  const decide = async (kind: 'accept' | 'decline', quote: OrderQuote) => {
+    if (!order || decidingRef.current) return;
+    decidingRef.current = true;
+    setDeciding(true);
+    setNotice(null);
+    try {
+      const updated =
+        kind === 'accept'
+          ? await api.orders.acceptQuote(slug, order.reference, quote.version)
+          : await api.orders.declineQuote(slug, order.reference, quote.version);
+      setOrder(updated);
+      setDeclining(false);
+      setNotice({
+        tone: 'success',
+        text: t(kind === 'accept' ? 'order016b.quote.accepted' : 'order016b.quote.declined'),
+      });
+      hapticNotify(webApp, 'success');
+    } catch (e) {
+      const code = quoteProblem(e);
+      setDeclining(false);
+      setNotice({
+        tone: QUOTE_RELOAD.has(code) ? 'warning' : 'danger',
+        text: t(`order016b.problem.${code}`),
+      });
+      hapticNotify(webApp, 'error');
+      if (QUOTE_RELOAD.has(code)) reload();
+    } finally {
+      decidingRef.current = false;
+      setDeciding(false);
+      requestAnimationFrame(() => noticeRef.current?.focus());
     }
   };
 
@@ -130,6 +183,7 @@ export function OrderPage() {
 
   const pending = order.status === 'PENDING_CONFIRMATION';
   const f = order.fulfillment;
+  const quote = order.status === 'AWAITING_ACCEPTANCE' ? openQuote(order.quotes) : null;
   return (
     <section className="mini-stack" aria-labelledby="order-title">
       {justSent && pending ? (
@@ -145,9 +199,14 @@ export function OrderPage() {
         <h1 id="order-title" ref={heading} tabIndex={-1} className="mini-page-title">
           {t('order016.order.title', { reference: order.reference })}
         </h1>
-        <StatusBadge tone={statusTone(order.status)}>{t(`order016.status.${order.status}`)}</StatusBadge>
+        <StatusBadge tone={statusTone(order.status)}>
+          {t(statusKey(order.status, order.endReason))}
+        </StatusBadge>
       </header>
       {problem ? <Alert tone="danger" title={t(`order016.problem.${problem}`)} /> : null}
+      <div ref={noticeRef} tabIndex={-1} className="mini-focus-target" aria-live="polite">
+        {notice ? <Alert tone={notice.tone} title={notice.text} /> : null}
+      </div>
 
       <section className="mini-card" aria-labelledby="next-title">
         <h2 id="next-title" className="mini-section-title">
@@ -163,9 +222,19 @@ export function OrderPage() {
             </p>
           </>
         ) : (
-          <p>{t(`order016.order.ended.${order.endReason ?? order.status}`)}</p>
+          <NextStep order={order} />
         )}
       </section>
+
+      {quote ? (
+        <QuoteCard
+          order={order}
+          quote={quote}
+          deciding={deciding}
+          onAccept={() => void decide('accept', quote)}
+          onDecline={() => setDeclining(true)}
+        />
+      ) : null}
 
       <section className="mini-card mini-summary" aria-labelledby="items-title">
         <h2 id="items-title" className="mini-section-title">
@@ -202,7 +271,9 @@ export function OrderPage() {
                 ? t('order016.fee.none')
                 : order.deliveryFee
                   ? money(order.deliveryFee)
-                  : t('order016.fee.pending')}
+                  : ['REJECTED', 'EXPIRED', 'CANCELLED'].includes(order.status)
+                    ? '—'
+                    : t('order016.fee.pending')}
             </dd>
           </div>
           {order.total ? (
@@ -285,6 +356,29 @@ export function OrderPage() {
         <span>{t('order016.orders.title')}</span>
       </Link>
 
+      {declining && quote ? (
+        <Dialog
+          title={t('order016b.quote.declineTitle')}
+          description={t('order016b.quote.declineText')}
+          closeLabel={t('order016b.quote.keep')}
+          onClose={() => !deciding && setDeclining(false)}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setDeclining(false)} disabled={deciding}>
+                {t('order016b.quote.keep')}
+              </Button>
+              <Button variant="danger" loading={deciding} onClick={() => void decide('decline', quote)}>
+                {t('order016b.quote.declineConfirm')}
+              </Button>
+            </>
+          }
+        >
+          <p>
+            {t('order016b.quote.earlierRow', { fee: money(quote.deliveryFee), total: money(quote.total) })}
+          </p>
+        </Dialog>
+      ) : null}
+
       {confirm ? (
         <Dialog
           title={t('order016.cancel.title')}
@@ -310,6 +404,135 @@ export function OrderPage() {
             options={REASONS.map((r) => ({ value: r, label: t(`order016.cancel.reasons.${r || 'none'}`) }))}
           />
         </Dialog>
+      ) : null}
+    </section>
+  );
+}
+
+/** What the status means for the customer, for every state after the request was sent (PROMPT-016B). */
+function NextStep({ order }: { order: CustomerOrder }) {
+  const { t, i18n } = useTranslation();
+  switch (order.status) {
+    case 'AWAITING_ACCEPTANCE':
+      return (
+        <p>
+          {t('order016b.state.awaiting', {
+            time: cambodiaTime(order.quoteExpiresAt ?? openQuote(order.quotes)?.expiresAt, i18n.language),
+          })}
+        </p>
+      );
+    case 'CONFIRMED':
+      return (
+        <p>
+          {t(
+            order.fulfillment.method === 'PICKUP'
+              ? 'order016b.state.confirmedPickup'
+              : 'order016b.state.confirmedDelivery',
+            { total: money(order.total ?? order.merchandiseTotal) },
+          )}
+        </p>
+      );
+    case 'REJECTED':
+      return (
+        <>
+          <p>{t('order016b.state.rejected')}</p>
+          {order.rejectionReason ? (
+            <p className="mini-muted">
+              {t('order016b.state.rejectedReason', {
+                reason: t(`order016b.reason.${order.rejectionReason}`),
+              })}
+            </p>
+          ) : null}
+        </>
+      );
+    default: {
+      const reason = order.endReason;
+      if (
+        reason === 'QUOTE_DECLINED' ||
+        reason === 'QUOTE_EXPIRED' ||
+        reason === 'CONFIRMATION_DEADLINE_PASSED'
+      )
+        return <p>{t(`order016b.state.${reason}`)}</p>;
+      if (reason === 'SELLER_REJECTED') return <p>{t('order016b.state.rejected')}</p>;
+      return <p>{t(`order016.order.ended.${reason ?? order.status}`)}</p>;
+    }
+  }
+}
+
+/**
+ * CM-07 delivery quote (FR-ORDER-021, FR-ORDER-023; RD-O05, RD-P02): the latest open quote with the
+ * product subtotal, delivery fee, total, estimate and exact expiry. Earlier versions are shown as
+ * replaced, without actions.
+ */
+function QuoteCard({
+  order,
+  quote,
+  deciding,
+  onAccept,
+  onDecline,
+}: {
+  order: CustomerOrder;
+  quote: OrderQuote;
+  deciding: boolean;
+  onAccept: () => void;
+  onDecline: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const earlier = (order.quotes ?? []).filter((q) => q.version < quote.version).reverse();
+  return (
+    <section className="mini-card mini-summary mini-quote" aria-labelledby="quote-title">
+      <h2 id="quote-title" className="mini-section-title">
+        {t('order016b.quote.title')}
+      </h2>
+      {quote.version > 1 ? <p>{t('order016b.quote.revised')}</p> : null}
+      <dl>
+        <div>
+          <dt>{t('order016b.quote.products')}</dt>
+          <dd>{money(quote.merchandiseTotal)}</dd>
+        </div>
+        <div>
+          <dt>{t('order016b.quote.fee')}</dt>
+          <dd>{money(quote.deliveryFee)}</dd>
+        </div>
+        <div className="mini-summary__total">
+          <dt>{t('order016b.quote.total')}</dt>
+          <dd>{money(quote.total)}</dd>
+        </div>
+        {quote.estimate ? (
+          <div>
+            <dt>{t('order016b.quote.estimate')}</dt>
+            <dd>{quote.estimate}</dd>
+          </div>
+        ) : null}
+      </dl>
+      <p>
+        <strong>
+          {t('order016b.quote.expires', { time: cambodiaTime(quote.expiresAt, i18n.language) })}
+        </strong>
+      </p>
+      <p className="mini-muted">{t('order016b.quote.explain')}</p>
+      <div className="mini-quote__actions">
+        <Button block loading={deciding} onClick={onAccept}>
+          {t('order016b.quote.accept')}
+        </Button>
+        <Button block variant="secondary" disabled={deciding} onClick={onDecline}>
+          {t('order016b.quote.decline')}
+        </Button>
+      </div>
+      {earlier.length > 0 ? (
+        <>
+          <h3 className="mini-quote__earlier">{t('order016b.quote.earlier')}</h3>
+          <ul className="mini-quote__list">
+            {earlier.map((q) => (
+              <li key={q.version}>
+                <span>
+                  {t('order016b.quote.earlierRow', { fee: money(q.deliveryFee), total: money(q.total) })}
+                </span>
+                <StatusBadge tone="neutral">{t('order016b.quote.replaced')}</StatusBadge>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
     </section>
   );
@@ -415,7 +638,7 @@ export function OrdersPage() {
             <Link className="mini-card mini-order-row" to={shopPath(slug, `/orders/${o.reference}`)}>
               <span className="mini-order-row__top">
                 <strong>{o.reference}</strong>
-                <StatusBadge tone={statusTone(o.status)}>{t(`order016.status.${o.status}`)}</StatusBadge>
+                <StatusBadge tone={statusTone(o.status)}>{t(statusKey(o.status, o.endReason))}</StatusBadge>
               </span>
               <span className="mini-muted">
                 {t('order016.orders.summary', {
@@ -424,6 +647,11 @@ export function OrdersPage() {
                   method: t(`order016.method.${o.fulfillmentMethod}`),
                 })}
               </span>
+              {o.status === 'AWAITING_ACCEPTANCE' && o.quoteExpiresAt ? (
+                <strong className="mini-order-row__due">
+                  {t('order016b.orders.acceptBy', { time: cambodiaTime(o.quoteExpiresAt, i18n.language) })}
+                </strong>
+              ) : null}
               <span className="mini-muted">{cambodiaTime(o.createdAt, i18n.language)}</span>
             </Link>
           </li>
