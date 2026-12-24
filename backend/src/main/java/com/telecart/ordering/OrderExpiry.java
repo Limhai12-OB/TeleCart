@@ -15,7 +15,7 @@ import java.util.UUID;
 
 /**
  * Expires order requests whose seller confirmation deadline has passed (FR-ORDER-008, SM-04 "Confirmation deadline
- * passed"). Durable: the deadline is a column, so a restart only delays the next run; nothing depends on an in-memory
+ * passed") and awaiting-acceptance orders whose delivery quote was not accepted in time (SM-04 §5a, RD-Q01; PROMPT-016B). Durable: the deadline is a column, so a restart only delays the next run; nothing depends on an in-memory
  * timer or on the customer keeping Telegram open.
  *
  * <p>Each due order is handled in its own tenant transaction that locks the order row and re-checks status and deadline,
@@ -56,8 +56,13 @@ public class OrderExpiry {
         for (int round = 0; round < 50; round++) {
             Instant now = clock.instant();
             List<Due> due = tenants.inPlatformScope(() -> jdbc.sql("""
-                    SELECT store_id, id FROM customer_order WHERE status = 'PENDING_CONFIRMATION' AND confirmation_deadline <= :now
-                     ORDER BY confirmation_deadline LIMIT :lim
+                    SELECT store_id, id FROM (
+                        (SELECT store_id, id, confirmation_deadline AS due FROM customer_order
+                          WHERE status = 'PENDING_CONFIRMATION' AND confirmation_deadline <= :now ORDER BY confirmation_deadline LIMIT :lim)
+                        UNION ALL
+                        (SELECT store_id, id, quote_expires_at AS due FROM customer_order
+                          WHERE status = 'AWAITING_ACCEPTANCE' AND quote_expires_at <= :now ORDER BY quote_expires_at LIMIT :lim)
+                    ) d ORDER BY due LIMIT :lim
                     """).param("now", Timestamp.from(now)).param("lim", BATCH)
                     .query((rs, n) -> new Due(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class))).list());
             int thisRound = 0;
@@ -76,18 +81,28 @@ public class OrderExpiry {
             }
         }
         if (expired > 0) {
-            log.info("Order expiry ended {} order requests past their confirmation deadline", expired);
+            log.info("Order expiry ended {} order requests past their confirmation or quote acceptance deadline", expired);
         }
         return expired;
     }
 
-    /** One order, under its row lock. Returns false when another transition got there first. */
+    /**
+     * One order, under its row lock: a pending request past its confirmation deadline, or an awaiting-acceptance order past
+     * its quote deadline (SM-04 §5a, PROMPT-016B). Returns false when another transition (a cancellation, a seller action,
+     * the customer's acceptance or decline, another run) got there first or the order is not due.
+     */
     public boolean expireOne(UUID storeId, UUID orderId) {
-        return tenants.inTenant(storeId, () -> records.byId(storeId, orderId, true)
-                .filter(o -> "PENDING_CONFIRMATION".equals(o.status()) && !o.confirmationDeadline().isAfter(clock.instant()))
-                .map(o -> {
-                    transitions.expire(o);
-                    return true;
-                }).orElse(false));
+        return tenants.inTenant(storeId, () -> records.byId(storeId, orderId, true).map(o -> {
+            Instant now = clock.instant();
+            if ("PENDING_CONFIRMATION".equals(o.status()) && !o.confirmationDeadline().isAfter(now)) {
+                transitions.expire(o);
+                return true;
+            }
+            if ("AWAITING_ACCEPTANCE".equals(o.status()) && o.quoteExpiresAt() != null && !o.quoteExpiresAt().isAfter(now)) {
+                transitions.expireQuote(o);
+                return true;
+            }
+            return false;
+        }).orElse(false));
     }
 }

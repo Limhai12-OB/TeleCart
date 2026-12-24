@@ -9,8 +9,10 @@ import tools.jackson.databind.json.JsonMapper;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,29 +24,72 @@ import java.util.UUID;
 @Component
 class OrderRecords {
 
-    /** The order row as stored. */
+    /** The order row as stored ({@code quoted}: at least one delivery quote version exists). */
     record Row(UUID id, UUID storeId, String reference, UUID customerId, String status, String fulfillmentMethod, String paymentMethod,
                String currency, BigDecimal merchandiseTotal, BigDecimal deliveryFee, BigDecimal orderTotal, String contactName,
                String contactPhone, String deliveryAddress, String deliveryInstructions, String preferredDeliveryService, String note,
-               String pickupJson, Instant confirmationDeadline, Instant endedAt, String endReason, Instant createdAt, long version) {
+               String pickupJson, Instant confirmationDeadline, Instant endedAt, String endReason, Instant createdAt, long version,
+               BigDecimal discountTotal, Instant confirmedAt, Instant quoteExpiresAt, String rejectionReason, boolean quoted) {
 
+        boolean pickup() {
+            return StoreCheckoutTerms.PICKUP.equals(fulfillmentMethod);
+        }
+
+        /** NOT_APPLICABLE for pickup; PENDING until the seller quotes the fee; QUOTED afterwards (PROMPT-016B). */
         String deliveryFeeStatus() {
-            return StoreCheckoutTerms.PICKUP.equals(fulfillmentMethod) ? "NOT_APPLICABLE" : deliveryFee == null ? "PENDING" : "QUOTED";
+            return pickup() ? "NOT_APPLICABLE" : quoted || deliveryFee != null ? "QUOTED" : "PENDING";
+        }
+    }
+
+    /** One delivery quote version as stored. */
+    record QuoteRow(UUID id, int version, String status, BigDecimal merchandiseTotal, BigDecimal discountTotal, BigDecimal deliveryFee,
+                    BigDecimal orderTotal, String estimate, Instant issuedAt, Instant expiresAt, Instant remindAt) {
+
+        boolean open() {
+            return "OPEN".equals(status);
         }
     }
 
     static final String COLUMNS = """
             id, store_id, reference, customer_id, status, fulfillment_method, payment_method, currency, merchandise_total, delivery_fee,
             order_total, contact_name, contact_phone, delivery_address, delivery_instructions, preferred_delivery_service, customer_note,
-            CAST(pickup_snapshot AS text), confirmation_deadline, ended_at, end_reason, created_at, version
+            CAST(pickup_snapshot AS text), confirmation_deadline, ended_at, end_reason, created_at, version, discount_total, confirmed_at,
+            quote_expires_at, rejection_reason,
+            EXISTS (SELECT 1 FROM order_quote q WHERE q.store_id = customer_order.store_id AND q.order_id = customer_order.id)
             """;
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
+    private final Clock clock;
 
-    OrderRecords(JdbcClient jdbc, JsonMapper json) {
+    OrderRecords(JdbcClient jdbc, JsonMapper json, Clock clock) {
         this.jdbc = jdbc;
         this.json = json;
+        this.clock = clock;
+    }
+
+    /** Every quote version of the order, oldest first. Read under the order row lock when the caller changes them. */
+    List<QuoteRow> quotes(UUID storeId, UUID orderId) {
+        return jdbc.sql("""
+                SELECT id, version, status, merchandise_total, discount_total, delivery_fee, order_total, estimate, issued_at, expires_at,
+                       remind_at
+                  FROM order_quote WHERE store_id = :s AND order_id = :o ORDER BY version
+                """).param("s", storeId).param("o", orderId).query((rs, n) -> new QuoteRow(rs.getObject(1, UUID.class), rs.getInt(2),
+                rs.getString(3), rs.getBigDecimal(4), rs.getBigDecimal(5), rs.getBigDecimal(6), rs.getBigDecimal(7), rs.getString(8),
+                instant(rs, 9), instant(rs, 10), instant(rs, 11))).list();
+    }
+
+    /** The latest OPEN quote (only the latest version can be open, uq_order_quote__open). */
+    Optional<QuoteRow> openQuote(UUID storeId, UUID orderId) {
+        return quotes(storeId, orderId).stream().filter(QuoteRow::open).findFirst();
+    }
+
+    /** The seller's note on the rejection (FR-ORDER-006), shown only to the seller. */
+    String rejectionNote(UUID storeId, UUID orderId) {
+        return jdbc.sql("""
+                SELECT note FROM order_status_history WHERE store_id = :s AND order_id = :o AND dimension = 'ORDER' AND to_state = 'REJECTED'
+                 ORDER BY occurred_at DESC, id DESC LIMIT 1
+                """).param("s", storeId).param("o", orderId).query(String.class).optional().orElse(null);
     }
 
     Optional<Row> byReference(UUID storeId, UUID customerId, String reference, boolean lock) {
@@ -92,21 +137,82 @@ class OrderRecords {
     }
 
     OrderViews.CustomerOrder customerView(Row r, String storeName, String storeSlug) {
+        List<QuoteRow> quotes = r.pickup() ? List.of() : quotes(r.storeId(), r.id());
+        Amounts a = amounts(r, quotes);
         return new OrderViews.CustomerOrder(r.id(), r.reference(), storeName, storeSlug, r.status(), r.endReason(),
                 lines(r.storeId(), r.id(), r.currency()), StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(),
-                r.deliveryFee() == null ? null : StoreViews.Money.of(r.deliveryFee(), r.currency()),
-                r.orderTotal() == null ? null : StoreViews.Money.of(r.orderTotal(), r.currency()), fulfillment(r), r.paymentMethod(),
-                r.contactName(), r.contactPhone(), r.note(), r.confirmationDeadline(), r.createdAt(), r.endedAt(),
+                a.fee(), a.total(), fulfillment(r), r.paymentMethod(), r.contactName(), r.contactPhone(), r.note(), r.confirmationDeadline(),
+                r.createdAt(), r.endedAt(), quoteViews(r, quotes), r.quoteExpiresAt(), r.confirmedAt(), r.rejectionReason(),
                 "PENDING_CONFIRMATION".equals(r.status()), history(r.storeId(), r.id()));
     }
 
-    OrderViews.SellerOrder sellerView(Row r) {
+    /**
+     * {@code sellerActive}: the seller account is Active and the store is not Suspended, so confirming and quoting are
+     * offered (RD-G06). The server checks every action again.
+     */
+    OrderViews.SellerOrder sellerView(Row r, boolean sellerActive, boolean mayReject) {
+        List<QuoteRow> quotes = r.pickup() ? List.of() : quotes(r.storeId(), r.id());
+        Amounts a = amounts(r, quotes);
         return new OrderViews.SellerOrder(r.id(), r.reference(), r.status(), r.endReason(), lines(r.storeId(), r.id(), r.currency()),
-                StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(),
-                r.deliveryFee() == null ? null : StoreViews.Money.of(r.deliveryFee(), r.currency()),
-                r.orderTotal() == null ? null : StoreViews.Money.of(r.orderTotal(), r.currency()), fulfillment(r), r.paymentMethod(),
-                r.contactName(), r.contactPhone(), r.note(), r.confirmationDeadline(), r.createdAt(), r.endedAt(),
-                history(r.storeId(), r.id()));
+                StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(), a.fee(), a.total(), fulfillment(r),
+                r.paymentMethod(), r.contactName(), r.contactPhone(), r.note(), r.confirmationDeadline(), r.createdAt(), r.endedAt(),
+                quoteViews(r, quotes), r.quoteExpiresAt(), r.confirmedAt(), r.rejectionReason(),
+                "REJECTED".equals(r.status()) ? rejectionNote(r.storeId(), r.id()) : null, allowedActions(r, quotes, sellerActive, mayReject),
+                r.version(), history(r.storeId(), r.id()));
+    }
+
+    /** SCR-SEL-028 actions the server would accept now (PROMPT-016B §9). */
+    List<String> allowedActions(Row r, List<QuoteRow> quotes, boolean sellerActive, boolean mayReject) {
+        Instant now = clock.instant();
+        List<String> actions = new ArrayList<>();
+        switch (r.status()) {
+            case "PENDING_CONFIRMATION" -> {
+                if (r.confirmationDeadline().isAfter(now)) {
+                    if (sellerActive) {
+                        actions.add(r.pickup() ? "CONFIRM" : "QUOTE");
+                    }
+                    if (mayReject) {
+                        actions.add("REJECT");
+                    }
+                }
+            }
+            case "AWAITING_ACCEPTANCE" -> {
+                QuoteRow open = quotes.stream().filter(QuoteRow::open).findFirst().orElse(null);
+                boolean live = open != null && open.expiresAt().isAfter(now);
+                if (sellerActive && live && open.version() < OrderQuotes.MAX_VERSION) {
+                    actions.add("REVISE_QUOTE");
+                }
+                if (mayReject && live) {
+                    actions.add("REJECT");
+                }
+            }
+            default -> {
+            }
+        }
+        return actions;
+    }
+
+    private record Amounts(StoreViews.Money fee, StoreViews.Money total) {
+    }
+
+    /** The fixed fee and total when known; while a quote is open, the open quote's (FR-CHK-021: never a guessed zero). */
+    private static Amounts amounts(Row r, List<QuoteRow> quotes) {
+        if (r.orderTotal() != null) {
+            return new Amounts(r.deliveryFee() == null ? null : StoreViews.Money.of(r.deliveryFee(), r.currency()),
+                    StoreViews.Money.of(r.orderTotal(), r.currency()));
+        }
+        return quotes.stream().filter(QuoteRow::open).findFirst()
+                .map(q -> new Amounts(StoreViews.Money.of(q.deliveryFee(), r.currency()), StoreViews.Money.of(q.orderTotal(), r.currency())))
+                .orElse(new Amounts(null, null));
+    }
+
+    private static List<OrderViews.OrderQuote> quoteViews(Row r, List<QuoteRow> quotes) {
+        if (r.pickup()) {
+            return null;
+        }
+        return quotes.stream().map(q -> new OrderViews.OrderQuote(q.version(), q.status(), StoreViews.Money.of(q.merchandiseTotal(), r.currency()),
+                StoreViews.Money.of(q.deliveryFee(), r.currency()), StoreViews.Money.of(q.orderTotal(), r.currency()), q.estimate(), q.issuedAt(),
+                q.expiresAt())).toList();
     }
 
     private StoreViews.LocalizedText text(String value) {
@@ -117,10 +223,11 @@ class OrderRecords {
         return new Row(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getString(3), rs.getObject(4, UUID.class), rs.getString(5),
                 rs.getString(6), rs.getString(7), rs.getString(8), rs.getBigDecimal(9), rs.getBigDecimal(10), rs.getBigDecimal(11),
                 rs.getString(12), rs.getString(13), rs.getString(14), rs.getString(15), rs.getString(16), rs.getString(17), rs.getString(18),
-                instant(rs, 19), instant(rs, 20), rs.getString(21), instant(rs, 22), rs.getLong(23));
+                instant(rs, 19), instant(rs, 20), rs.getString(21), instant(rs, 22), rs.getLong(23), rs.getBigDecimal(24), instant(rs, 25),
+                instant(rs, 26), rs.getString(27), rs.getBoolean(28));
     }
 
-    private static Instant instant(ResultSet rs, int i) throws SQLException {
+    static Instant instant(ResultSet rs, int i) throws SQLException {
         OffsetDateTime t = rs.getObject(i, OffsetDateTime.class);
         return t == null ? null : t.toInstant();
     }

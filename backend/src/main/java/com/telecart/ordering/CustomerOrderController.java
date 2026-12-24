@@ -26,7 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 /**
- * quoteCheckout, submitCheckout, listCustomerOrders, getCustomerOrder and cancelPendingOrder (PROMPT-016A). Customer bearer
+ * quoteCheckout, submitCheckout, listCustomerOrders, getCustomerOrder and cancelPendingOrder (PROMPT-016A); acceptOrderQuote and
+ * declineOrderQuote (PROMPT-016B). Customer bearer
  * realm only (ROLE_CUSTOMER). The customer is always the authenticated principal, never a request value; the store
  * comes from the slug (Published or Paused stores are readable; only Published stores accept new requests).
  */
@@ -112,6 +113,28 @@ public class CustomerOrderController {
         String reference = reference(orderRef);
         String reason = body == null ? null : body.reasonCode();
         return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.cancel(customer, shop, reference, reason)));
+    }
+
+    @PostMapping("/orders/{orderRef}/quote-acceptance")
+    ResponseEntity<OrderViews.CustomerOrder> acceptQuote(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                         @RequestBody(required = false) OrderViews.QuoteDecisionRequest body) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        Integer version = body == null ? null : body.quoteVersion();
+        return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.acceptQuote(customer, shop, reference, version)));
+    }
+
+    @PostMapping("/orders/{orderRef}/quote-decline")
+    ResponseEntity<OrderViews.CustomerOrder> declineQuote(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                          @RequestBody(required = false) OrderViews.QuoteDecisionRequest body) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        Integer version = body == null ? null : body.quoteVersion();
+        return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.declineQuote(customer, shop, reference, version)));
     }
 
     private UUID customer() {

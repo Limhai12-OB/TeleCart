@@ -126,6 +126,12 @@
 			method POST
 			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/cancellation$
 		}
+		# PROMPT-016B: the customer accepts or declines the latest delivery quote (POST only; the backend checks
+		# the customer, the store, the quote version and the deadline).
+		@orderQuoteDecision {
+			method POST
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/(quote-acceptance|quote-decline)$
+		}
 		@publicMedia {
 			method GET
 			path_regexp ^/api/v1/public/media/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
@@ -175,6 +181,9 @@
 			import customer_api
 		}
 		handle @orderCancel {
+			import customer_api
+		}
+		handle @orderQuoteDecision {
 			import customer_api
 		}
 		handle @publicMedia {

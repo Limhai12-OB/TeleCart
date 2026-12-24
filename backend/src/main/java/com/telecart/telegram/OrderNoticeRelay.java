@@ -38,13 +38,17 @@ import java.util.UUID;
  *   <li>Content: reference, store, items with variants and quantities, product subtotal, fulfillment method, preferred
  *       delivery app, delivery fee status, status, the customer's first name. No phone, address or note.</li>
  *   <li>Buttons: at most one, "View order", opening the configured Seller Mini App; the app authenticates the seller and
- *       checks store ownership. No accept, decline, payment or other order-changing action exists.</li>
+ *       checks store ownership. The bot offers no order-changing action (OI-086): confirming, quoting and rejecting happen
+ *       in the Seller Mini App.</li>
+ *   <li>PROMPT-016B: the seller is also told when the customer accepts or declines a delivery quote and when a quote
+ *       expires (reference, store, and the confirmed total or the stock release).</li>
  * </ul>
  */
 @Component
 public class OrderNoticeRelay {
 
-    static final List<String> EVENT_TYPES = List.of("ordering.order.requested", "ordering.order.cancelled", "ordering.order.expired");
+    static final List<String> EVENT_TYPES = List.of("ordering.order.requested", "ordering.order.cancelled", "ordering.order.expired",
+            "ordering.quote.accepted", "ordering.quote.declined", "ordering.quote.expired");
     private static final Logger log = LoggerFactory.getLogger(OrderNoticeRelay.class);
     private static final int MAX_ATTEMPTS = 6;
     private static final int MAX_ITEMS = 10;
@@ -101,6 +105,9 @@ public class OrderNoticeRelay {
         String kind = switch (event.eventType()) {
             case "ordering.order.cancelled" -> "CANCELLED";
             case "ordering.order.expired" -> "EXPIRED";
+            case "ordering.quote.accepted" -> "QUOTE_ACCEPTED";
+            case "ordering.quote.declined" -> "QUOTE_DECLINED";
+            case "ordering.quote.expired" -> "QUOTE_EXPIRED";
             default -> "REQUESTED";
         };
         var destination = links.active(n.sellerId());
@@ -124,9 +131,19 @@ public class OrderNoticeRelay {
         switch (kind) {
             case "CANCELLED" -> b.append(km ? "អតិថិជនបានបោះបង់សំណើបញ្ជាទិញ " : "The customer cancelled order request ");
             case "EXPIRED" -> b.append(km ? "សំណើបញ្ជាទិញផុតកំណត់ ព្រោះមិនបានបញ្ជាក់ទាន់ពេល៖ " : "Order request expired without confirmation: ");
+            case "QUOTE_ACCEPTED" -> b.append(km ? "អតិថិជនបានយល់ព្រមលើថ្លៃដឹកជញ្ជូនសម្រាប់ការបញ្ជាទិញ " : "The customer accepted the delivery quote for order ");
+            case "QUOTE_DECLINED" -> b.append(km ? "អតិថិជនបានបដិសេធថ្លៃដឹកជញ្ជូនសម្រាប់ការបញ្ជាទិញ " : "The customer declined the delivery quote for order ");
+            case "QUOTE_EXPIRED" -> b.append(km ? "ថ្លៃដឹកជញ្ជូនផុតកំណត់ ព្រោះអតិថិជនមិនបានយល់ព្រមទាន់ពេល៖ " : "Delivery quote expired without the customer's acceptance: ");
             default -> b.append(km ? "សំណើបញ្ជាទិញថ្មី " : "New order request ");
         }
         b.append(n.reference()).append(" · ").append(n.storeName()).append('\n');
+        if ("QUOTE_ACCEPTED".equals(kind)) {
+            b.append(km ? "ការបញ្ជាទិញត្រូវបានបញ្ជាក់។" : "The order is confirmed.");
+            if (n.total() != null) {
+                b.append(km ? " សរុប៖ " : " Total: ").append(money(n.total()));
+            }
+            return b.toString();
+        }
         if (!"REQUESTED".equals(kind)) {
             b.append(km ? "ស្តុកដែលបានកក់ត្រូវបានដោះលែងវិញ។" : "The reserved stock was released.");
             return b.toString();
@@ -157,10 +174,9 @@ public class OrderNoticeRelay {
         String deadline = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH).format(n.confirmationDeadline().atZone(CAMBODIA));
         b.append(km ? "ផុតកំណត់ប្រសិនបើមិនបញ្ជាក់មុន៖ " : "Expires if not confirmed by: ").append(deadline).append(km ? " (ម៉ោងកម្ពុជា)" : " (Cambodia time)")
                 .append('\n');
-        b.append(km ? "ការបញ្ជាក់ ឬបដិសេធសំណើមិនទាន់មាននៅឡើយទេ។ " : "Confirming or declining requests is not available yet. ");
-        b.append(button ? (km ? "ប៉ះ «មើលការបញ្ជាទិញ» ដើម្បីមើលព័ត៌មានទំនាក់ទំនង។" : "Tap View order to see the contact details.")
-                : (km ? "បើកកម្មវិធីអ្នកលក់ TeleCart ពីប៊ូតុងម៉ឺនុយ ដើម្បីមើលព័ត៌មានទំនាក់ទំនង។"
-                : "Open TeleCart Seller from the menu button to see the contact details."));
+        b.append(button ? (km ? "ប៉ះ «មើលការបញ្ជាទិញ» ដើម្បីមើលព័ត៌មានទំនាក់ទំនង និងឆ្លើយតបសំណើ។" : "Tap View order to see the contact details and answer the request.")
+                : (km ? "បើកកម្មវិធីអ្នកលក់ TeleCart ពីប៊ូតុងម៉ឺនុយ ដើម្បីមើលព័ត៌មានទំនាក់ទំនង និងឆ្លើយតបសំណើ។"
+                : "Open TeleCart Seller from the menu button to see the contact details and answer the request."));
         return b.toString();
     }
 

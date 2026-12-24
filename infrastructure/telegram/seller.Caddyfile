@@ -98,10 +98,17 @@
 		# here (the backend's JSON form never carries a photo). Not forwarded: product image upload, change
 		# and removal (OI-076, RD-N01), draft deletion, bulk stock changes and low-stock settings (release
 		# deferrals), and every other catalog route. Ownership is checked by the backend on every request.
-		# PROMPT-016A: the read-only order request list and detail (GET only; no order action exists yet).
+		# PROMPT-016A: the order request list and detail (GET). PROMPT-016B order actions are @orderActions.
 		@catalogRead {
 			method GET
 			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(categories|products|products/[0-9a-f-]{36}|inventory|inventory/movements|orders|orders/[0-9a-f-]{36})$
+		}
+		# PROMPT-016B: order actions (confirm a pickup order, reject, quote or revise the delivery fee). POST with
+		# a small JSON body only; the backend checks ownership, state, version and the seller's standing.
+		@orderActions {
+			method POST
+			header Content-Type application/json*
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/orders/[0-9a-f-]{36}/(acceptance|rejection|quotes)$
 		}
 		@catalogCreate {
 			method POST
@@ -201,6 +208,12 @@
 		handle @catalogRead {
 			request_body {
 				max_size 1KB
+			}
+			import seller_api
+		}
+		handle @orderActions {
+			request_body {
+				max_size 64KB
 			}
 			import seller_api
 		}

@@ -70,30 +70,64 @@ public final class OrderViews {
                                 List<OrderLine> lines, StoreViews.Money merchandiseTotal, String deliveryFeeStatus,
                                 StoreViews.Money deliveryFee, StoreViews.Money total, Fulfillment fulfillment, String paymentMethod,
                                 String contactName, String contactPhone, String note, Instant confirmationDeadline, Instant createdAt,
-                                Instant endedAt, boolean cancellable, List<StatusEvent> history) {
+                                Instant endedAt, List<OrderQuote> quotes, Instant quoteExpiresAt, Instant confirmedAt,
+                                String rejectionReason, boolean cancellable, List<StatusEvent> history) {
+    }
+
+    /**
+     * One immutable delivery quote version (PROMPT-016B; FR-ORDER-020, FR-ORDER-023, RD-P02, RD-Q01). The total is computed
+     * by the server: merchandise total − discounts + delivery fee.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record OrderQuote(int version, String status, StoreViews.Money merchandiseTotal, StoreViews.Money deliveryFee,
+                             StoreViews.Money total, String estimate, Instant issuedAt, Instant expiresAt) {
+    }
+
+    /** acceptOrder body. */
+    public record OrderActionRequest(Long expectedVersion) {
+    }
+
+    /** rejectOrder body: FR-ORDER-006 reason; OTHER needs a note. */
+    public record OrderRejectionRequest(Long expectedVersion, String reason, String note) {
+    }
+
+    /** createOrderQuote body: the delivery fee as a decimal string in the order currency; the server computes the total. */
+    public record OrderQuoteRequest(Long expectedVersion, String deliveryFee, String estimate) {
+    }
+
+    /** acceptOrderQuote and declineOrderQuote body. */
+    public record QuoteDecisionRequest(Integer quoteVersion) {
     }
 
     /** One row of the customer's order list in a store (listCustomerOrders). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record CustomerOrderSummary(String reference, String status, StoreViews.Money merchandiseTotal, String deliveryFeeStatus,
+    public record CustomerOrderSummary(String reference, String status, String endReason, StoreViews.Money merchandiseTotal, String deliveryFeeStatus,
                                        StoreViews.Money total, String fulfillmentMethod, int itemCount, Instant createdAt,
-                                       Instant confirmationDeadline) {
+                                       Instant quoteExpiresAt, Instant confirmationDeadline) {
     }
 
     public record CustomerOrderPage(List<CustomerOrderSummary> items, String nextCursor) {
     }
 
-    /** Read-only seller view of an order request (getOrder subset, PROMPT-016A; actions come with PROMPT-016B). */
+    /**
+     * Seller view of an order request (getOrder and the PROMPT-016B actions; contract schema SellerOrderRequest).
+     * {@code allowedActions} lists what the server allows now; every action is checked again. {@code version} is sent
+     * back as {@code expectedVersion}.
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SellerOrder(UUID orderId, String reference, String status, String endReason, List<OrderLine> lines,
                               StoreViews.Money merchandiseTotal, String deliveryFeeStatus, StoreViews.Money deliveryFee, StoreViews.Money total,
                               Fulfillment fulfillment, String paymentMethod, String contactName, String contactPhone, String note,
-                              Instant confirmationDeadline, Instant createdAt, Instant endedAt, List<StatusEvent> history) {
+                              Instant confirmationDeadline, Instant createdAt, Instant endedAt, List<OrderQuote> quotes,
+                              Instant quoteExpiresAt, Instant confirmedAt, String rejectionReason, String rejectionNote,
+                              List<String> allowedActions, long version, List<StatusEvent> history) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record SellerOrderSummary(UUID orderId, String reference, String status, StoreViews.Money merchandiseTotal, String fulfillmentMethod,
-                                     int itemCount, String contactName, Instant createdAt, Instant confirmationDeadline) {
+    public record SellerOrderSummary(UUID orderId, String reference, String status, String endReason, StoreViews.Money merchandiseTotal,
+                                     String fulfillmentMethod,
+                                     int itemCount, String contactName, Instant createdAt, Instant quoteExpiresAt,
+                                     Instant confirmationDeadline) {
     }
 
     public record SellerOrderPage(List<SellerOrderSummary> items, String nextCursor, int pendingCount) {

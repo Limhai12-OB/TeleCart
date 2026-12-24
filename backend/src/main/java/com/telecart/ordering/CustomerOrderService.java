@@ -41,9 +41,9 @@ public class CustomerOrderService {
                  FROM customer_order WHERE store_id = :s AND customer_id = :c ORDER BY created_at DESC, id DESC LIMIT :lim OFFSET :off
                 """).param("s", shop.storeId()).param("c", customerId).param("lim", PAGE + 1).param("off", offset).query(OrderRecords::row).list();
         List<OrderViews.CustomerOrderSummary> items = rows.stream().limit(PAGE).map(r -> new OrderViews.CustomerOrderSummary(r.reference(),
-                r.status(), StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(),
+                r.status(), r.endReason(), StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(),
                 r.orderTotal() == null ? null : StoreViews.Money.of(r.orderTotal(), r.currency()), r.fulfillmentMethod(),
-                records.itemCount(r.storeId(), r.id()), r.createdAt(), r.confirmationDeadline())).toList();
+                records.itemCount(r.storeId(), r.id()), r.createdAt(), r.quoteExpiresAt(), r.confirmationDeadline())).toList();
         return new OrderViews.CustomerOrderPage(items, rows.size() > PAGE ? OrderCursor.encode(offset + PAGE) : null);
     }
 
@@ -69,6 +69,65 @@ public class CustomerOrderService {
         }
         transitions.cancelByCustomer(row, reasonCode);
         return view(records.byId(shop.storeId(), row.id(), false).orElseThrow(), shop);
+    }
+
+    /**
+     * acceptOrderQuote (FR-ORDER-021, RD-O05): the customer accepts the latest open quote before it expires. Repeating a
+     * successful acceptance of the same version returns the confirmed order (state-conditional idempotency).
+     */
+    public OrderViews.CustomerOrder acceptQuote(UUID customerId, PublicStoreService.Shop shop, String reference, Integer quoteVersion) {
+        int version = quoteVersion(quoteVersion);
+        OrderRecords.Row row = records.byReference(shop.storeId(), customerId, reference, true).orElseThrow(OrderErrors::notFound);
+        if ("CONFIRMED".equals(row.status()) && decided(row, "ACCEPTED", version)) {
+            return view(row, shop);
+        }
+        OrderRecords.QuoteRow open = decidable(row, version);
+        transitions.acceptQuote(row, open);
+        return view(records.byId(shop.storeId(), row.id(), false).orElseThrow(), shop);
+    }
+
+    /**
+     * declineOrderQuote: the customer declines the latest open quote; the order is cancelled and its reservations released.
+     * Repeating a successful decline of the same version returns the cancelled order.
+     */
+    public OrderViews.CustomerOrder declineQuote(UUID customerId, PublicStoreService.Shop shop, String reference, Integer quoteVersion) {
+        int version = quoteVersion(quoteVersion);
+        OrderRecords.Row row = records.byReference(shop.storeId(), customerId, reference, true).orElseThrow(OrderErrors::notFound);
+        if ("CANCELLED".equals(row.status()) && "QUOTE_DECLINED".equals(row.endReason()) && decided(row, "DECLINED", version)) {
+            return view(row, shop);
+        }
+        OrderRecords.QuoteRow open = decidable(row, version);
+        transitions.declineQuote(row, open);
+        return view(records.byId(shop.storeId(), row.id(), false).orElseThrow(), shop);
+    }
+
+    private boolean decided(OrderRecords.Row row, String quoteStatus, int version) {
+        return records.quotes(row.storeId(), row.id()).stream().anyMatch(q -> q.version() == version && quoteStatus.equals(q.status()));
+    }
+
+    /** The open quote the customer may decide on now, under the order row lock. */
+    private OrderRecords.QuoteRow decidable(OrderRecords.Row row, int version) {
+        if ("EXPIRED".equals(row.status()) && "QUOTE_EXPIRED".equals(row.endReason())) {
+            throw OrderErrors.quoteExpired();
+        }
+        if (!OrderTransitions.AWAITING.equals(row.status())) {
+            throw OrderErrors.invalidTransition(row.status());
+        }
+        OrderRecords.QuoteRow open = records.openQuote(row.storeId(), row.id()).orElseThrow(() -> OrderErrors.invalidTransition(row.status()));
+        if (open.version() != version) {
+            throw OrderErrors.quoteSuperseded();
+        }
+        if (!transitions.now().isBefore(open.expiresAt())) {
+            throw OrderErrors.quoteExpired();
+        }
+        return open;
+    }
+
+    private static int quoteVersion(Integer value) {
+        if (value == null || value < 1 || value > OrderQuotes.MAX_VERSION) {
+            throw new com.telecart.platform.web.FieldValidationException("quoteVersion", "VALIDATION_FAILED", "Refresh the order and try again.");
+        }
+        return value;
     }
 
     private OrderViews.CustomerOrder view(OrderRecords.Row row, PublicStoreService.Shop shop) {

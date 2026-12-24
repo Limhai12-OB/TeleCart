@@ -545,8 +545,10 @@ class OrderRequestIntegrationTest extends Im3TestSupport {
         HttpClientSession otherSeller = otherStore.shop().seller().client();
         assertThat(otherSeller.get(live.shop().base() + "/orders/" + orderId).status()).isEqualTo(404);
         assertThat(otherSeller.get(otherStore.shop().base() + "/orders/" + orderId).status()).isEqualTo(404);
-        // There is nothing to change an order with yet.
-        assertThat(seller.post(live.shop().base() + "/orders/" + orderId + "/acceptance", Map.of()).status()).isIn(404, 405);
+        // Another seller cannot act on the order either (PROMPT-016B actions): not found, nothing changes.
+        assertThat(otherSeller.send(HttpMethod.POST, live.shop().base() + "/orders/" + orderId + "/rejection",
+                Map.of("expectedVersion", 0, "reason", "OUT_OF_STOCK"), idem()).status()).isEqualTo(404);
+        assertThat(seller.get(live.shop().base() + "/orders/" + orderId).body().get("status").asString()).isEqualTo("PENDING_CONFIRMATION");
     }
 
     @Test

@@ -31,9 +31,26 @@ public class OutboxStore {
         return claimDue(workerId, limit, claimDuration, null);
     }
 
-    /** Claims only events whose type is in {@code eventTypes} (all types when null). */
+    /**
+     * Claims only events whose type is in {@code eventTypes} (all types when null). Per-aggregate order is kept among the
+     * consumer's own types: another consumer's earlier event that is waiting for a retry does not hold these back
+     * (PROMPT-016B review finding 3: a quote reminder must not be delayed by a failing seller Telegram notice).
+     */
     @Transactional
     public List<ClaimedOutboxEvent> claimDue(String workerId, int limit, Duration claimDuration, java.util.Collection<String> eventTypes) {
+        return claimDue(workerId, limit, claimDuration, eventTypes, null);
+    }
+
+    /**
+     * Like {@link #claimDue(String, int, Duration, java.util.Collection)}, but an event is due when its
+     * {@code next_attempt_at} is at or before {@code dueBy} (the application clock). Scheduled events (a quote reminder,
+     * PROMPT-016B) use it so their due time and the business deadline they are checked against come from the same clock
+     * and are never claimed early because the database clock runs ahead (review finding 4). {@code null} means the
+     * database clock, as for ordinary events.
+     */
+    @Transactional
+    public List<ClaimedOutboxEvent> claimDue(String workerId, int limit, Duration claimDuration, java.util.Collection<String> eventTypes,
+                                             java.time.Instant dueBy) {
         return jdbc.sql("""
                 UPDATE outbox_event e
                    SET status = 'PROCESSING', claimed_by = :worker,
@@ -41,11 +58,12 @@ public class OutboxStore {
                  WHERE e.id IN (
                        SELECT c.id FROM outbox_event c
                         WHERE (c.status = 'PENDING' OR (c.status = 'PROCESSING' AND c.claimed_until < now()))
-                          AND c.next_attempt_at <= now()
+                          AND c.next_attempt_at <= COALESCE(CAST(:dueBy AS timestamptz), now())
                           AND (CAST(:filtered AS boolean) = false OR c.event_type IN (:types))
                           AND NOT EXISTS (SELECT 1 FROM outbox_event p
                                            WHERE p.aggregate_id = c.aggregate_id
                                              AND p.status IN ('PENDING', 'PROCESSING')
+                                             AND (CAST(:filtered AS boolean) = false OR p.event_type IN (:types))
                                              AND (p.occurred_at, p.id) < (c.occurred_at, c.id))
                         ORDER BY c.occurred_at, c.id
                         LIMIT :limit
@@ -57,6 +75,7 @@ public class OutboxStore {
                 .param("claimSeconds", claimDuration.toSeconds())
                 .param("limit", limit)
                 .param("filtered", eventTypes != null)
+                .param("dueBy", dueBy == null ? null : java.sql.Timestamp.from(dueBy))
                 .param("types", eventTypes == null || eventTypes.isEmpty() ? List.of("-") : List.copyOf(eventTypes))
                 .query((rs, n) -> new ClaimedOutboxEvent(
                         rs.getObject("id", UUID.class), rs.getString("event_type"), rs.getInt("event_version"),

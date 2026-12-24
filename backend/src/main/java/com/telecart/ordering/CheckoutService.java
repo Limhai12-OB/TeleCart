@@ -53,6 +53,7 @@ public class CheckoutService {
     static final int MAX_ADDRESS = 500;
     static final int MAX_TEXT = 500;
     static final int MAX_SERVICE = 60;
+    static final int DEFAULT_PENDING_LIMIT = 5;
     private static final String REFERENCE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
     private final JdbcClient jdbc;
@@ -212,6 +213,10 @@ public class CheckoutService {
         if (cart.isEmpty()) {
             throw new BusinessRuleViolation(HttpStatus.CONFLICT, "CART_EMPTY", "Your cart is empty.");
         }
+        Instant now = clock.instant();
+        // OI-093: lock this customer's record in this store, then count, so concurrent submissions cannot exceed the limit.
+        UUID storeCustomerId = lockStoreCustomer(storeId, customerId, now);
+        enforcePendingLimit(storeId, customerId);
         List<UUID> skuIds = cart.stream().map(CartService.SubmittedLine::skuId).toList();
         Map<UUID, StorefrontCatalog.Sku> skus = catalog.skus(storeId, skuIds);
         List<String> gone = skuIds.stream().filter(id -> skus.get(id) == null || !skus.get(id).purchasable()).map(UUID::toString).toList();
@@ -247,8 +252,6 @@ public class CheckoutService {
             throw new BusinessRuleViolation(HttpStatus.CONFLICT, "CART_EMPTY", "Your cart has nothing to order.");
         }
 
-        Instant now = clock.instant();
-        UUID storeCustomerId = storeCustomer(storeId, customerId, now);
         UUID orderId = ids.newId();
         String reference = newReference(storeId);
         boolean pickup = StoreCheckoutTerms.PICKUP.equals(v.fulfillmentMethod());
@@ -329,14 +332,42 @@ public class CheckoutService {
         return checkoutTerms.terms(storeId).map(StoreCheckoutTerms.Terms::name).orElse(null);
     }
 
-    private UUID storeCustomer(UUID storeId, UUID customerId, Instant now) {
-        return jdbc.sql("""
+    /**
+     * The customer's record in this store (RD-E06), created if needed and then row-locked for the rest of the submission
+     * transaction. Every submission of this customer in this store takes this lock before counting open requests (OI-093).
+     */
+    private UUID lockStoreCustomer(UUID storeId, UUID customerId, Instant now) {
+        jdbc.sql("""
                 INSERT INTO store_customer (id, store_id, customer_id, first_order_at, last_order_at, live_order_count)
                 VALUES (:id, :s, :c, :now, :now, 0)
-                ON CONFLICT (store_id, customer_id) DO UPDATE SET last_order_at = store_customer.last_order_at
-                RETURNING id
-                """).param("id", ids.newId()).param("s", storeId).param("c", customerId).param("now", Timestamp.from(now))
-                .query(UUID.class).single();
+                ON CONFLICT (store_id, customer_id) DO NOTHING
+                """).param("id", ids.newId()).param("s", storeId).param("c", customerId).param("now", Timestamp.from(now)).update();
+        return jdbc.sql("SELECT id FROM store_customer WHERE store_id = :s AND customer_id = :c FOR UPDATE").param("s", storeId)
+                .param("c", customerId).query(UUID.class).single();
+    }
+
+    /** OI-093 (approved): default 5; platform setting {@code orders.max_pending_per_customer}. */
+    int maxPendingPerCustomer() {
+        int limit = settings.intValue("orders.max_pending_per_customer", DEFAULT_PENDING_LIMIT);
+        return limit < 1 || limit > 100 ? DEFAULT_PENDING_LIMIT : limit;
+    }
+
+    /**
+     * OI-093: open requests (waiting for the seller or for the customer's quote acceptance) of this customer in this store.
+     * The store customer row is locked by the caller. A lowered limit keeps existing requests and refuses new ones until
+     * the count is below it.
+     */
+    private void enforcePendingLimit(UUID storeId, UUID customerId) {
+        int limit = maxPendingPerCustomer();
+        int open = jdbc.sql("""
+                SELECT count(*) FROM customer_order
+                 WHERE store_id = :s AND customer_id = :c AND status IN ('PENDING_CONFIRMATION', 'AWAITING_ACCEPTANCE')
+                """).param("s", storeId).param("c", customerId).query(Integer.class).single();
+        if (open >= limit) {
+            throw new BusinessRuleViolation(HttpStatus.CONFLICT, "PENDING_ORDER_LIMIT",
+                    "You already have " + limit + " open requests in this store. Wait for the seller to answer, or cancel one, before sending another.",
+                    Map.<String, Object>of("limit", limit));
+        }
     }
 
     private String newReference(UUID storeId) {
