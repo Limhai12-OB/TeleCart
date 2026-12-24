@@ -237,7 +237,7 @@ public class StoreService {
         return "/api/v1/seller/stores/" + storeId + "/media/" + mediaId;
     }
 
-    static String publicMediaUrl(UUID mediaId) {
+    public static String publicMediaUrl(UUID mediaId) {
         return "/api/v1/public/media/" + mediaId;
     }
 

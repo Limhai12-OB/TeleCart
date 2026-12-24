@@ -13,6 +13,13 @@ public interface SkuInventory {
     record Stock(int onHand, int reserved, int available, boolean lowStock) {
     }
 
+    /** How the storefront shows stock (FR-SHOP-009, FR-INV-016/017): exact numbers or only a state; sold-out products shown or hidden. */
+    record Display(boolean exactQuantity, boolean hideSoldOut) {
+    }
+
+    /** The store's customer-facing stock display settings (defaults: state only, sold-out shown). */
+    Display display(UUID storeId);
+
     /** Creates the zero balance of a new SKU (no movement: nothing has changed). */
     void initialize(UUID storeId, UUID variantId);
 

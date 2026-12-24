@@ -47,6 +47,22 @@ public class PublicStoreService {
                 .query((rs, n) -> new Resolved(rs.getObject(1, UUID.class), rs.getString(2), rs.getBoolean(3))).optional();
     }
 
+    /**
+     * A readable store (Published or Paused) for storefront catalog and cart operations (PROMPT-015).
+     * A retired slug resolves to its store as well; anything else is not found.
+     */
+    public record Shop(UUID storeId, String slug, String status, String currency) {
+        public boolean acceptsOrders() {
+            return "PUBLISHED".equals(status);
+        }
+    }
+
+    public Optional<Shop> shop(String slug) {
+        return resolve(slug).flatMap(r -> tenants.inTenant(r.storeId(), () -> stores.find(r.storeId())
+                .filter(s -> "PUBLISHED".equals(s.status()) || "PAUSED".equals(s.status()))
+                .map(s -> new Shop(s.id(), s.slug(), s.status(), s.primaryCurrency()))));
+    }
+
     public Optional<StoreViews.PublicStore> store(String slug, String language) {
         return resolve(slug).filter(r -> !r.redirected()).flatMap(r -> tenants.inTenant(r.storeId(), () -> stores.find(r.storeId())
                 .filter(s -> "PUBLISHED".equals(s.status()) || "PAUSED".equals(s.status()))

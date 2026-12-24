@@ -166,6 +166,30 @@ public class ProductMediaService {
         return out;
     }
 
+    /**
+     * Customer-facing images (FR-SHOP-011): only processed images, through the public media route,
+     * which itself serves them only while the product is active and its store readable. The private
+     * original is never exposed.
+     */
+    Map<UUID, List<CatalogViews.ProductImage>> publicImages(UUID storeId, Collection<UUID> productIds) {
+        List<MediaRow> rows = rows(storeId, productIds).stream().filter(r -> r.display() != null).toList();
+        Map<UUID, List<UUID>> links = new HashMap<>();
+        if (!rows.isEmpty()) {
+            jdbc.sql("SELECT media_id, variant_id FROM product_media_variant WHERE store_id = :s AND media_id IN (:m)").param("s", storeId)
+                    .param("m", rows.stream().map(MediaRow::id).toList())
+                    .query((rs, n) -> Map.entry(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class))).list()
+                    .forEach(e -> links.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
+        }
+        Map<UUID, List<CatalogViews.ProductImage>> out = new HashMap<>();
+        for (MediaRow r : rows) {
+            out.computeIfAbsent(r.productId(), k -> new ArrayList<>()).add(new CatalogViews.ProductImage(r.id(),
+                    StoreService.publicMediaUrl(r.display()), StoreService.publicMediaUrl(r.thumbnail() == null ? r.display() : r.thumbnail()),
+                    r.width(), r.height(), r.position(), links.getOrDefault(r.id(), List.of()),
+                    r.altJson() == null ? null : json.readValue(r.altJson(), StoreViews.LocalizedText.class)));
+        }
+        return out;
+    }
+
     private List<MediaRow> rows(UUID storeId, Collection<UUID> productIds) {
         if (productIds.isEmpty()) {
             return List.of();

@@ -115,6 +115,12 @@ public class InventoryService implements SkuInventory {
     }
 
     @Override
+    public Display display(UUID storeId) {
+        Settings s = settings(storeId);
+        return new Display("EXACT".equals(s.quantityDisplay()), "HIDE".equals(s.soldOutDisplay()));
+    }
+
+    @Override
     public boolean hasMovements(UUID storeId, Collection<UUID> variantIds) {
         return !variantIds.isEmpty() && jdbc.sql("SELECT EXISTS (SELECT 1 FROM inventory_movement WHERE store_id = :s AND variant_id IN (:v))")
                 .param("s", storeId).param("v", variantIds).query(Boolean.class).single();
