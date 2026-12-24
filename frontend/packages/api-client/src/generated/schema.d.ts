@@ -4990,7 +4990,7 @@ export interface components {
             items: components["schemas"]["CustomerOrderSummary"][];
             nextCursor?: string | null;
         };
-        /** @description Immutable delivery quote version (FR-ORDER-020, FR-ORDER-023; RD-O04, RD-O05, RD-P02, RD-Q01). total = merchandiseTotal + deliveryFee in the order currency; the items never change. */
+        /** @description Immutable delivery quote version (FR-ORDER-020, FR-ORDER-023; RD-O04, RD-O05, RD-P02, RD-Q01). total = merchandiseTotal − order discount + deliveryFee in the order currency, computed by the server (no discounts exist yet, so total = merchandiseTotal + deliveryFee); the items never change. */
         OrderQuote: {
             /** Format: int32 */
             version: number;
