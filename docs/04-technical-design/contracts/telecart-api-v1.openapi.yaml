@@ -6887,6 +6887,7 @@ paths:
               - "PENDING_CONFIRMATION"
               - "AWAITING_ACCEPTANCE"
               - "CONFIRMED"
+              - "COMPLETED"
               - "REJECTED"
               - "EXPIRED"
               - "CANCELLED"
@@ -17013,7 +17014,7 @@ components:
               - "RECORD_RETURN_TO_SELLER"
               - "CANCEL_UNCOLLECTED"
               - "RECORD_CASH"
-          maxItems: 4
+          maxItems: 12
         version:
           type: "integer"
           format: "int64"

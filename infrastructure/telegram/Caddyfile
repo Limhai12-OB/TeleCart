@@ -209,6 +209,9 @@
 			import customer_api
 		}
 		handle @orderPaymentReport {
+			request_body {
+				max_size 2KB
+			}
 			import customer_api
 		}
 		handle @notificationPermission {

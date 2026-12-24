@@ -9996,7 +9996,7 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
-                status?: "PENDING_CONFIRMATION" | "AWAITING_ACCEPTANCE" | "CONFIRMED" | "REJECTED" | "EXPIRED" | "CANCELLED";
+                status?: "PENDING_CONFIRMATION" | "AWAITING_ACCEPTANCE" | "CONFIRMED" | "COMPLETED" | "REJECTED" | "EXPIRED" | "CANCELLED";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
