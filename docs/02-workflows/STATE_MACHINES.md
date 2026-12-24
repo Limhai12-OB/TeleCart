@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-24 |
 | Purpose | Define canonical business state machines and their valid combinations. |
@@ -815,6 +815,22 @@ SM-04 §5a: the quote revision rule is replaced by RD-P02 (up to two revisions, 
 
 Built for the order: Pending confirmation (initial), Expired and Cancelled, with the transitions "Confirmation deadline passed" (system) and "Customer cancels" (customer); every transition is written to the status history with its actor, and the database refuses any other status (`ck_customer_order__status`). The other states and transitions of this machine are unchanged and not built (PROMPT-016B and 016C); a later migration widens the check. Reservation: Active → Released on both transitions, exactly once. Quote states and the RD-R01 reminder rule are design only.
 
+## PROMPT-016B note: confirmation, quotes and acceptance built
+
+Built ([IMP-026](../05-implementation-planning/PROMPT_016B_IMPLEMENTATION_RECORD.md)), following §5a: the order states **Awaiting customer acceptance**, **Confirmed** and **Rejected** join those of PROMPT-016A (migration `V202612250001` widens `ck_customer_order__status`). Transitions, each on the locked order row with status history, audit and an outbox event in the same transaction:
+
+| From | Event (actor) | To | Reservation | Quote |
+|---|---|---|---|---|
+| Pending confirmation (pickup) | Seller confirms, before the confirmation deadline | Confirmed | Stays Active | — |
+| Pending confirmation (delivery) | Seller sends quote version 1, before the confirmation deadline | Awaiting customer acceptance | Stays Active | v1 Open; the confirmation deadline ends |
+| Awaiting customer acceptance | Seller revises (versions 2 and 3 only, before the open version expires) | Awaiting customer acceptance | Stays Active | previous Superseded, new Open; expiry `min(issued + 2 h, v1 issued + 4 h)` (RD-Q01) |
+| Awaiting customer acceptance | Customer accepts the latest open version, before it expires | Confirmed | Stays Active | Accepted; fee and total copied to the order |
+| Awaiting customer acceptance | Customer declines | Cancelled (`QUOTE_DECLINED`) | Released once | Declined |
+| Awaiting customer acceptance | Quote expires (system) | Expired (`QUOTE_EXPIRED`) | Released once | Expired |
+| Pending confirmation or Awaiting customer acceptance | Seller rejects with a reason (allowed for restricted sellers, RD-G06) | Rejected (`SELLER_REJECTED`) | Released once | open version Withdrawn |
+
+Reminder (RD-Q02, RD-R01): written with the version only when more than 30 minutes remain at issue (exactly 30 minutes: none), due 30 minutes before expiry, cancelled by every exit from the version, and acted on only if the version is still the latest open one and unexpired. Payment states (Awaiting payment, Cash due) are **not** built: a Confirmed order has no payment deadline until PROMPT-016C.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -825,3 +841,4 @@ Built for the order: Pending confirmation (initial), Expired and Cancelled, with
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | §5a: SM-04 revision for order requests (Awaiting customer acceptance, 2-hour deadline, payment deadline from acceptance, pickup without second acceptance); design for the ordering milestone. |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | SM-04 §5a: quote revisions (RD-P02) and deadline rules (RD-P05). |
 | 1.5.0 | 2026-12-24 | PROMPT-016A | States and transitions built in PROMPT-016A identified; machine unchanged. |
+| 1.6.0 | 2026-12-24 | PROMPT-016B | Confirmation, rejection, quotes, revisions, acceptance, decline, quote expiry and reminders built (PROMPT-016B note); machine unchanged. |

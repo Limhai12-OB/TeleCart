@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.31.0 |
+| Version | 1.32.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-24 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,27 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.32.0] — 2026-12-24 — PROMPT-016B seller orders and delivery quotes
+
+### Added
+
+- [IMP-026](05-implementation-planning/PROMPT_016B_IMPLEMENTATION_RECORD.md): PROMPT-016B implementation record.
+- Decision register Checkpoint S: RD-S01 (OI-093 resolved: at most 5 open requests per customer per store).
+- Seller confirmation, rejection with reasons, delivery quotes with up to two revisions, customer acceptance and decline, quote expiry, reminders (recorded, not sent to customers) and the open-request limit; migration `V202612250001`; five API operations; gateway routes; Seller Mini App Orders tab (Home, Products, Orders, Stock); customer fee screen.
+
+### Changed
+
+- Risks: OI-085 to OI-088, OI-091 and OI-092 implemented; OI-093 resolved and implemented.
+- State machines, order workflow, database schema, API catalog and contract (quote total wording; superseded bot-action note), status, resume, roadmap and index.
+
+### Fixed
+
+- Independent review findings 1–7, 9 and 10 (IMP-026 §6).
+
+### Deferred
+
+- Full backend and frontend suites, Firefox and WebKit, accessibility and nine-viewport sweeps beyond CI, real Telegram devices, independent security review (OI-080).
 
 ## [1.31.0] — 2026-12-24 — PROMPT-016A checkout, order requests and stock reservation
 

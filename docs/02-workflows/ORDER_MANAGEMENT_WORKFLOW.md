@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-06 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-24 |
 | Purpose | Take a submitted order to completion or a recorded end state. |
@@ -100,6 +100,12 @@ Transaction boundary of a submission: validation of the body before any transact
 
 Not implemented: accept, reject, quotes, revisions, acceptance, quote expiry and reminders (PROMPT-016B; RD-Q01, RD-Q02, RD-R01), payments and fulfilment (PROMPT-016C).
 
+## PROMPT-016B revision: seller confirmation and delivery quotes (implemented part)
+
+Implemented ([IMP-026](../05-implementation-planning/PROMPT_016B_IMPLEMENTATION_RECORD.md)) in the Seller Mini App Orders tab (Home, Products, Orders, Stock; store settings under Home, RD-Q05) and the shared seller API: the seller confirms a pickup request, or sends a delivery fee for a delivery request (the customer must accept it), revises the fee at most twice before acceptance, or rejects with a reason (out of stock, cannot deliver to the area, or another reason with a note). Each action sends the order version it was based on (`ORDER_CHANGED` when stale) and an idempotency key. The customer sees the latest fee, the total and the exact expiry (Cambodia time) under My orders and accepts or declines it; an older version is refused (`QUOTE_SUPERSEDED`). Unanswered quotes expire and release stock (durable job, row lock and recheck). At most 5 open requests per customer per store (RD-S01), checked under a lock with order creation. Seller Telegram notices (View order only, RD-P03) now also cover quote accepted, declined and expired. Customer status messages and reminders are recorded in the outbox and completed without sending, because no customer Telegram destination exists (FR-NOTIF-015 fallback: the Mini App shows the status and deadline).
+
+Not implemented (PROMPT-016C): payment instructions and deadlines, payment verification, cash handling, preparation, dispatch, pickup, completion; returns and refunds later.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -109,3 +115,4 @@ Not implemented: accept, reject, quotes, revisions, acceptance, quote expiry and
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Seller confirmation with a per-order delivery quote and customer acceptance (Checkpoint O), design only. |
 | 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: quote revisions, deadline, actions in the Seller Mini App only. |
 | 1.4.0 | 2026-12-24 | PROMPT-016A | Order request creation, expiry, customer cancellation and read-only seller view implemented; transaction boundary recorded. |
+| 1.5.0 | 2026-12-24 | PROMPT-016B | Seller confirmation, rejection, delivery quotes and revisions, customer acceptance and decline, quote expiry, reminders and the open-request limit implemented. |

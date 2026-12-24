@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.12.0 |
+| Version | 1.13.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-24 |
 | Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
@@ -1876,6 +1876,14 @@ One owner decision given in PROMPT-016A §3; it resolves OI-092. **Approved, not
 
 Examples (Cambodia time): version 1 issued 09:00 expires 11:00, reminder 10:30. Version 2 issued 10:15 expires 12:15 (cap 13:00), reminder 11:45. Version 3 issued 12:40 expires 13:00 (cap), 20 minutes left: no separate reminder; the revision message says "expires at 13:00".
 
+### Checkpoint S — Open order requests per customer (PROMPT-016B, 2026-12-24)
+
+One owner decision given in PROMPT-016B §4; it resolves OI-093. Implemented in PROMPT-016B ([IMP-026](../05-implementation-planning/PROMPT_016B_IMPLEMENTATION_RECORD.md)).
+
+| ID | Decision | Status | Supersedes or modifies | Effect |
+|---|---|---|---|---|
+| RD-S01 | (Resolves OI-093) A customer may have at most **5 open order requests per store**: requests waiting for the seller's confirmation or for the customer's acceptance of a quote. Confirmed, rejected, cancelled and expired orders do not count. The limit is a platform setting (default 5). It is enforced on the server, atomically with order creation (the customer's per-store record is locked before counting), so concurrent requests cannot exceed it; a retry of an already created request returns that request and uses no extra slot. Lowering the limit keeps existing orders and refuses new requests until the count is below the limit. When the limit is reached the customer is told why and pointed to My orders. No other quota is introduced. | Approved | Adds to FR-CHK-012, FR-ORDER-001 | Residual risk: up to 5 open requests per customer per store can hold stock for the seller deadline plus the acceptance window; several accounts can multiply this (OI-093 note) |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -1893,3 +1901,4 @@ Examples (Cambodia time): version 1 issued 09:00 expires 11:00, reminder 10:30. 
 | 1.10.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: RD-P01 to RD-P05 (OI-084 to OI-086 resolved; RD-O05 and RD-O07 refined); D5.3 amended (D5.3-A1); RD-O09 status updated. Nothing renumbered or deleted. |
 | 1.11.0 | 2026-12-23 | PROMPT-015 | Checkpoint Q: RD-Q01 to RD-Q05 (OI-087 to OI-091 resolved); RD-Q04 wording implemented; OI-092 raised for the reminder edge case. Nothing renumbered or deleted. |
 | 1.12.0 | 2026-12-24 | PROMPT-016A | Checkpoint R: RD-R01 (OI-092 resolved, option A) with the boundary and scheduler specification; approved, not implemented (PROMPT-016B). Nothing renumbered or deleted. |
+| 1.13.0 | 2026-12-24 | PROMPT-016B | Checkpoint S: RD-S01 (OI-093 resolved: 5 open requests per customer per store, platform-configurable); implemented. Nothing renumbered or deleted. |

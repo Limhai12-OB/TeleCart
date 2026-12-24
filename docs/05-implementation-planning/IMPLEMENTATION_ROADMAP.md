@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.11.0 |
+| Version | 1.12.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-24 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
@@ -260,7 +260,9 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 
 **Stage 8 started (2026-12-23, PROMPT-015).** The customer storefront and per-store cart are implemented ([IMP-024](PROMPT_015_IMPLEMENTATION_RECORD.md)): public catalog reads, product options, a persistent cart with revalidation and no reservation; not accepted, no device result. Checkpoint Q (RD-Q01 to RD-Q05) settles quote windows, the reminder, the return deadline, the return wording (implemented) and the seller tab order; the first four are built in the ordering and returns milestones. Next: **PROMPT-016**, checkout and order requests (IM5 with the PROMPT-014B.1 order request model), not authorized.
 
-**PROMPT-016A (2026-12-24).** Checkout, order requests with atomic stock reservation, the 24-hour seller deadline with durable expiry, cancellation before confirmation, customer order screens, the seller View-order notice and read-only Seller Mini App order screens, and backend rate limits are implemented ([IMP-025](PROMPT_016A_IMPLEMENTATION_RECORD.md)); finished in INTEGRATION_VERIFICATION mode (AGENTS.md §14c); not accepted; not production-ready. Next: **PROMPT-016B**, seller confirmation and rejection, delivery quotes and revisions, customer acceptance, quote expiry and reminders (RD-Q01, RD-Q02, RD-R01) and the OI-091 navigation change; not authorized.
+**PROMPT-016A (2026-12-24).** Checkout, order requests with atomic stock reservation, the 24-hour seller deadline with durable expiry, cancellation before confirmation, customer order screens, the seller View-order notice and read-only Seller Mini App order screens, and backend rate limits are implemented ([IMP-025](PROMPT_016A_IMPLEMENTATION_RECORD.md)); finished in INTEGRATION_VERIFICATION mode (AGENTS.md §14c); not accepted; not production-ready. PROMPT-016B followed.
+
+**PROMPT-016B (2026-12-24).** Seller Orders tab (OI-091), pickup confirmation, rejection with reasons, delivery quotes with up to two revisions, customer acceptance and decline, quote expiry and reminders (RD-Q01, RD-Q02, RD-R01; customer messages recorded, not sent) and the open-request limit (RD-S01) are implemented ([IMP-026](PROMPT_016B_IMPLEMENTATION_RECORD.md)); INTEGRATION_VERIFICATION; not accepted; not production-ready. Next: **PROMPT-016C**, payments, cash handling, dispatch, pickup and completion; not authorized.
 
 ## Revision history
 
@@ -278,3 +280,4 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 | 1.9.0 | 2026-12-23 | PROMPT-014C | Stage 7 progress: catalog and stock screens; PROMPT-014D proposed. |
 | 1.10.0 | 2026-12-23 | PROMPT-015 | Stage 8 started: customer storefront and cart; Checkpoint Q; PROMPT-016 next. |
 | 1.11.0 | 2026-12-24 | PROMPT-016A | Checkout and order requests implemented; PROMPT-016B next. |
+| 1.12.0 | 2026-12-24 | PROMPT-016B | Seller orders and delivery quotes implemented; PROMPT-016C next. |

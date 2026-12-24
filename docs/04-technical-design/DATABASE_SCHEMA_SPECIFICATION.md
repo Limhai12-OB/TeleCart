@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-24 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
@@ -2456,6 +2456,17 @@ Migration `V202612230001__customer_cart.sql` creates `cart` and `cart_item` as s
 
 Migration `V202612240001__order_requests.sql` (forward only; no existing data changed) implements `store_customer`, `customer_order`, `order_line`, `order_status_history` and `inventory_reservation` as specified, with these choices ([IMP-025](../05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md)): `customer_order.status` is limited to PENDING_CONFIRMATION, EXPIRED and CANCELLED for now (a later migration widens it); `delivery_fee` and `order_total` are NULL while the delivery fee is pending (pickup: 0 and the subtotal); `submission_key` is unique per customer and store as a second guard behind the idempotency record; one ledger movement per reservation and type (unique index), so a release can never be applied twice; platform setting `orders.confirmation_deadline_hours` = 24. All tables carry `store_id`, tenant foreign keys and row-level security like the rest of the schema.
 
+## PROMPT-016B implementation note (confirmation and delivery quotes)
+
+Migration `V202612250001__order_confirmation_quotes.sql` (forward only; existing rows stay valid) ([IMP-026](../05-implementation-planning/PROMPT_016B_IMPLEMENTATION_RECORD.md)):
+
+- `customer_order.status` now allows PENDING_CONFIRMATION, AWAITING_ACCEPTANCE, CONFIRMED, REJECTED, EXPIRED and CANCELLED; `ended_at` is set exactly for the terminal states (REJECTED, EXPIRED, CANCELLED), and `end_reason` exactly when `ended_at` is set.
+- New columns: `confirmed_at` (set exactly when CONFIRMED, which also requires `order_total`), `quote_expires_at` (set exactly while AWAITING_ACCEPTANCE; indexed for the expiry job), `rejection_reason` (OUT_OF_STOCK, CANNOT_DELIVER_TO_AREA or OTHER, only and always on REJECTED; the seller's note is in `order_status_history.note`).
+- Index `ix_customer_order__open_per_customer` (store, customer) on open requests for the RD-S01 count; the count runs after locking the customer's `store_customer` row.
+- New table `order_quote` (one row per version 1–3, unique per order and version; at most one OPEN version per order by a partial unique index): amounts with `order_total = merchandise_total − discount_total + delivery_fee` and whole riel for KHR checked by the database; `expires_at` at most 2 hours after `issued_at`; `remind_at` either NULL or exactly `expires_at − 30 min` and after `issued_at`; status OPEN, SUPERSEDED, ACCEPTED, DECLINED, EXPIRED or WITHDRAWN with `ended_at` set exactly when not OPEN. `store_id`, tenant foreign key and row-level security like the rest of the schema; the application role may select, insert and update, not delete.
+- Platform setting `orders.max_pending_per_customer` = 5.
+- Reminders are outbox rows scheduled with `next_attempt_at`; an obsolete reminder is completed with `last_error = CANCELLED_OBSOLETE`.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2467,3 +2478,4 @@ Migration `V202612240001__order_requests.sql` (forward only; no existing data ch
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P design notes. |
 | 1.5.0 | 2026-12-23 | PROMPT-015 | `cart` and `cart_item` implemented; `seen_unit_price` and the variant index added. |
 | 1.6.0 | 2026-12-24 | PROMPT-016A | Order and reservation tables implemented by V202612240001. |
+| 1.7.0 | 2026-12-24 | PROMPT-016B | Order confirmation, rejection and delivery quotes implemented by V202612250001 (`order_quote`, new order columns, open-request index, setting). |
