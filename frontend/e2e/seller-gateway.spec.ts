@@ -226,6 +226,10 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     // PROMPT-016A: read-only order requests
     ['GET', `/api/v1/seller/stores/${store}/orders`],
     ['GET', `/api/v1/seller/stores/${store}/orders/${media}`],
+    // PROMPT-016B: confirm, reject and delivery quotes, POST and JSON only.
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/acceptance`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/rejection`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],
   ] as const) {
     const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
     expect([401, 403], `${method} ${path}`).toContain(r.status);
@@ -254,10 +258,15 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     ['DELETE', `/api/v1/seller/stores/${store}/products/${media}/variants/${media}`],
     ['GET', `/api/v1/seller/stores/${store}/products/${media}/images`],
     ['PUT', `/api/v1/seller/stores/${store}/payment-settings/methods/SIMULATED`],
-    // PROMPT-016A: orders are read-only here; confirm, decline and quotes come with PROMPT-016B.
+    // PROMPT-016B opens only POST confirm, reject and quotes; other order writes and methods stay closed
+    // (payments, dispatch and the rest come with PROMPT-016C).
     ['POST', `/api/v1/seller/stores/${store}/orders`],
-    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/acceptance`],
-    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/rejection`],
+    ['GET', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],
+    ['PUT', `/api/v1/seller/stores/${store}/orders/${media}/acceptance`],
+    ['DELETE', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/quotes/${media}`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/dispatch`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/TC-ABCD2345/acceptance`],
     ['PATCH', `/api/v1/seller/stores/${store}/orders/${media}`],
     ['DELETE', `/api/v1/seller/stores/${store}/orders/${media}`],
     ['GET', `/api/v1/seller/stores/${store}/orders/TC-ABCD2345`],

@@ -81,7 +81,7 @@ test.describe('@customer checkout and order requests (PROMPT-016A)', () => {
     await page.getByRole('button', { name: 'Confirm order request' }).dblclick();
     await expect(page.getByRole('heading', { level: 1, name: /^Order TC-[0-9A-Z]{8}$/ })).toBeVisible();
     await expect(page.getByText('Order requested')).toBeVisible();
-    await expect(page.getByText('Awaiting seller confirmation').first()).toBeVisible();
+    await expect(page.getByText('Waiting for the store').first()).toBeVisible();
     await expect(page.getByText(/not a confirmed purchase yet/)).toBeVisible();
     expect(posts).toHaveLength(1);
     const reference =

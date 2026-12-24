@@ -235,6 +235,14 @@ export const SCREENS: Screen[] = [
     variant: { sellerApp: 'signed-in' },
     ready: /House 12, Street 60/,
   },
+  // PROMPT-016B: a delivery order waiting for the customer's answer to a revised delivery fee.
+  {
+    id: 'seller-app-order-quoted',
+    app: 'sellerApp',
+    path: '/orders/0190a0b0-0000-7000-8000-0000000002a2',
+    variant: { sellerApp: 'signed-in' },
+    ready: /Today before 17:00/,
+  },
   {
     id: 'seller-app-categories',
     app: 'sellerApp',
@@ -336,6 +344,14 @@ export const SCREENS: Screen[] = [
     path: '/s/sokha-crafts/orders',
     variant: { telegram: 'signed-in' },
     ready: /TC-3HB8N5RW/,
+  },
+  // PROMPT-016B: the customer's answer to a revised delivery fee.
+  {
+    id: 'customer-order-quote',
+    app: 'customer',
+    path: '/s/sokha-crafts/orders/TC-9QT2R5VW',
+    variant: { telegram: 'signed-in' },
+    ready: /Today before 17:00/,
   },
   {
     id: 'customer-store-info',

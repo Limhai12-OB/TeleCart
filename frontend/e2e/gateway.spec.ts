@@ -267,6 +267,9 @@ test('PROMPT-016A: checkout and order calls reach the backend and need a custome
     ['GET', '/api/v1/customer/stores/no-such-store-e2e/orders'],
     ['GET', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345'],
     ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/cancellation'],
+    // PROMPT-016B: the customer's answer to a delivery quote.
+    ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/quote-acceptance'],
+    ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/quote-decline'],
   ] as const) {
     const r = await raw(
       method,
@@ -284,6 +287,23 @@ test('PROMPT-016A: checkout and order calls reach the backend and need a custome
   ]) {
     const r = await raw('GET', path);
     expect([400, 404], path).toContain(r.status);
+  }
+  // Only POST reaches the quote answers, and only for a well-formed order reference.
+  for (const [method, path] of [
+    ['GET', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/quote-acceptance'],
+    ['PUT', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/quote-decline'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/not-a-ref/quote-acceptance'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/quotes'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345%2Fquote-acceptance'],
+  ] as const) {
+    const r = await raw(
+      method,
+      path,
+      method === 'GET' ? {} : { 'Content-Type': 'application/json' },
+      method === 'GET' ? undefined : '{}',
+    );
+    expect([400, 404, 405], `${method} ${path}`).toContain(r.status);
+    expect(r.body, `${method} ${path}`).not.toContain('correlationId');
   }
   // An oversized order body from a signed-in customer is refused by the gateway's size limit.
   const session = await raw(

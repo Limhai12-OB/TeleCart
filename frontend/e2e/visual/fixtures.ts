@@ -542,6 +542,49 @@ export const orderFixtures = {
     history: [{ status: 'PENDING_CONFIRMATION', at: '2026-12-24T03:00:00Z', actor: 'CUSTOMER' }],
   },
 };
+// PROMPT-016B: the seller's view carries the actions the server allows and the order version; a second
+// delivery order waits for the customer's answer to a revised delivery fee (version 1 replaced by 2).
+const QUOTED_ID = '0190a0b0-0000-7000-8000-0000000002a2';
+const quotedOrder = {
+  ...orderFixtures.order,
+  orderId: QUOTED_ID,
+  reference: 'TC-9QT2R5VW',
+  status: 'AWAITING_ACCEPTANCE',
+  deliveryFeeStatus: 'QUOTED',
+  deliveryFee: khr('6000'),
+  total: khr('122000'),
+  quoteExpiresAt: '2026-12-24T06:00:00Z',
+  cancellable: false,
+  quotes: [
+    {
+      version: 1,
+      status: 'SUPERSEDED',
+      merchandiseTotal: khr('116000'),
+      deliveryFee: khr('8000'),
+      total: khr('124000'),
+      issuedAt: '2026-12-24T03:30:00Z',
+      expiresAt: '2026-12-24T05:30:00Z',
+    },
+    {
+      version: 2,
+      status: 'OPEN',
+      merchandiseTotal: khr('116000'),
+      deliveryFee: khr('6000'),
+      total: khr('122000'),
+      estimate: 'Today before 17:00',
+      issuedAt: '2026-12-24T04:00:00Z',
+      expiresAt: '2026-12-24T06:00:00Z',
+    },
+  ],
+  history: [
+    { status: 'PENDING_CONFIRMATION', at: '2026-12-24T03:00:00Z', actor: 'CUSTOMER' },
+    { status: 'AWAITING_ACCEPTANCE', at: '2026-12-24T03:30:00Z', actor: 'SELLER' },
+  ],
+};
+export const sellerOrderFixtures = {
+  pending: { ...orderFixtures.order, allowedActions: ['QUOTE', 'REJECT'], version: 1, quotes: [] },
+  quoted: { ...quotedOrder, allowedActions: ['REVISE_QUOTE', 'REJECT'], version: 3 },
+};
 const orderSummary = {
   orderId: ORDER_ID,
   reference: 'TC-7KQ4M2XP',
@@ -922,8 +965,10 @@ function routesFor(v: Variant): Record<string, unknown> {
     'POST /customer/stores/sokha-crafts/checkout/quotes': orderFixtures.quote,
     'GET /customer/stores/sokha-crafts/orders': orderPages.customer,
     'GET /customer/stores/sokha-crafts/orders/TC-7KQ4M2XP': orderFixtures.order,
+    'GET /customer/stores/sokha-crafts/orders/TC-9QT2R5VW': quotedOrder,
     [`GET ${S}/orders`]: orderPages.seller,
-    [`GET ${S}/orders/${ORDER_ID}`]: orderFixtures.order,
+    [`GET ${S}/orders/${ORDER_ID}`]: sellerOrderFixtures.pending,
+    [`GET ${S}/orders/${QUOTED_ID}`]: sellerOrderFixtures.quoted,
   };
 }
 
