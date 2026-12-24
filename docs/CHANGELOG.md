@@ -3,14 +3,32 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.32.0 |
+| Version | 1.33.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
 
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.33.0] — 2026-12-25 — PROMPT-016C payments, fulfillment and customer messages
+
+### Added
+
+- [IMP-027](05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md): PROMPT-016C implementation record.
+- Decision register Checkpoint T: RD-T01 (optional transactional customer messages), RD-T02 (payment report without image; seller may verify first), RD-T03 (pickup code with audited override), RD-T04 (reminder at exactly 30 minutes).
+- Functional requirements §3.26 (FR-PAY-009, FR-PAY-011, FR-FUL-009, FR-NOTIF-015, FR-ORDER-024 refined).
+- Risks OI-094 to OI-098 (ready before verification, cash difference, refund settlement, escalation tooling, standing on fulfillment).
+
+### Changed
+
+- State machines (PROMPT-016C note), payment, fulfillment and notification workflows, database schema, API catalog and contract, traceability, status, resume, roadmap and index.
+- OI-007 partly resolved by RD-T01.
+
+### Fixed
+
+- Independent review findings H1, M1–M4 and L1–L3, L5–L8, L10, L11 (IMP-027 §6).
 
 ## [1.32.0] — 2026-12-24 — PROMPT-016B seller orders and delivery quotes
 

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-10 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Purpose | Deliver seller and customer notifications reliably and process authorized bot actions exactly once. |
 | Scope | Release applicability: P0 |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -88,6 +88,10 @@ For the MVP, seller notifications carry only a **View order** action (RD-P03, D5
 
 Built: on a committed order request the outbox event `ordering.order.requested` is turned into one Telegram message to the seller's verified bot link, in the seller's language: reference, store, up to 10 items with options and quantities, product subtotal, method, preferred app, "delivery fee to be confirmed", the customer's first name and the deadline in Cambodia time; no phone, address or note; no accept, decline, fee or payment button (RD-P03). A "View order" button opening the Seller Mini App is added only when an HTTPS Seller Mini App address is configured; otherwise the message says to open TeleCart from the bot menu. Without a verified bot link nothing is sent and the refusal is audited. Customer messages for expiry and cancellation are recorded events, not yet delivered (PROMPT-016B).
 
+## PROMPT-016C note (implemented)
+
+Built ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md)): optional customer Telegram messages (RD-T01): write access asked once in the Mini App, destination from the validated Telegram identity, permission rechecked when sending, stale and obsolete notices dropped, a 403 or block stops sending, View order only, no bank details, addresses or pickup codes. Real delivery remains disabled until a live session is authorized.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -97,3 +101,4 @@ Built: on a committed order request the outbox event `ordering.order.requested` 
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Order request notification design (Checkpoint O). |
 | 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: View order only; revision notices and acceptance reminder. |
 | 1.4.0 | 2026-12-24 | PROMPT-016A | Seller order-request notice built; customer notices pending. |
+| 1.5.0 | 2026-12-25 | PROMPT-016C | PROMPT-016C implementation note. |

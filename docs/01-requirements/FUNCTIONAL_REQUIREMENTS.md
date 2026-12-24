@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
 | Scope | All four interfaces: Customer Mini App, Seller Web Dashboard, TeleCart Bot, Platform Administration Dashboard. Implementation-independent. |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Stakeholders and Actors](STAKEHOLDERS_AND_ACTORS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [Business Policies](../00-discovery/BUSINESS_POLICIES.md) |
@@ -5588,6 +5588,20 @@ Added by PROMPT-016A. RD-R01 **refines** FR-ORDER-024 (refined in §3.24); it is
 
 Checkout and order-request status after PROMPT-016A (details in IMP-025 and RTM §9.9). **Implemented:** FR-CHK-001, FR-CHK-002 (contact phone, not verified), FR-CHK-003 (revised by FR-CHK-020), FR-CHK-004, FR-CHK-005 (instructions only; no map pin), FR-CHK-007 (preference only; no payment), FR-CHK-008 (revised by FR-CHK-021), FR-CHK-009 to FR-CHK-013, FR-CHK-020, FR-CHK-021; FR-ORDER-001 to FR-ORDER-003, FR-ORDER-007, FR-ORDER-008 (24-hour expiry job), FR-ORDER-009, FR-ORDER-011 (for the three states built), FR-ORDER-013 (the customer's own requests); FR-RET-001 (customer cancellation before confirmation; no refund because nothing is paid); FR-INV-005, FR-INV-006 (release on cancellation and expiry; reconciliation release FR-INV-007 belongs to payments), FR-INV-009, FR-INV-020; FR-NOTIF-020 (queued through the outbox after commit to the seller's verified bot link; View order button only when an HTTPS Seller Mini App address is configured, otherwise text only). **Partly implemented:** FR-ORDER-012 (read-only list and detail in the Seller Mini App; confirming and declining in PROMPT-016B); FR-ORDER-004 (seller notice only; customer bot notices for expiry and cancellation are recorded events, delivered with the PROMPT-016B notification work). **Not implemented:** FR-ORDER-005, FR-ORDER-006, FR-ORDER-020, FR-ORDER-021, FR-ORDER-023, FR-ORDER-024 and everything after seller confirmation (PROMPT-016B and 016C).
 
+### 3.26 PROMPT-016C refinements (Checkpoint T) and payment and fulfillment status
+
+Added by PROMPT-016C. Checkpoint T **refines** the requirements below; nothing is deleted or renumbered.
+
+| ID | Refinement | Source | Status |
+|---|---|---|---|
+| FR-PAY-009 (refined) | Until Mini App uploads are allowed (OI-076), the customer SHALL be able to report a KHQR or bank-transfer payment without an image, with an optional transaction reference (up to 64 characters). The report moves the payment to Pending verification (from Awaiting payment or Verification failed) and is never proof of payment; a report made during reconciliation is recorded as evidence without changing the status. Image evidence SHALL be added when OI-076 closes. | RD-T02 | Implemented (report without image); automated verification only, not accepted |
+| FR-PAY-011 (refined) | The owner MAY also verify a payment while it is Awaiting payment, before any customer report, once the money is in the store's own account; the checklist and the exact amount, currency and recipient checks still apply. | RD-T02 | Implemented |
+| FR-FUL-009 (refined) | A pickup order SHALL show its customer a 6-digit single-use pickup code while it is Ready for pickup (never in bot messages or seller screens). The owner SHALL enter the code to record collection; five wrong entries SHALL lock code entry for that order for 15 minutes. When the customer cannot show the code, the owner MAY record collection with a written reason; the override is audited. | RD-T03 | Implemented |
+| FR-NOTIF-015 (refined) | Customer bot messages are optional and transactional only. The Mini App SHALL ask once through Telegram's write-access prompt (Bot API 6.9 `requestWriteAccess`) and SHALL NOT ask again after a refusal; the customer can turn messages on or off later. The destination SHALL be the Telegram account validated at sign-in, never a client value. Messages carry a single "View order" button and no bank details, evidence, full address or pickup code. Sending stops when the customer turns messages off, blocks the bot or Telegram refuses the chat. | RD-T01 (resolves the method question of OI-007 for customer messages) | Implemented; real delivery disabled (no live bot session authorized); automated verification only |
+| FR-ORDER-024 (refined 3) | A quote version issued with **exactly** 30 minutes before its deadline SHALL queue one reminder due at once; only a revision with less than 30 minutes left gets no separate reminder (its notification states the exact expiry). | RD-T04 (modifies RD-R01) | Implemented |
+
+Payment, fulfillment and inventory settlement status after PROMPT-016C: see [IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md) and RTM §9.11.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -5601,3 +5615,4 @@ Checkout and order-request status after PROMPT-016A (details in IMP-025 and RTM 
 | 1.6.0 | 2026-12-23 | TASK-014B.3 | §3.23 FR-POL-005, FR-ORDER-023, FR-ORDER-024, FR-RET-020, FR-NOTIF-021 (Checkpoint P); FR-NOTIF-010 to 012 superseded for the MVP; FR-NOTIF-013 revised. |
 | 1.7.0 | 2026-12-23 | PROMPT-015 | §3.24: FR-ORDER-023, FR-ORDER-024 and FR-RET-020 refined (RD-Q01 to RD-Q03, date examples), FR-POL-003 wording (RD-Q04); storefront and cart implementation status recorded. |
 | 1.8.0 | 2026-12-24 | PROMPT-016A | §3.25: FR-ORDER-024 refined for RD-R01 (approved, not implemented); checkout and order-request implementation status. Nothing deleted or renumbered. |
+| 1.9.0 | 2026-12-25 | PROMPT-016C | §3.26: FR-PAY-009, FR-PAY-011, FR-FUL-009, FR-NOTIF-015 and FR-ORDER-024 refined (Checkpoint T, RD-T01 to RD-T04); payment and fulfillment implementation status. Nothing deleted or renumbered. |

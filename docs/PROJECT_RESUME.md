@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.13 |
+| Version | 1.0.14 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md), [AGENTS.md](../AGENTS.md), [README](../README.md) |
 
@@ -53,7 +53,7 @@ This document lets a person or AI coding agent resume TeleCart without the earli
 | Customer storefront and per-store cart (PROMPT-015) | Implemented, verified by automated tests; **not accepted**; no device result ([IMP-024](05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md)) |
 | Checkout and order requests (PROMPT-016A) | Implemented; integration verification complete; **not accepted**; no device result ([IMP-025](05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md)) |
 | Seller confirmation, delivery quotes, customer acceptance, open-request limit (PROMPT-016B) | Implemented; targeted integration verification; **not accepted**; no device result ([IMP-026](05-implementation-planning/PROMPT_016B_IMPLEMENTATION_RECORD.md)) |
-| Payments, fulfilment, customer Telegram messages | **Pending** (PROMPT-016C; customer messaging needs a decision) |
+| Payments, fulfilment, customer Telegram messages (PROMPT-016C) | Implemented; targeted integration verification; **not accepted**; real bot delivery off; no device result ([IMP-027](05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md)) |
 | Seller Mini App | Identity foundation and shell implemented (PROMPT-014A); sign-in, registration, linking and sign-out **owner-observed in Telegram iOS and Desktop on 2026-12-21** ([IMP-017](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android, photos and the independent security review open. Store screens: PROMPT-014B proposed ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md)), not started. **PROMPT-014B (2026-12-21):** store creation, switching, guided setup, payments, delivery, policies, verification, readiness, sharing, pause and resume implemented on branch `feat/prompt-014b-seller-store-management` with automated verification ([IMP-019](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4c not executed **PROMPT-014B.1 (2026-12-22):** simplified policies (TeleCart-managed, per-store acceptance, return choice) and three fulfillment methods on both seller clients and the storefront; order request flow designed ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4d not executed **PROMPT-014B.3 (2026-12-23):** decisions RD-P01 to RD-P05 finalized, not implemented ([IMP-022](05-implementation-planning/PROMPT_014B3_DECISION_FINALIZATION_RECORD.md)); synthetic policies seeded in the isolated environment for the acceptance session **PROMPT-014C (2026-12-23):** products, options, categories and stock screens on the IM3 backend, without uploads ([IMP-023](05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md)); automated verification only, device checklist PDV2-021 §6.4e pending; not accepted |
 | IM4 / PROMPT-012 | **Not started** |
 
@@ -64,6 +64,7 @@ Requirement documents: 354 FRs (18 added in TASK-011, release labels on all), 86
 | Run | Result |
 |---|---|
 | Local, 2026-12-24 (PROMPT-016A) | Backend 251 passed · frontend unit 419 passed · Chromium real-backend customer suite 58 passed (after 3 failing runs: product defects D2, D3, test defects) · accessibility 156 passed · Linux screenshots 65/65 (D4 found and fixed) · Firefox/WebKit stubbed 702 passed · real backend 5 failures, reruns deferred · audit and OSV clean; see IMP-025 §7 |
+| Local, 2026-12-25 (PROMPT-016C) | Targeted: 16 backend classes 112 passed (scenarios 1–25) · seller app unit 67 · customer app unit 76 · typecheck, lint, format, contract · Linux screenshots 69 (a layout defect found and fixed; no baseline changed) · Chromium real-backend customer suite 66 passed (after 4 failing runs, test defects) · full suites, Firefox/WebKit, devices deferred |
 | Local, 2026-12-24 (PROMPT-016B) | Targeted: integration tests 17 + 13 + 9 + 4 + 1, module rules 5 · seller app unit 48 · customer app unit 55 · typecheck, lint, format, contract · Linux screenshots 69 (8 inspected) · Chromium real-backend customer suite 62 passed (after one run with 3 outdated test expectations) · full suites, Firefox/WebKit, devices deferred |
 | Local, 2026-12-24 (PROMPT-015) | Backend 238 passed · frontend unit 408 passed · Chromium real-backend customer suite 53 passed (after 4 failing runs: 2 product defects, test defects) · accessibility 146 passed after 3 accessibility fixes · Linux screenshots 58/58 · Firefox/WebKit stubbed 659 passed (3 first-run failures) · real backend 161 passed, 1 WebKit phone stall (rerun 3/3) · audit and OSV clean; see IMP-024 §6 |
 | Local, 2026-12-23 (PROMPT-014C) | Backend 229 passed · frontend unit 397 passed · Chromium real-backend catalog 17 and gateway 46 passed · visual first run 6 failed (2 product defects fixed, 4 host-sleep timeouts passed on rerun) · Linux screenshots 52/52 · Firefox/WebKit stubbed 638 passed · real backend: 1 Firefox first-run failure, rerun passed · audit and OSV clean; see IMP-023 §7 |
@@ -180,3 +181,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | 1.0.11 | 2026-12-24 | PROMPT-015 | Customer storefront and cart status; Checkpoint Q; OI-092; latest test results. |
 | 1.0.12 | 2026-12-24 | PROMPT-016A | Checkout and order requests status; execution modes (AGENTS.md §14c); latest test results. |
 | 1.0.13 | 2026-12-24 | PROMPT-016B | Seller orders and delivery quotes status; latest targeted results. |
+| 1.0.14 | 2026-12-25 | PROMPT-016C | Payments and fulfillment status; latest targeted results. |

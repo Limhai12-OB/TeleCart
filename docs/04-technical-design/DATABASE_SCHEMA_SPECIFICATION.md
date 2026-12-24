@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
 | Related documents | [Database Architecture](DATABASE_ARCHITECTURE.md), [Entity Relationship Diagram](ENTITY_RELATIONSHIP_DIAGRAM.md), [Data Dictionary](DATA_DICTIONARY.md), [Data Integrity and Concurrency](DATA_INTEGRITY_AND_CONCURRENCY.md) |
 | Source references | PROMPT-005 §19; DR-001 to DR-036 |
@@ -2467,6 +2467,17 @@ Migration `V202612250001__order_confirmation_quotes.sql` (forward only; existing
 - Platform setting `orders.max_pending_per_customer` = 5.
 - Reminders are outbox rows scheduled with `next_attempt_at`; an obsolete reminder is completed with `last_error = CANCELLED_OBSOLETE`.
 
+## PROMPT-016C implementation note (payments, fulfillment and messages)
+
+Migration `V202612250002__payments_fulfillment_messaging.sql` (forward only; ended orders get payment status VOID, others UNPAID / NOT_STARTED) ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md)):
+
+- `customer_order`: `payment_status` (SM-05 names), `fulfillment_status` (SM-06 names), state COMPLETED with `completed_at`; `payable_at`, `payment_deadline`, `reconciliation_deadline`; fulfillment timestamps (`preparing_at`, `ready_at`, `collection_deadline`, `dispatched_at`, `out_for_delivery_at`, `delivered_at`, `collected_at`, `returned_at`), `delivery_failure_reason`, `delivery_attempts`, `inspection_pending`; pickup code (`pickup_code_ciphertext`, `pickup_code_failures`, `pickup_code_locked_until`, `pickup_code_used_at`, `collection_override_reason`, `collected_by`); `cash_received`, `cash_collected_at`. Checks include a completion guard (Delivered/Collected and Verified/Cash collected, no cash difference) and deadline consistency. Partial indexes for the payment-due and reconciliation-due job queries.
+- `order_payment_instruction`: one snapshot per order (method, recipient, sealed account number with its own associated data, currency, amount, verified configuration history).
+- `order_payment_event`: customer reports, verifications, rejections, mismatches, reconciliation, expiry, late payments, cash collections (actor recorded).
+- `refund_obligation`: unique per order and reason (LATE_PAYMENT, MISMATCH, RETURNED_UNDELIVERED, UNCOLLECTED); OPEN only in this milestone.
+- `customer_messaging_permission`: per customer, NOT_ASKED / DECLINED / ALLOWED / TURNED_OFF / BLOCKED.
+- `ck_order_quote__remind` now `remind_at >= issued_at` (RD-T04). Platform settings `payments.online_window_minutes` 30, `payments.reconciliation_window_hours` 24.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2479,3 +2490,4 @@ Migration `V202612250001__order_confirmation_quotes.sql` (forward only; existing
 | 1.5.0 | 2026-12-23 | PROMPT-015 | `cart` and `cart_item` implemented; `seen_unit_price` and the variant index added. |
 | 1.6.0 | 2026-12-24 | PROMPT-016A | Order and reservation tables implemented by V202612240001. |
 | 1.7.0 | 2026-12-24 | PROMPT-016B | Order confirmation, rejection and delivery quotes implemented by V202612250001 (`order_quote`, new order columns, open-request index, setting). |
+| 1.8.0 | 2026-12-25 | PROMPT-016C | Payment, fulfillment, refund-obligation and messaging-permission tables and columns. |

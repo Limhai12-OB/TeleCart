@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.12.0 |
+| Version | 1.13.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
 | Related documents | [Technical Design Index](../04-technical-design/TECHNICAL_DESIGN_INDEX.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md), [MVP Roadmap](../00-discovery/MVP_ROADMAP.md), [Release Readiness Criteria](../01-requirements/RELEASE_READINESS_CRITERIA.md), [Development Standards](DEVELOPMENT_STANDARDS.md) |
 | Source references | PROMPT-005 §45 |
@@ -262,7 +262,9 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 
 **PROMPT-016A (2026-12-24).** Checkout, order requests with atomic stock reservation, the 24-hour seller deadline with durable expiry, cancellation before confirmation, customer order screens, the seller View-order notice and read-only Seller Mini App order screens, and backend rate limits are implemented ([IMP-025](PROMPT_016A_IMPLEMENTATION_RECORD.md)); finished in INTEGRATION_VERIFICATION mode (AGENTS.md §14c); not accepted; not production-ready. PROMPT-016B followed.
 
-**PROMPT-016B (2026-12-24).** Seller Orders tab (OI-091), pickup confirmation, rejection with reasons, delivery quotes with up to two revisions, customer acceptance and decline, quote expiry and reminders (RD-Q01, RD-Q02, RD-R01; customer messages recorded, not sent) and the open-request limit (RD-S01) are implemented ([IMP-026](PROMPT_016B_IMPLEMENTATION_RECORD.md)); INTEGRATION_VERIFICATION; not accepted; not production-ready. Next: **PROMPT-016C**, payments, cash handling, dispatch, pickup and completion; not authorized.
+**PROMPT-016B (2026-12-24).** Seller Orders tab (OI-091), pickup confirmation, rejection with reasons, delivery quotes with up to two revisions, customer acceptance and decline, quote expiry and reminders (RD-Q01, RD-Q02, RD-R01; customer messages recorded, not sent) and the open-request limit (RD-S01) are implemented ([IMP-026](PROMPT_016B_IMPLEMENTATION_RECORD.md)); INTEGRATION_VERIFICATION; not accepted; not production-ready. Followed by PROMPT-016C.
+
+**PROMPT-016C (2026-12-25).** Payment instructions and deadlines, customer payment reports (RD-T02), manual verification, reconciliation, cash, preparation, dispatch, delivery, pickup with code (RD-T03), stock settlement, completion and optional customer Telegram messages (RD-T01, delivery off) are implemented ([IMP-027](PROMPT_016C_IMPLEMENTATION_RECORD.md)); INTEGRATION_VERIFICATION; not accepted; not production-ready. Next: owner decisions OI-094 to OI-098, then the cancellation, returns and refunds milestone (refund settlement, cash differences, escalation tooling); not authorized.
 
 ## Revision history
 
@@ -281,3 +283,4 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 | 1.10.0 | 2026-12-23 | PROMPT-015 | Stage 8 started: customer storefront and cart; Checkpoint Q; PROMPT-016 next. |
 | 1.11.0 | 2026-12-24 | PROMPT-016A | Checkout and order requests implemented; PROMPT-016B next. |
 | 1.12.0 | 2026-12-24 | PROMPT-016B | Seller orders and delivery quotes implemented; PROMPT-016C next. |
+| 1.13.0 | 2026-12-25 | PROMPT-016C | Payments and fulfillment implemented; next milestone proposed. |

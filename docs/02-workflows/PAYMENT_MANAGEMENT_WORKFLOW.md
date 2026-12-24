@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-07 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-25 |
 | Purpose | Record direct customer-to-seller payments, seller verification, reconciliation and refunds. TeleCart never receives, holds or transfers customer funds. |
 | Scope | Release applicability: P0 (receipts P1) |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -105,6 +105,10 @@ Approved by Checkpoint O (RD-O05, RD-O06, RD-O11). Not implemented in PROMPT-014
 
 The online payment deadline still starts only at acceptance of the latest quote version (RD-O11, RD-P02); an expired or superseded quote creates no payment obligation (RD-P05). Payment confirmation is never a bot button (RD-P03); the seller confirms in the Seller Mini App. Approved, not implemented.
 
+## PROMPT-016C note (implemented)
+
+Built ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md)): payment instructions and deadlines, customer payment reports without images (RD-T02), manual verification with the checklist (never labelled automatic), mismatch with reservations on hold, 24-hour reconciliation and escalation, expiry with release once, late payments with a refund obligation, cash due and cash collected. Not built: evidence images (OI-076), refund settlement (OI-096), cash-difference resolution (OI-095), administrator escalation tooling (OI-097).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -114,3 +118,4 @@ The online payment deadline still starts only at acceptance of the latest quote 
 | 1.2.0 | 2026-12-17 | TASK-005 | Mismatch deadline behavior per RD-G09. |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | Payment deadline starts at acceptance of the final amount (Checkpoint O), design only. |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: payment deadline from acceptance of the latest version; no bot payment confirmation. |
+| 1.5.0 | 2026-12-25 | PROMPT-016C | PROMPT-016C implementation note. |

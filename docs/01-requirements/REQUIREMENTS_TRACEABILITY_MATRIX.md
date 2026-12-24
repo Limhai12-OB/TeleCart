@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.10.0 |
+| Version | 1.11.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
 | Scope | All 111 confirmed decisions and all requirements in BRD-001, FRD-001, NFRD-001, DRD-001 and IRD-001. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Business Requirements](BUSINESS_REQUIREMENTS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Requirements Validation](REQUIREMENTS_VALIDATION.md) |
@@ -1029,6 +1029,28 @@ Device evidence refers to PDV2-021 §6.4h (all pending). Details: [IMP-025](../0
 | FR-NOTIF-020/021 seller order notice | RD-O09, RD-P03 | Outbox after commit; verified bot link only; minimal data; View order only | `OrderRequestIntegrationTest` (notice text, no phone or address, no actions) | Pending (C13, needs messaging) | Customer notices PROMPT-016B |
 | NFR rate limits | OI-036 | Per customer, per network prefix and per new order request; 429 with Retry-After | `OrderRequestIntegrationTest` (rate limits) | — | Values provisional |
 
+
+### 9.11 Payments, fulfillment and customer messages (PROMPT-016C)
+
+Details: [IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md). Device evidence: IMP-027 §9 (all pending). Automated evidence on real PostgreSQL unless stated.
+
+| Requirement | Decisions | Implementation | Automated evidence | Device evidence | Open |
+|---|---|---|---|---|---|
+| FR-PAY-001/002/005/006 instructions and snapshot | RD-O11 | Instruction snapshot written once when the order becomes payable, from the verified destination only; account number sealed; later settings changes do not affect it | `PaymentFulfillmentIntegrationTest` (scenarios 1, 2, 16; H1 test) | Pending | KHQR image only with a verified object |
+| FR-PAY-007/008 online deadline | RD-O05, RD-G09 | 30 minutes from payable time (platform setting); job every 30 s; reconciliation 24 h | `PaymentFulfillmentIntegrationTest` (3, 6, 7) | — | Per-store window not built |
+| FR-PAY-009 payment report | RD-T02 | "I have paid" with optional reference, no image; at most one undecided report | `PaymentFulfillmentIntegrationTest`, `payments.test.tsx`, `payments-fulfillment.spec.ts` | Pending | Images after OI-076 |
+| FR-PAY-011/012/013 manual verification | RD-T02, RD-F01 | Checklist, exact amount and currency, duplicate reference acknowledged; labelled manual | `PaymentFulfillmentIntegrationTest` (4, 5), seller `payments.test.tsx`, `payments-fulfillment.spec.ts` | Pending | — |
+| FR-PAY-014/015/016 mismatch and reconciliation | RD-G09, INV-043 | Mismatch holds reservations; cancellation for mismatch creates a refund obligation; escalation when a report is undecided | `PaymentFulfillmentIntegrationTest` (5, 6) | — | OI-097 |
+| FR-PAY-017/018 cash | RD-O11 | Cash due → Cash collected, separate from fulfillment; a difference blocks completion | `PaymentFulfillmentIntegrationTest` (9, 10) | Pending | OI-095 |
+| FR-PAY-028/030 late payment, refund obligation | RD-G09 | Late payment on an expired order recorded, order stays Expired, refund obligation OPEN | `PaymentFulfillmentIntegrationTest` (8) | — | OI-096 |
+| FR-FUL-006/007/008 preparation, dispatch, ready | RD-G02, OI-094 | Owner actions with version checks; dispatch only with verified payment or cash on delivery | `PaymentFulfillmentIntegrationTest` (11, 13, 14) | Pending | OI-094 |
+| FR-FUL-009 pickup code | RD-T03 | 6 digits, single use, customer only; 5 failures lock 15 min; audited override | `PaymentFulfillmentIntegrationTest` (12), `payments-fulfillment.spec.ts` | Pending | — |
+| FR-FUL-010/018/019 failure, return, uncollected | RD-G01 | Failed delivery, redelivery, return to seller (no restock, inspection pending), uncollected cancellation with refund obligation when paid | `PaymentFulfillmentIntegrationTest` (17) | — | Returns milestone |
+| FR-INV-007/008 settlement | XI-06 | Dispatch or verified collection consumes ACTIVE reservations once; on-hand and reserved fall together | `PaymentFulfillmentIntegrationTest` (11, 12, 13) | — | — |
+| FR-ORDER-011 completion | SM-04 | Completed only with Delivered/Collected and Verified/Cash collected; database guard; server timestamp | `PaymentFulfillmentIntegrationTest` (10, 18) | Pending | — |
+| FR-NOTIF-015 customer messages | RD-T01 | Optional write access; destination from validated identity; rechecked at send; stale or revoked dropped; View order only | `CustomerTelegramNoticesIntegrationTest` (19–23) | Pending (delivery off) | Live session not authorized |
+| FR-ORDER-024 reminder boundary | RD-T04 | Exactly 30 minutes queues one reminder due at once | `OrderQuotesReminderTest`, `OrderConfirmationQuoteIntegrationTest` (24, 25) | — | — |
+
 ## 10. Review decision traceability
 
 Original decision → review decision → requirements.
@@ -1158,3 +1180,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.8.0 | 2026-12-23 | PROMPT-014C | §9.7 Seller Mini App products, categories and stock traceability. |
 | 1.9.0 | 2026-12-23 | PROMPT-015 | §9.8 customer storefront and cart traceability. |
 | 1.10.0 | 2026-12-24 | PROMPT-016A | §9.9 checkout and order-request traceability; RD-R01 approved, not implemented. |
+| 1.11.0 | 2026-12-25 | PROMPT-016C | §9.11 payment, fulfillment and customer-message traceability; Checkpoint T. |

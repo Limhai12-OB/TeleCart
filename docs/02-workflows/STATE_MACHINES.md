@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Purpose | Define canonical business state machines and their valid combinations. |
 | Scope | SM-01 to SM-11; cross-state compatibility. |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [Business Invariants](BUSINESS_INVARIANTS.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -831,6 +831,26 @@ Built ([IMP-026](../05-implementation-planning/PROMPT_016B_IMPLEMENTATION_RECORD
 
 Reminder (RD-Q02, RD-R01): written with the version only when more than 30 minutes remain at issue (exactly 30 minutes: none), due 30 minutes before expiry, cancelled by every exit from the version, and acted on only if the version is still the latest open one and unexpired. Payment states (Awaiting payment, Cash due) are **not** built: a Confirmed order has no payment deadline until PROMPT-016C.
 
+## PROMPT-016C note: payment, fulfillment and settlement built
+
+Built ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md)). Migration `V202612250002` adds the order's SM-05 payment status and SM-06 fulfillment status (approved names), the Completed order state, the instruction snapshot, payment events, refund obligations and the customer messaging permission. Owner refinements: RD-T02 (report without image; owner may verify before a report), RD-T03 (pickup code with recorded override), RD-T04 (reminder at exactly 30 minutes).
+
+| Machine | Transition built | Notes |
+|---|---|---|
+| SM-05 | Unpaid → Awaiting payment (online) or Cash due (cash), in the transaction that confirms the order (seller confirmation of a pickup order, customer acceptance of a quote) | Instruction snapshot written once; deadline = payable time + 30 min (platform setting), reconciliation deadline + 24 h; an online method that is not Active refuses the confirmation (`PAYMENT_METHOD_UNAVAILABLE`) |
+| SM-05 | Awaiting payment / Verification failed → Pending verification (customer report) | RD-T02; a report during reconciliation is recorded without a status change |
+| SM-05 | → Verified (owner, checklist, exact amount and currency, duplicate reference acknowledged) from Awaiting payment, Pending verification, Verification failed, Reconciliation required or escalated, Mismatch (balance) | Reservations on hold return to Active |
+| SM-05 | → Verification failed; → Mismatch reconciliation; Mismatch → Refund pending (order Cancelled) | RD-F01, RD-G09 |
+| SM-05 | Deadline passed → Reconciliation required (reservations on hold); window ended → Expired (order Expired, reservations Released once) or Reconciliation escalated (undecided report) | System job, idempotent; mismatch cases are only flagged at window end |
+| SM-05 | Expired → Refund pending (late payment) | Order stays Expired |
+| SM-05 | Cash due → Cash collected | A different amount is recorded and blocks completion |
+| SM-06 | Not started → Preparing → Ready for pickup → Collected; Not started/Preparing → Dispatched → Out for delivery → Delivered; Delivery failed → Out for delivery (redelivery) or Returned to seller; Ready for pickup → Cancelled (uncollected, after the deadline) | Dispatch and collection consume reservations and deduct on-hand once; returned goods are not restocked before inspection |
+| SM-04 | Confirmed → Completed (fulfillment Delivered/Collected and payment Verified/Cash collected, no cash difference); Confirmed → Cancelled (mismatch, returned, uncollected); Confirmed → Expired (payment) | Completion is automatic in the transaction of the last condition; completion time is server time |
+
+The 016B reminder rule above ("exactly 30 minutes: none") is superseded by RD-T04: exactly 30 minutes queues one reminder due at once.
+
+Guards after the independent review: Start preparing and Ready for pickup are allowed while payment is Awaiting payment, Pending verification, Verification failed, Verified or Cash due (FR-FUL-008), and refused during mismatch and reconciliation (§13); the SM-06 compatibility-matrix wording that blocks Ready before verification is open as OI-094. Evidence can be rejected only after a customer report (or Not received during reconciliation); a mismatch can also be recorded after a rejection (RD-F01). At most one undecided customer report exists at a time.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -842,3 +862,4 @@ Reminder (RD-Q02, RD-R01): written with the version only when more than 30 minut
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | SM-04 §5a: quote revisions (RD-P02) and deadline rules (RD-P05). |
 | 1.5.0 | 2026-12-24 | PROMPT-016A | States and transitions built in PROMPT-016A identified; machine unchanged. |
 | 1.6.0 | 2026-12-24 | PROMPT-016B | Confirmation, rejection, quotes, revisions, acceptance, decline, quote expiry and reminders built (PROMPT-016B note); machine unchanged. |
+| 1.7.0 | 2026-12-25 | PROMPT-016C | PROMPT-016C note: SM-05, SM-06 and SM-04 completion built; RD-T02 to RD-T04 refinements; 016B reminder boundary superseded by RD-T04. Nothing deleted. |

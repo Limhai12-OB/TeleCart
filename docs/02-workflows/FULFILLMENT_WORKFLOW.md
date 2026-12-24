@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-08 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-25 |
 | Purpose | Deliver or hand over goods with the payment gate, stock deduction and failed-delivery handling. |
 | Scope | Release applicability: P0 |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -90,6 +90,10 @@ Approved by Checkpoint O (RD-O02, RD-O04, RD-O10). **Store settings are implemen
 
 Fulfillment status updates (preparing, dispatched, ready, collected) are made in the Seller Mini App only; the bot no longer offers them as buttons for the MVP (RD-P03, D5.3-A1). The completion time recorded by the server starts the 7-day return window (RD-P04). Approved, not implemented.
 
+## PROMPT-016C note (implemented)
+
+Built ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md)): preparation, ready for pickup with the customer's single-use code (RD-T03), collection with stock settlement, dispatch with stock settlement, out for delivery, delivered, delivery failure, redelivery, return to seller without restock, uncollected cancellation, and completion when payment and fulfillment conditions both hold. Ready before payment verification follows FR-FUL-008 (OI-094). No delivery-provider integration.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -99,3 +103,4 @@ Fulfillment status updates (preparing, dispatched, ready, collected) are made in
 | 1.2.0 | 2026-12-17 | TASK-005 | E3 resolved by RD-G01; E4 added for RD-G02. |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | Three fulfillment methods (Checkpoint O); zones no longer configured; per-order quote design. |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: fulfillment updates in the Seller Mini App only; completion time starts the return window. |
+| 1.5.0 | 2026-12-25 | PROMPT-016C | PROMPT-016C implementation note. |
