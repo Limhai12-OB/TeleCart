@@ -183,6 +183,7 @@ paths:
         errorCodes:
           - "NOT_FOUND"
           - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
       security: []
       responses:
         "200":
@@ -193,6 +194,8 @@ paths:
                 $ref: "#/components/schemas/ProductSummaryPage"
         "404":
           $ref: "#/components/responses/Problem404"
+        "422":
+          $ref: "#/components/responses/Problem422"
         "429":
           $ref: "#/components/responses/Problem429"
   "/public/stores/{storeSlug}/products/{productId}":
@@ -577,6 +580,53 @@ paths:
           $ref: "#/components/responses/Problem404"
         "429":
           $ref: "#/components/responses/Problem429"
+    delete:
+      operationId: "clearCart"
+      summary: "Empty the customer's cart of this store (PROMPT-015 addition)"
+      tags:
+        - "Customer"
+      parameters:
+        - name: "storeSlug"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            maxLength: 64
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-CART-004"
+        screens: "SCR-CUS-006"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Store resolved from slug; customer's own records only"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+      security:
+        - customerBearer: []
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Cart"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "429":
+          $ref: "#/components/responses/Problem429"
   "/customer/stores/{storeSlug}/cart/items/{skuId}":
     put:
       operationId: "putCartItem"
@@ -614,6 +664,9 @@ paths:
           - "FORBIDDEN"
           - "NOT_FOUND"
           - "PRODUCT_NOT_PURCHASABLE"
+          - "INSUFFICIENT_STOCK"
+          - "STORE_NOT_ACCEPTING_ORDERS"
+          - "CART_LIMIT_REACHED"
           - "RATE_LIMITED"
           - "VALIDATION_FAILED"
       security:
@@ -13171,6 +13224,12 @@ components:
           type: "integer"
           format: "int32"
           minimum: 0
+        maxPrice:
+          $ref: "#/components/schemas/Money"
+        categoryId:
+          type: "string"
+          format: "uuid"
+          description: "PROMPT-015 addition. maxPrice is present when options have different prices; salePrice stays unused until FR-PRICE-009 (R1.1)."
       required:
         - "productId"
         - "name"
@@ -13202,6 +13261,10 @@ components:
           items:
             $ref: "#/components/schemas/PublicVariant"
           maxItems: 100
+        categoryId:
+          type: "string"
+          format: "uuid"
+          description: "PROMPT-015 addition."
       required:
         - "productId"
         - "name"
@@ -13246,6 +13309,12 @@ components:
             type: "string"
             format: "uuid"
           maxItems: 100
+        attributeValues:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/LocalizedText"
+          maxItems: 10
+          description: "PROMPT-015 addition: the option values of this SKU in the order of the product's attributes."
       required:
         - "skuId"
         - "label"
@@ -13491,8 +13560,16 @@ components:
           items:
             $ref: "#/components/schemas/CartWarning"
           maxItems: 100
+        itemCount:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+          description: "PROMPT-015 addition: total quantity of the purchasable lines."
+        acceptingOrders:
+          type: "boolean"
+          description: "PROMPT-015 addition: false while the store is paused (items cannot be added)."
+      description: "cartId is absent until the first item is added (PROMPT-015). subtotal covers purchasable lines only and is not a payable total: delivery is agreed per order (RD-O04)."
       required:
-        - "cartId"
         - "storeId"
         - "items"
         - "subtotal"
@@ -13503,6 +13580,21 @@ components:
         skuId:
           type: "string"
           format: "uuid"
+        productId:
+          type: "string"
+          format: "uuid"
+          description: "PROMPT-015 addition (link to the product page)."
+        thumbnailUrl:
+          type: "string"
+          format: "uri"
+          description: "PROMPT-015 addition."
+        previousUnitPrice:
+          $ref: "#/components/schemas/Money"
+        availableQuantity:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+          description: "PROMPT-015 addition: present only where the store shows exact stock (FR-SHOP-009)."
         productName:
           $ref: "#/components/schemas/LocalizedText"
         variantLabel:

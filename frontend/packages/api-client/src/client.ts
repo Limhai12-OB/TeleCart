@@ -68,6 +68,22 @@ export type PhoneChallenge = Schemas['PhoneChallenge'];
 export type EvidenceFile = Schemas['EvidenceFile'];
 export type PublicStore = Schemas['PublicStore'];
 export type PublicStorePolicies = Schemas['PublicStorePolicies'];
+// PROMPT-015 — customer storefront and cart.
+export type ProductSummary = Schemas['ProductSummary'];
+export type ProductSummaryPage = Schemas['ProductSummaryPage'];
+export type ProductDetail = Schemas['ProductDetail'];
+export type PublicVariant = Schemas['PublicVariant'];
+export type Cart = Schemas['Cart'];
+export type CartLine = Schemas['CartLine'];
+export type CartWarning = Schemas['CartWarning'];
+export interface StorefrontQuery {
+  q?: string;
+  categoryId?: string;
+  inStock?: boolean;
+  sort?: 'NEWEST' | 'PRICE_ASC' | 'PRICE_DESC';
+  cursor?: string;
+  limit?: number;
+}
 export type VerificationSubmission = Schemas['VerificationSubmission'];
 export type VerificationSubmissionPage = Schemas['VerificationSubmissionPage'];
 export type AdminSeller = Schemas['AdminSeller'];
@@ -294,7 +310,7 @@ export function createApiClient(options: ApiClientOptions) {
     form.append('file', blob);
     return form;
   };
-  const query = (params: Record<string, string | number | undefined>) => {
+  const query = (params: Record<string, string | number | boolean | undefined>) => {
     const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== '');
     return entries.length
       ? `?${new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()}`
@@ -654,6 +670,26 @@ export function createApiClient(options: ApiClientOptions) {
       policies: (slug: string) =>
         data(call<PublicStorePolicies>('GET', `/public/stores/${id(slug)}/policies`)),
       platformPolicies: () => data(call<PublicPlatformPolicies>('GET', '/public/platform-policies')),
+      /** Operation listStoreCategories (PROMPT-015): categories with visible products. */
+      categories: (slug: string) => data(call<CategoryList>('GET', `/public/stores/${id(slug)}/categories`)),
+      /** Operation listStoreProducts (PROMPT-015). */
+      products: (slug: string, q: StorefrontQuery = {}) =>
+        data(call<ProductSummaryPage>('GET', `/public/stores/${id(slug)}/products${query({ ...q })}`)),
+      /** Operation getStoreProduct (PROMPT-015). */
+      product: (slug: string, productId: string) =>
+        data(call<ProductDetail>('GET', `/public/stores/${id(slug)}/products/${id(productId)}`)),
+    },
+    /**
+     * Customer cart of one store (PROMPT-015). Quantities are absolute, so a repeated request has the
+     * same effect once; adding to a cart never reserves stock.
+     */
+    cart: {
+      get: (slug: string) => data(call<Cart>('GET', `/customer/stores/${id(slug)}/cart`)),
+      setQuantity: (slug: string, skuId: string, quantity: number) =>
+        data(call<Cart>('PUT', `/customer/stores/${id(slug)}/cart/items/${id(skuId)}`, { quantity })),
+      remove: (slug: string, skuId: string) =>
+        data(call<Cart>('DELETE', `/customer/stores/${id(slug)}/cart/items/${id(skuId)}`)),
+      clear: (slug: string) => data(call<Cart>('DELETE', `/customer/stores/${id(slug)}/cart`)),
     },
     customer: {
       createSession: (initData: string, storeSlug?: string) =>

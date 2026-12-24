@@ -254,6 +254,41 @@ describe('api client', () => {
     expect(sent[4]?.key).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it('builds storefront queries and absolute cart quantities without exposing extra fields (PROMPT-015)', async () => {
+    const sent: { url: string; method: string; auth: string | null; body: string }[] = [];
+    const client = createApiClient({
+      baseUrl: '/api/v1',
+      accessToken: () => 'customer-token',
+      fetchImpl: ((url: string, init: RequestInit) => {
+        sent.push({
+          url,
+          method: String(init.method),
+          auth: new Headers(init.headers).get('Authorization'),
+          body: String(init.body),
+        });
+        return Promise.resolve(jsonResponse(200, { items: [] }));
+      }) as unknown as typeof fetch,
+    });
+    await client.public.products('my-shop', {
+      q: 'tea cup',
+      inStock: true,
+      categoryId: undefined,
+      limit: 20,
+    });
+    expect(sent[0]?.url).toBe('/api/v1/public/stores/my-shop/products?q=tea+cup&inStock=true&limit=20');
+    await client.public.product('my-shop', 'p/../1');
+    expect(sent[1]?.url).toBe('/api/v1/public/stores/my-shop/products/p%2F..%2F1');
+    await client.cart.setQuantity('my-shop', 'sku-1', 3);
+    expect(sent[2]).toMatchObject({
+      url: '/api/v1/customer/stores/my-shop/cart/items/sku-1',
+      method: 'PUT',
+      auth: 'Bearer customer-token',
+      body: '{"quantity":3}',
+    });
+    await client.cart.clear('my-shop');
+    expect(sent[3]).toMatchObject({ url: '/api/v1/customer/stores/my-shop/cart', method: 'DELETE' });
+  });
+
   it('exposes field errors and Retry-After from problems', async () => {
     const fetchImpl = vi.fn(
       async () =>

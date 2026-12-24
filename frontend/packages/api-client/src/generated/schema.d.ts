@@ -202,7 +202,8 @@ export interface paths {
         get: operations["getCart"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Empty the customer's cart of this store (PROMPT-015 addition) */
+        delete: operations["clearCart"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3625,6 +3626,12 @@ export interface components {
             available: boolean;
             /** Format: int32 */
             availableQuantity?: number;
+            maxPrice?: components["schemas"]["Money"];
+            /**
+             * Format: uuid
+             * @description PROMPT-015 addition. maxPrice is present when options have different prices; salePrice stays unused until FR-PRICE-009 (R1.1).
+             */
+            categoryId?: string;
         };
         ProductDetail: {
             /** Format: uuid */
@@ -3634,6 +3641,11 @@ export interface components {
             images: components["schemas"]["MediaAsset"][];
             attributes?: components["schemas"]["ProductAttribute"][];
             variants: components["schemas"]["PublicVariant"][];
+            /**
+             * Format: uuid
+             * @description PROMPT-015 addition.
+             */
+            categoryId?: string;
         };
         ProductAttribute: {
             name: components["schemas"]["LocalizedText"];
@@ -3649,6 +3661,8 @@ export interface components {
             /** Format: int32 */
             availableQuantity?: number;
             imageIds?: string[];
+            /** @description PROMPT-015 addition: the option values of this SKU in the order of the product's attributes. */
+            attributeValues?: components["schemas"]["LocalizedText"][];
         };
         PublicStorePolicies: {
             /** Format: uuid */
@@ -3738,18 +3752,42 @@ export interface components {
             createdAt: string;
             reason?: string;
         };
+        /** @description cartId is absent until the first item is added (PROMPT-015). subtotal covers purchasable lines only and is not a payable total: delivery is agreed per order (RD-O04). */
         Cart: {
             /** Format: uuid */
-            cartId: string;
+            cartId?: string;
             /** Format: uuid */
             storeId: string;
             items: components["schemas"]["CartLine"][];
             subtotal: components["schemas"]["Money"];
             warnings?: components["schemas"]["CartWarning"][];
+            /**
+             * Format: int32
+             * @description PROMPT-015 addition: total quantity of the purchasable lines.
+             */
+            itemCount?: number;
+            /** @description PROMPT-015 addition: false while the store is paused (items cannot be added). */
+            acceptingOrders?: boolean;
         };
         CartLine: {
             /** Format: uuid */
             skuId: string;
+            /**
+             * Format: uuid
+             * @description PROMPT-015 addition (link to the product page).
+             */
+            productId?: string;
+            /**
+             * Format: uri
+             * @description PROMPT-015 addition.
+             */
+            thumbnailUrl?: string;
+            previousUnitPrice?: components["schemas"]["Money"];
+            /**
+             * Format: int32
+             * @description PROMPT-015 addition: present only where the store shows exact stock (FR-SHOP-009).
+             */
+            availableQuantity?: number;
             productName: components["schemas"]["LocalizedText"];
             variantLabel?: components["schemas"]["LocalizedText"];
             /** Format: int32 */
@@ -5656,6 +5694,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["Problem404"];
+            422: components["responses"]["Problem422"];
             429: components["responses"]["Problem429"];
         };
     };
@@ -5882,6 +5921,35 @@ export interface operations {
         };
     };
     getCart: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    clearCart: {
         parameters: {
             query?: never;
             header?: {

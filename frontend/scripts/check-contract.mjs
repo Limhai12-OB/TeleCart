@@ -153,6 +153,14 @@ const IMPLEMENTED = [
   'setRecoveryEmailWithCode',
   'sendRecoveryEmailCode',
   'confirmRecoveryEmailCode',
+  // PROMPT-015 — customer storefront and cart.
+  'listStoreCategories',
+  'listStoreProducts',
+  'getStoreProduct',
+  'getCart',
+  'putCartItem',
+  'deleteCartItem',
+  'clearCart',
 ];
 for (const id of IMPLEMENTED)
   if (!ids.includes(id)) errors.push(`implemented operation ${id} missing from contract`);
