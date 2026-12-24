@@ -693,3 +693,59 @@ fieldset.mini-card > legend {
   gap: var(--tc-space-2);
   margin-bottom: var(--tc-space-2);
 }
+
+/* PROMPT-016C payment, fulfillment progress and seller actions. */
+.mini-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tc-space-1);
+  width: 100%;
+  margin-top: var(--tc-space-1);
+}
+.mini-chips .tc-status {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mini-amount {
+  font-variant-numeric: tabular-nums;
+}
+.mini-warning {
+  margin: 0;
+  padding: var(--tc-space-2) var(--tc-space-3);
+  border-radius: var(--tc-radius-md);
+  background: var(--tc-color-warning-bg);
+  color: var(--tc-color-warning);
+  overflow-wrap: anywhere;
+}
+.mini-command {
+  padding-top: var(--tc-space-3);
+  border-top: 1px solid var(--tc-color-border);
+}
+.mini-command__intro p {
+  margin: 0;
+}
+.mini-timeline {
+  display: grid;
+  gap: var(--tc-space-3);
+  margin: 0;
+  padding: 0 0 0 var(--tc-space-4);
+  border-left: 2px solid var(--tc-color-border);
+  list-style: none;
+}
+.mini-timeline li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.mini-timeline li::before {
+  position: absolute;
+  top: 0.45em;
+  left: calc(-1 * var(--tc-space-4) - 6px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tc-color-primary, currentColor);
+  content: '';
+}

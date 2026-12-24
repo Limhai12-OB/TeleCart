@@ -26,6 +26,8 @@ import { useLoad } from '../lib';
 import { StoreGate } from '../stores/StoreGate';
 import { localized, useLang } from '../catalog/logic';
 import { OrderActions } from './OrderActions';
+import { OrderProgress } from './OrderProgress';
+import { FULFILLMENT_TONE, PAYMENT_TONE } from './commandLogic';
 
 function statusTone(status: string): StatusTone {
   switch (status) {
@@ -52,6 +54,12 @@ const QUOTE_TONE: Record<OrderQuote['status'], StatusTone> = {
 
 type Filter = 'ALL' | 'PENDING_CONFIRMATION' | 'AWAITING_ACCEPTANCE' | 'CONFIRMED';
 const FILTERS: readonly Filter[] = ['ALL', 'PENDING_CONFIRMATION', 'AWAITING_ACCEPTANCE', 'CONFIRMED'];
+
+/** PROMPT-016C list chips: only states that tell the seller something (not "not due" or "not started"). */
+const chipPayment = (o: SellerOrderSummary) =>
+  Boolean(o.paymentStatus && o.paymentStatus !== 'UNPAID' && o.paymentStatus !== 'VOID');
+const chipFulfillment = (o: SellerOrderSummary) =>
+  Boolean(o.fulfillmentStatus && o.fulfillmentStatus !== 'NOT_STARTED');
 
 /** When the next step is due, if one is: the seller's answer, or the customer's quote decision. */
 function deadlineText(
@@ -135,6 +143,24 @@ function Page({
                   <span>{` · ${formatMoney(o.merchandiseTotal)}`}</span>
                   <span>{` · ${t(`orders016.method.${o.fulfillmentMethod}`)}`}</span>
                   <span>{` · ${due ?? formatDateTime(o.createdAt, i18n.language)}`}</span>
+                  {chipPayment(o) || chipFulfillment(o) ? (
+                    <span className="mini-chips">
+                      {chipPayment(o) && o.paymentStatus ? (
+                        <StatusBadge tone={PAYMENT_TONE[o.paymentStatus]}>
+                          {t('orders016c.chip.payment', {
+                            status: t(`orders016c.paymentStatus.${o.paymentStatus}`),
+                          })}
+                        </StatusBadge>
+                      ) : null}
+                      {chipFulfillment(o) && o.fulfillmentStatus ? (
+                        <StatusBadge tone={FULFILLMENT_TONE[o.fulfillmentStatus]}>
+                          {t('orders016c.chip.fulfillment', {
+                            status: t(`orders016c.fulfillmentStatus.${o.fulfillmentStatus}`),
+                          })}
+                        </StatusBadge>
+                      ) : null}
+                    </span>
+                  ) : null}
                 </>
               }
               trailing={
@@ -226,7 +252,21 @@ function StateText({ order }: { order: SellerOrderRequest }) {
               {t('orders016b.state.confirmedAt', { time: time(order.confirmedAt) })}
             </p>
           ) : null}
-          <p>{t('orders016b.state.confirmedNext')}</p>
+          {/* PROMPT-016C: payment and delivery or pickup are handled below; older answers lack them. */}
+          <p>{t(order.payment ? 'orders016c.state.confirmedNext' : 'orders016b.state.confirmedNext')}</p>
+        </>
+      );
+    case 'COMPLETED':
+      return (
+        <>
+          <p>
+            <strong>
+              {t('orders016b.state.confirmed', { total: formatMoney(order.total ?? order.merchandiseTotal) })}
+            </strong>
+          </p>
+          {order.completedAt ? (
+            <p>{t('orders016c.state.completed', { time: time(order.completedAt) })}</p>
+          ) : null}
         </>
       );
     default:
@@ -334,6 +374,19 @@ function DetailFor({ storeId, orderId }: { storeId: string; orderId: string }) {
       </section>
       <OrderActions
         key={`${o.orderId}:${o.version}`}
+        storeId={storeId}
+        order={o}
+        onUpdated={(updated, message) => {
+          order.replace(updated);
+          announce('success', message);
+        }}
+        onStale={(message) => {
+          announce('warning', message);
+          order.reload();
+        }}
+      />
+      <OrderProgress
+        key={`progress:${o.orderId}:${o.version}`}
         storeId={storeId}
         order={o}
         onUpdated={(updated, message) => {

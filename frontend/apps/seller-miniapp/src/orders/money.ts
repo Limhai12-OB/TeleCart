@@ -43,3 +43,27 @@ export function addAmounts(a: string, b: string, currency: Currency): string {
 
 /** The highest quote version: 1 is the first quote, 2 and 3 are revisions (RD-Q01). */
 export const MAX_QUOTE_VERSION = 3;
+
+/**
+ * PROMPT-016C: an amount the seller received (verification, mismatch, late payment, cash). Same
+ * rules as a fee but up to 10 whole digits (the contract's amount pattern). null when invalid.
+ */
+const AMOUNT_PATTERN: Record<Currency, RegExp> = {
+  USD: /^\d{1,10}(\.\d{1,2})?$/,
+  KHR: /^\d{1,10}$/,
+};
+
+export function parseAmount(text: string, currency: Currency): string | null {
+  const value = text.trim();
+  if (!AMOUNT_PATTERN[currency].test(value)) return null;
+  return fromUnits(toUnits(value, currency), currency);
+}
+
+/** True when two amounts of one currency are exactly equal ("5.1" and "5.10" are). */
+export function sameAmount(a: string, b: string, currency: Currency): boolean {
+  try {
+    return toUnits(a, currency) === toUnits(b, currency);
+  } catch {
+    return false;
+  }
+}

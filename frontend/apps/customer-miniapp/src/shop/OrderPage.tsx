@@ -32,6 +32,16 @@ import {
   statusKey,
   statusTone,
 } from './orderLogic';
+import { PaymentCard } from './PaymentCard';
+import { ProgressCard } from './ProgressCard';
+import { UpdatesPrompt, UpdatesToggle } from './TelegramUpdates';
+import {
+  FULFILLMENT_TONE,
+  PAYMENT_TONE,
+  isCashPayment,
+  showFulfillmentChip,
+  showPaymentChip,
+} from './progressLogic';
 
 const REASONS = ['', 'CHANGED_MIND', 'ORDERED_BY_MISTAKE', 'FOUND_ELSEWHERE', 'OTHER'] as const;
 
@@ -195,6 +205,8 @@ export function OrderPage() {
           </div>
         </div>
       ) : null}
+      {/* RD-T01: offered once after the first order request; never blocks anything. */}
+      {justSent ? <UpdatesPrompt /> : null}
       <header className="mini-order-head">
         <h1 id="order-title" ref={heading} tabIndex={-1} className="mini-page-title">
           {t('order016.order.title', { reference: order.reference })}
@@ -235,6 +247,22 @@ export function OrderPage() {
           onDecline={() => setDeclining(true)}
         />
       ) : null}
+
+      <PaymentCard
+        order={order}
+        slug={slug}
+        onUpdated={(updated, message) => {
+          setOrder(updated);
+          setNotice({ tone: 'success', text: message });
+          requestAnimationFrame(() => noticeRef.current?.focus());
+        }}
+        onStale={(message) => {
+          setNotice({ tone: 'warning', text: message });
+          requestAnimationFrame(() => noticeRef.current?.focus());
+          reload();
+        }}
+      />
+      <ProgressCard order={order} />
 
       <section className="mini-card mini-summary" aria-labelledby="items-title">
         <h2 id="items-title" className="mini-section-title">
@@ -421,7 +449,20 @@ function NextStep({ order }: { order: CustomerOrder }) {
           })}
         </p>
       );
-    case 'CONFIRMED':
+    case 'CONFIRMED': {
+      // PROMPT-016C: the payment and progress cards below say what happens next; older answers lack them.
+      const payNow =
+        order.payment &&
+        !isCashPayment(order.payment.method) &&
+        (order.payment.status === 'AWAITING_PAYMENT' || order.payment.status === 'VERIFICATION_FAILED');
+      if (order.payment)
+        return (
+          <p>
+            {t(payNow ? 'order016c.state.confirmedOnline' : 'order016c.state.confirmedCash', {
+              total: money(order.payment.amountDue),
+            })}
+          </p>
+        );
       return (
         <p>
           {t(
@@ -430,6 +471,15 @@ function NextStep({ order }: { order: CustomerOrder }) {
               : 'order016b.state.confirmedDelivery',
             { total: money(order.total ?? order.merchandiseTotal) },
           )}
+        </p>
+      );
+    }
+    case 'COMPLETED':
+      return (
+        <p>
+          {order.completedAt
+            ? t('order016c.state.completed', { time: cambodiaTime(order.completedAt, i18n.language) })
+            : t('order016.status.COMPLETED')}
         </p>
       );
     case 'REJECTED':
@@ -647,6 +697,24 @@ export function OrdersPage() {
                   method: t(`order016.method.${o.fulfillmentMethod}`),
                 })}
               </span>
+              {showPaymentChip(o.paymentStatus) || showFulfillmentChip(o.fulfillmentStatus) ? (
+                <span className="mini-chips">
+                  {showPaymentChip(o.paymentStatus) ? (
+                    <StatusBadge tone={PAYMENT_TONE[o.paymentStatus]}>
+                      {t('order016c.chip.payment', {
+                        status: t(`order016c.paymentStatus.${o.paymentStatus}`),
+                      })}
+                    </StatusBadge>
+                  ) : null}
+                  {showFulfillmentChip(o.fulfillmentStatus) ? (
+                    <StatusBadge tone={FULFILLMENT_TONE[o.fulfillmentStatus]}>
+                      {t('order016c.chip.fulfillment', {
+                        status: t(`order016c.fulfillmentStatus.${o.fulfillmentStatus}`),
+                      })}
+                    </StatusBadge>
+                  ) : null}
+                </span>
+              ) : null}
               {o.status === 'AWAITING_ACCEPTANCE' && o.quoteExpiresAt ? (
                 <strong className="mini-order-row__due">
                   {t('order016b.orders.acceptBy', { time: cambodiaTime(o.quoteExpiresAt, i18n.language) })}
@@ -662,6 +730,7 @@ export function OrdersPage() {
           {t('order016.orders.more')}
         </Button>
       ) : null}
+      <UpdatesToggle />
     </section>
   );
 }

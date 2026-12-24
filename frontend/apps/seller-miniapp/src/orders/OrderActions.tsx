@@ -22,6 +22,8 @@ const RELOAD_CODES = new Set([
   'QUOTE_NOT_APPLICABLE',
 ]);
 
+const ORDER_ACTIONS = ['CONFIRM', 'QUOTE', 'REVISE_QUOTE', 'REJECT'] as const;
+
 const REASONS: readonly OrderRejectionReason[] = ['OUT_OF_STOCK', 'CANNOT_DELIVER_TO_AREA', 'OTHER'];
 const ESTIMATE_MAX = 120;
 const NOTE_MAX = 500;
@@ -117,7 +119,8 @@ export function OrderActions({
     }
   };
 
-  if (allowed.size === 0) return null;
+  // PROMPT-016C payment and fulfillment actions live in their own cards (OrderProgress).
+  if (!ORDER_ACTIONS.some((a) => allowed.has(a))) return null;
   const latest = order.quotes?.[order.quotes.length - 1];
   return (
     <section className="mini-card mini-form" aria-labelledby="actions-title">

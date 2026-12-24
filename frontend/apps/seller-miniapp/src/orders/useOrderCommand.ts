@@ -1,0 +1,143 @@
+import { useRef, useState } from 'react';
+import { useTranslation } from '@telecart/i18n';
+import {
+  ApiError,
+  type SellerOrderCommand,
+  type SellerOrderRequest,
+  type ApiClient,
+} from '@telecart/api-client';
+import { hapticNotify } from '@telecart/telegram';
+import { api } from '../api';
+import { useSellerSession } from '../sessionContext';
+import { errorMessage, fieldErrors } from '../lib';
+
+type CommandBody = Parameters<ApiClient['seller']['orderCommand']>[3];
+
+/**
+ * Answers that mean the order is no longer what the seller saw: explain, close the form and show the
+ * current order (the server re-checks state, payment gate and ownership on every action).
+ */
+const RELOAD_CODES = new Set([
+  'ORDER_CHANGED',
+  'INVALID_STATE_TRANSITION',
+  'PAYMENT_NOT_VERIFIED',
+  'PICKUP_CODE_LOCKED',
+  'CANCELLATION_REQUEST_PENDING',
+  'CASH_ALREADY_RECORDED',
+]);
+
+/** Answers a form explains in place, so the seller can correct the input. */
+const FORM_CODES = new Set([
+  'PAYMENT_AMOUNT_MISMATCH',
+  'PAYMENT_MISMATCH_UNRESOLVED',
+  'PAYMENT_AMOUNT_MATCHES',
+  'DUPLICATE_PAYMENT_REFERENCE',
+  'PICKUP_CODE_INVALID',
+  'COLLECTION_DEADLINE_NOT_REACHED',
+]);
+
+/** The request may have been applied (no answer, or a server failure): a retry must reuse its key. */
+function uncertain(e: unknown): boolean {
+  return !(e instanceof ApiError) || e.kind !== 'problem' || (e.status ?? 0) >= 500;
+}
+
+export interface CommandState {
+  busy: boolean;
+  error: string | null;
+  /** Problem code of the last definite refusal shown in the form (for follow-up offers). */
+  code: string | null;
+  fields: Record<string, string>;
+}
+
+/**
+ * PROMPT-016C seller payment and fulfillment actions (SM-05, SM-06). One action at a time; a second
+ * press while one is on its way does nothing. Each attempt has one Idempotency-Key, reused when the
+ * same input is sent again after a lost answer and renewed once the server answered or the input
+ * changed. Every body carries the order version the seller saw.
+ */
+export function useOrderCommand({
+  storeId,
+  order,
+  onUpdated,
+  onStale,
+}: {
+  storeId: string;
+  order: SellerOrderRequest;
+  onUpdated: (order: SellerOrderRequest, message: string) => void;
+  onStale: (message: string) => void;
+}) {
+  const { t } = useTranslation();
+  const { expire, webApp } = useSellerSession();
+  const [state, setState] = useState<CommandState>({ busy: false, error: null, code: null, fields: {} });
+  const running = useRef(false);
+  const keys = useRef<Partial<Record<SellerOrderCommand, { fingerprint: string; key: string }>>>({});
+
+  const keyFor = (command: SellerOrderCommand, body: unknown): string => {
+    const fingerprint = JSON.stringify(body);
+    const saved = keys.current[command];
+    if (saved && saved.fingerprint === fingerprint) return saved.key;
+    const key = crypto.randomUUID();
+    keys.current[command] = { fingerprint, key };
+    return key;
+  };
+
+  const clear = () => setState({ busy: false, error: null, code: null, fields: {} });
+
+  /** Sends one action; resolves true when the order changed. */
+  const run = async (
+    command: SellerOrderCommand,
+    extra: Record<string, unknown>,
+    success: string,
+  ): Promise<boolean> => {
+    if (running.current) return false;
+    running.current = true;
+    setState({ busy: true, error: null, code: null, fields: {} });
+    const body = { expectedVersion: order.version, ...extra } as CommandBody;
+    try {
+      const updated = await api.seller.orderCommand(
+        storeId,
+        order.orderId,
+        command,
+        body,
+        keyFor(command, body),
+      );
+      keys.current[command] = undefined;
+      hapticNotify(webApp, 'success');
+      setState({ busy: false, error: null, code: null, fields: {} });
+      onUpdated(updated, success);
+      return true;
+    } catch (e) {
+      hapticNotify(webApp, 'error');
+      if (e instanceof ApiError && e.status === 401) {
+        setState({ busy: false, error: null, code: null, fields: {} });
+        expire();
+        return false;
+      }
+      if (uncertain(e)) {
+        // Keep the key: pressing the button again with the same input applies the action once.
+        setState({ busy: false, error: t('orders016c.error.NETWORK'), code: 'NETWORK', fields: {} });
+        return false;
+      }
+      keys.current[command] = undefined;
+      const code = (e as ApiError).code;
+      if (RELOAD_CODES.has(code)) {
+        setState({ busy: false, error: null, code: null, fields: {} });
+        onStale(t(`orders016c.error.${code}`));
+        return false;
+      }
+      setState({
+        busy: false,
+        error: FORM_CODES.has(code) ? t(`orders016c.error.${code}`) : errorMessage(t, e),
+        code,
+        fields: fieldErrors(e),
+      });
+      return false;
+    } finally {
+      running.current = false;
+    }
+  };
+
+  return { ...state, run, clear };
+}
+
+export type OrderCommand = ReturnType<typeof useOrderCommand>;
