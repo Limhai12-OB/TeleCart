@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
 | Scope | All 111 confirmed decisions and all requirements in BRD-001, FRD-001, NFRD-001, DRD-001 and IRD-001. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Business Requirements](BUSINESS_REQUIREMENTS.md), [Functional Requirements](FUNCTIONAL_REQUIREMENTS.md), [Requirements Validation](REQUIREMENTS_VALIDATION.md) |
@@ -1002,6 +1002,33 @@ Device evidence refers to PDV2-021 §6.4g (all pending). Details: [IMP-024](../0
 | FR-CART-011 no cross-store mixing | D1.1 | SKU of another store refused (404) | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journey 16) | — | — |
 | FR-POL-003 wording | RD-Q04 | Return-choice text in three apps | `App.test.tsx`, visual baselines | Pending (S13) | OI-055, OI-019 |
 
+
+### 9.9 Checkout and order requests (PROMPT-016A)
+
+Device evidence refers to PDV2-021 §6.4h (all pending). Details: [IMP-025](../05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md). RD-R01 (OI-092) is approved and not implemented (PROMPT-016B).
+
+| Requirement | Decisions | Implementation | Automated evidence | Device evidence | Open |
+|---|---|---|---|---|---|
+| FR-CHK-001 Telegram identity required | FR-AUTH-005 | Customer realm only; sellers and guests refused (401/403) | `OrderRequestIntegrationTest`, `gateway.spec.ts` | Pending (C1) | — |
+| FR-CHK-002 contact phone | FR-CHK-020 | Phone given by the customer, labelled not verified; 8–20 digits and separators | `OrderRequestIntegrationTest`, `orders.test.tsx` | Pending (C3) | — |
+| FR-CHK-003/020 order request after product selection | RD-O02, RD-O03 | Cart → method → contact and details → review → Confirm order request; only enabled methods | `OrderRequestIntegrationTest`, `orders.test.tsx`, `checkout.spec.ts` (journeys 3–10) | Pending (C2–C5) | — |
+| FR-CHK-004/005 delivery address and instructions | RD-O02 | Address 10–500 characters for both delivery methods; app name and instructions optional; no map pin | `OrderRequestIntegrationTest`, `checkout.spec.ts` (journeys 6–8) | Pending (C4) | Map pin not built |
+| FR-CHK-007 payment preference | RD-O11 | Preference only, from the methods eligible for the chosen method; no instructions, no deadline | `OrderRequestIntegrationTest`, `orders.test.tsx` | Pending (C5) | Payment PROMPT-016C |
+| FR-CHK-008/021 charge disclosure | RD-O04 | Delivery: "Seller will confirm", no total; pickup: no fee and a total | `OrderRequestIntegrationTest` (delivery fee NULL), `orders.test.tsx`, `checkout.spec.ts` | Pending (C6) | — |
+| FR-CHK-009 final price validation | — | Reviewed lines and subtotal compared with the server; PRICE_CHANGED / CART_CHANGED; nothing sent | `OrderRequestIntegrationTest`, `orders.test.tsx`, `checkout.spec.ts` (journey 15) | Pending (C7) | — |
+| FR-CHK-010/011 final stock validation and atomic creation | XI-06, INV | One transaction: cart lock, SKU locks in fixed order, order, lines, reservations, ledger, audit, outbox | `OrderRequestIntegrationTest` scenarios A, C, F; `checkout.spec.ts` (journeys 13, 16) | — | — |
+| FR-CHK-012 duplicate submission | D-16 | Idempotency-Key bound to customer, store, operation and request; stored in the order transaction; unique submission key | `OrderRequestIntegrationTest` scenarios B and G; `orders.test.tsx`; `checkout.spec.ts` (journey 14) | Pending (C8) | — |
+| FR-CHK-013 store state at submission | FR-STORE | Only published stores with an enabled method and payment accept requests; paused refused | `OrderRequestIntegrationTest`, `checkout.spec.ts` (journey 19) | Pending (C9) | — |
+| FR-ORDER-001/002/003 store, reference, snapshot | — | `customer_order` per store (RLS); `TC-XXXXXXXX`; line snapshots of name, option values, SKU and price | `OrderRequestIntegrationTest` | — | — |
+| FR-ORDER-007/008 confirmation deadline and expiry | RD-O05 | Deadline stored at creation (24 h, setting); job every 30 s; row lock and recheck; release once | `OrderRequestIntegrationTest` scenarios D and E | — | — |
+| FR-ORDER-011 valid transitions | SM | PENDING_CONFIRMATION → EXPIRED / CUSTOMER_CANCELLED only, with history | `OrderRequestIntegrationTest` | — | Later states PROMPT-016B/C |
+| FR-ORDER-012 seller order list and details | RD-P03 | Read-only list and detail in the Seller Mini App; no actions | `OrderRequestIntegrationTest`, `catalog.test.tsx`, `seller-gateway.spec.ts` | Pending (C11) | Actions PROMPT-016B |
+| FR-ORDER-013 customer order history | — | My orders list and detail, own orders only; unknown or foreign reference 404 | `OrderRequestIntegrationTest`, `orders.test.tsx`, `checkout.spec.ts` (journeys 12, 20) | Pending (C10) | — |
+| FR-RET-001 cancel before confirmation | RD-O | Customer cancels a waiting request; optional reason; release once; no refund (nothing paid) | `OrderRequestIntegrationTest` scenario D, `orders.test.tsx`, `checkout.spec.ts` (journeys 17–18) | Pending (C12) | — |
+| FR-INV-005/006/009/020 reservation | XI-06 | `reserved` raised, `on_hand` unchanged; release on expiry and cancellation; ledger rows ORDER_RESERVATION and RESERVATION_RELEASE | `OrderRequestIntegrationTest` scenarios A–F | — | — |
+| FR-NOTIF-020/021 seller order notice | RD-O09, RD-P03 | Outbox after commit; verified bot link only; minimal data; View order only | `OrderRequestIntegrationTest` (notice text, no phone or address, no actions) | Pending (C13, needs messaging) | Customer notices PROMPT-016B |
+| NFR rate limits | OI-036 | Per customer, per network prefix and per new order request; 429 with Retry-After | `OrderRequestIntegrationTest` (rate limits) | — | Values provisional |
+
 ## 10. Review decision traceability
 
 Original decision → review decision → requirements.
@@ -1104,6 +1131,10 @@ Review decisions with no citing requirement: 1 (RD-G05, documentation governance
 
 This matrix is generated from identifier references. An identifier appearing in a table shows a declared link; it does not prove that the linked artifact fully satisfies the requirement. Semantic coverage was reviewed manually for the areas listed in [Requirements Validation §8](REQUIREMENTS_VALIDATION.md#8-task-003-validation).
 
+## PROMPT-016A note
+
+§9.9 traces checkout and order requests to the PROMPT-016A implementation and tests; RD-R01 row in the decision register.
+
 ## PROMPT-015 note
 
 §9.8 traces the storefront and cart requirements to the PROMPT-015 implementation and tests; RD-Q01 to RD-Q05 rows in the decision register.
@@ -1126,3 +1157,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.7.0 | 2026-12-23 | TASK-014B.3 | §9.6 Checkpoint P; D5.3 row. |
 | 1.8.0 | 2026-12-23 | PROMPT-014C | §9.7 Seller Mini App products, categories and stock traceability. |
 | 1.9.0 | 2026-12-23 | PROMPT-015 | §9.8 customer storefront and cart traceability. |
+| 1.10.0 | 2026-12-24 | PROMPT-016A | §9.9 checkout and order-request traceability; RD-R01 approved, not implemented. |

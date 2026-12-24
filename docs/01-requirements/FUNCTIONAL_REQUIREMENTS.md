@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
 | Scope | All four interfaces: Customer Mini App, Seller Web Dashboard, TeleCart Bot, Platform Administration Dashboard. Implementation-independent. |
 | Related documents | [Business Requirements](BUSINESS_REQUIREMENTS.md), [Stakeholders and Actors](STAKEHOLDERS_AND_ACTORS.md), [Non-Functional Requirements](NON_FUNCTIONAL_REQUIREMENTS.md), [Data Requirements](DATA_REQUIREMENTS.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [Business Policies](../00-discovery/BUSINESS_POLICIES.md) |
@@ -5577,6 +5577,17 @@ Added by PROMPT-015 (RD-Q01 to RD-Q05). The rows below **refine** the §3.23 req
 
 Storefront and cart status after PROMPT-015 (details in IMP-024 and the RTM): FR-SHOP-001 to FR-SHOP-017 and FR-CART-001 to FR-CART-011 are implemented in the customer Mini App and backend, with these limits: discounts (FR-PRICE-009) are R1.1, so the regular price is shown; search matches product names only and RELEVANCE sorting falls back to newest first; price filters and advanced sorting stay P1 (FR-SHOP-018); the cart shows a product subtotal and never a payable total (FR-CHK-021); there is no checkout (PROMPT-016).
 
+
+### 3.25 PROMPT-016A refinements (Checkpoint R) and checkout status
+
+Added by PROMPT-016A. RD-R01 **refines** FR-ORDER-024 (refined in §3.24); it is approved and not implemented.
+
+| ID | Refinement | Source | Status |
+|---|---|---|---|
+| FR-ORDER-024 (refined 2) | When a quote version is issued with 30 minutes or less before its deadline, no separate reminder SHALL be queued; the revision notification SHALL state the exact expiry time in Cambodia time. With more than 30 minutes left, one reminder SHALL be queued in the same transaction as the version, due 30 minutes before the deadline; when due, it SHALL be sent only if that version is still the latest, unanswered and not expired, and SHALL otherwise be cancelled; it SHALL never be sent after the deadline. Boundary and examples: RDR Checkpoint R. | RD-R01 | Approved — not implemented (PROMPT-016B) |
+
+Checkout and order-request status after PROMPT-016A (details in IMP-025 and RTM §9.9). **Implemented:** FR-CHK-001, FR-CHK-002 (contact phone, not verified), FR-CHK-003 (revised by FR-CHK-020), FR-CHK-004, FR-CHK-005 (instructions only; no map pin), FR-CHK-007 (preference only; no payment), FR-CHK-008 (revised by FR-CHK-021), FR-CHK-009 to FR-CHK-013, FR-CHK-020, FR-CHK-021; FR-ORDER-001 to FR-ORDER-003, FR-ORDER-007, FR-ORDER-008 (24-hour expiry job), FR-ORDER-009, FR-ORDER-011 (for the three states built), FR-ORDER-013 (the customer's own requests); FR-RET-001 (customer cancellation before confirmation; no refund because nothing is paid); FR-INV-005, FR-INV-006 (release on cancellation and expiry; reconciliation release FR-INV-007 belongs to payments), FR-INV-009, FR-INV-020; FR-NOTIF-020 (queued through the outbox after commit to the seller's verified bot link; View order button only when an HTTPS Seller Mini App address is configured, otherwise text only). **Partly implemented:** FR-ORDER-012 (read-only list and detail in the Seller Mini App; confirming and declining in PROMPT-016B); FR-ORDER-004 (seller notice only; customer bot notices for expiry and cancellation are recorded events, delivered with the PROMPT-016B notification work). **Not implemented:** FR-ORDER-005, FR-ORDER-006, FR-ORDER-020, FR-ORDER-021, FR-ORDER-023, FR-ORDER-024 and everything after seller confirmation (PROMPT-016B and 016C).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -5589,3 +5600,4 @@ Storefront and cart status after PROMPT-015 (details in IMP-024 and the RTM): FR
 | 1.5.0 | 2026-12-22 | TASK-014B.1 | Checkpoint O: §3.22 adds FR-FUL-020, FR-FUL-021, FR-POL-001 to FR-POL-004, FR-CHK-020, FR-CHK-021, FR-ORDER-020 to FR-ORDER-022, FR-NOTIF-020; FR-FUL-002, FR-FUL-005 and FR-CHK-006 superseded; FR-FUL-001, FR-CHK-003, FR-CHK-008, FR-RET-009, FR-NOTIF-005 and FR-STORE-009 revised. Nothing deleted or renumbered. |
 | 1.6.0 | 2026-12-23 | TASK-014B.3 | §3.23 FR-POL-005, FR-ORDER-023, FR-ORDER-024, FR-RET-020, FR-NOTIF-021 (Checkpoint P); FR-NOTIF-010 to 012 superseded for the MVP; FR-NOTIF-013 revised. |
 | 1.7.0 | 2026-12-23 | PROMPT-015 | §3.24: FR-ORDER-023, FR-ORDER-024 and FR-RET-020 refined (RD-Q01 to RD-Q03, date examples), FR-POL-003 wording (RD-Q04); storefront and cart implementation status recorded. |
+| 1.8.0 | 2026-12-24 | PROMPT-016A | §3.25: FR-ORDER-024 refined for RD-R01 (approved, not implemented); checkout and order-request implementation status. Nothing deleted or renumbered. |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-ROOT-002 |
-| Version | 1.0.3 |
+| Version | 1.0.4 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-24 |
 | Applies to | Every AI coding agent and automated assistant working in this repository |
 | Related documents | [README](README.md), [Documentation Index](docs/DOCUMENTATION_INDEX.md), [Business Decisions](docs/00-discovery/BUSINESS_DECISIONS.md), [Product Scope](docs/00-discovery/PRODUCT_SCOPE.md), [Project Status](docs/PROJECT_STATUS.md) |
 
@@ -159,6 +159,33 @@ Applies to every implementation milestone and session (owner direction 2026-12-2
 
 **Every milestone completion report** contains a *Background process and environment status* section listing: processes running before the work; processes started during it; processes stopped; processes still running and why; Docker container status; tunnel status; test-bot messaging status; resource concerns; clean-up failures. Report it from an actual check of processes and containers, never from memory. The expected end state is zero unnecessary agent-managed background processes. Commands: [Environment Configuration §11](docs/05-implementation-planning/ENVIRONMENT_CONFIGURATION.md#11-background-process-and-environment-lifecycle).
 
+## 14c. Execution modes and agent coordination
+
+Applies to every implementation milestone (owner direction 2026-12-24, PROMPT-016A.1). The aim is to build efficiently without weakening security or transactional correctness. A task prompt may name a mode; otherwise use the default below.
+
+| Mode | Use for | Verification |
+|---|---|---|
+| **FAST_DEVELOPMENT** (default) | Ordinary features | Implementation plus targeted verification: compilation, type checking, lint, the unit and integration tests of the changed areas, and the browser journeys of the changed screens |
+| **INTEGRATION_VERIFICATION** | Ordering, inventory, payments, authentication, authorization and other security-sensitive functionality | Everything in FAST_DEVELOPMENT plus the full backend suite, architectural (module) verification, and the critical integration, transaction, concurrency, idempotency, isolation and authorization tests on real PostgreSQL |
+| **FULL_VERIFICATION** | Explicitly authorized checkpoints only | Release-level testing: all suites, Firefox and WebKit, accessibility, the nine-viewport and Linux screenshot suites, security scans, real-device checklists |
+
+Rules for every mode:
+
+- Reuse valid results already obtained; rerun a suite only when later changes can invalidate it.
+- Record deferred verification honestly in the implementation record. A deferred check is never reported as passed.
+- Mandatory CI workflows and existing tests stay in place. Never weaken an assertion or a security control to save time.
+- Check CI once after pushing. If it is still pending, report it as pending; do not start a background CI watcher unless the task asks for one.
+- Changed screenshots are inspected before any baseline is updated (§14a), whatever the mode.
+
+**Multi-agent milestones**
+
+- One Lead Agent coordinates the work, owns integration, commits and the completion report.
+- At most two concurrent implementation agents by default; temporary independent review agents when needed.
+- Exclusive file ownership per agent; contracts (API, types, database) are agreed first, then implemented.
+- One resource-intensive test suite at a time across all agents (§14b).
+- Each agent cleans up its processes as soon as its assigned task finishes.
+- Do not spawn agents a milestone does not need.
+
 ## 15. Definition of done for any task
 
 1. Relevant documentation read before changes.
@@ -179,3 +206,4 @@ Applies to every implementation milestone and session (owner direction 2026-12-2
 | 1.0.1 | 2026-12-17 | TASK-002 | Public repository rules added (§8.1) under amendment E5.2-A1; repository visibility statement corrected. |
 | 1.0.2 | 2026-12-18 | TASK-008.1 | §14a user interface quality (owner direction PROMPT-008.1 §17). |
 | 1.0.3 | 2026-12-22 | PROMPT-014B.1 | §14b background process and environment lifecycle (owner direction); definition of done items 8 and 9. |
+| 1.0.4 | 2026-12-24 | PROMPT-016A.1 | §14c execution modes (FAST_DEVELOPMENT default, INTEGRATION_VERIFICATION, FULL_VERIFICATION) and multi-agent coordination (owner direction). |

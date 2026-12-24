@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.10.0 |
+| Version | 1.11.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
 | Related documents | [Technical Design Index](../04-technical-design/TECHNICAL_DESIGN_INDEX.md), [Technical Traceability Matrix](../04-technical-design/TECHNICAL_TRACEABILITY_MATRIX.md), [MVP Roadmap](../00-discovery/MVP_ROADMAP.md), [Release Readiness Criteria](../01-requirements/RELEASE_READINESS_CRITERIA.md), [Development Standards](DEVELOPMENT_STANDARDS.md) |
 | Source references | PROMPT-005 §45 |
@@ -260,6 +260,8 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 
 **Stage 8 started (2026-12-23, PROMPT-015).** The customer storefront and per-store cart are implemented ([IMP-024](PROMPT_015_IMPLEMENTATION_RECORD.md)): public catalog reads, product options, a persistent cart with revalidation and no reservation; not accepted, no device result. Checkpoint Q (RD-Q01 to RD-Q05) settles quote windows, the reminder, the return deadline, the return wording (implemented) and the seller tab order; the first four are built in the ordering and returns milestones. Next: **PROMPT-016**, checkout and order requests (IM5 with the PROMPT-014B.1 order request model), not authorized.
 
+**PROMPT-016A (2026-12-24).** Checkout, order requests with atomic stock reservation, the 24-hour seller deadline with durable expiry, cancellation before confirmation, customer order screens, the seller View-order notice and read-only Seller Mini App order screens, and backend rate limits are implemented ([IMP-025](PROMPT_016A_IMPLEMENTATION_RECORD.md)); finished in INTEGRATION_VERIFICATION mode (AGENTS.md §14c); not accepted; not production-ready. Next: **PROMPT-016B**, seller confirmation and rejection, delivery quotes and revisions, customer acceptance, quote expiry and reminders (RD-Q01, RD-Q02, RD-R01) and the OI-091 navigation change; not authorized.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -275,3 +277,4 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 | 1.8.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P work assigned to milestones; open questions before building. |
 | 1.9.0 | 2026-12-23 | PROMPT-014C | Stage 7 progress: catalog and stock screens; PROMPT-014D proposed. |
 | 1.10.0 | 2026-12-23 | PROMPT-015 | Stage 8 started: customer storefront and cart; Checkpoint Q; PROMPT-016 next. |
+| 1.11.0 | 2026-12-24 | PROMPT-016A | Checkout and order requests implemented; PROMPT-016B next. |

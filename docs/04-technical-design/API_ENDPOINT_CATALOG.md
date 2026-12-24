@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-015 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Catalog every P0 and P1 API operation with its controls and traceability. |
 | Related documents | [API Design Standard](API_DESIGN_STANDARD.md), [OpenAPI contract](contracts/telecart-api-v1.openapi.yaml), [Authorization and Tenant Isolation](AUTHORIZATION_AND_TENANT_ISOLATION.md), [Data Integrity and Concurrency](DATA_INTEGRITY_AND_CONCURRENCY.md) |
 | Source references | PROMPT-005 §23 |
@@ -80,7 +80,7 @@ Telegram bot callback actions (accept, reject, start preparing, dispatch, ready 
 | `submitCheckout` | POST | `/customer/stores/{storeSlug}/orders` | Submit checkout: atomic order creation and reservation | Customer bearer session | Store resolved from slug; customer's own records only | Idempotency-Key required | [*] → Pending confirmation; reservations Active; payment Unpaid | Audit | checkout | IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_KEY_REUSED, INSUFFICIENT_STOCK, PRICE_CHANGED, STORE_NOT_ACCEPTING_ORDERS | FR-CHK-001, FR-CHK-002, FR-CHK-011, FR-CHK-012, FR-CHK-013, FR-CHK-014, FR-ORDER-001, FR-ORDER-002, FR-ORDER-003, FR-PRICE-010, FR-INV-003, FR-INV-004 | SCR-CUS-009, SCR-CUS-010 | P0 |
 | `listCustomerOrders` | GET | `/customer/stores/{storeSlug}/orders` | Own orders in this store | Customer bearer session | Store resolved from slug; customer's own records only | Naturally idempotent | — | — | authenticated | — | FR-ORDER-013 | SCR-CUS-013 | P0 |
 | `getCustomerOrder` | GET | `/customer/stores/{storeSlug}/orders/{orderRef}` | Own order with progress label, summary and history | Customer bearer session | Store resolved from slug; customer's own records only | Naturally idempotent | — | — | authenticated | — | FR-ORDER-013, FR-PAY-020, FR-FUL-013, FR-FUL-019 | SCR-CUS-014, SCR-CUS-010 | P0 |
-| `cancelPendingOrder` | POST | `/customer/stores/{storeSlug}/orders/{orderRef}/cancellation` | Cancel own order before seller confirmation | Customer bearer session | Store resolved from slug; customer's own records only | Idempotency-Key required | Pending confirmation → Cancelled; reservations Released | Audit | authenticated | IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_KEY_REUSED, INVALID_STATE_TRANSITION | FR-RET-001 | SCR-CUS-014 | P0 |
+| `cancelPendingOrder` | POST | `/customer/stores/{storeSlug}/orders/{orderRef}/cancellation` | Cancel own order before seller confirmation | Customer bearer session | Store resolved from slug; customer's own records only | State-conditional (PROMPT-016A): repeating on a cancelled order returns it; no Idempotency-Key | Pending confirmation → Cancelled; reservations Released | Audit | authenticated | INVALID_STATE_TRANSITION, VALIDATION_FAILED (reasonCode) | FR-RET-001 | SCR-CUS-014 | P0 |
 | `getPaymentInstructions` | GET | `/customer/stores/{storeSlug}/orders/{orderRef}/payment-instructions` | Immutable payment instruction snapshot of a confirmed online-payment order | Customer bearer session | Store resolved from slug; customer's own records only | Naturally idempotent | — | — | authenticated | — | FR-PAY-006, FR-PAY-007, FR-PAY-029 | SCR-CUS-011 | P0 |
 | `submitPaymentEvidence` | POST | `/customer/stores/{storeSlug}/orders/{orderRef}/payment-submissions` | Upload payment evidence and transaction reference (evidence is not proof) | Customer bearer session | Store resolved from slug; customer's own records only | Idempotency-Key required | Awaiting payment / Verification failed → Pending verification | Audit | upload | IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_KEY_REUSED, INVALID_STATE_TRANSITION, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE | FR-PAY-009, FR-PAY-010, FR-PAY-024 | SCR-CUS-012, SCR-CUS-021 | P0 |
 | `submitCancellationRequest` | POST | `/customer/stores/{storeSlug}/orders/{orderRef}/cancellation-requests` | Request cancellation of a confirmed order not yet handed over | Customer bearer session | Store resolved from slug; customer's own records only | Idempotency-Key required | SM-08 [*] → Submitted (dispatch now refused, RD-G02) | Audit | authenticated | CANCELLATION_REQUEST_EXISTS, IDEMPOTENCY_KEY_REQUIRED, IDEMPOTENCY_KEY_REUSED, INVALID_STATE_TRANSITION | FR-RET-002, FR-RET-006 | SCR-CUS-015 | P0 |
@@ -350,6 +350,10 @@ Phone numbers, references and identifiers in examples are synthetic.
 
 Ordering milestone: quote operations carry a version (`revise` refused after version 3 or after acceptance; `accept` refused with QUOTE_SUPERSEDED for an older version and after expiry); no deadline extension operation. Administration milestone: platform policy draft, approve (approver ≠ author, step-up) and publish operations. The bot callback actions noted in §1 (FR-NOTIF-010 to 012) are superseded for the MVP (RD-P03): no callback changes an order. No operation is added to the contract in this task.
 
+## PROMPT-016A implementation note
+
+Implemented ([IMP-025](../05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md)): `quoteCheckout`, `submitCheckout`, `listCustomerOrders`, `getCustomerOrder`, `cancelPendingOrder` (customer gateway, exact paths and methods) and `listOrders`, `getOrder` (read only; seller gateway GET only). Contract changes: `CheckoutRequest` replaced by `CheckoutSubmission` (reviewed lines, subtotal and policy version; no client totals trusted); new `CheckoutQuote`, `CustomerOrder`, `SellerOrderRequest`, `SellerOrderPage` (with `pendingCount`); `FulfillmentMethod` is PICKUP, DELIVERY_BY_APP, DELIVERY_BY_STORE; `cancelPendingOrder` is state-conditional without an Idempotency-Key; customer order references match `^TC-[0-9A-Z]{8}$`. Rate limits (provisional, OI-036): public catalog 120 a minute per network prefix; authenticated customer calls 120 a minute per customer (every order submission attempt counts); new order requests 5 a minute per customer and 60 per network prefix; 429 `RATE_LIMITED` with `Retry-After`.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -364,3 +368,4 @@ Ordering milestone: quote operations carry a version (`revise` refused after ver
 | 1.7.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P design notes; bot callback actions superseded for the MVP. |
 | 1.8.0 | 2026-12-23 | PROMPT-014C | `createQuickProduct` also accepts a JSON body without a photo (Seller Mini App); operation count unchanged (225, 94 implemented). |
 | 1.9.0 | 2026-12-23 | PROMPT-015 | `clearCart` added; `putCartItem` error codes; public catalog and customer cart operations implemented (listStoreCategories, listStoreProducts, getStoreProduct, getCart, putCartItem, deleteCartItem, clearCart). |
+| 1.10.0 | 2026-12-24 | PROMPT-016A | Checkout and order-request operations implemented; cancel is state-conditional; rate limits. |

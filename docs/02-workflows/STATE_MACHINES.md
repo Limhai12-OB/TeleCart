@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Define canonical business state machines and their valid combinations. |
 | Scope | SM-01 to SM-11; cross-state compatibility. |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [Business Invariants](BUSINESS_INVARIANTS.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -811,6 +811,10 @@ Customers see simple labels derived from the internal states.
 
 SM-04 §5a: the quote revision rule is replaced by RD-P02 (up to two revisions, version check on acceptance, serialized with expiry) and the deadline rules of RD-P05 are added. Approved, not implemented. Open: OI-087, OI-088.
 
+## PROMPT-016A note: states built
+
+Built for the order: Pending confirmation (initial), Expired and Cancelled, with the transitions "Confirmation deadline passed" (system) and "Customer cancels" (customer); every transition is written to the status history with its actor, and the database refuses any other status (`ck_customer_order__status`). The other states and transitions of this machine are unchanged and not built (PROMPT-016B and 016C); a later migration widens the check. Reservation: Active → Released on both transitions, exactly once. Quote states and the RD-R01 reminder rule are design only.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -820,3 +824,4 @@ SM-04 §5a: the quote revision rule is replaced by RD-P02 (up to two revisions, 
 | 1.2.0 | 2026-12-17 | TASK-005 | Checkpoint G: SM-02 closure guards (RD-G10); SM-04 restricted reject and uncollected pickup cancellation (RD-G06, RD-G01); SM-05 mismatch window and escalation (RD-G09); SM-06 dispatch guard and collection deadline (RD-G02, RD-G01); SM-08 withdrawal disabled (RD-G04); compatibility rows. |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | §5a: SM-04 revision for order requests (Awaiting customer acceptance, 2-hour deadline, payment deadline from acceptance, pickup without second acceptance); design for the ordering milestone. |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | SM-04 §5a: quote revisions (RD-P02) and deadline rules (RD-P05). |
+| 1.5.0 | 2026-12-24 | PROMPT-016A | States and transitions built in PROMPT-016A identified; machine unchanged. |

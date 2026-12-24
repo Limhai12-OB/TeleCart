@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-012B |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Task | TASK-011 (PROMPT-011, Batch G) |
 | Related | [IA V2](INFORMATION_ARCHITECTURE_V2.md) §4, ADR-033 |
 
@@ -54,9 +54,14 @@
 3. Unavailable options are shown disabled with the reason ("Sold out").
 4. Never show seller-side states or internal identifiers.
 
+## 2b. As implemented (PROMPT-016A)
+
+Routes added: `/s/{slug}/checkout`, `/s/{slug}/orders`, `/s/{slug}/orders/{reference}`. Bottom bar: Store · Cart · My orders. Back: checkout returns to the cart, an order to My orders. Guests see "Open this store from Telegram" instead of orders. The Account destination is still not built.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011 | Initial specification. |
 | 1.1.0 | 2026-12-23 | PROMPT-015 | §2a records the implemented storefront and cart shell (routes, Store · Cart bar, back behaviour, guest rule, disabled checkout). |
+| 1.2.0 | 2026-12-24 | PROMPT-016A | §2b checkout and My orders routes and tab. |

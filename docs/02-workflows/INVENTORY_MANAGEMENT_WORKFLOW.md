@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-04 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-24 |
 | Purpose | Keep SKU stock accurate: on-hand, reserved and available, with an auditable movement ledger. |
 | Scope | Release applicability: P0 (external sales, low-stock alerts, bulk stock P1) |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -72,9 +72,14 @@ flowchart TD
 - E1 — Concurrent checkouts for the last unit: exactly one succeeds (FR-INV-004).
 - E2 — Integrity mismatch: alert to operations; no automatic correction (NFR-OBS-007).
 
+## PROMPT-016A note: order reservations
+
+An order request raises `reserved` for each line (movement `ORDER_RESERVATION`, on hand unchanged); expiry and customer cancellation lower it again (movement `RESERVATION_RELEASE`). Both appear in the seller's stock history. A seller adjustment can never bring on hand below reserved (`ADJUSTMENT_BELOW_RESERVED`); concurrent adjustments and submissions serialise on the stock row (scenario F). Deduction at dispatch or collection is PROMPT-016C. Low-stock alerts on reservation are not evaluated (alerts are deferred, FR-INV-015).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
+| 1.2.0 | 2026-12-24 | PROMPT-016A | Order reservations and releases in the ledger and stock history. |

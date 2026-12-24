@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-024 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — implemented and automatically verified; not accepted |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Baseline | `f71a129` (CI run 51317144666 passed) |
 | Branch | `feat/prompt-015-customer-storefront-cart` |
 | Related documents | [Customer Mini App UX §PROMPT-015](../03-product-design/CUSTOMER_MINI_APP_UX_SPECIFICATION.md), [PRV-012B §2a](../06-product-revision/NAV_CUSTOMER_MINI_APP.md), [Shopping workflow](../02-workflows/CUSTOMER_SHOPPING_WORKFLOW.md), [RTM §9.8](../01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md), [Decision register Checkpoint Q](../01-requirements/REQUIREMENTS_DECISION_REGISTER.md), [PDV2-021 §6.4g](../07-product-design-v2/SELLER_MINI_APP_READINESS.md) |
@@ -93,7 +93,7 @@ Results are filled in at the end of the milestone (§6.1). First-run failures ar
 | Frontend dependency audit | `pnpm audit` | No known vulnerabilities |
 | Known vulnerabilities | OSV-Scanner 2.8.0 on the backend SBOM (108 packages) and the lockfile (453) | **No issues**; SBOM confirms Spring Boot 4.2.1 and Tomcat 11.0.30 |
 | Secret scan | gitleaks 8.30.1 on each staged commit | No leaks found |
-| CI | GitHub Actions on the final pushed commit | Not known when this record was written; given in the completion report and recorded at the next documentation update |
+| CI | GitHub Actions on the final pushed commit `180f92a` | Run 51492253214: **passed** — backend, frontend, API contract, end-to-end and security jobs passed; the responsive sweep was skipped (it runs nightly or on request). Recorded in PROMPT-016A |
 
 **Not covered by Firefox and WebKit against the real backend:** the new storefront journeys. Their fixture publishes a synthetic store through the database client, which the cross-browser container does not have; they ran against the real backend in Chromium only. The storefront screens are covered in Firefox and WebKit by the stubbed layout, zoom, focus and interaction checks.
 
@@ -146,3 +146,4 @@ Recorded at the end of the milestone from an actual check, in the completion rep
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-23 | PROMPT-015 | Initial record. |
+| 1.0.1 | 2026-12-24 | PROMPT-016A | CI result for `180f92a` recorded (§6.1). |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.11 |
+| Version | 1.0.12 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md), [AGENTS.md](../AGENTS.md), [README](../README.md) |
 
@@ -51,7 +51,8 @@ This document lets a person or AI coding agent resume TeleCart without the earli
 | IM2 seller onboarding, stores, store configuration | Implemented, verified; **not declared accepted** |
 | IM3 catalog, SKUs, inventory | Implemented, verified; **not declared accepted**. One acceptance criterion FAIL (admin moderation and business-profile screens never built, OI-070); two BLOCKED |
 | Customer storefront and per-store cart (PROMPT-015) | Implemented, verified by automated tests; **not accepted**; no device result ([IMP-024](05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md)) |
-| Checkout, orders, payments, notifications | **Pending** (PROMPT-016 onward, roadmap stages 8–12) |
+| Checkout and order requests (PROMPT-016A) | Implemented; integration verification complete; **not accepted**; no device result ([IMP-025](05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md)) |
+| Seller confirmation, quotes, payments, fulfilment | **Pending** (PROMPT-016B and 016C) |
 | Seller Mini App | Identity foundation and shell implemented (PROMPT-014A); sign-in, registration, linking and sign-out **owner-observed in Telegram iOS and Desktop on 2026-12-21** ([IMP-017](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android, photos and the independent security review open. Store screens: PROMPT-014B proposed ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md)), not started. **PROMPT-014B (2026-12-21):** store creation, switching, guided setup, payments, delivery, policies, verification, readiness, sharing, pause and resume implemented on branch `feat/prompt-014b-seller-store-management` with automated verification ([IMP-019](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4c not executed **PROMPT-014B.1 (2026-12-22):** simplified policies (TeleCart-managed, per-store acceptance, return choice) and three fulfillment methods on both seller clients and the storefront; order request flow designed ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4d not executed **PROMPT-014B.3 (2026-12-23):** decisions RD-P01 to RD-P05 finalized, not implemented ([IMP-022](05-implementation-planning/PROMPT_014B3_DECISION_FINALIZATION_RECORD.md)); synthetic policies seeded in the isolated environment for the acceptance session **PROMPT-014C (2026-12-23):** products, options, categories and stock screens on the IM3 backend, without uploads ([IMP-023](05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md)); automated verification only, device checklist PDV2-021 §6.4e pending; not accepted |
 | IM4 / PROMPT-012 | **Not started** |
 
@@ -61,6 +62,7 @@ Requirement documents: 354 FRs (18 added in TASK-011, release labels on all), 86
 
 | Run | Result |
 |---|---|
+| Local, 2026-12-24 (PROMPT-016A) | Backend 251 passed · frontend unit 419 passed · Chromium real-backend customer suite 58 passed (after 3 failing runs: product defects D2, D3, test defects) · accessibility 156 passed · Linux screenshots 65/65 (D4 found and fixed) · Firefox/WebKit stubbed 702 passed · real backend 5 failures, reruns deferred · audit and OSV clean; see IMP-025 §7 |
 | Local, 2026-12-24 (PROMPT-015) | Backend 238 passed · frontend unit 408 passed · Chromium real-backend customer suite 53 passed (after 4 failing runs: 2 product defects, test defects) · accessibility 146 passed after 3 accessibility fixes · Linux screenshots 58/58 · Firefox/WebKit stubbed 659 passed (3 first-run failures) · real backend 161 passed, 1 WebKit phone stall (rerun 3/3) · audit and OSV clean; see IMP-024 §6 |
 | Local, 2026-12-23 (PROMPT-014C) | Backend 229 passed · frontend unit 397 passed · Chromium real-backend catalog 17 and gateway 46 passed · visual first run 6 failed (2 product defects fixed, 4 host-sleep timeouts passed on rerun) · Linux screenshots 52/52 · Firefox/WebKit stubbed 638 passed · real backend: 1 Firefox first-run failure, rerun passed · audit and OSV clean; see IMP-023 §7 |
 | Local, 2026-12-23 (PROMPT-014B.2) | Spring Boot 4.2.1 / Tomcat 11.0.30: backend 225 passed · OSV no issues (was 1 critical) · contract, format, lint, build pass; see IMP-021 |
@@ -174,3 +176,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | 1.0.9 | 2026-12-23 | TASK-014B.3 | Decision finalization and acceptance preparation. |
 | 1.0.10 | 2026-12-23 | PROMPT-014C | Seller Mini App catalog and stock status; OI-076 and OI-091; consolidated deferred checks; latest test results. |
 | 1.0.11 | 2026-12-24 | PROMPT-015 | Customer storefront and cart status; Checkpoint Q; OI-092; latest test results. |
+| 1.0.12 | 2026-12-24 | PROMPT-016A | Checkout and order requests status; execution modes (AGENTS.md §14c); latest test results. |

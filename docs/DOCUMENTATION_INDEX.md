@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.30.0 |
+| Version | 1.31.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
 
 ---
@@ -15,17 +15,17 @@
 | Doc ID | Document | Path | Version | Approval status |
 |---|---|---|---|---|
 | TC-ROOT-001 | TeleCart | [README.md](../README.md) | 1.11.0 | Draft — Pending Product Owner Review |
-| TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.3 | Draft — Pending Product Owner Review |
-| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.30.0 | Draft — Pending Product Owner Review |
-| TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.11 | Current — project resumed 2026-12-20 |
+| TC-ROOT-002 | AGENTS.md — Instructions for AI Coding Agents | [AGENTS.md](../AGENTS.md) | 1.0.4 | Draft — Pending Product Owner Review |
+| TC-GOV-003 | Documentation Changelog | [CHANGELOG.md](CHANGELOG.md) | 1.31.0 | Draft — Pending Product Owner Review |
+| TC-GOV-004 | Project Resume and Handover | [PROJECT_RESUME.md](PROJECT_RESUME.md) | 1.0.12 | Current — project resumed 2026-12-20 |
 | TC-GOV-005 | PROMPT-013 Checkpoint | [PROMPT_013_CHECKPOINT.md](handover/PROMPT_013_CHECKPOINT.md) | 1.0.1 | Historical — PROMPT-013 was resumed and finished |
 | TC-GOV-006 | PROMPT-013.1 Task Register | [PROMPT_013_TASK_REGISTER.md](handover/PROMPT_013_TASK_REGISTER.md) | 1.1.0 | Final record of the multi-agent execution |
 | TC-GOV-007 | Acceptance Reconciliation (TASK-011, IM2, IM3) | [ACCEPTANCE_RECONCILIATION.md](handover/ACCEPTANCE_RECONCILIATION.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-GOV-008 | PROMPT-013.2 Checkpoint (recovery, single-agent continuation) | [PROMPT_013_2_CHECKPOINT.md](handover/PROMPT_013_2_CHECKPOINT.md) | 1.0.0 | Current |
 | TC-GOV-009 | PROMPT-014A Checkpoint | [PROMPT_014A_CHECKPOINT.md](handover/PROMPT_014A_CHECKPOINT.md) | 1.2.0 | Current |
 | TC-GOV-010 | PROMPT-014B Checkpoint and Task Register | [PROMPT_014B_CHECKPOINT.md](handover/PROMPT_014B_CHECKPOINT.md) | 1.0.0 | Current |
-| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.30.0 | Draft — Pending Product Owner Review |
-| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.30.0 | Draft — Pending Product Owner Review |
+| TC-GOV-002 | Documentation Index | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | 1.31.0 | Draft — Pending Product Owner Review |
+| TC-GOV-001 | Project Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 1.31.0 | Draft — Pending Product Owner Review |
 | TC-DISC-008 | Business Decisions Register | [BUSINESS_DECISIONS.md](00-discovery/BUSINESS_DECISIONS.md) | 1.5.0 | Draft — Pending Product Owner Review |
 | TC-DISC-003 | Business Model | [BUSINESS_MODEL.md](00-discovery/BUSINESS_MODEL.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-002 | Business Overview | [BUSINESS_OVERVIEW.md](00-discovery/BUSINESS_OVERVIEW.md) | 1.2.0 | Draft — Pending Product Owner Review |
@@ -34,17 +34,17 @@
 | TC-DISC-009 | MVP Roadmap | [MVP_ROADMAP.md](00-discovery/MVP_ROADMAP.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | TC-DISC-006 | Product Scope | [PRODUCT_SCOPE.md](00-discovery/PRODUCT_SCOPE.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-001 | Product Vision | [PRODUCT_VISION.md](00-discovery/PRODUCT_VISION.md) | 1.2.0 | Draft — Pending Product Owner Review |
-| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.23.0 | Draft — Pending Product Owner Review |
+| TC-DISC-011 | Risks, Assumptions and Open Issues | [RISKS_AND_ASSUMPTIONS.md](00-discovery/RISKS_AND_ASSUMPTIONS.md) | 1.24.0 | Draft — Pending Product Owner Review |
 | TC-DISC-010 | Success Metrics | [SUCCESS_METRICS.md](00-discovery/SUCCESS_METRICS.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | TC-DISC-004 | Target Market | [TARGET_MARKET.md](00-discovery/TARGET_MARKET.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | BRD-001 | Business Requirements | [BUSINESS_REQUIREMENTS.md](01-requirements/BUSINESS_REQUIREMENTS.md) | 1.3.0 | Draft — Pending Product Owner Review |
 | DRD-001 | Data Requirements | [DATA_REQUIREMENTS.md](01-requirements/DATA_REQUIREMENTS.md) | 1.2.0 | Draft — Pending Product Owner Review |
-| FRD-001 | Functional Requirements | [FUNCTIONAL_REQUIREMENTS.md](01-requirements/FUNCTIONAL_REQUIREMENTS.md) | 1.7.0 | Draft — Pending Product Owner Review |
+| FRD-001 | Functional Requirements | [FUNCTIONAL_REQUIREMENTS.md](01-requirements/FUNCTIONAL_REQUIREMENTS.md) | 1.8.0 | Draft — Pending Product Owner Review |
 | IRD-001 | Integration Requirements | [INTEGRATION_REQUIREMENTS.md](01-requirements/INTEGRATION_REQUIREMENTS.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | NFRD-001 | Non-Functional Requirements | [NON_FUNCTIONAL_REQUIREMENTS.md](01-requirements/NON_FUNCTIONAL_REQUIREMENTS.md) | 1.3.0 | Draft — Pending Product Owner Review |
 | RRC-001 | Release Readiness Criteria | [RELEASE_READINESS_CRITERIA.md](01-requirements/RELEASE_READINESS_CRITERIA.md) | 1.3.0 | Draft — Pending Product Owner Review |
-| RDR-001 | Requirements Decision Register | [REQUIREMENTS_DECISION_REGISTER.md](01-requirements/REQUIREMENTS_DECISION_REGISTER.md) | 1.11.0 | Draft — Pending Product Owner Review |
-| RTM-001 | Requirements Traceability Matrix | [REQUIREMENTS_TRACEABILITY_MATRIX.md](01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) | 1.9.0 | Draft — Pending Product Owner Review |
+| RDR-001 | Requirements Decision Register | [REQUIREMENTS_DECISION_REGISTER.md](01-requirements/REQUIREMENTS_DECISION_REGISTER.md) | 1.12.0 | Draft — Pending Product Owner Review |
+| RTM-001 | Requirements Traceability Matrix | [REQUIREMENTS_TRACEABILITY_MATRIX.md](01-requirements/REQUIREMENTS_TRACEABILITY_MATRIX.md) | 1.10.0 | Draft — Pending Product Owner Review |
 | RV-001 | Requirements Validation | [REQUIREMENTS_VALIDATION.md](01-requirements/REQUIREMENTS_VALIDATION.md) | 1.3.0 | Draft — Pending Product Owner Review |
 | RRM-001 | Review Resolution Matrix | [REVIEW_RESOLUTION_MATRIX.md](01-requirements/REVIEW_RESOLUTION_MATRIX.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | SRS-001 | Software Requirements Specification | [SOFTWARE_REQUIREMENTS_SPECIFICATION.md](01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md) | 1.5.0 | Draft — Pending Product Owner Review |
@@ -55,26 +55,26 @@
 | WF-14 | Analytics and reporting workflow | [ANALYTICS_AND_REPORTING_WORKFLOW.md](02-workflows/ANALYTICS_AND_REPORTING_WORKFLOW.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | WF-13 | Authentication and session management workflow | [AUTHENTICATION_AND_SESSION_WORKFLOW.md](02-workflows/AUTHENTICATION_AND_SESSION_WORKFLOW.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | WF-12 | Business exceptions and recovery workflow | [BUSINESS_EXCEPTION_WORKFLOWS.md](02-workflows/BUSINESS_EXCEPTION_WORKFLOWS.md) | 1.1.0 | Draft — Pending Product Owner Review |
-| WF-INV | Business Invariants | [BUSINESS_INVARIANTS.md](02-workflows/BUSINESS_INVARIANTS.md) | 1.4.0 | Draft — Pending Product Owner Review |
+| WF-INV | Business Invariants | [BUSINESS_INVARIANTS.md](02-workflows/BUSINESS_INVARIANTS.md) | 1.5.0 | Draft — Pending Product Owner Review |
 | WF-09 | Cancellation, returns and refunds workflow | [CANCELLATION_RETURN_REFUND_WORKFLOW.md](02-workflows/CANCELLATION_RETURN_REFUND_WORKFLOW.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | WF-03 | Catalog management workflow | [CATALOG_MANAGEMENT_WORKFLOW.md](02-workflows/CATALOG_MANAGEMENT_WORKFLOW.md) | 1.1.0 | Draft — Pending Product Owner Review |
-| WF-05 | Customer shopping and checkout workflow | [CUSTOMER_SHOPPING_WORKFLOW.md](02-workflows/CUSTOMER_SHOPPING_WORKFLOW.md) | 1.4.0 | Draft — Pending Product Owner Review |
+| WF-05 | Customer shopping and checkout workflow | [CUSTOMER_SHOPPING_WORKFLOW.md](02-workflows/CUSTOMER_SHOPPING_WORKFLOW.md) | 1.5.0 | Draft — Pending Product Owner Review |
 | WF-15 | Data export workflow | [DATA_EXPORT_WORKFLOW.md](02-workflows/DATA_EXPORT_WORKFLOW.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | WF-E2E | End-to-End Scenarios | [END_TO_END_SCENARIOS.md](02-workflows/END_TO_END_SCENARIOS.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | WF-08 | Fulfillment workflow | [FULFILLMENT_WORKFLOW.md](02-workflows/FULFILLMENT_WORKFLOW.md) | 1.4.0 | Draft — Pending Product Owner Review |
-| WF-04 | Inventory management workflow | [INVENTORY_MANAGEMENT_WORKFLOW.md](02-workflows/INVENTORY_MANAGEMENT_WORKFLOW.md) | 1.1.0 | Draft — Pending Product Owner Review |
-| WF-10 | Notifications and bot actions workflow | [NOTIFICATION_WORKFLOW.md](02-workflows/NOTIFICATION_WORKFLOW.md) | 1.3.0 | Draft — Pending Product Owner Review |
-| WF-06 | Order management workflow | [ORDER_MANAGEMENT_WORKFLOW.md](02-workflows/ORDER_MANAGEMENT_WORKFLOW.md) | 1.3.0 | Draft — Pending Product Owner Review |
+| WF-04 | Inventory management workflow | [INVENTORY_MANAGEMENT_WORKFLOW.md](02-workflows/INVENTORY_MANAGEMENT_WORKFLOW.md) | 1.2.0 | Draft — Pending Product Owner Review |
+| WF-10 | Notifications and bot actions workflow | [NOTIFICATION_WORKFLOW.md](02-workflows/NOTIFICATION_WORKFLOW.md) | 1.4.0 | Draft — Pending Product Owner Review |
+| WF-06 | Order management workflow | [ORDER_MANAGEMENT_WORKFLOW.md](02-workflows/ORDER_MANAGEMENT_WORKFLOW.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | WF-07 | Payment management workflow | [PAYMENT_MANAGEMENT_WORKFLOW.md](02-workflows/PAYMENT_MANAGEMENT_WORKFLOW.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | WF-01 | Seller onboarding workflow | [SELLER_ONBOARDING_WORKFLOW.md](02-workflows/SELLER_ONBOARDING_WORKFLOW.md) | 1.1.0 | Draft — Pending Product Owner Review |
-| WF-SM | State Machines | [STATE_MACHINES.md](02-workflows/STATE_MACHINES.md) | 1.4.0 | Draft — Pending Product Owner Review |
+| WF-SM | State Machines | [STATE_MACHINES.md](02-workflows/STATE_MACHINES.md) | 1.5.0 | Draft — Pending Product Owner Review |
 | WF-02 | Store lifecycle workflow | [STORE_LIFECYCLE_WORKFLOW.md](02-workflows/STORE_LIFECYCLE_WORKFLOW.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | WF-UC | Use Case Catalog | [USE_CASE_CATALOG.md](02-workflows/USE_CASE_CATALOG.md) | 1.3.0 | Draft — Pending Product Owner Review |
 | WF-IDX | Workflow Index | [WORKFLOW_INDEX.md](02-workflows/WORKFLOW_INDEX.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | PDS-015 | Accessibility Specification | [ACCESSIBILITY_SPECIFICATION.md](03-product-design/ACCESSIBILITY_SPECIFICATION.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PDS-010 | Administration Dashboard UX Specification | [ADMIN_DASHBOARD_UX_SPECIFICATION.md](03-product-design/ADMIN_DASHBOARD_UX_SPECIFICATION.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | PDS-017 | Component Catalog | [COMPONENT_CATALOG.md](03-product-design/COMPONENT_CATALOG.md) | 1.2.0 | Draft — Pending Product Owner Review |
-| PDS-008 | Customer Mini App UX Specification | [CUSTOMER_MINI_APP_UX_SPECIFICATION.md](03-product-design/CUSTOMER_MINI_APP_UX_SPECIFICATION.md) | 1.4.0 | Draft — Pending Product Owner Review |
+| PDS-008 | Customer Mini App UX Specification | [CUSTOMER_MINI_APP_UX_SPECIFICATION.md](03-product-design/CUSTOMER_MINI_APP_UX_SPECIFICATION.md) | 1.5.0 | Draft — Pending Product Owner Review |
 | PDS-016 | Design System | [DESIGN_SYSTEM.md](03-product-design/DESIGN_SYSTEM.md) | 1.4.0 | Draft — Pending Product Owner Review |
 | PDS-019 | Design Traceability Matrix | [DESIGN_TRACEABILITY_MATRIX.md](03-product-design/DESIGN_TRACEABILITY_MATRIX.md) | 1.1.0 | Draft — Pending Product Owner Review |
 | PDS-005 | Information Architecture | [INFORMATION_ARCHITECTURE.md](03-product-design/INFORMATION_ARCHITECTURE.md) | 1.0.0 | Draft — Pending Product Owner Review |
@@ -92,14 +92,14 @@
 | PDS-003 | User Personas and Jobs to Be Done | [USER_PERSONAS_AND_JOBS_TO_BE_DONE.md](03-product-design/USER_PERSONAS_AND_JOBS_TO_BE_DONE.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PDS-018 | Wireframe and Prototype Specification | [WIREFRAME_AND_PROTOTYPE_SPECIFICATION.md](03-product-design/WIREFRAME_AND_PROTOTYPE_SPECIFICATION.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | TD-014 | API Design Standard | [API_DESIGN_STANDARD.md](04-technical-design/API_DESIGN_STANDARD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
-| TD-015 | API Endpoint Catalog | [API_ENDPOINT_CATALOG.md](04-technical-design/API_ENDPOINT_CATALOG.md) | 1.9.0 | Draft — Pending Technical and Product Owner Review |
+| TD-015 | API Endpoint Catalog | [API_ENDPOINT_CATALOG.md](04-technical-design/API_ENDPOINT_CATALOG.md) | 1.10.0 | Draft — Pending Technical and Product Owner Review |
 | TD-004 | Architecture Decision Records | [ARCHITECTURE_DECISION_RECORDS.md](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md) | 1.6.0 | Draft — Pending Technical and Product Owner Review |
 | TD-016 | Authentication Architecture | [AUTHENTICATION_ARCHITECTURE.md](04-technical-design/AUTHENTICATION_ARCHITECTURE.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | TD-017 | Authorization and Tenant Isolation | [AUTHORIZATION_AND_TENANT_ISOLATION.md](04-technical-design/AUTHORIZATION_AND_TENANT_ISOLATION.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-007 | Backend Architecture | [BACKEND_ARCHITECTURE.md](04-technical-design/BACKEND_ARCHITECTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-027 | Backup and Disaster Recovery | [BACKUP_AND_DISASTER_RECOVERY.md](04-technical-design/BACKUP_AND_DISASTER_RECOVERY.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-009 | Database Architecture | [DATABASE_ARCHITECTURE.md](04-technical-design/DATABASE_ARCHITECTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
-| TD-011 | Database Schema Specification | [DATABASE_SCHEMA_SPECIFICATION.md](04-technical-design/DATABASE_SCHEMA_SPECIFICATION.md) | 1.5.0 | Draft — Pending Technical and Product Owner Review |
+| TD-011 | Database Schema Specification | [DATABASE_SCHEMA_SPECIFICATION.md](04-technical-design/DATABASE_SCHEMA_SPECIFICATION.md) | 1.6.0 | Draft — Pending Technical and Product Owner Review |
 | TD-012 | Data Dictionary | [DATA_DICTIONARY.md](04-technical-design/DATA_DICTIONARY.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | TD-013 | Data Integrity and Concurrency | [DATA_INTEGRITY_AND_CONCURRENCY.md](04-technical-design/DATA_INTEGRITY_AND_CONCURRENCY.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | TD-005 | Domain Model | [DOMAIN_MODEL.md](04-technical-design/DOMAIN_MODEL.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
@@ -122,8 +122,8 @@
 | TD-019 | Threat Model | [THREAT_MODEL.md](04-technical-design/THREAT_MODEL.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-005 | CI/CD Design | [CI_CD_DESIGN.md](05-implementation-planning/CI_CD_DESIGN.md) | 1.1.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-002 | Development Standards | [DEVELOPMENT_STANDARDS.md](05-implementation-planning/DEVELOPMENT_STANDARDS.md) | 1.3.0 | Draft — Pending Technical and Product Owner Review |
-| IMP-004 | Environment Configuration | [ENVIRONMENT_CONFIGURATION.md](05-implementation-planning/ENVIRONMENT_CONFIGURATION.md) | 1.7.0 | Draft — Pending Technical and Product Owner Review |
-| IMP-001 | Implementation Roadmap | [IMPLEMENTATION_ROADMAP.md](05-implementation-planning/IMPLEMENTATION_ROADMAP.md) | 1.10.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-004 | Environment Configuration | [ENVIRONMENT_CONFIGURATION.md](05-implementation-planning/ENVIRONMENT_CONFIGURATION.md) | 1.8.0 | Draft — Pending Technical and Product Owner Review |
+| IMP-001 | Implementation Roadmap | [IMPLEMENTATION_ROADMAP.md](05-implementation-planning/IMPLEMENTATION_ROADMAP.md) | 1.11.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-006 | Release and Migration Strategy | [RELEASE_AND_MIGRATION_STRATEGY.md](05-implementation-planning/RELEASE_AND_MIGRATION_STRATEGY.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-007 | IM2 Implementation Record | [IM2_IMPLEMENTATION_RECORD.md](05-implementation-planning/IM2_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 | IMP-008 | IM2 Remediation Record | [IM2_REMEDIATION_RECORD.md](05-implementation-planning/IM2_REMEDIATION_RECORD.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
@@ -142,7 +142,8 @@
 | IMP-021 | PROMPT-014B.2 Security Remediation and Decision Brief | [PROMPT_014B2_SECURITY_REMEDIATION_RECORD.md](05-implementation-planning/PROMPT_014B2_SECURITY_REMEDIATION_RECORD.md) | 1.0.1 | Draft — Pending Technical and Product Owner Review |
 | IMP-022 | PROMPT-014B.3 Decision Finalization and Acceptance Preparation | [PROMPT_014B3_DECISION_FINALIZATION_RECORD.md](05-implementation-planning/PROMPT_014B3_DECISION_FINALIZATION_RECORD.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | IMP-023 | PROMPT-014C Implementation Record (Seller Mini App products, categories and stock) | [PROMPT_014C_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md) | 1.0.1 | Draft — implemented and automatically verified; not accepted |
-| IMP-024 | PROMPT-015 Implementation Record (customer storefront and cart) | [PROMPT_015_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — implemented and automatically verified; not accepted |
+| IMP-024 | PROMPT-015 Implementation Record (customer storefront and cart) | [PROMPT_015_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md) | 1.0.1 | Draft — implemented and automatically verified; not accepted |
+| IMP-025 | PROMPT-016A Implementation Record (checkout, order requests and stock reservation) | [PROMPT_016A_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md) | 1.1.0 | Draft — implemented and automatically verified; not accepted |
 | PRV-001 | Product Vision V2 and Telegram-First Strategy | [PRODUCT_VISION_V2.md](06-product-revision/PRODUCT_VISION_V2.md) | 1.0.0 | Approved (RD-L01 to RD-L08) |
 | PRV-003 | Product Scope Revision | [PRODUCT_SCOPE_REVISION.md](06-product-revision/PRODUCT_SCOPE_REVISION.md) | 1.0.0 | Approved with revisions (RD-L04) |
 | PRV-004 | Feature Disposition Matrix | [FEATURE_DISPOSITION_MATRIX.md](06-product-revision/FEATURE_DISPOSITION_MATRIX.md) | 1.0.0 | Approved (RD-L04) |
@@ -154,8 +155,8 @@
 | PRV-010 | Product Revision Decision Register (owner checkpoint PR) | [PRODUCT_REVISION_DECISION_REGISTER.md](06-product-revision/PRODUCT_REVISION_DECISION_REGISTER.md) | 1.0.0 | Approved with conditions |
 | PRV-011 | Requirements Revision and Traceability Report | [REQUIREMENTS_REVISION_AND_TRACEABILITY_REPORT.md](06-product-revision/REQUIREMENTS_REVISION_AND_TRACEABILITY_REPORT.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-012 | Information Architecture V2 | [INFORMATION_ARCHITECTURE_V2.md](06-product-revision/INFORMATION_ARCHITECTURE_V2.md) | 1.1.0 | Draft — Pending Product Owner Review |
-| PRV-012A | Seller Mini App Navigation Specification | [NAV_SELLER_MINI_APP.md](06-product-revision/NAV_SELLER_MINI_APP.md) | 1.1.0 | Draft — Pending Product Owner Review |
-| PRV-012B | Customer Mini App Navigation Specification | [NAV_CUSTOMER_MINI_APP.md](06-product-revision/NAV_CUSTOMER_MINI_APP.md) | 1.1.0 | Draft — Pending Product Owner Review |
+| PRV-012A | Seller Mini App Navigation Specification | [NAV_SELLER_MINI_APP.md](06-product-revision/NAV_SELLER_MINI_APP.md) | 1.2.0 | Draft — Pending Product Owner Review |
+| PRV-012B | Customer Mini App Navigation Specification | [NAV_CUSTOMER_MINI_APP.md](06-product-revision/NAV_CUSTOMER_MINI_APP.md) | 1.2.0 | Draft — Pending Product Owner Review |
 | PRV-012C | Seller Website Navigation Specification | [NAV_SELLER_WEBSITE.md](06-product-revision/NAV_SELLER_WEBSITE.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-012D | Administrator Website Navigation Specification | [NAV_ADMIN_WEBSITE.md](06-product-revision/NAV_ADMIN_WEBSITE.md) | 1.0.0 | Draft — Pending Product Owner Review |
 | PRV-013 | Simplified User Journey Specification | [SIMPLIFIED_USER_JOURNEY_SPECIFICATION.md](06-product-revision/SIMPLIFIED_USER_JOURNEY_SPECIFICATION.md) | 1.0.0 | Draft — Pending Product Owner Review |
@@ -182,7 +183,7 @@
 | PDV2-018 | Design V2 Developer Handoff | [DEVELOPER_HANDOFF.md](07-product-design-v2/DEVELOPER_HANDOFF.md) | 1.0.1 | Approved as the baseline (B-01) |
 | PDV2-019 | Design Implementation Roadmap | [DESIGN_IMPLEMENTATION_ROADMAP.md](07-product-design-v2/DESIGN_IMPLEMENTATION_ROADMAP.md) | 1.1.0 | Steps 1, 2, 4 implemented, awaiting owner acceptance |
 | PDV2-020 | Design System V2 Implementation Record | [DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) | 1.1.0 | Draft — Pending Product Owner Review |
-| PDV2-021 | Seller Mini App Readiness | [SELLER_MINI_APP_READINESS.md](07-product-design-v2/SELLER_MINI_APP_READINESS.md) | 1.8.0 | Draft — questions answered; waves 1–3 implemented (IMP-016); device checklist session 1 (iOS, Desktop) recorded; Android and photos pending |
+| PDV2-021 | Seller Mini App Readiness | [SELLER_MINI_APP_READINESS.md](07-product-design-v2/SELLER_MINI_APP_READINESS.md) | 1.9.0 | Draft — questions answered; waves 1–3 implemented (IMP-016); device checklist session 1 (iOS, Desktop) recorded; Android and photos pending |
 | IMP-003 | Repository Structure | [REPOSITORY_STRUCTURE.md](05-implementation-planning/REPOSITORY_STRUCTURE.md) | 1.0.0 | Draft — Pending Technical and Product Owner Review |
 
 
@@ -406,3 +407,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.28.0 | 2026-12-23 | PROMPT-014B.3 | IMP-022 added; versions of the documents changed by Checkpoint P updated. |
 | 1.29.0 | 2026-12-23 | PROMPT-014C | IMP-023 added; versions of PDV2-021, RTM, TD-015, ADR register, risks, roadmap, status, changelog and resume updated. |
 | 1.30.0 | 2026-12-23 | PROMPT-015 | IMP-024 added; versions of the decision register, FR, RTM, risks, workflow, customer UX, TD-011, TD-015, IA V2, PRV-012A/B, PDV2-021, IMP-023, roadmap, status, changelog and resume updated. |
+| 1.31.0 | 2026-12-24 | PROMPT-016A | IMP-025 added; versions of the decision register, FR, RTM, risks, workflows, state machines, invariants, customer UX, API catalog, database schema, PRV-012A/B, PDV2-021, environment configuration, IMP-024, roadmap, status, changelog and resume updated. |

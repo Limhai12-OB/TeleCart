@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed. PROMPT-014B store screens: device checklist §6.4c prepared, not executed**. PROMPT-014C products, categories and stock: checklist §6.4e, not executed; consolidated deferred checks §6.4f |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist); TASK-014A.2 (§6.4b owner results); PROMPT-014B (§6.4a step 3 messaging, §6.4c store checklist) |
 | Related documents | [Acceptance reconciliation](../handover/ACCEPTANCE_RECONCILIATION.md), [Seller architecture proposal](../06-product-revision/TELEGRAM_SELLER_ARCHITECTURE_PROPOSAL.md), [Functional requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md), [ADR-033 and ADR-034](../04-technical-design/ARCHITECTURE_DECISION_RECORDS.md), [Telegram feasibility](../06-product-revision/TELEGRAM_FEASIBILITY_REPORT.md), [Telegram integration](../04-technical-design/TELEGRAM_INTEGRATION_ARCHITECTURE.md), [Design V2 record](DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) |
 
@@ -438,6 +438,7 @@ Everything still waiting for a person on a real Telegram client. Owner-reported 
 | PROMPT-014B.1 (§6.4d) | A1, A2, A7, B2–B7, C1–C6 (C6 needs a shared-database session), D2–D6 and the English part of D1, E1–E2 server-side refusal; every Android and second-client result |
 | PROMPT-014C (§6.4e) | P1–P19 on every client (P17 needs a shared-database session) |
 | PROMPT-015 (§6.4g) | S1–S15 on every client; needs an authorized published synthetic store and a customer Mini App session |
+| PROMPT-016A (§6.4h) | C1–C13 on every client; needs an authorized published synthetic store and a customer Mini App session; C13 also needs test-bot messaging on |
 | OI-076 photo session (§6.3, §6.3b) | U1–U8 on iOS, Android and Desktop; gates every Telegram upload |
 | Native Khmer review (OI-055) | All Khmer text, including the new catalog and storefront strings |
 
@@ -462,6 +463,26 @@ Everything still waiting for a person on a real Telegram client. Owner-reported 
 | S13 | Store information | Return choice "within 7 days after your order is completed", delivery methods without fees, pickup location, contact; rules marked as test text | Pending | Pending | Pending |
 | S14 | Khmer, themes, back button, keyboard, safe areas | Every new screen in Khmer and English, light and dark; back returns to the filtered list; search field not hidden by the keyboard; the Store · Cart bar and bottom button never cover content | Pending | Pending | Pending |
 | S15 | Network | Losing the connection shows a recoverable error; reconnecting reloads | Pending | Pending | Pending |
+
+### 6.4h Checkout and order requests real-device checklist (PROMPT-016A)
+
+**Not executed.** Same preconditions as §6.4g (a published synthetic store on an isolated database, customer Mini App session). C11 needs the seller signed in to the Seller Mini App on the same database; C13 needs the seller's bot link and test-bot messaging switched on for the session only (`scripts/seller-test.sh messaging-on`, then `messaging-off`). Browser runs and Playwright WebKit do not count. Synthetic data only.
+
+| # | Check | Expected | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| C1 | Continue to checkout | From the cart, "Continue to checkout" opens Checkout; as a guest it asks to open the store from Telegram | Pending | Pending | Pending |
+| C2 | Store pickup | Pickup location and instructions shown; no address field; "No delivery fee" and a total | Pending | Pending | Pending |
+| C3 | Contact details | Name and phone prefilled from the last order; phone hint says it is not verified | Pending | Pending | Pending |
+| C4 | Delivery by app and by store | Address required (message if empty); app name only for delivery by app; keyboard does not hide the field | Pending | Pending | Pending |
+| C5 | Payment preference | Only cash at pickup for pickup, cash on delivery for delivery; "You do not pay now" | Pending | Pending | Pending |
+| C6 | Review | Items, quantities, subtotal; delivery shows "Seller will confirm" and no total | Pending | Pending | Pending |
+| C7 | Price changed meanwhile | After the seller changes a price, Confirm shows "A price changed" and the new price; nothing is sent | Pending | Pending | Pending |
+| C8 | Send once | A quick double tap sends one request; "Order requested", "Awaiting seller confirmation", deadline in Cambodia time | Pending | Pending | Pending |
+| C9 | Paused store | A paused store keeps the cart but "Continue to checkout" is disabled with an explanation | Pending | Pending | Pending |
+| C10 | My orders | The request appears under My orders; close and reopen Telegram, it is still there; back button returns to the list | Pending | Pending | Pending |
+| C11 | Seller view and stock | Seller Home shows "1 request waiting for you"; the read-only detail shows items, contact and address; Stock shows the units reserved | Pending | Pending | Pending |
+| C12 | Cancel | "Cancel order request" asks for confirmation; afterwards "You cancelled this request"; the seller's stock is released | Pending | Pending | Pending |
+| C13 | Seller notice | The seller's bot receives one message with reference, items, subtotal, method and "fee to be confirmed", no phone or address, and no accept or decline buttons | Pending | Pending | Pending |
 
 ### 6.5 What to record
 
@@ -508,3 +529,4 @@ Official documentation, read 2026-12-20:
 | 1.6.0 | 2026-12-23 | PROMPT-014B.3 | §6.4d regrouped into groups A–E with actual screen text and environment state; §6.3b upload feasibility result sheet. |
 | 1.7.0 | 2026-12-23 | PROMPT-014C | §6.4e products, categories and stock device checklist (P1–P19); §6.4f consolidated deferred manual checks, including the owner-reported PROMPT-014B.1 results (IMP-023 §1). |
 | 1.8.0 | 2026-12-23 | PROMPT-015 | §6.4g customer storefront and cart device checklist S1–S15 (not executed); §6.4f updated. |
+| 1.9.0 | 2026-12-24 | PROMPT-016A | §6.4h checkout and order-request device checklist C1–C13 (not executed); §6.4f updated. |

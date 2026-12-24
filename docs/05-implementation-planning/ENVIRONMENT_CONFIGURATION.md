@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-004 |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-24 |
 | Purpose | Configuration conventions, environment variable catalog, platform setting keys and fail-fast validation. |
 | Related documents | [Infrastructure and Deployment](../04-technical-design/INFRASTRUCTURE_AND_DEPLOYMENT_ARCHITECTURE.md), [Security Architecture](../04-technical-design/SECURITY_ARCHITECTURE.md), [CI/CD Design](CI_CD_DESIGN.md) |
 | Source references | PROMPT-005 §36; NFR-MAINT-005, NFR-MAINT-007, NFR-SEC-012 |
@@ -121,6 +121,9 @@ Fail-fast in IM0: missing database passwords stop startup (no defaults); `TeleCa
 | `TELECART_SMTP_HOST` / `TELECART_SMTP_PORT` / `TELECART_SMTP_USERNAME` / `TELECART_SMTP_PASSWORD` | `127.0.0.1` / `1025` / empty | SMTP server (local Mailpit; production provider open, OI-056) |
 | `TELECART_MAIL_FROM` | `TeleCart <no-reply@telecart.invalid>` | Sender address |
 | `TELECART_SELLER_APP_URL` / `TELECART_ADMIN_APP_URL` | `http://localhost:3001` / `http://localhost:3002` | Base of email links (never derived from the request Host header); https required outside local/test/ci |
+| `TELECART_TELEGRAM_SELLER_APP_URL` | empty | HTTPS address of the Seller Mini App for the "View order" button in the seller's order notice (PROMPT-016A). Empty or not HTTPS: the notice is sent as text only, never with a broken link |
+| `TELECART_RATE_LIMIT_PUBLIC_CATALOG` / `_AUTHENTICATED` / `_CHECKOUT` / `_CHECKOUT_NETWORK` | `120` / `120` / `5` / `60` per minute | Backend rate limits (PROMPT-016A): public store reads per network prefix; customer calls per customer; new order requests per customer and per network prefix. Provisional until load testing (OI-036); `0` disables one; the e2e profile raises them |
+| `TELECART_ORDER_EXPIRY_INTERVAL` | `30s` | How often the job expires order requests past their seller confirmation deadline |
 | `TELECART_TRUSTED_PROXIES` | empty | Exact peer addresses whose `X-Forwarded-For` is trusted (otherwise ignored) |
 | `TELECART_COOKIE_SECURE`, `TELECART_SELLER_COOKIE_NAME`/`_PATH`, `TELECART_ADMIN_COOKIE_NAME`/`_PATH`, `TELECART_DEVICE_COOKIE_NAME`/`_PATH`, `TELECART_CSRF_COOKIE_NAME` | local values (`tc_sid` …) | Production must set `Secure` and `__Host-` names with `Path=/` (startup check) |
 | `TELECART_SELLER_IDLE_TIMEOUT` | `30m` (hard limit ≤ 30 min) | Seller idle lock |
@@ -212,3 +215,4 @@ scripts/seller-test.sh messaging-status
 | 1.5.0 | 2026-12-21 | TASK-014A.1 | §9 isolated Seller Mini App test environment. |
 | 1.6.0 | 2026-12-21 | PROMPT-014B | §10 test-bot messaging, webhook limit and customer store bot variables. |
 | 1.7.0 | 2026-12-22 | PROMPT-014B.1 | §11 background process and environment lifecycle (AGENTS.md §14b). |
+| 1.8.0 | 2026-12-24 | PROMPT-016A | Seller Mini App address for order notices, backend rate limits and the order expiry interval. |

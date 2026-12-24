@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
 | Related documents | [Database Architecture](DATABASE_ARCHITECTURE.md), [Entity Relationship Diagram](ENTITY_RELATIONSHIP_DIAGRAM.md), [Data Dictionary](DATA_DICTIONARY.md), [Data Integrity and Concurrency](DATA_INTEGRITY_AND_CONCURRENCY.md) |
 | Source references | PROMPT-005 §19; DR-001 to DR-036 |
@@ -2452,6 +2452,10 @@ Ordering milestone: an order quote table with (order, version 1–3) unique, imm
 
 Migration `V202612230001__customer_cart.sql` creates `cart` and `cart_item` as specified above, with two documented additions: `cart_item.seen_unit_price` (price-change notice, FR-CART-008) and an index on `cart_item (store_id, variant_id)`. Both tables use the standard tenant RLS policy (FORCE) and grants to `telecart_app` only. The application limits a line to 99 and a cart to 100 lines (the 999 check constraint stays the database bound). Expired carts are deleted by `CartHousekeeping` in platform scope. Forward-only; no existing table changes; the migration runs on an empty or existing database without data movement (verified by the backend suite's Flyway run on a fresh PostgreSQL).
 
+## PROMPT-016A implementation note (orders and reservations)
+
+Migration `V202612240001__order_requests.sql` (forward only; no existing data changed) implements `store_customer`, `customer_order`, `order_line`, `order_status_history` and `inventory_reservation` as specified, with these choices ([IMP-025](../05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md)): `customer_order.status` is limited to PENDING_CONFIRMATION, EXPIRED and CANCELLED for now (a later migration widens it); `delivery_fee` and `order_total` are NULL while the delivery fee is pending (pickup: 0 and the subtotal); `submission_key` is unique per customer and store as a second guard behind the idempotency record; one ledger movement per reservation and type (unique index), so a release can never be applied twice; platform setting `orders.confirmation_deadline_hours` = 24. All tables carry `store_id`, tenant foreign keys and row-level security like the rest of the schema.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2462,3 +2466,4 @@ Migration `V202612230001__customer_cart.sql` creates `cart` and `cart_item` as s
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | PROMPT-014B.1 implementation notes (fulfillment methods, return preferences, platform policies and acknowledgments). |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P design notes. |
 | 1.5.0 | 2026-12-23 | PROMPT-015 | `cart` and `cart_item` implemented; `seen_unit_price` and the variant index added. |
+| 1.6.0 | 2026-12-24 | PROMPT-016A | Order and reservation tables implemented by V202612240001. |

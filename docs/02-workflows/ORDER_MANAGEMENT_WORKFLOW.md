@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-06 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Take a submitted order to completion or a recorded end state. |
 | Scope | Release applicability: P0 |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -92,6 +92,14 @@ Approved by Checkpoint O (RD-O04 to RD-O06, RD-O09, RD-O11); state changes in [S
 - **Seller actions (RD-P03):** accept, decline, quote and fulfillment updates happen only in the Seller Mini App; the bot notification opens the order with View order.
 - **Unchanged:** seller confirmation deadline D1.5 (default 24 hours) and no partial editing (D1.6).
 
+## PROMPT-016A revision: order requests (implemented part)
+
+Implemented ([IMP-025](../05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md)): creation of an order request in **Pending confirmation** with immutable line snapshots, reference `TC-XXXXXXXX`, stored seller confirmation deadline (24 hours, platform setting `orders.confirmation_deadline_hours`); expiry to **Expired** by a durable job (every 30 seconds, survives restarts, row lock and recheck, one transition); customer cancellation to **Cancelled** (end reason `CUSTOMER_CANCELLED`, optional reason code); read-only seller list and detail; the seller notice through the outbox after commit.
+
+Transaction boundary of a submission: validation of the body before any transaction; then one database transaction locks the customer's cart for the store, re-reads the store's terms, the products and prices, locks the stock rows in a fixed order (by SKU id), checks availability, writes the order, lines, reservations, ledger rows, status history, audit and outbox events, removes the submitted cart lines and stores the idempotent answer. Any refusal rolls all of it back. No external call happens inside the transaction; the Telegram message is sent later by the outbox worker.
+
+Not implemented: accept, reject, quotes, revisions, acceptance, quote expiry and reminders (PROMPT-016B; RD-Q01, RD-Q02, RD-R01), payments and fulfilment (PROMPT-016C).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -100,3 +108,4 @@ Approved by Checkpoint O (RD-O04 to RD-O06, RD-O09, RD-O11); state changes in [S
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Seller confirmation with a per-order delivery quote and customer acceptance (Checkpoint O), design only. |
 | 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: quote revisions, deadline, actions in the Seller Mini App only. |
+| 1.4.0 | 2026-12-24 | PROMPT-016A | Order request creation, expiry, customer cancellation and read-only seller view implemented; transaction boundary recorded. |

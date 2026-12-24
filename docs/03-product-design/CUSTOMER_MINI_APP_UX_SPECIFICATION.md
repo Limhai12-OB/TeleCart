@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-008 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Specify the screens of the Customer Mini App using the PROMPT-004 §20 screen standard. |
 | Related documents | [Product Design Index](PRODUCT_DESIGN_INDEX.md), [SRS](../01-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Workflow Index](../02-workflows/WORKFLOW_INDEX.md), [State Machines](../02-workflows/STATE_MACHINES.md) |
 | Source references | Screen Inventory; requirements per screen |
@@ -685,6 +685,10 @@ Screens CM-02, CM-04, CM-05 and CM-13 are built (navigation in [PRV-012B §2a](.
 
 Wording follows RD-Q04 ("within 7 days after your order is completed").
 
+## PROMPT-016A revision: checkout, order request and My orders (implemented)
+
+Screens implemented: Checkout (method cards, pickup location, contact, delivery details, payment preference, review, "Confirm order request"), Order request (status, next steps, deadline, items, details, cancel dialog) and My orders (list with Show more). The bottom bar has a third tab, My orders. Labels: "Order requested", "Awaiting seller confirmation", "Seller will confirm" (delivery fee), "Expired", "Cancelled". Delivery never shows a total; pickup shows "No delivery fee" and a total. Unsaved checkout details are kept for the session. English and provisional Khmer (OI-055).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -694,3 +698,4 @@ Wording follows RD-Q04 ("within 7 days after your order is completed").
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Store information shows methods and return choice without fees (implemented); order request checkout design. |
 | 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: quote versions, expiry, reminder, return window display. |
 | 1.4.0 | 2026-12-23 | PROMPT-015 | Storefront and cart screens CM-02, CM-04, CM-05, CM-13 as implemented; OI-090 wording corrected. |
+| 1.5.0 | 2026-12-24 | PROMPT-016A | Checkout, order request and My orders screens as implemented. |

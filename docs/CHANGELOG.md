@@ -3,14 +3,34 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.30.0 |
+| Version | 1.31.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
 
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.31.0] — 2026-12-24 — PROMPT-016A checkout, order requests and stock reservation
+
+### Added
+- IMP-025 [PROMPT-016A implementation record](05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md): audit, transaction, reservation, idempotency and expiry semantics, seller notice, rate limits, verification with first-run failures, limitations.
+- Checkpoint R in the decision register: RD-R01 (OI-092, option A) with the 30-minute boundary, scheduler behaviour and examples; approved, not implemented. OI-093 (order requests holding stock; caps need an owner decision).
+- Database: `store_customer`, `customer_order`, `order_line`, `order_status_history`, `inventory_reservation` (migration `V202612240001`).
+- PDV2-021 §6.4h checkout device checklist C1–C13 (not executed); RTM §9.9; FR §3.25.
+
+### Changed
+- Checkout and order operations implemented in the API catalog and contract; `cancelPendingOrder` is state-conditional; customer and seller gateway routes added; backend rate limits.
+- Shopping, order management, inventory and notification workflows; state machines; business invariants; customer UX specification; PRV-012A and PRV-012B; environment configuration.
+- IMP-024: CI result of the final PROMPT-015 commit recorded.
+- AGENTS.md 1.0.4 §14c: execution modes FAST_DEVELOPMENT (default), INTEGRATION_VERIFICATION and FULL_VERIFICATION, and multi-agent coordination rules (owner direction, PROMPT-016A.1).
+
+### Fixed
+- D1 empty order request answered 500; D2 cart said "taking orders" without a usable payment method; D3 adding to the cart blocked by D2; D4 Khmer order times showed English months (IMP-025 §7.2).
+
+### Deferred
+- Firefox/WebKit reruns of five real-backend failures (four attributed to the intermittent stall or without established cause; IMP-025 §7.3).
 
 ## [1.30.0] — 2026-12-23 — PROMPT-015 customer storefront and cart
 

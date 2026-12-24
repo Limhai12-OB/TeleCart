@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-05 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Let a customer open a store, browse, build a cart and submit an order exactly once. |
 | Scope | Release applicability: P0 (reorder and advanced filters P1) |
 | Related documents | [Workflow Index](WORKFLOW_INDEX.md), [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md) |
@@ -108,6 +108,12 @@ After "Waiting for the store": the customer sees the quote with its version and 
 
 **Checkpoint Q (approved, not implemented):** quote windows follow RD-Q01 (`min(version + 2 h, version 1 + 4 h)`); one reminder 30 minutes before expiry (RD-Q02; the edge case with less than 30 minutes left is open, OI-092); return windows end at the close of the seventh Cambodia calendar day after completion (RD-Q03).
 
+## PROMPT-016A revision: checkout and order request (implemented)
+
+Steps 7 to 10 of the revised flow are implemented ([IMP-025](../05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md)): from the cart the customer continues to checkout, chooses one of the store's enabled ways to receive the order, gives contact details (and an address for delivery), states a payment preference, reviews and sends "Confirm order request". The request reserves the stock in the same transaction and waits for the seller (24 hours). The customer can reopen it under My orders and cancel it while it waits. Steps 11 onward (seller confirmation, quote, acceptance, payment, fulfilment) are PROMPT-016B and 016C.
+
+Exceptions handled: price or cart changed since the review (nothing sent, review again); too little stock (nothing reserved); method or payment no longer offered; paused or unpublished store (cart kept, checkout closed); lost answer (the same key returns the same request).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -117,3 +123,4 @@ After "Waiting for the store": the customer sees the quote with its version and 
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Order request checkout design (Checkpoint O): fulfillment after products, pending delivery fee, Confirm order request, customer acceptance of the final amount. |
 | 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: revised quotes, expiry time, reminder, return window display. |
 | 1.4.0 | 2026-12-23 | PROMPT-015 | Storefront and cart implemented (steps 1 to 6, A1); Checkpoint Q decisions for quotes, reminders and returns recorded (design). |
+| 1.5.0 | 2026-12-24 | PROMPT-016A | Checkout and order request implemented (steps 7 to 10); later steps unchanged (design). |

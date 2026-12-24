@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.11.0 |
+| Version | 1.12.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
 | Scope | Review decisions RD-A01 to RD-G10. Original discovery decisions (A1–E5.5) remain in Business Decisions and are not renumbered. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
@@ -1858,6 +1858,24 @@ Five owner decisions given in PROMPT-015 §3; they resolve OI-087 to OI-091. **A
 | RD-Q04 | (Resolves OI-090) The return-choice wording in the seller website, Seller Mini App and customer Mini App says the 7 days run "after the order is completed" (English and Khmer), not "of receiving". Historical policy versions and acknowledgments are not rewritten (the wording is interface text; stored versions hold only the choice code). Native Khmer review (OI-055) and legal approval (OI-019) stay open. | Approved (owner, 2026-12-23) | Corrects interface text of RD-O07 | **Implemented in PROMPT-015** (IMP-024 §3) |
 | RD-Q05 | (Resolves OI-091) Future Seller Mini App tabs: **Home, Products, Orders, Stock**; store settings move under Home when Orders is built. The current tabs (Home, Products, Stock, Store) stay until then. | Approved (owner, 2026-12-23) | Confirms PRV-012A §1; ends the temporary Store tab when Orders exists | NAV_SELLER_MINI_APP updated now; tab change in the ordering milestone |
 
+
+### Checkpoint R — Short quote reminder window (PROMPT-016A, 2026-12-24)
+
+One owner decision given in PROMPT-016A §3; it resolves OI-092. **Approved, not implemented**: quotes, revisions, their expiry and reminders are built in PROMPT-016B.
+
+| ID | Decision | Status | Supersedes or modifies | Effect |
+|---|---|---|---|---|
+| RD-R01 | (Resolves OI-092, option A) When a revised quote has **less than 30 minutes** left before its expiry (RD-Q01: `min(versionIssuedAt + 2 h, version1IssuedAt + 4 h)`), no separate reminder is sent; the revision notification states the exact expiry time (Cambodia time). All other rules stay: 2-hour window, at most two revisions, a fresh 2-hour window per revision capped at 4 hours after version 1, only the latest valid version can be accepted, one reminder 30 minutes before expiry when applicable, obsolete reminders cancelled on accept, decline, expiry or replacement, server time only. | Approved (owner, 2026-12-24) | Completes RD-Q02 (edge case) | FR-ORDER-024; PROMPT-016B. Not built in PROMPT-016A |
+
+**Boundary and scheduler behaviour (specification for PROMPT-016B).** At the moment a quote version is issued the server computes `expiresAt` and `remindAt = expiresAt − 30 min`.
+
+- If `remindAt` is **after** the issue time (more than 30 minutes left), one reminder row is written to the outbox in the same transaction as the quote version, due at `remindAt`.
+- If `remindAt` is at or before the issue time (30 minutes or less left), no reminder row is written; the revision notification carries the expiry time. Exactly 30 minutes counts as "no separate reminder", because the reminder would fall at the same instant as the revision message. This reading does not change what the customer is told (the expiry time is always stated) and is recorded here for the owner's review rather than as a new decision.
+- When the reminder becomes due, the worker re-reads the quote under lock and sends only if that version is still the latest, unanswered and not expired; otherwise the row is marked cancelled. Accepting, declining, expiring or replacing a version cancels its pending reminder in the same transaction. Retries never send twice (one logical event per version; the existing outbox claim and done marking).
+- A reminder that could not be delivered before expiry is dropped, never sent late. Expiry itself does not depend on the reminder.
+
+Examples (Cambodia time): version 1 issued 09:00 expires 11:00, reminder 10:30. Version 2 issued 10:15 expires 12:15 (cap 13:00), reminder 11:45. Version 3 issued 12:40 expires 13:00 (cap), 20 minutes left: no separate reminder; the revision message says "expires at 13:00".
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -1874,3 +1892,4 @@ Five owner decisions given in PROMPT-015 §3; they resolve OI-087 to OI-091. **A
 | 1.9.0 | 2026-12-22 | TASK-014B.1 | Checkpoint O: seller experience simplification and fulfillment redesign recorded as RD-O01 to RD-O11, including the owner's answers on the 2-hour acceptance deadline, pickup acceptance, return preferences and delivery fee refunds. Superseded parts of D3.2, RD-K04, RD-G03, FR-FUL-002, FR-FUL-005, FR-CHK-006 and FR-RET-009 named; nothing renumbered or deleted. |
 | 1.10.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: RD-P01 to RD-P05 (OI-084 to OI-086 resolved; RD-O05 and RD-O07 refined); D5.3 amended (D5.3-A1); RD-O09 status updated. Nothing renumbered or deleted. |
 | 1.11.0 | 2026-12-23 | PROMPT-015 | Checkpoint Q: RD-Q01 to RD-Q05 (OI-087 to OI-091 resolved); RD-Q04 wording implemented; OI-092 raised for the reminder edge case. Nothing renumbered or deleted. |
+| 1.12.0 | 2026-12-24 | PROMPT-016A | Checkpoint R: RD-R01 (OI-092 resolved, option A) with the boundary and scheduler specification; approved, not implemented (PROMPT-016B). Nothing renumbered or deleted. |

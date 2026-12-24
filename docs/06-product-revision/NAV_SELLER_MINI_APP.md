@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-012A |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Task | TASK-011 (PROMPT-011, Batch G) |
 | Related | [IA V2](INFORMATION_ARCHITECTURE_V2.md) §3, FR-STORE-025, FR-STORE-026, ADR-033 |
 
@@ -56,9 +56,14 @@
 5. Payment-detail changes ask for the password first (FR-AUTH-025).
 6. Waiting states that need nothing from the seller show "Waiting for TeleCart" with an expected time, never an internal ID.
 
+## PROMPT-016A note: read-only order requests
+
+Order requests are reached from a Home card ("n requests waiting for you") and open a read-only list and detail at `/orders`. The tabs stay Home, Products, Stock, Store; the Orders tab and the move of store settings under Home (RD-Q05) come with seller confirmation in PROMPT-016B.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011 | Initial specification. |
 | 1.1.0 | 2026-12-23 | PROMPT-015 | Tab order Home, Products, Orders, Stock approved (RD-Q05, OI-091); store settings under Home when Orders exists; current tabs kept until then. |
+| 1.2.0 | 2026-12-24 | PROMPT-016A | Read-only order requests from Home; tabs unchanged. |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-INV |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Purpose | Define the canonical rules that must always hold. |
 | Scope | INV-001 to INV-037. Extends the cross-domain invariants XI-01 to XI-23 in FRD-001, which remain valid. |
 | Related documents | [State Machines](STATE_MACHINES.md), [Functional Requirements](../01-requirements/FUNCTIONAL_REQUIREMENTS.md#2-cross-domain-invariants) |
@@ -76,6 +76,10 @@
 
 INV-053 to INV-056 added for Checkpoint P (RD-P02, RD-P05, RD-P03, RD-P01); approved, not implemented. INV-052 now also covers revisions: if OI-087 lets a revision restart the 2-hour window, the hold is at most the seller deadline plus three acceptance windows plus the payment deadline (and reconciliation).
 
+## PROMPT-016A note: invariants enforced
+
+Enforced and tested ([IMP-025](../05-implementation-planning/PROMPT_016A_IMPLEMENTATION_RECORD.md), `OrderRequestIntegrationTest` scenarios A to G): available = on hand − reserved, never negative, reserved never above on hand (row locks and database checks); a reservation is created and released at most once (unique ledger movement per reservation and type); an order belongs to one store and one customer (row-level security, tenant keys); client totals are never trusted (server recalculation, review comparison); one Idempotency-Key gives one order; a failed submission commits nothing and sends nothing.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -85,3 +89,4 @@ INV-053 to INV-056 added for Checkpoint P (RD-P02, RD-P05, RD-P03, RD-P01); appr
 | 1.2.0 | 2026-12-17 | TASK-005 | INV-041 to INV-048 for Checkpoint G (48 invariants). |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | INV-049 and INV-050 (implemented) and INV-051, INV-052 (design) for Checkpoint O. |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | INV-053 to INV-056 (Checkpoint P). |
+| 1.5.0 | 2026-12-24 | PROMPT-016A | Order and reservation invariants enforced in PROMPT-016A listed with evidence. |
