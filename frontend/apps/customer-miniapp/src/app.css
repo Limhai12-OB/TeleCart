@@ -327,6 +327,9 @@
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  /* Long names stop after two lines with an ellipsis; the full name is the link's spoken name and the
+     product page heading. */
+  text-overflow: ellipsis;
 }
 .mini-product__price {
   font-weight: 700;
