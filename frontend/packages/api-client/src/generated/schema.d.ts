@@ -347,6 +347,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/customer/stores/{storeSlug}/orders/{orderRef}/payment-instructions/khqr-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The KHQR image of the order's payment instruction snapshot (the order's customer only; private, not cached) */
+        get: operations["getPaymentKhqrImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/customer/stores/{storeSlug}/orders/{orderRef}/payment-submissions": {
         parameters: {
             query?: never;
@@ -356,8 +373,26 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload payment evidence and transaction reference (evidence is not proof) */
+        /** Report a payment with an optional transaction reference (evidence is not proof; image evidence waits for OI-076, RD-T02) */
         post: operations["submitPaymentEvidence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer/notification-permission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether TeleCart may send this customer transactional order messages in Telegram (RD-T01) */
+        get: operations["getCustomerNotificationPermission"];
+        /** Record the customer's choice after Telegram's write-access prompt, or turn messages off (RD-T01) */
+        put: operations["updateCustomerNotificationPermission"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1987,6 +2022,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seller/stores/{storeId}/orders/{orderId}/payment/mismatch-cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an order held for a payment mismatch, with a refund obligation for the amount received (RD-F01) */
+        post: operations["cancelOrderForPaymentMismatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/orders/{orderId}/payment/late-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record money received for an order that already expired (refund obligation; the order stays Expired) */
+        post: operations["recordLatePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seller/stores/{storeId}/orders/{orderId}/payment/reconciliation-outcomes": {
         parameters: {
             query?: never;
@@ -2202,6 +2271,23 @@ export interface paths {
         put?: never;
         /** Cancel an uncollected pickup order after its collection deadline */
         post: operations["cancelUncollectedPickup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/orders/{orderId}/fulfillment/return-to-seller": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record undelivered goods back with the seller (no stock restoration before inspection) */
+        post: operations["recordReturnToSeller"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3968,7 +4054,7 @@ export interface components {
             storeSlug?: string;
             status: components["schemas"]["OrderStatus"];
             /** @enum {string} */
-            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED";
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED" | "PAYMENT_EXPIRED" | "PAYMENT_MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED";
             lines: components["schemas"]["OrderLine"][];
             merchandiseTotal: components["schemas"]["Money"];
             deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
@@ -3996,6 +4082,19 @@ export interface components {
             confirmedAt?: string;
             rejectionReason?: components["schemas"]["OrderRejectionReason"];
             cancellable: boolean;
+            payment?: components["schemas"]["OrderPayment"];
+            fulfillmentProgress?: components["schemas"]["OrderFulfillmentProgress"];
+            /** @description True when the customer may tell the seller they paid (RD-T02). */
+            mayReportPayment?: boolean;
+            /** @description Single-use pickup code (RD-T03); present only for the order's customer while the order is Ready for pickup. */
+            pickupCode?: string;
+            /** Format: date-time */
+            completedAt?: string;
+            /**
+             * Format: date-time
+             * @description End of the seventh Cambodia calendar day after completion (RD-Q03/OI-089); information only, subject to legal approval (OI-019).
+             */
+            returnWindowEndsAt?: string;
             history: components["schemas"]["StatusEvent"][];
         };
         StatusEvent: {
@@ -4012,24 +4111,22 @@ export interface components {
             reasonCode: string;
             note?: string;
         };
+        /** @description Immutable payment instruction snapshot taken when the order became payable (FR-PAY-029). Payment goes directly to the seller; TeleCart holds no funds. */
         PaymentInstructions: {
             method: components["schemas"]["PaymentMethod"];
             accountName: string;
             bankName?: string;
             accountNumberMasked?: string;
-            /** Format: uri */
-            khqrImageUrl?: string;
+            /** @description Full bank account number from the instruction snapshot (bank transfer only); shown only to the order's customer while payment is due. */
+            accountNumber?: string;
+            /** @description True when the snapshot has a KHQR image; fetch it with getPaymentKhqrImage (bearer auth). */
+            khqrImageAvailable?: boolean;
             amount: components["schemas"]["Money"];
             reference: string;
             /** Format: date-time */
             deadline: string;
             /** Format: uuid */
             snapshotId: string;
-        };
-        PaymentEvidenceUpload: {
-            file: string;
-            transactionReference?: string;
-            note?: string;
         };
         PaymentSubmission: {
             /** Format: uuid */
@@ -4906,7 +5003,7 @@ export interface components {
             reference: string;
             status: components["schemas"]["OrderStatus"];
             /** @enum {string} */
-            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED";
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED" | "PAYMENT_EXPIRED" | "PAYMENT_MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED";
             lines: components["schemas"]["OrderLine"][];
             merchandiseTotal: components["schemas"]["Money"];
             deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
@@ -4935,15 +5032,23 @@ export interface components {
             rejectionReason?: components["schemas"]["OrderRejectionReason"];
             rejectionNote?: string;
             /** @description Seller actions the server allows now (PROMPT-016B). The server re-checks every action. */
-            allowedActions: ("CONFIRM" | "QUOTE" | "REVISE_QUOTE" | "REJECT")[];
+            allowedActions: ("CONFIRM" | "QUOTE" | "REVISE_QUOTE" | "REJECT" | "VERIFY_PAYMENT" | "REJECT_PAYMENT" | "RECORD_MISMATCH" | "CANCEL_FOR_MISMATCH" | "RECORD_LATE_PAYMENT" | "START_PREPARING" | "MARK_READY_FOR_PICKUP" | "RECORD_COLLECTION" | "DISPATCH" | "MARK_OUT_FOR_DELIVERY" | "MARK_DELIVERED" | "RECORD_DELIVERY_FAILURE" | "RECORD_REDELIVERY" | "RECORD_RETURN_TO_SELLER" | "CANCEL_UNCOLLECTED" | "RECORD_CASH")[];
             /**
              * Format: int64
              * @description Order version; send it as expectedVersion with an action (stale views are refused with ORDER_CHANGED).
              */
             version: number;
+            payment?: components["schemas"]["OrderPayment"];
+            fulfillmentProgress?: components["schemas"]["OrderFulfillmentProgress"];
+            /** Format: date-time */
+            completedAt?: string;
+            /** @description References of other orders in this store whose verified payment used the customer's reported reference (FR-PAY-013 warning). */
+            duplicateReferenceOrders?: string[];
             history: components["schemas"]["StatusEvent"][];
         };
         SellerOrderSummary: {
+            paymentStatus?: components["schemas"]["PaymentStatus"];
+            fulfillmentStatus?: components["schemas"]["FulfillmentStatus"];
             /** Format: uuid */
             orderId: string;
             reference: string;
@@ -4956,7 +5061,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** @enum {string} */
-            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED";
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED" | "PAYMENT_EXPIRED" | "PAYMENT_MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED";
             /** Format: date-time */
             quoteExpiresAt?: string;
             /** Format: date-time */
@@ -4969,6 +5074,8 @@ export interface components {
             pendingCount: number;
         };
         CustomerOrderSummary: {
+            paymentStatus?: components["schemas"]["PaymentStatus"];
+            fulfillmentStatus?: components["schemas"]["FulfillmentStatus"];
             reference: string;
             status: components["schemas"]["OrderStatus"];
             merchandiseTotal: components["schemas"]["Money"];
@@ -4980,7 +5087,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** @enum {string} */
-            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED";
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED" | "PAYMENT_EXPIRED" | "PAYMENT_MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED";
             /** Format: date-time */
             quoteExpiresAt?: string;
             /** Format: date-time */
@@ -5018,6 +5125,169 @@ export interface components {
             /** Format: int64 */
             expectedVersion: number;
         };
+        /** @description Manual verification by the seller (FR-PAY-011, RD-T02). The amount received must equal the amount due and every checklist item must be true; otherwise use recordPaymentMismatch or rejectPaymentEvidence. This is never an automatic bank check. */
+        PaymentVerificationRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @description Decimal string in the order currency. */
+            amountReceived: string;
+            checklist: components["schemas"]["PaymentChecklist"];
+            transactionReference?: string;
+            /** @description Required true when the reference was already used for another payment in the store (FR-PAY-013); audited. */
+            acknowledgeDuplicateReference?: boolean;
+            note?: string;
+        };
+        PaymentChecklist: {
+            fundsInOwnAccount: boolean;
+            amountMatches: boolean;
+            currencyMatches: boolean;
+            recipientMatches: boolean;
+        };
+        PaymentEvidenceRejectionRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @enum {string} */
+            reasonCode: "NOT_RECEIVED" | "INCORRECT_RECIPIENT" | "DUPLICATE_REFERENCE";
+            note?: string;
+        };
+        /** @description Money arrived but the amount or currency differs (SM-05 Mismatch reconciliation, RD-F01). A wrong recipient is a rejection (INCORRECT_RECIPIENT). */
+        PaymentMismatchRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @enum {string} */
+            kind: "AMOUNT" | "CURRENCY";
+            amountReceived: string;
+            currencyReceived: components["schemas"]["Currency"];
+            note: string;
+        };
+        /** @description Cash received by the seller (FR-PAY-018). A different amount is recorded and blocks completion. */
+        CashCollectionRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            amountReceived: string;
+            note?: string;
+        };
+        /** @description Record a pickup collection (FR-FUL-009, RD-T03): give the customer's 6-digit pickup code, or an override reason when the customer cannot show it. For cash at pickup the cash received is recorded at the same time. */
+        CollectionRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            pickupCode?: string;
+            overrideReason?: string;
+            cashAmountReceived?: string;
+        };
+        DeliveryFailureRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @enum {string} */
+            reasonCode: "FAILED_DELIVERY" | "CUSTOMER_REFUSED";
+            note?: string;
+        };
+        RedeliveryAttemptRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            customerAgreementNote: string;
+        };
+        OrderNoteRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            note: string;
+        };
+        LatePaymentRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            amountReceived: string;
+            currencyReceived: components["schemas"]["Currency"];
+            transactionReference?: string;
+            note: string;
+        };
+        /** @description The customer's report that they paid (RD-T02). Not proof of payment. */
+        PaymentReport: {
+            transactionReference?: string;
+        };
+        CustomerNotificationPermission: {
+            /**
+             * @description NOT_ASKED: never asked; DECLINED: refused the prompt (not asked again); ALLOWED: transactional messages on; TURNED_OFF: switched off by the customer; BLOCKED: Telegram refused delivery (bot blocked or chat unavailable).
+             * @enum {string}
+             */
+            status: "NOT_ASKED" | "DECLINED" | "ALLOWED" | "TURNED_OFF" | "BLOCKED";
+            /** @description True only when the app may show Telegram's write-access prompt by itself (status NOT_ASKED). */
+            mayPrompt: boolean;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        CustomerNotificationPermissionUpdate: {
+            /**
+             * @description ALLOWED after Telegram's prompt reported 'allowed' (or a later opt-in), DECLINED after 'cancelled', TURNED_OFF to stop messages.
+             * @enum {string}
+             */
+            decision: "ALLOWED" | "DECLINED" | "TURNED_OFF";
+        };
+        /** @description Payment part of an order (SM-05). Amounts are in the order currency. */
+        OrderPayment: {
+            status: components["schemas"]["PaymentStatus"];
+            method: components["schemas"]["PaymentMethod"];
+            amountDue: components["schemas"]["Money"];
+            /**
+             * Format: date-time
+             * @description Online payment deadline (server time); absent for cash.
+             */
+            deadline?: string;
+            /** Format: date-time */
+            reconciliationDeadline?: string;
+            /** Format: date-time */
+            reportedAt?: string;
+            reportedReference?: string;
+            /** Format: date-time */
+            verifiedAt?: string;
+            verifiedReference?: string;
+            /** @enum {string} */
+            rejectionReason?: "NOT_RECEIVED" | "INCORRECT_RECIPIENT" | "DUPLICATE_REFERENCE";
+            mismatch?: components["schemas"]["PaymentMismatchView"];
+            cashReceived?: components["schemas"]["Money"];
+            cashDifference?: components["schemas"]["Money"];
+            refundObligation?: components["schemas"]["RefundObligationView"];
+        };
+        PaymentMismatchView: {
+            /** @enum {string} */
+            kind: "AMOUNT" | "CURRENCY";
+            amountReceived: components["schemas"]["Money"];
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        /** @description Money the seller owes the customer; settled in the later refunds milestone (FR-RET-005). TeleCart holds no funds. */
+        RefundObligationView: {
+            amount: components["schemas"]["Money"];
+            /** @enum {string} */
+            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @description Fulfillment part of an order (SM-06). */
+        OrderFulfillmentProgress: {
+            status: components["schemas"]["FulfillmentStatus"];
+            /** Format: date-time */
+            preparingAt?: string;
+            /** Format: date-time */
+            readyAt?: string;
+            /** Format: date-time */
+            collectionDeadline?: string;
+            /** Format: date-time */
+            dispatchedAt?: string;
+            /** Format: date-time */
+            outForDeliveryAt?: string;
+            /** Format: date-time */
+            deliveredAt?: string;
+            /** Format: date-time */
+            collectedAt?: string;
+            collectedWithOverride?: boolean;
+            /** @enum {string} */
+            deliveryFailure?: "FAILED_DELIVERY" | "CUSTOMER_REFUSED";
+            deliveryAttempts?: number;
+            /** Format: date-time */
+            returnedAt?: string;
+            /** Format: date-time */
+            pickupCodeLockedUntil?: string;
+        };
         OrderRejectionRequest: {
             /** Format: int64 */
             expectedVersion: number;
@@ -5039,13 +5309,6 @@ export interface components {
             /** @enum {string} */
             reasonCode?: "CHANGED_MIND" | "ORDERED_BY_MISTAKE" | "FOUND_ELSEWHERE" | "OTHER";
             note?: string;
-        };
-        EmptyCommand: {
-            /**
-             * Format: int64
-             * @description Optimistic-lock version; echo in If-Match
-             */
-            expectedVersion?: number;
         };
         MissingStockCancellation: {
             reasonNote: string;
@@ -5088,34 +5351,11 @@ export interface components {
             /** @enum {string} */
             status: "OPEN" | "RESOLVED";
         };
-        PaymentVerification: {
-            amountReceived: components["schemas"]["Money"];
-            recipientConfirmed: boolean;
-            transactionReference?: string;
-            acknowledgeDuplicateReference?: boolean;
-            note?: string;
-        };
-        PaymentEvidenceRejection: {
-            /** @enum {string} */
-            reasonCode: "NOT_RECEIVED" | "INCORRECT_RECIPIENT" | "DUPLICATE_REFERENCE";
-            note?: string;
-        };
-        PaymentMismatch: {
-            /** @enum {string} */
-            kind: "AMOUNT" | "CURRENCY" | "RECIPIENT";
-            amountReceived?: components["schemas"]["Money"];
-            note: string;
-        };
         ReconciliationOutcome: {
             /** @enum {string} */
             outcome: "NOT_RECEIVED" | "CANCEL_WITH_REFUND" | "LATE_PAYMENT_AFTER_END";
             amountReceived?: components["schemas"]["Money"];
             note: string;
-        };
-        CashCollection: {
-            amount: components["schemas"]["Money"];
-            /** Format: date-time */
-            collectedAt: string;
         };
         ReconciliationQueueItem: {
             /** Format: uuid */
@@ -5131,14 +5371,6 @@ export interface components {
         ReconciliationQueuePage: {
             items: components["schemas"]["ReconciliationQueueItem"][];
             nextCursor?: string | null;
-        };
-        RedeliveryAttempt: {
-            customerAgreementNote: string;
-            /** Format: date-time */
-            agreedAt: string;
-        };
-        CollectionRecord: {
-            cash?: components["schemas"]["CashCollection"];
         };
         CancellationRequestPage: {
             items: components["schemas"]["CancellationRequest"][];
@@ -6556,6 +6788,37 @@ export interface operations {
             429: components["responses"]["Problem429"];
         };
     };
+    getPaymentKhqrImage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeSlug: string;
+                orderRef: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                    "image/webp": string;
+                };
+            };
+            401: components["responses"]["Problem401"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
     submitPaymentEvidence: {
         parameters: {
             query?: never;
@@ -6573,7 +6836,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["PaymentEvidenceUpload"];
+                "application/json": components["schemas"]["PaymentReport"];
             };
         };
         responses: {
@@ -6583,7 +6846,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaymentSubmission"];
+                    "application/json": components["schemas"]["CustomerOrder"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -6593,6 +6856,62 @@ export interface operations {
             409: components["responses"]["Problem409"];
             413: components["responses"]["Problem413"];
             415: components["responses"]["Problem415"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getCustomerNotificationPermission: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNotificationPermission"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    updateCustomerNotificationPermission: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerNotificationPermissionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNotificationPermission"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
             422: components["responses"]["Problem422"];
             429: components["responses"]["Problem429"];
         };
@@ -9969,7 +10288,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PaymentVerification"];
+                "application/json": components["schemas"]["PaymentVerificationRequest"];
             };
         };
         responses: {
@@ -9979,7 +10298,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerPayment"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10008,7 +10327,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PaymentEvidenceRejection"];
+                "application/json": components["schemas"]["PaymentEvidenceRejectionRequest"];
             };
         };
         responses: {
@@ -10018,7 +10337,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerPayment"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10047,7 +10366,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PaymentMismatch"];
+                "application/json": components["schemas"]["PaymentMismatchRequest"];
             };
         };
         responses: {
@@ -10057,7 +10376,85 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerPayment"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    cancelOrderForPaymentMismatch: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderRequest"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    recordLatePayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LatePaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10125,7 +10522,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CashCollection"];
+                "application/json": components["schemas"]["CashCollectionRequest"];
             };
         };
         responses: {
@@ -10135,7 +10532,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10194,7 +10591,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderActionRequest"];
+            };
+        };
         responses: {
             /** @description Success */
             200: {
@@ -10202,7 +10603,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10231,7 +10632,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EmptyCommand"];
+                "application/json": components["schemas"]["OrderActionRequest"];
             };
         };
         responses: {
@@ -10241,7 +10642,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10268,7 +10669,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderActionRequest"];
+            };
+        };
         responses: {
             /** @description Success */
             200: {
@@ -10276,7 +10681,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10303,7 +10708,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderActionRequest"];
+            };
+        };
         responses: {
             /** @description Success */
             200: {
@@ -10311,7 +10720,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10340,7 +10749,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["DeliveryFailureRequest"];
             };
         };
         responses: {
@@ -10350,7 +10759,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10379,7 +10788,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RedeliveryAttempt"];
+                "application/json": components["schemas"]["RedeliveryAttemptRequest"];
             };
         };
         responses: {
@@ -10389,7 +10798,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10455,7 +10864,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderActionRequest"];
+            };
+        };
         responses: {
             /** @description Success */
             200: {
@@ -10463,7 +10876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10492,7 +10905,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CollectionRecord"];
+                "application/json": components["schemas"]["CollectionRequest"];
             };
         };
         responses: {
@@ -10502,7 +10915,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10531,7 +10944,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["OrderNoteRequest"];
             };
         };
         responses: {
@@ -10541,7 +10954,46 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    recordReturnToSeller: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];

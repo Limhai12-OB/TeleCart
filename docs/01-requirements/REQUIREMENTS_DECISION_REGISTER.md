@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.13.0 |
+| Version | 1.14.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 | Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
 | Scope | Review decisions RD-A01 to RD-G10. Original discovery decisions (A1–E5.5) remain in Business Decisions and are not renumbered. |
 | Related documents | [Business Decisions](../00-discovery/BUSINESS_DECISIONS.md), [Review Resolution Matrix](REVIEW_RESOLUTION_MATRIX.md), [Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md), [SRS](SOFTWARE_REQUIREMENTS_SPECIFICATION.md) |
@@ -1884,6 +1884,17 @@ One owner decision given in PROMPT-016B §4; it resolves OI-093. Implemented in 
 |---|---|---|---|---|
 | RD-S01 | (Resolves OI-093) A customer may have at most **5 open order requests per store**: requests waiting for the seller's confirmation or for the customer's acceptance of a quote. Confirmed, rejected, cancelled and expired orders do not count. The limit is a platform setting (default 5). It is enforced on the server, atomically with order creation (the customer's per-store record is locked before counting), so concurrent requests cannot exceed it; a retry of an already created request returns that request and uses no extra slot. Lowering the limit keeps existing orders and refuses new requests until the count is below the limit. When the limit is reached the customer is told why and pointed to My orders. No other quota is introduced. | Approved | Adds to FR-CHK-012, FR-ORDER-001 | Residual risk: up to 5 open requests per customer per store can hold stock for the seller deadline plus the acceptance window; several accounts can multiply this (OI-093 note) |
 
+### Checkpoint T — Payments, fulfillment and customer messaging (PROMPT-016C, 2026-12-25)
+
+Four owner decisions: RD-T01 and RD-T04 were given in PROMPT-016C §4 and §14; RD-T02 and RD-T03 are the owner's answers to the two questions asked during PROMPT-016C discovery (2026-12-25). Implemented in PROMPT-016C ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md)).
+
+| ID | Decision | Status | Supersedes or modifies | Effect |
+|---|---|---|---|---|
+| RD-T01 | **Customer Telegram messaging is optional and transactional only.** TeleCart asks once, at a natural point after the customer's first order request, through Telegram's own write-access prompt; it does not ask again after a refusal, and the customer can turn messages on or off later in My orders. Without permission the customer can still shop and order; My orders stays the authoritative record. Messages cover order events only (no marketing or promotion), carry a single "View order" button, and leave out bank details, payment evidence, full addresses and pickup codes. The destination is always the Telegram account that signed in to the Mini App (validated launch data), never a value sent by the app. Sending stops when the customer turns messages off, blocks the bot or the destination is refused by Telegram. | Approved | Adds to FR-NOTIF-015, FR-NOTIF-021; consistent with RD-P03 (View order only) | No new notification preferences beyond on/off; no marketing |
+| RD-T02 | **Payment report without an image until uploads are allowed.** While Mini App uploads stay closed (OI-076), the customer reports a KHQR or bank-transfer payment with "I have paid" and an optional transaction reference; the report moves the payment to Pending verification and is never proof. The seller may also verify a payment as soon as the money is in the store's own account, before the customer reports (checklist still required). Image evidence is added when OI-076 closes. | Approved | Modifies FR-PAY-009 (image optional until OI-076 closes) and FR-PAY-011 (precondition also Awaiting payment) | Evidence images remain pending OI-076 |
+| RD-T03 | **Pickup code with a recorded override.** When a pickup order is Ready for pickup the customer sees a 6-digit, single-use code in My orders (never in Telegram messages or seller screens). The seller enters it to record collection. Five wrong entries lock code entry for that order for 15 minutes. If the customer cannot show the code, the seller can record collection with a written reason; the override is audited. | Approved | Adds to FR-FUL-009, FR-FUL-011 | Protects against mistaken handover; override keeps a dead-phone customer able to collect |
+| RD-T04 | **Quote reminder at exactly 30 minutes.** Correcting PROMPT-016B: when a quote leaves more than 30 minutes **or exactly 30 minutes** before it expires, one reminder is scheduled 30 minutes before expiry (for exactly 30 minutes the reminder is due at once). Only a revision that leaves less than 30 minutes gets no separate reminder; its notice carries the exact expiry time. Obsolete reminders are still cancelled. | Approved | Modifies RD-R01 (its "exactly 30 minutes: no reminder" reading) | Reminder rule and database check change in PROMPT-016C |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -1902,3 +1913,4 @@ One owner decision given in PROMPT-016B §4; it resolves OI-093. Implemented in 
 | 1.11.0 | 2026-12-23 | PROMPT-015 | Checkpoint Q: RD-Q01 to RD-Q05 (OI-087 to OI-091 resolved); RD-Q04 wording implemented; OI-092 raised for the reminder edge case. Nothing renumbered or deleted. |
 | 1.12.0 | 2026-12-24 | PROMPT-016A | Checkpoint R: RD-R01 (OI-092 resolved, option A) with the boundary and scheduler specification; approved, not implemented (PROMPT-016B). Nothing renumbered or deleted. |
 | 1.13.0 | 2026-12-24 | PROMPT-016B | Checkpoint S: RD-S01 (OI-093 resolved: 5 open requests per customer per store, platform-configurable); implemented. Nothing renumbered or deleted. |
+| 1.14.0 | 2026-12-25 | PROMPT-016C | Checkpoint T: RD-T01 (optional transactional customer messaging), RD-T02 (payment report without image until OI-076; seller may verify before a report), RD-T03 (pickup code with recorded override), RD-T04 (reminder at exactly 30 minutes, modifies RD-R01). Nothing renumbered or deleted. |

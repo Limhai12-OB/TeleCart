@@ -132,6 +132,22 @@
 			method POST
 			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/(quote-acceptance|quote-decline)$
 		}
+		# PROMPT-016C: payment instructions and their KHQR image (GET), and "I have paid" (POST JSON, no upload;
+		# OI-076). The backend serves them only to the order's customer.
+		@orderPaymentRead {
+			method GET
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/payment-instructions(/khqr-image)?$
+		}
+		@orderPaymentReport {
+			method POST
+			header Content-Type application/json*
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/payment-submissions$
+		}
+		# PROMPT-016C (RD-T01): the customer's optional Telegram messaging choice.
+		@notificationPermission {
+			method GET PUT
+			path /api/v1/customer/notification-permission
+		}
 		@publicMedia {
 			method GET
 			path_regexp ^/api/v1/public/media/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
@@ -184,6 +200,19 @@
 			import customer_api
 		}
 		handle @orderQuoteDecision {
+			import customer_api
+		}
+		handle @orderPaymentRead {
+			request_body {
+				max_size 1KB
+			}
+			import customer_api
+		}
+		handle @orderPaymentReport {
+			import customer_api
+		}
+		handle @notificationPermission {
+			rewrite * /api/v1/customer/notification-permission
 			import customer_api
 		}
 		handle @publicMedia {

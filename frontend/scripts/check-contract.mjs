@@ -175,6 +175,28 @@ const IMPLEMENTED = [
   'createOrderQuote',
   'acceptOrderQuote',
   'declineOrderQuote',
+  // PROMPT-016C — payments, fulfillment and customer messaging
+  'getPaymentInstructions',
+  'getPaymentKhqrImage',
+  'submitPaymentEvidence',
+  'getCustomerNotificationPermission',
+  'updateCustomerNotificationPermission',
+  'verifyPayment',
+  'rejectPaymentEvidence',
+  'recordPaymentMismatch',
+  'cancelOrderForPaymentMismatch',
+  'recordLatePayment',
+  'recordCashCollection',
+  'startPreparing',
+  'markReadyForPickup',
+  'recordCollection',
+  'cancelUncollectedPickup',
+  'dispatchOrder',
+  'markOutForDelivery',
+  'markDelivered',
+  'recordDeliveryFailure',
+  'recordRedeliveryAttempt',
+  'recordReturnToSeller',
 ];
 for (const id of IMPLEMENTED)
   if (!ids.includes(id)) errors.push(`implemented operation ${id} missing from contract`);

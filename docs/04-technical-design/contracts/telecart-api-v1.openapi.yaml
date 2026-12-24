@@ -1236,10 +1236,70 @@ paths:
           $ref: "#/components/responses/Problem404"
         "429":
           $ref: "#/components/responses/Problem429"
+  "/customer/stores/{storeSlug}/orders/{orderRef}/payment-instructions/khqr-image":
+    get:
+      operationId: "getPaymentKhqrImage"
+      summary: "The KHQR image of the order's payment instruction snapshot (the order's customer only; private, not cached)"
+      tags:
+        - "Customer"
+      parameters:
+        - name: "storeSlug"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "orderRef"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            pattern: "^[A-Z0-9-]{6,20}$"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-PAY-006, FR-PAY-029, FR-PAY-002"
+        screens: "SCR-CUS-012"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Safe (GET)"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "none"
+        tenantScope: "Store resolved from slug; customer's own records only"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+      security:
+        - customerBearer: []
+      responses:
+        "200":
+          description: "The image"
+          content:
+            "image/png":
+              schema:
+                type: "string"
+                contentMediaType: "image/png"
+            "image/jpeg":
+              schema:
+                type: "string"
+                contentMediaType: "image/jpeg"
+            "image/webp":
+              schema:
+                type: "string"
+                contentMediaType: "image/webp"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "429":
+          $ref: "#/components/responses/Problem429"
   "/customer/stores/{storeSlug}/orders/{orderRef}/payment-submissions":
     post:
       operationId: "submitPaymentEvidence"
-      summary: "Upload payment evidence and transaction reference (evidence is not proof)"
+      summary: "Report a payment with an optional transaction reference (evidence is not proof; image evidence waits for OI-076, RD-T02)"
       tags:
         - "Customer"
       parameters:
@@ -1259,9 +1319,9 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-PAY-009, FR-PAY-010, FR-PAY-024"
+        requirements: "FR-PAY-009 (refined by RD-T02), FR-PAY-010"
         screens: "SCR-CUS-012, SCR-CUS-021"
-        rateLimitCategory: "upload"
+        rateLimitCategory: "authenticated"
         audit: true
         idempotency: "Idempotency-Key required"
         recentReauthentication: false
@@ -1285,16 +1345,16 @@ paths:
       requestBody:
         required: true
         content:
-          "multipart/form-data":
+          "application/json":
             schema:
-              $ref: "#/components/schemas/PaymentEvidenceUpload"
+              $ref: "#/components/schemas/PaymentReport"
       responses:
         "201":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/PaymentSubmission"
+                $ref: "#/components/schemas/CustomerOrder"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -1309,6 +1369,88 @@ paths:
           $ref: "#/components/responses/Problem413"
         "415":
           $ref: "#/components/responses/Problem415"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/customer/notification-permission":
+    get:
+      operationId: "getCustomerNotificationPermission"
+      summary: "Whether TeleCart may send this customer transactional order messages in Telegram (RD-T01)"
+      tags:
+        - "Customer"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-NOTIF-015, RD-T01"
+        screens: "SCR-CUS-021"
+        rateLimitCategory: "authenticated"
+        audit: false
+        idempotency: "Safe (GET)"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "none"
+        tenantScope: "The signed-in customer's own setting"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "RATE_LIMITED"
+      security:
+        - customerBearer: []
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/CustomerNotificationPermission"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "429":
+          $ref: "#/components/responses/Problem429"
+    put:
+      operationId: "updateCustomerNotificationPermission"
+      summary: "Record the customer's choice after Telegram's write-access prompt, or turn messages off (RD-T01)"
+      tags:
+        - "Customer"
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-NOTIF-015, RD-T01"
+        screens: "SCR-CUS-021"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotent by state"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "Customer messaging: Not asked / Declined / Allowed / Turned off"
+        tenantScope: "The signed-in customer's own setting; the destination is the session's validated Telegram user, never a client value"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+      security:
+        - customerBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/CustomerNotificationPermissionUpdate"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/CustomerNotificationPermission"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
         "422":
           $ref: "#/components/responses/Problem422"
         "429":
@@ -7313,6 +7455,8 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "PAYMENT_AMOUNT_MISMATCH"
+          - "ORDER_CHANGED"
           - "PAYMENT_MISMATCH_UNRESOLVED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
@@ -7326,14 +7470,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/PaymentVerification"
+              $ref: "#/components/schemas/PaymentVerificationRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerPayment"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7388,6 +7532,7 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
@@ -7400,14 +7545,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/PaymentEvidenceRejection"
+              $ref: "#/components/schemas/PaymentEvidenceRejectionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerPayment"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7462,6 +7607,8 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "PAYMENT_AMOUNT_MATCHES"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
@@ -7474,14 +7621,164 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/PaymentMismatch"
+              $ref: "#/components/schemas/PaymentMismatchRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerPayment"
+                $ref: "#/components/schemas/SellerOrderRequest"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/orders/{orderId}/payment/mismatch-cancellation":
+    post:
+      operationId: "cancelOrderForPaymentMismatch"
+      summary: "Cancel an order held for a payment mismatch, with a refund obligation for the amount received (RD-F01)"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "orderId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-PAY-030, RD-F01"
+        screens: "SCR-SEL-028"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "SM-05 Mismatch reconciliation → Refund pending; SM-04 Confirmed → Cancelled"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "RATE_LIMITED"
+          - "SESSION_LOCKED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderNoteRequest"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerOrderRequest"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/orders/{orderId}/payment/late-payment":
+    post:
+      operationId: "recordLatePayment"
+      summary: "Record money received for an order that already expired (refund obligation; the order stays Expired)"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "orderId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-PAY-028"
+        screens: "SCR-SEL-028"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "SM-05 Expired → Refund pending"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "RATE_LIMITED"
+          - "SESSION_LOCKED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/LatePaymentRequest"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7611,6 +7908,7 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
@@ -7623,14 +7921,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/CashCollection"
+              $ref: "#/components/schemas/CashCollectionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7738,19 +8036,26 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
       security:
         - sellerSession: []
           csrfHeader: []
         - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderActionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7806,6 +8111,7 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "PAYMENT_NOT_VERIFIED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
@@ -7819,14 +8125,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/EmptyCommand"
+              $ref: "#/components/schemas/OrderActionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7881,19 +8187,26 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
       security:
         - sellerSession: []
           csrfHeader: []
         - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderActionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7948,19 +8261,26 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
       security:
         - sellerSession: []
           csrfHeader: []
         - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderActionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -8015,6 +8335,7 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
@@ -8027,14 +8348,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/ReasonRequest"
+              $ref: "#/components/schemas/DeliveryFailureRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -8089,6 +8410,7 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
@@ -8101,14 +8423,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/RedeliveryAttempt"
+              $ref: "#/components/schemas/RedeliveryAttemptRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -8237,19 +8559,26 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
       security:
         - sellerSession: []
           csrfHeader: []
         - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderActionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -8305,6 +8634,9 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "PICKUP_CODE_LOCKED"
+          - "PICKUP_CODE_INVALID"
+          - "ORDER_CHANGED"
           - "PAYMENT_NOT_VERIFIED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
@@ -8318,14 +8650,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/CollectionRecord"
+              $ref: "#/components/schemas/CollectionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -8381,6 +8713,7 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
@@ -8393,14 +8726,89 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/ReasonRequest"
+              $ref: "#/components/schemas/OrderNoteRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/orders/{orderId}/fulfillment/return-to-seller":
+    post:
+      operationId: "recordReturnToSeller"
+      summary: "Record undelivered goods back with the seller (no stock restoration before inspection)"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "orderId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-FUL-012, RD-A08"
+        screens: "SCR-SEL-028"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "SM-06 Delivery failed → Returned to seller; SM-04 Confirmed → Cancelled"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "RATE_LIMITED"
+          - "SESSION_LOCKED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderNoteRequest"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -14145,6 +14553,10 @@ components:
             - "SELLER_REJECTED"
             - "QUOTE_DECLINED"
             - "QUOTE_EXPIRED"
+            - "PAYMENT_EXPIRED"
+            - "PAYMENT_MISMATCH_CANCELLED"
+            - "RETURNED_UNDELIVERED"
+            - "UNCOLLECTED"
         lines:
           type: "array"
           items:
@@ -14197,6 +14609,24 @@ components:
           $ref: "#/components/schemas/OrderRejectionReason"
         cancellable:
           type: "boolean"
+        payment:
+          $ref: "#/components/schemas/OrderPayment"
+        fulfillmentProgress:
+          $ref: "#/components/schemas/OrderFulfillmentProgress"
+        mayReportPayment:
+          type: "boolean"
+          description: "True when the customer may tell the seller they paid (RD-T02)."
+        pickupCode:
+          type: "string"
+          pattern: "^[0-9]{6}$"
+          description: "Single-use pickup code (RD-T03); present only for the order's customer while the order is Ready for pickup."
+        completedAt:
+          type: "string"
+          format: "date-time"
+        returnWindowEndsAt:
+          type: "string"
+          format: "date-time"
+          description: "End of the seventh Cambodia calendar day after completion (RD-Q03/OI-089); information only, subject to legal approval (OI-019)."
         history:
           type: "array"
           items:
@@ -14264,6 +14694,7 @@ components:
     PaymentInstructions:
       type: "object"
       additionalProperties: false
+      description: "Immutable payment instruction snapshot taken when the order became payable (FR-PAY-029). Payment goes directly to the seller; TeleCart holds no funds."
       properties:
         method:
           $ref: "#/components/schemas/PaymentMethod"
@@ -14276,9 +14707,13 @@ components:
         accountNumberMasked:
           type: "string"
           maxLength: 500
-        khqrImageUrl:
+        accountNumber:
           type: "string"
-          format: "uri"
+          maxLength: 64
+          description: "Full bank account number from the instruction snapshot (bank transfer only); shown only to the order's customer while payment is due."
+        khqrImageAvailable:
+          type: "boolean"
+          description: "True when the snapshot has a KHQR image; fetch it with getPaymentKhqrImage (bearer auth)."
         amount:
           $ref: "#/components/schemas/Money"
         reference:
@@ -14297,21 +14732,6 @@ components:
         - "reference"
         - "deadline"
         - "snapshotId"
-    PaymentEvidenceUpload:
-      type: "object"
-      additionalProperties: false
-      properties:
-        file:
-          type: "string"
-          contentMediaType: "application/octet-stream"
-        transactionReference:
-          type: "string"
-          maxLength: 500
-        note:
-          type: "string"
-          maxLength: 4000
-      required:
-        - "file"
     PaymentSubmission:
       type: "object"
       additionalProperties: false
@@ -16508,6 +16928,10 @@ components:
             - "SELLER_REJECTED"
             - "QUOTE_DECLINED"
             - "QUOTE_EXPIRED"
+            - "PAYMENT_EXPIRED"
+            - "PAYMENT_MISMATCH_CANCELLED"
+            - "RETURNED_UNDELIVERED"
+            - "UNCOLLECTED"
         lines:
           type: "array"
           items:
@@ -16571,12 +16995,42 @@ components:
               - "QUOTE"
               - "REVISE_QUOTE"
               - "REJECT"
+              - "VERIFY_PAYMENT"
+              - "REJECT_PAYMENT"
+              - "RECORD_MISMATCH"
+              - "CANCEL_FOR_MISMATCH"
+              - "RECORD_LATE_PAYMENT"
+              - "START_PREPARING"
+              - "MARK_READY_FOR_PICKUP"
+              - "RECORD_COLLECTION"
+              - "DISPATCH"
+              - "MARK_OUT_FOR_DELIVERY"
+              - "MARK_DELIVERED"
+              - "RECORD_DELIVERY_FAILURE"
+              - "RECORD_REDELIVERY"
+              - "RECORD_RETURN_TO_SELLER"
+              - "CANCEL_UNCOLLECTED"
+              - "RECORD_CASH"
           maxItems: 4
         version:
           type: "integer"
           format: "int64"
           minimum: 0
           description: "Order version; send it as expectedVersion with an action (stale views are refused with ORDER_CHANGED)."
+        payment:
+          $ref: "#/components/schemas/OrderPayment"
+        fulfillmentProgress:
+          $ref: "#/components/schemas/OrderFulfillmentProgress"
+        completedAt:
+          type: "string"
+          format: "date-time"
+        duplicateReferenceOrders:
+          type: "array"
+          description: "References of other orders in this store whose verified payment used the customer's reported reference (FR-PAY-013 warning)."
+          maxItems: 20
+          items:
+            type: "string"
+            pattern: "^TC-[0-9A-Z]{8}$"
         history:
           type: "array"
           items:
@@ -16602,6 +17056,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        paymentStatus:
+          $ref: "#/components/schemas/PaymentStatus"
+        fulfillmentStatus:
+          $ref: "#/components/schemas/FulfillmentStatus"
         orderId:
           type: "string"
           format: "uuid"
@@ -16632,6 +17090,10 @@ components:
             - "SELLER_REJECTED"
             - "QUOTE_DECLINED"
             - "QUOTE_EXPIRED"
+            - "PAYMENT_EXPIRED"
+            - "PAYMENT_MISMATCH_CANCELLED"
+            - "RETURNED_UNDELIVERED"
+            - "UNCOLLECTED"
         quoteExpiresAt:
           type: "string"
           format: "date-time"
@@ -16670,6 +17132,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        paymentStatus:
+          $ref: "#/components/schemas/PaymentStatus"
+        fulfillmentStatus:
+          $ref: "#/components/schemas/FulfillmentStatus"
         reference:
           type: "string"
           pattern: "^TC-[0-9A-Z]{8}$"
@@ -16698,6 +17164,10 @@ components:
             - "SELLER_REJECTED"
             - "QUOTE_DECLINED"
             - "QUOTE_EXPIRED"
+            - "PAYMENT_EXPIRED"
+            - "PAYMENT_MISMATCH_CANCELLED"
+            - "RETURNED_UNDELIVERED"
+            - "UNCOLLECTED"
         quoteExpiresAt:
           type: "string"
           format: "date-time"
@@ -16788,6 +17258,388 @@ components:
           minimum: 0
       required:
         - "expectedVersion"
+    PaymentVerificationRequest:
+      type: "object"
+      additionalProperties: false
+      description: "Manual verification by the seller (FR-PAY-011, RD-T02). The amount received must equal the amount due and every checklist item must be true; otherwise use recordPaymentMismatch or rejectPaymentEvidence. This is never an automatic bank check."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        amountReceived:
+          description: "Decimal string in the order currency."
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+        checklist:
+          $ref: "#/components/schemas/PaymentChecklist"
+        transactionReference:
+          type: "string"
+          maxLength: 64
+        acknowledgeDuplicateReference:
+          type: "boolean"
+          description: "Required true when the reference was already used for another payment in the store (FR-PAY-013); audited."
+        note:
+          type: "string"
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "amountReceived"
+        - "checklist"
+    PaymentChecklist:
+      type: "object"
+      additionalProperties: false
+      properties:
+        fundsInOwnAccount:
+          type: "boolean"
+        amountMatches:
+          type: "boolean"
+        currencyMatches:
+          type: "boolean"
+        recipientMatches:
+          type: "boolean"
+      required:
+        - "fundsInOwnAccount"
+        - "amountMatches"
+        - "currencyMatches"
+        - "recipientMatches"
+    PaymentEvidenceRejectionRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        reasonCode:
+          type: "string"
+          enum:
+            - "NOT_RECEIVED"
+            - "INCORRECT_RECIPIENT"
+            - "DUPLICATE_REFERENCE"
+        note:
+          type: "string"
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "reasonCode"
+    PaymentMismatchRequest:
+      type: "object"
+      additionalProperties: false
+      description: "Money arrived but the amount or currency differs (SM-05 Mismatch reconciliation, RD-F01). A wrong recipient is a rejection (INCORRECT_RECIPIENT)."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        kind:
+          type: "string"
+          enum:
+            - "AMOUNT"
+            - "CURRENCY"
+        amountReceived:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+        currencyReceived:
+          $ref: "#/components/schemas/Currency"
+        note:
+          type: "string"
+          minLength: 1
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "kind"
+        - "amountReceived"
+        - "currencyReceived"
+        - "note"
+    CashCollectionRequest:
+      type: "object"
+      additionalProperties: false
+      description: "Cash received by the seller (FR-PAY-018). A different amount is recorded and blocks completion."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        amountReceived:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+        note:
+          type: "string"
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "amountReceived"
+    CollectionRequest:
+      type: "object"
+      additionalProperties: false
+      description: "Record a pickup collection (FR-FUL-009, RD-T03): give the customer's 6-digit pickup code, or an override reason when the customer cannot show it. For cash at pickup the cash received is recorded at the same time."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        pickupCode:
+          type: "string"
+          pattern: "^[0-9]{6}$"
+        overrideReason:
+          type: "string"
+          minLength: 5
+          maxLength: 500
+        cashAmountReceived:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+      required:
+        - "expectedVersion"
+    DeliveryFailureRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        reasonCode:
+          type: "string"
+          enum:
+            - "FAILED_DELIVERY"
+            - "CUSTOMER_REFUSED"
+        note:
+          type: "string"
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "reasonCode"
+    RedeliveryAttemptRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        customerAgreementNote:
+          type: "string"
+          minLength: 1
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "customerAgreementNote"
+    OrderNoteRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        note:
+          type: "string"
+          minLength: 1
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "note"
+    LatePaymentRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        amountReceived:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+        currencyReceived:
+          $ref: "#/components/schemas/Currency"
+        transactionReference:
+          type: "string"
+          maxLength: 64
+        note:
+          type: "string"
+          minLength: 1
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "amountReceived"
+        - "currencyReceived"
+        - "note"
+    PaymentReport:
+      type: "object"
+      additionalProperties: false
+      description: "The customer's report that they paid (RD-T02). Not proof of payment."
+      properties:
+        transactionReference:
+          type: "string"
+          maxLength: 64
+    CustomerNotificationPermission:
+      type: "object"
+      additionalProperties: false
+      properties:
+        status:
+          type: "string"
+          description: "NOT_ASKED: never asked; DECLINED: refused the prompt (not asked again); ALLOWED: transactional messages on; TURNED_OFF: switched off by the customer; BLOCKED: Telegram refused delivery (bot blocked or chat unavailable)."
+          enum:
+            - "NOT_ASKED"
+            - "DECLINED"
+            - "ALLOWED"
+            - "TURNED_OFF"
+            - "BLOCKED"
+        mayPrompt:
+          type: "boolean"
+          description: "True only when the app may show Telegram's write-access prompt by itself (status NOT_ASKED)."
+        updatedAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "status"
+        - "mayPrompt"
+    CustomerNotificationPermissionUpdate:
+      type: "object"
+      additionalProperties: false
+      properties:
+        decision:
+          type: "string"
+          description: "ALLOWED after Telegram's prompt reported 'allowed' (or a later opt-in), DECLINED after 'cancelled', TURNED_OFF to stop messages."
+          enum:
+            - "ALLOWED"
+            - "DECLINED"
+            - "TURNED_OFF"
+      required:
+        - "decision"
+    OrderPayment:
+      type: "object"
+      additionalProperties: false
+      description: "Payment part of an order (SM-05). Amounts are in the order currency."
+      properties:
+        status:
+          $ref: "#/components/schemas/PaymentStatus"
+        method:
+          $ref: "#/components/schemas/PaymentMethod"
+        amountDue:
+          $ref: "#/components/schemas/Money"
+        deadline:
+          type: "string"
+          format: "date-time"
+          description: "Online payment deadline (server time); absent for cash."
+        reconciliationDeadline:
+          type: "string"
+          format: "date-time"
+        reportedAt:
+          type: "string"
+          format: "date-time"
+        reportedReference:
+          type: "string"
+          maxLength: 64
+        verifiedAt:
+          type: "string"
+          format: "date-time"
+        verifiedReference:
+          type: "string"
+          maxLength: 64
+        rejectionReason:
+          type: "string"
+          enum:
+            - "NOT_RECEIVED"
+            - "INCORRECT_RECIPIENT"
+            - "DUPLICATE_REFERENCE"
+        mismatch:
+          $ref: "#/components/schemas/PaymentMismatchView"
+        cashReceived:
+          $ref: "#/components/schemas/Money"
+        cashDifference:
+          $ref: "#/components/schemas/Money"
+        refundObligation:
+          $ref: "#/components/schemas/RefundObligationView"
+      required:
+        - "status"
+        - "method"
+        - "amountDue"
+    PaymentMismatchView:
+      type: "object"
+      additionalProperties: false
+      properties:
+        kind:
+          type: "string"
+          enum:
+            - "AMOUNT"
+            - "CURRENCY"
+        amountReceived:
+          $ref: "#/components/schemas/Money"
+        recordedAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "kind"
+        - "amountReceived"
+        - "recordedAt"
+    RefundObligationView:
+      type: "object"
+      additionalProperties: false
+      description: "Money the seller owes the customer; settled in the later refunds milestone (FR-RET-005). TeleCart holds no funds."
+      properties:
+        amount:
+          $ref: "#/components/schemas/Money"
+        reason:
+          type: "string"
+          enum:
+            - "LATE_PAYMENT"
+            - "MISMATCH_CANCELLED"
+            - "RETURNED_UNDELIVERED"
+        createdAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "amount"
+        - "reason"
+        - "createdAt"
+    OrderFulfillmentProgress:
+      type: "object"
+      additionalProperties: false
+      description: "Fulfillment part of an order (SM-06)."
+      properties:
+        status:
+          $ref: "#/components/schemas/FulfillmentStatus"
+        preparingAt:
+          type: "string"
+          format: "date-time"
+        readyAt:
+          type: "string"
+          format: "date-time"
+        collectionDeadline:
+          type: "string"
+          format: "date-time"
+        dispatchedAt:
+          type: "string"
+          format: "date-time"
+        outForDeliveryAt:
+          type: "string"
+          format: "date-time"
+        deliveredAt:
+          type: "string"
+          format: "date-time"
+        collectedAt:
+          type: "string"
+          format: "date-time"
+        collectedWithOverride:
+          type: "boolean"
+        deliveryFailure:
+          type: "string"
+          enum:
+            - "FAILED_DELIVERY"
+            - "CUSTOMER_REFUSED"
+        deliveryAttempts:
+          type: "integer"
+          minimum: 0
+        returnedAt:
+          type: "string"
+          format: "date-time"
+        pickupCodeLockedUntil:
+          type: "string"
+          format: "date-time"
+      required:
+        - "status"
     OrderRejectionRequest:
       type: "object"
       additionalProperties: false
@@ -16847,15 +17699,6 @@ components:
         note:
           type: "string"
           maxLength: 500
-    EmptyCommand:
-      type: "object"
-      additionalProperties: false
-      properties:
-        expectedVersion:
-          type: "integer"
-          format: "int64"
-          minimum: 0
-          description: "Optimistic-lock version; echo in If-Match"
     MissingStockCancellation:
       type: "object"
       additionalProperties: false
@@ -16963,58 +17806,6 @@ components:
         - "windowEndsAt"
         - "escalated"
         - "status"
-    PaymentVerification:
-      type: "object"
-      additionalProperties: false
-      properties:
-        amountReceived:
-          $ref: "#/components/schemas/Money"
-        recipientConfirmed:
-          type: "boolean"
-        transactionReference:
-          type: "string"
-          maxLength: 500
-        acknowledgeDuplicateReference:
-          type: "boolean"
-        note:
-          type: "string"
-          maxLength: 4000
-      required:
-        - "amountReceived"
-        - "recipientConfirmed"
-    PaymentEvidenceRejection:
-      type: "object"
-      additionalProperties: false
-      properties:
-        reasonCode:
-          type: "string"
-          enum:
-            - "NOT_RECEIVED"
-            - "INCORRECT_RECIPIENT"
-            - "DUPLICATE_REFERENCE"
-        note:
-          type: "string"
-          maxLength: 4000
-      required:
-        - "reasonCode"
-    PaymentMismatch:
-      type: "object"
-      additionalProperties: false
-      properties:
-        kind:
-          type: "string"
-          enum:
-            - "AMOUNT"
-            - "CURRENCY"
-            - "RECIPIENT"
-        amountReceived:
-          $ref: "#/components/schemas/Money"
-        note:
-          type: "string"
-          maxLength: 4000
-      required:
-        - "kind"
-        - "note"
     ReconciliationOutcome:
       type: "object"
       additionalProperties: false
@@ -17033,18 +17824,6 @@ components:
       required:
         - "outcome"
         - "note"
-    CashCollection:
-      type: "object"
-      additionalProperties: false
-      properties:
-        amount:
-          $ref: "#/components/schemas/Money"
-        collectedAt:
-          type: "string"
-          format: "date-time"
-      required:
-        - "amount"
-        - "collectedAt"
     ReconciliationQueueItem:
       type: "object"
       additionalProperties: false
@@ -17085,25 +17864,6 @@ components:
           type:
             - "string"
             - "null"
-    RedeliveryAttempt:
-      type: "object"
-      additionalProperties: false
-      properties:
-        customerAgreementNote:
-          type: "string"
-          maxLength: 4000
-        agreedAt:
-          type: "string"
-          format: "date-time"
-      required:
-        - "customerAgreementNote"
-        - "agreedAt"
-    CollectionRecord:
-      type: "object"
-      additionalProperties: false
-      properties:
-        cash:
-          $ref: "#/components/schemas/CashCollection"
     CancellationRequestPage:
       type: "object"
       required:

@@ -97,6 +97,43 @@ export type OrderRejectionReason = Schemas['OrderRejectionReason'];
 export type OrderActionRequest = Schemas['OrderActionRequest'];
 export type OrderRejectionRequest = Schemas['OrderRejectionRequest'];
 export type OrderQuoteRequest = Schemas['OrderQuoteRequest'];
+// PROMPT-016C — payments, fulfillment and customer messaging
+export type PaymentStatus = Schemas['PaymentStatus'];
+export type FulfillmentStatus = Schemas['FulfillmentStatus'];
+export type OrderPayment = Schemas['OrderPayment'];
+export type OrderFulfillmentProgress = Schemas['OrderFulfillmentProgress'];
+export type PaymentInstructions = Schemas['PaymentInstructions'];
+export type PaymentReport = Schemas['PaymentReport'];
+export type PaymentVerificationRequest = Schemas['PaymentVerificationRequest'];
+export type PaymentChecklist = Schemas['PaymentChecklist'];
+export type PaymentEvidenceRejectionRequest = Schemas['PaymentEvidenceRejectionRequest'];
+export type PaymentMismatchRequest = Schemas['PaymentMismatchRequest'];
+export type CashCollectionRequest = Schemas['CashCollectionRequest'];
+export type CollectionRequest = Schemas['CollectionRequest'];
+export type DeliveryFailureRequest = Schemas['DeliveryFailureRequest'];
+export type RedeliveryAttemptRequest = Schemas['RedeliveryAttemptRequest'];
+export type OrderNoteRequest = Schemas['OrderNoteRequest'];
+export type LatePaymentRequest = Schemas['LatePaymentRequest'];
+export type CustomerNotificationPermission = Schemas['CustomerNotificationPermission'];
+export type CustomerNotificationPermissionUpdate = Schemas['CustomerNotificationPermissionUpdate'];
+/** Seller order actions of PROMPT-016C, keyed by the last path segments after /orders/{orderId}/. */
+export type SellerOrderCommand =
+  | 'payment/verification'
+  | 'payment/evidence-rejection'
+  | 'payment/mismatch'
+  | 'payment/mismatch-cancellation'
+  | 'payment/late-payment'
+  | 'payment/cash-collection'
+  | 'fulfillment/preparation'
+  | 'fulfillment/ready-for-pickup'
+  | 'fulfillment/collection'
+  | 'fulfillment/uncollected-cancellation'
+  | 'fulfillment/dispatch'
+  | 'fulfillment/out-for-delivery'
+  | 'fulfillment/delivery'
+  | 'fulfillment/delivery-failure'
+  | 'fulfillment/redelivery-attempts'
+  | 'fulfillment/return-to-seller';
 export interface StorefrontQuery {
   q?: string;
   categoryId?: string;
@@ -288,6 +325,40 @@ export function createApiClient(options: ApiClientOptions) {
   }
 
   const data = async <T>(promise: Promise<{ data: T }>) => (await promise).data;
+  /** GET a private image with the same credentials as `call`; errors map like `call`. */
+  async function blob(path: string): Promise<Blob> {
+    const correlationId = newCorrelationId();
+    const headers: Record<string, string> = { Accept: 'image/*', 'X-Correlation-Id': correlationId };
+    const token = options.accessToken?.() ?? null;
+    if (token) headers.Authorization = `Bearer ${token}`;
+    let response: Response;
+    try {
+      response = await fetchImpl(`${base}${path}`, {
+        method: 'GET',
+        headers,
+        credentials: options.credentials ?? 'same-origin',
+        cache: 'no-store',
+      });
+    } catch {
+      throw new ApiError(
+        'network',
+        null,
+        'NETWORK_UNAVAILABLE',
+        correlationId,
+        'The service could not be reached',
+      );
+    }
+    if (!response.ok) {
+      throw new ApiError(
+        'problem',
+        response.status,
+        `HTTP_${response.status}`,
+        correlationId,
+        'Image unavailable',
+      );
+    }
+    return response.blob();
+  }
   const id = (value: string) => encodeURIComponent(value);
   const idem = (): RequestOptions => ({ headers: { 'Idempotency-Key': newCorrelationId() } });
   /**
@@ -615,6 +686,32 @@ export function createApiClient(options: ApiClientOptions) {
             headers: { 'Idempotency-Key': idempotencyKey },
           }),
         ),
+      /**
+       * Payment and fulfillment actions (PROMPT-016C). Every body carries `expectedVersion`; the server
+       * re-checks state, payment gate and ownership. Reuse `idempotencyKey` when retrying after a lost answer.
+       */
+      orderCommand: (
+        storeId: string,
+        orderId: string,
+        command: SellerOrderCommand,
+        body:
+          | OrderActionRequest
+          | PaymentVerificationRequest
+          | PaymentEvidenceRejectionRequest
+          | PaymentMismatchRequest
+          | CashCollectionRequest
+          | CollectionRequest
+          | DeliveryFailureRequest
+          | RedeliveryAttemptRequest
+          | OrderNoteRequest
+          | LatePaymentRequest,
+        idempotencyKey: string = newCorrelationId(),
+      ) =>
+        data(
+          call<SellerOrderRequest>('POST', `${store(storeId)}/orders/${id(orderId)}/${command}`, body, {
+            headers: { 'Idempotency-Key': idempotencyKey },
+          }),
+        ),
       movements: (storeId: string, skuId?: string, cursor?: string) =>
         data(
           call<InventoryMovementPage>(
@@ -798,6 +895,27 @@ export function createApiClient(options: ApiClientOptions) {
             quoteVersion,
           }),
         ),
+      /** Payment instruction snapshot (PROMPT-016C); 404 when the order is not awaiting online payment. */
+      paymentInstructions: (slug: string, reference: string) =>
+        data(
+          call<PaymentInstructions>(
+            'GET',
+            `/customer/stores/${id(slug)}/orders/${id(reference)}/payment-instructions`,
+          ),
+        ),
+      /** The snapshot's KHQR image as a Blob (bearer-authenticated; show it with URL.createObjectURL). */
+      paymentKhqrImage: (slug: string, reference: string) =>
+        blob(`/customer/stores/${id(slug)}/orders/${id(reference)}/payment-instructions/khqr-image`),
+      /** "I have paid" with an optional reference (RD-T02); not proof of payment. */
+      reportPayment: (slug: string, reference: string, body: PaymentReport, idempotencyKey: string) =>
+        data(
+          call<CustomerOrder>(
+            'POST',
+            `/customer/stores/${id(slug)}/orders/${id(reference)}/payment-submissions`,
+            body,
+            { headers: { 'Idempotency-Key': idempotencyKey } },
+          ),
+        ),
     },
     customer: {
       createSession: (initData: string, storeSlug?: string) =>
@@ -812,6 +930,11 @@ export function createApiClient(options: ApiClientOptions) {
       profile: () => data(call<CustomerProfile>('GET', '/customer/me')),
       updatePreferences: (language: Language) =>
         data(call<CustomerProfile>('PATCH', '/customer/me/preferences', { language })),
+      /** Optional transactional Telegram messages (RD-T01). */
+      notificationPermission: () =>
+        data(call<CustomerNotificationPermission>('GET', '/customer/notification-permission')),
+      updateNotificationPermission: (decision: CustomerNotificationPermissionUpdate['decision']) =>
+        data(call<CustomerNotificationPermission>('PUT', '/customer/notification-permission', { decision })),
     },
     /** Seller Mini App identity (PROMPT-014A). Launch data and passwords are never logged. */
     sellerApp: {

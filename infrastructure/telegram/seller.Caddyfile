@@ -110,6 +110,13 @@
 			header Content-Type application/json*
 			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/orders/[0-9a-f-]{36}/(acceptance|rejection|quotes)$
 		}
+		# PROMPT-016C: payment verification and fulfillment actions (POST, small JSON). The backend checks ownership,
+		# state, version, payment gate and the pickup code. No evidence upload route is opened (OI-076).
+		@orderProgress {
+			method POST
+			header Content-Type application/json*
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/orders/[0-9a-f-]{36}/(payment/(verification|evidence-rejection|mismatch|mismatch-cancellation|late-payment|cash-collection)|fulfillment/(preparation|ready-for-pickup|collection|uncollected-cancellation|dispatch|out-for-delivery|delivery|delivery-failure|redelivery-attempts|return-to-seller))$
+		}
 		@catalogCreate {
 			method POST
 			header Content-Type application/json*
@@ -214,6 +221,12 @@
 		handle @orderActions {
 			request_body {
 				max_size 64KB
+			}
+			import seller_api
+		}
+		handle @orderProgress {
+			request_body {
+				max_size 16KB
 			}
 			import seller_api
 		}
