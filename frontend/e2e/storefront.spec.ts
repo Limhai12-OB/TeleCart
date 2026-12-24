@@ -138,7 +138,7 @@ test.describe('@customer storefront and cart (PROMPT-015)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Enamel Mug' })).toBeVisible();
     await page.getByRole('button', { name: 'Add to cart · $5.00' }).click();
     await expect(page.getByText('Added to your cart')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Cart, 1 item' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Cart (1 item)' })).toBeVisible();
 
     // 6–7: an option combination resolves to its SKU; the sold-out option cannot be chosen.
     await page.getByRole('link', { name: 'Store', exact: true }).click();
@@ -154,7 +154,7 @@ test.describe('@customer storefront and cart (PROMPT-015)', () => {
     await expect(p2.getByText('Added to your cart')).toBeVisible();
 
     // 8: quantities change and items are removed; amounts come from the server.
-    await p2.getByRole('link', { name: 'Cart, 3 items' }).click();
+    await p2.getByRole('link', { name: 'Cart (3 items)' }).click();
     await expect(p2.getByRole('heading', { level: 1, name: 'Your cart' })).toBeVisible();
     await expect(p2.getByText('$34.00', { exact: true })).toBeVisible();
     await p2.getByRole('button', { name: 'One fewer Classic Cotton T-Shirt' }).click();

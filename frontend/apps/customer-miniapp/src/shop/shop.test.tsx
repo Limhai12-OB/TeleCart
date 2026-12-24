@@ -246,7 +246,7 @@ describe('storefront and cart (PROMPT-015)', () => {
     expect(puts[0]).toContain(`/cart/items/${SKU.mBlack}`);
     // A double tap sends the same absolute quantity at most once more; it never doubles the cart.
     expect((state.cart.items as { quantity: number }[])[0]?.quantity).toBe(2);
-    expect(screen.getByRole('link', { name: 'Cart, 2 items' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cart (2 items)' })).toBeInTheDocument();
   });
 
   it('lets guests browse but not keep a cart', async () => {

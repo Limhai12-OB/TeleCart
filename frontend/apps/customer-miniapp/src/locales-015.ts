@@ -11,8 +11,8 @@ export const storefrontResources = {
         label: 'Store navigation',
         store: 'Store',
         cart: 'Cart',
-        cartCount_one: ', {{count}} item',
-        cartCount_other: ', {{count}} items',
+        cartCount_one: '({{count}} item)',
+        cartCount_other: '({{count}} items)',
         back: 'Back',
       },
       home: {
@@ -145,7 +145,7 @@ export const storefrontResources = {
         label: 'ការរុករកហាង',
         store: 'ហាង',
         cart: 'រទេះ',
-        cartCount_other: ' {{count}} មុខ',
+        cartCount_other: '({{count}} មុខ)',
         back: 'ត្រឡប់',
       },
       home: {

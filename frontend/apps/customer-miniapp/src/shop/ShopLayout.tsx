@@ -194,7 +194,10 @@ export function ShopLayout() {
           <span>
             {t('shop015.nav.cart')}
             {count ? (
-              <span className="tc-visually-hidden">{t('shop015.nav.cartCount', { count })}</span>
+              <>
+                {' '}
+                <span className="tc-visually-hidden">{t('shop015.nav.cartCount', { count })}</span>
+              </>
             ) : null}
           </span>
         </NavLink>
