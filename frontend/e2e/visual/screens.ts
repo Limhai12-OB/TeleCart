@@ -285,6 +285,28 @@ export const SCREENS: Screen[] = [
     variant: { telegram: 'signed-in' },
     ready: 'Sokha Crafts',
   },
+  // PROMPT-015: product (CM-04), cart (CM-05) and store information (CM-13), signed in through Telegram.
+  {
+    id: 'customer-product',
+    app: 'customer',
+    path: `/s/sokha-crafts/p/${'0190a0b0-0000-7000-8000-0000000000e1'}`,
+    variant: { telegram: 'signed-in' },
+    ready: /Classic Cotton T-Shirt|អាវយឺតកប្បាស/,
+  },
+  {
+    id: 'customer-cart',
+    app: 'customer',
+    path: '/s/sokha-crafts/cart',
+    variant: { telegram: 'signed-in' },
+    ready: /Woven Palm Basket|កន្ត្រកស្លឹកត្នោត/,
+  },
+  {
+    id: 'customer-store-info',
+    app: 'customer',
+    path: '/s/sokha-crafts/info',
+    variant: {},
+    ready: /Old Market/,
+  },
   {
     id: 'customer-store-error',
     app: 'customer',

@@ -54,6 +54,13 @@ const MATRIX: ReadonlyArray<[string, 'light' | 'dark', 'en' | 'km', 'mobile' | '
   ['customer-home', 'light', 'km', 'mobile'],
   ['customer-store', 'light', 'en', 'mobile'],
   ['customer-store', 'dark', 'en', 'mobile'],
+  // PROMPT-015: storefront product, cart and store information.
+  ['customer-store', 'light', 'km', 'desktop'],
+  ['customer-product', 'light', 'en', 'mobile'],
+  ['customer-product', 'dark', 'km', 'mobile'],
+  ['customer-cart', 'light', 'en', 'mobile'],
+  ['customer-cart', 'dark', 'km', 'mobile'],
+  ['customer-store-info', 'light', 'en', 'mobile'],
   ['seller-products', 'light', 'en', 'desktop'],
   ['seller-products', 'light', 'km', 'mobile'],
   ['seller-product-edit', 'light', 'en', 'desktop'],

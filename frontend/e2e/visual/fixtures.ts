@@ -305,6 +305,163 @@ const publicPolicies = {
   pickup: { enabled: true, location: 'Old Market, Siem Reap' },
 };
 
+// ---------------------------------------------------------------- PROMPT-015 storefront and cart (synthetic)
+const pm = (id: string) => `/api/v1/public/media/${id}`;
+const khr = (amount: string) => ({ amount, currency: 'KHR' });
+const SKU1 = '0190a0b0-0000-7000-8000-0000000001a1';
+const SKU2 = '0190a0b0-0000-7000-8000-0000000001a2';
+const SKU3 = '0190a0b0-0000-7000-8000-0000000001a3';
+const publicCatalog = {
+  categories: {
+    items: [
+      { categoryId: IDS.category, name: { en: 'Clothing', km: 'សម្លៀកបំពាក់' }, productCount: 2 },
+      {
+        categoryId: '0190a0b0-0000-7000-8000-0000000000c8',
+        name: { en: 'Home', km: 'ផ្ទះ' },
+        productCount: 1,
+      },
+    ],
+  },
+  products: {
+    items: [
+      {
+        productId: IDS.product,
+        type: 'VARIABLE',
+        name: { en: 'Classic Cotton T-Shirt', km: 'អាវយឺតកប្បាស' },
+        price: khr('48000'),
+        maxPrice: khr('52000'),
+        thumbnailUrl: pm(IDS.image1),
+        available: true,
+        categoryId: IDS.category,
+      },
+      {
+        productId: IDS.product2,
+        type: 'SIMPLE',
+        name: { en: 'Woven Palm Basket', km: 'កន្ត្រកស្លឹកត្នោត' },
+        price: khr('20000'),
+        available: true,
+      },
+      {
+        productId: IDS.product3,
+        type: 'SIMPLE',
+        name: { en: 'Silk Scarf with a very long descriptive name for wrapping', km: 'ក្រមាសូត្រ' },
+        price: khr('35000'),
+        thumbnailUrl: pm(IDS.image2),
+        available: false,
+        categoryId: IDS.category,
+      },
+    ],
+    nextCursor: null,
+  },
+  product: {
+    productId: IDS.product,
+    type: 'VARIABLE',
+    name: { en: 'Classic Cotton T-Shirt', km: 'អាវយឺតកប្បាស' },
+    description: {
+      en: 'Soft cotton, printed in Siem Reap. Synthetic test product.',
+      km: 'កប្បាសទន់ បោះពុម្ពនៅសៀមរាប។ ផលិតផលសាកល្បង។',
+    },
+    categoryId: IDS.category,
+    images: [
+      { mediaId: IDS.image1, url: pm(IDS.image1), thumbnailUrl: pm(IDS.image1) },
+      { mediaId: IDS.image2, url: pm(IDS.image2), thumbnailUrl: pm(IDS.image2) },
+    ],
+    attributes: [
+      { name: { en: 'Size', km: 'ទំហំ' }, values: [{ en: 'S' }, { en: 'M' }, { en: 'L' }] },
+      {
+        name: { en: 'Color', km: 'ពណ៌' },
+        values: [
+          { en: 'Black', km: 'ខ្មៅ' },
+          { en: 'White', km: 'ស' },
+        ],
+      },
+    ],
+    variants: [
+      {
+        skuId: SKU1,
+        label: { en: 'S / Black' },
+        attributeValues: [{ en: 'S' }, { en: 'Black', km: 'ខ្មៅ' }],
+        price: khr('48000'),
+        available: true,
+      },
+      {
+        skuId: SKU2,
+        label: { en: 'M / Black' },
+        attributeValues: [{ en: 'M' }, { en: 'Black', km: 'ខ្មៅ' }],
+        price: khr('48000'),
+        available: true,
+      },
+      {
+        skuId: SKU3,
+        label: { en: 'L / White' },
+        attributeValues: [{ en: 'L' }, { en: 'White', km: 'ស' }],
+        price: khr('52000'),
+        available: false,
+      },
+    ],
+  },
+  cart: {
+    cartId: '0190a0b0-0000-7000-8000-0000000001c1',
+    storeId: IDS.store,
+    items: [
+      {
+        skuId: SKU2,
+        productId: IDS.product,
+        productName: { en: 'Classic Cotton T-Shirt', km: 'អាវយឺតកប្បាស' },
+        variantLabel: { en: 'M / Black', km: 'M / ខ្មៅ' },
+        thumbnailUrl: pm(IDS.image1),
+        quantity: 2,
+        unitPrice: khr('48000'),
+        previousUnitPrice: khr('45000'),
+        lineTotal: khr('96000'),
+        purchasable: true,
+      },
+      {
+        skuId: '0190a0b0-0000-7000-8000-0000000001a4',
+        productId: IDS.product2,
+        productName: { en: 'Woven Palm Basket', km: 'កន្ត្រកស្លឹកត្នោត' },
+        quantity: 3,
+        unitPrice: khr('20000'),
+        lineTotal: khr('60000'),
+        purchasable: true,
+        availableQuantity: 1,
+      },
+      {
+        skuId: '0190a0b0-0000-7000-8000-0000000001a5',
+        productId: IDS.product3,
+        productName: { en: 'Silk Scarf', km: 'ក្រមាសូត្រ' },
+        quantity: 1,
+        unitPrice: khr('35000'),
+        lineTotal: khr('35000'),
+        purchasable: false,
+      },
+    ],
+    subtotal: khr('156000'),
+    itemCount: 6,
+    acceptingOrders: true,
+    warnings: [
+      { skuId: SKU2, code: 'PRICE_CHANGED' },
+      { skuId: '0190a0b0-0000-7000-8000-0000000001a4', code: 'INSUFFICIENT_STOCK' },
+      { skuId: '0190a0b0-0000-7000-8000-0000000001a5', code: 'NOT_PURCHASABLE' },
+    ],
+  },
+  platformPolicies: {
+    status: 'TEST_CONTENT',
+    items: [
+      {
+        policyVersionId: 'pp1',
+        code: 'COMMERCE_STANDARDS',
+        versionNumber: 1,
+        title: { en: 'TeleCart shopping standards (synthetic)', km: 'ស្តង់ដារទិញទំនិញ TeleCart (សាកល្បង)' },
+        body: { en: 'Synthetic test text. Not legal content.', km: 'អត្ថបទសាកល្បង។ មិនមែនជាខ្លឹមសារច្បាប់ទេ។' },
+        effectiveFrom: '2026-12-01T00:00:00Z',
+        acknowledgmentRequired: true,
+        synthetic: true,
+      },
+    ],
+  },
+};
+
 export type Variant = {
   seller?: 'active' | 'anonymous' | 'locked';
   /** The store this browser remembers as the active one (seller dashboard). */
@@ -322,7 +479,6 @@ const S = `/seller/stores/${IDS.store}`;
 
 // ---------------------------------------------------------------- IM3 catalog and inventory (synthetic)
 const media = (id: string) => `/api/v1${S}/media/${id}`;
-const khr = (amount: string) => ({ amount, currency: 'KHR' });
 const variant = (
   n: number,
   size: string,
@@ -647,6 +803,11 @@ function routesFor(v: Variant): Record<string, unknown> {
     [`GET /admin/payment-configuration-reviews/${IDS.review}`]: reviewDetail,
     'GET /public/stores/sokha-crafts': publicStore,
     'GET /public/stores/sokha-crafts/policies': publicPolicies,
+    'GET /public/stores/sokha-crafts/categories': publicCatalog.categories,
+    'GET /public/stores/sokha-crafts/products': publicCatalog.products,
+    [`GET /public/stores/sokha-crafts/products/${IDS.product}`]: publicCatalog.product,
+    'GET /public/platform-policies': publicCatalog.platformPolicies,
+    'GET /customer/stores/sokha-crafts/cart': publicCatalog.cart,
   };
 }
 
