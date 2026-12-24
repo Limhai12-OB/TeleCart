@@ -12,7 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = "telecart.telegram")
 public record TelegramProperties(String botUsername, String botToken, String webhookSecret, String apiBaseUrl,
-                                 boolean deliveryEnabled, boolean knownSellersOnly, int webhookMaxPerMinute) {
+                                 boolean deliveryEnabled, boolean knownSellersOnly, int webhookMaxPerMinute, String sellerAppUrl) {
 
     public TelegramProperties {
         apiBaseUrl = apiBaseUrl == null || apiBaseUrl.isBlank() ? "https://api.telegram.org" : apiBaseUrl;
@@ -21,6 +21,12 @@ public record TelegramProperties(String botUsername, String botToken, String web
     boolean webhookEnabled() {
         // The .env.example placeholder never enables the webhook.
         return webhookSecret != null && webhookSecret.length() >= 16 && !webhookSecret.startsWith("change-me");
+    }
+
+    /** The Seller Mini App address for notice buttons, only when it is an HTTPS URL (PROMPT-016A). */
+    java.util.Optional<String> sellerApp() {
+        return sellerAppUrl != null && sellerAppUrl.matches("^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$")
+                ? java.util.Optional.of(sellerAppUrl) : java.util.Optional.empty();
     }
 
     boolean deepLinksEnabled() {

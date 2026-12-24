@@ -7,7 +7,7 @@
  * <p>Allowed dependencies are the modules below it in the dependency order of TD-006 §1.
  */
 @ApplicationModule(displayName = "Telegram integration",
-        allowedDependencies = {"audit", "identity", "identity :: *", "platform :: *", "seller"})
+        allowedDependencies = {"audit", "identity", "identity :: *", "ordering", "platform :: *", "seller", "store"})
 package com.telecart.telegram;
 
 import org.springframework.modulith.ApplicationModule;

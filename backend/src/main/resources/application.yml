@@ -120,6 +120,18 @@ telecart:
     # and limit webhook requests. Off and unlimited elsewhere.
     known-sellers-only: ${TELECART_TELEGRAM_KNOWN_SELLERS_ONLY:false}
     webhook-max-per-minute: ${TELECART_TELEGRAM_WEBHOOK_MAX_PER_MINUTE:0}
+    # HTTPS address of the Seller Mini App (PROMPT-016A). When set, seller order notifications carry one
+    # "View order" button that opens it (RD-P03); when empty they carry no button and point to the bot menu.
+    seller-app-url: ${TELECART_TELEGRAM_SELLER_APP_URL:}
+  # Request rate limits per minute (NFR-SEC-010, API_DESIGN_STANDARD §10; provisional, OI-036). 0 disables.
+  rate-limits:
+    public-catalog: ${TELECART_RATE_LIMIT_PUBLIC_CATALOG:120}
+    authenticated: ${TELECART_RATE_LIMIT_AUTHENTICATED:120}
+    checkout: ${TELECART_RATE_LIMIT_CHECKOUT:5}
+    checkout-network: ${TELECART_RATE_LIMIT_CHECKOUT_NETWORK:60}
+  orders:
+    # Pending order requests past their confirmation deadline are expired by this job (FR-ORDER-008).
+    expiry-interval: ${TELECART_ORDER_EXPIRY_INTERVAL:30s}
   storage:
     # Private local object storage (development). Outside the repository and never web-served.
     local-root: ${TELECART_STORAGE_DIR:${user.home}/.telecart/storage}

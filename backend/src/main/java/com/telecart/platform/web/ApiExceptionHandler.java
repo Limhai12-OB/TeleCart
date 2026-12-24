@@ -30,7 +30,9 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(BusinessRuleViolation.class)
     ResponseEntity<ProblemDetail> businessRule(BusinessRuleViolation ex) {
-        return ApiProblems.response(ex.status(), ex.code(), "Request refused", ex.getMessage());
+        ResponseEntity<ProblemDetail> response = ApiProblems.response(ex.status(), ex.code(), "Request refused", ex.getMessage());
+        ex.properties().forEach(response.getBody()::setProperty);
+        return response;
     }
 
     @ExceptionHandler(FieldValidationException.class)

@@ -28,15 +28,17 @@ public class PublicStoreService {
     private final StoreSettingsService settings;
     private final StoredObjects objects;
     private final JsonMapper json;
+    private final StoreCheckoutTerms checkoutTerms;
 
     public PublicStoreService(JdbcClient jdbc, TenantTransactions tenants, StoreRepository stores, StoreSettingsService settings,
-                              StoredObjects objects, JsonMapper json) {
+                              StoredObjects objects, JsonMapper json, StoreCheckoutTerms checkoutTerms) {
         this.jdbc = jdbc;
         this.tenants = tenants;
         this.stores = stores;
         this.settings = settings;
         this.objects = objects;
         this.json = json;
+        this.checkoutTerms = checkoutTerms;
     }
 
     public Optional<Resolved> resolve(String slug) {
@@ -70,10 +72,12 @@ public class PublicStoreService {
                     StoreViews.LocalizedText description = s.descriptionJson() == null ? null
                             : json.readValue(s.descriptionJson(), StoreViews.LocalizedText.class);
                     boolean paused = "PAUSED".equals(s.status());
+                    // PROMPT-016A: a Published store takes order requests when its checkout terms allow them.
+                    boolean accepting = checkoutTerms.terms(s.id()).map(t -> t.refusal().isEmpty()).orElse(false);
                     return new StoreViews.PublicStore(s.id(), s.slug(), s.slug(), s.name(), description == null ? null : description.pick(language),
                             s.logoObjectId() == null ? null : StoreService.publicMediaUrl(s.logoObjectId()),
                             s.bannerObjectId() == null ? null : StoreService.publicMediaUrl(s.bannerObjectId()), s.themeColor(), s.status(),
-                            false, s.primaryCurrency(), ATTRIBUTION, paused ? "STORE_PAUSED" : "ORDERING_NOT_AVAILABLE");
+                            accepting, s.primaryCurrency(), ATTRIBUTION, paused ? "STORE_PAUSED" : accepting ? null : "ORDERING_NOT_AVAILABLE");
                 })));
     }
 

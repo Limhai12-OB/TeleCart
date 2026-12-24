@@ -24,6 +24,34 @@ public abstract class Im3TestSupport extends Im2TestSupport {
         return new Shop(seller, store, "/api/v1/seller/stores/" + store);
     }
 
+    /**
+     * PROMPT-016A: lets a store take order requests once published: pickup (with a location), delivery by app and by store,
+     * both cash methods and a return preference. Publication itself stays a test-only fixture.
+     */
+    protected static void makeOrderable(Shop shop) {
+        HttpClientSession c = shop.seller().client();
+        long version = c.get(shop.base() + "/fulfillment-settings").body().get("version").asLong();
+        Map<String, Object> methods = new HashMap<>(Map.of("pickupEnabled", true, "deliveryByAppEnabled", true, "deliveryByStoreEnabled", true));
+        methods.put("pickup", Map.of("enabled", true, "location", "Synthetic stall 12, Phnom Penh"));
+        expect(c.send(HttpMethod.PUT, shop.base() + "/fulfillment-settings", methods, ifMatch(version)), 200);
+        for (String method : List.of("CASH_ON_DELIVERY", "CASH_ON_PICKUP")) {
+            long v = 0;
+            for (var m : c.get(shop.base() + "/payment-settings").body().get("methods")) {
+                if (method.equals(m.get("method").asString())) {
+                    v = m.get("version").asLong();
+                }
+            }
+            expect(c.send(HttpMethod.PUT, shop.base() + "/payment-settings/methods/" + method, Map.of("enabled", true), ifMatch(v)), 200);
+        }
+        expect(c.send(HttpMethod.POST, shop.base() + "/policies", Map.of("returnPreference", "RETURNS_7_DAYS"), idem()), 200);
+    }
+
+    private static void expect(Response r, int status) {
+        if (r.status() != status) {
+            throw new IllegalStateException("fixture: " + r.status() + " " + r.body());
+        }
+    }
+
     protected static Map<String, String> idem() {
         return Map.of("Idempotency-Key", UUID.randomUUID().toString());
     }

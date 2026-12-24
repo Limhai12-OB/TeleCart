@@ -32,6 +32,12 @@ public class BotLinks {
                         rs.getString(5), rs.getObject(6, OffsetDateTime.class).toInstant())).optional();
     }
 
+    /** The seller's chosen interface language, for notices sent to their bot link ("en" when unknown). */
+    public String sellerLanguage(UUID sellerId) {
+        return jdbc.sql("SELECT preferred_language FROM seller_account WHERE id = :s").param("s", sellerId).query(String.class).optional()
+                .filter(l -> "km".equals(l) || "en".equals(l)).orElse("en");
+    }
+
     public Optional<UUID> activeSellerForChat(long chatId) {
         return jdbc.sql("SELECT seller_id FROM bot_link WHERE telegram_chat_id = :c AND status = 'ACTIVE'").param("c", chatId)
                 .query(UUID.class).optional();

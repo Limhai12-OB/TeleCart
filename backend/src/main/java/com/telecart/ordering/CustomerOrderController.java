@@ -1,0 +1,139 @@
+package com.telecart.ordering;
+
+import com.telecart.identity.ActorType;
+import com.telecart.identity.RecentAuthentication;
+import com.telecart.identity.TeleCartPrincipal;
+import com.telecart.platform.idempotency.IdempotencyScope;
+import com.telecart.platform.idempotency.IdempotentCommands;
+import com.telecart.platform.tenant.TenantTransactions;
+import com.telecart.platform.web.BusinessRuleViolation;
+import com.telecart.platform.web.ClientAddressResolver;
+import com.telecart.platform.web.RequestRateLimits;
+import com.telecart.store.PublicStoreService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
+
+/**
+ * quoteCheckout, submitCheckout, listCustomerOrders, getCustomerOrder and cancelPendingOrder (PROMPT-016A). Customer bearer
+ * realm only (ROLE_CUSTOMER). The customer is always the authenticated principal, never a request value; the store
+ * comes from the slug (Published or Paused stores are readable; only Published stores accept new requests).
+ */
+@RestController
+@RequestMapping("/api/v1/customer/stores/{storeSlug}")
+public class CustomerOrderController {
+
+    /** cancelPendingOrder body; both fields optional (FR-RET-001 needs no reason). */
+    public record CancelRequest(String reasonCode, String note) {
+    }
+
+    private final CheckoutService checkout;
+    private final CustomerOrderService orders;
+    private final PublicStoreService stores;
+    private final TenantTransactions tenants;
+    private final RecentAuthentication principals;
+    private final IdempotentCommands idempotent;
+    private final RequestRateLimits limits;
+    private final ClientAddressResolver addresses;
+
+    public CustomerOrderController(CheckoutService checkout, CustomerOrderService orders, PublicStoreService stores, TenantTransactions tenants,
+                                   RecentAuthentication principals, IdempotentCommands idempotent, RequestRateLimits limits,
+                                   ClientAddressResolver addresses) {
+        this.checkout = checkout;
+        this.orders = orders;
+        this.stores = stores;
+        this.tenants = tenants;
+        this.principals = principals;
+        this.idempotent = idempotent;
+        this.limits = limits;
+        this.addresses = addresses;
+    }
+
+    @PostMapping("/checkout/quotes")
+    ResponseEntity<OrderViews.CheckoutQuote> quote(@PathVariable String storeSlug) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> checkout.quote(customer, shop)));
+    }
+
+    @PostMapping("/orders")
+    ResponseEntity<OrderViews.CustomerOrder> submit(@PathVariable String storeSlug, @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                    @RequestBody(required = false) OrderViews.CheckoutSubmission body, HttpServletRequest request) {
+        UUID customer = customer();
+        // Every attempt counts against the general per-customer limit, malformed ones included.
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        CheckoutService.Validated valid = CheckoutService.validate(body);
+        String network = ClientAddressResolver.networkPrefix(addresses.clientAddress(request));
+        return idempotent.executeAtomically(IdempotencyScope.CUSTOMER, customer, key, "submitCheckout:" + shop.storeId(), body,
+                OrderViews.CustomerOrder.class, () -> {
+                    // Counted only for a submission that will run: a replay of an earlier result is not a new request.
+                    limits.check(RequestRateLimits.Category.CHECKOUT, customer.toString());
+                    limits.check(RequestRateLimits.Category.CHECKOUT_NETWORK, network);
+                }, completion -> noStore(HttpStatus.CREATED, tenants.inTenant(shop.storeId(),
+                        () -> checkout.submit(customer, shop, UUID.fromString(key.trim()), valid, completion))));
+    }
+
+    @GetMapping("/orders")
+    ResponseEntity<OrderViews.CustomerOrderPage> list(@PathVariable String storeSlug, @RequestParam(required = false) String cursor) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.list(customer, shop, cursor)));
+    }
+
+    @GetMapping("/orders/{orderRef}")
+    ResponseEntity<OrderViews.CustomerOrder> get(@PathVariable String storeSlug, @PathVariable String orderRef) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.get(customer, shop, reference)));
+    }
+
+    @PostMapping("/orders/{orderRef}/cancellation")
+    ResponseEntity<OrderViews.CustomerOrder> cancel(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                    @RequestBody(required = false) CancelRequest body) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        String reason = body == null ? null : body.reasonCode();
+        return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.cancel(customer, shop, reference, reason)));
+    }
+
+    private UUID customer() {
+        TeleCartPrincipal principal = principals.current();
+        if (principal.actorType() != ActorType.CUSTOMER) {
+            throw new BusinessRuleViolation(HttpStatus.FORBIDDEN, "FORBIDDEN", "This action is not available for this account.");
+        }
+        return principal.accountId();
+    }
+
+    private PublicStoreService.Shop shop(String slug) {
+        return stores.shop(slug).orElseThrow(OrderErrors::notFound);
+    }
+
+    private static String reference(String raw) {
+        if (raw == null || !raw.matches("^TC-[0-9A-Z]{8}$")) {
+            throw OrderErrors.notFound();
+        }
+        return raw;
+    }
+
+    private static <T> ResponseEntity<T> noStore(HttpStatus status, T body) {
+        return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(body);
+    }
+}

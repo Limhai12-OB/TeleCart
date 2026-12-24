@@ -765,11 +765,11 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-CHK-003, FR-CHK-004, FR-CHK-005, FR-CHK-006, FR-CHK-007, FR-CHK-008, FR-CHK-009, FR-CHK-010"
+        requirements: "FR-CHK-002, FR-CHK-003, FR-CHK-004, FR-CHK-005, FR-CHK-007, FR-CHK-008, FR-CHK-013, FR-CHK-020, FR-CHK-021"
         screens: "SCR-CUS-008, SCR-CUS-009"
-        rateLimitCategory: "checkout"
+        rateLimitCategory: "authenticated"
         audit: false
-        idempotency: "State-conditional; repeat returns current state"
+        idempotency: "Naturally idempotent (reads and recalculates; creates and reserves nothing)"
         recentReauthentication: false
         recentMfa: false
         conditional: false
@@ -778,20 +778,10 @@ paths:
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
           - "FORBIDDEN"
-          - "INSUFFICIENT_STOCK"
           - "NOT_FOUND"
-          - "PRICE_CHANGED"
           - "RATE_LIMITED"
-          - "STORE_NOT_ACCEPTING_ORDERS"
-          - "VALIDATION_FAILED"
       security:
         - customerBearer: []
-      requestBody:
-        required: true
-        content:
-          "application/json":
-            schema:
-              $ref: "#/components/schemas/CheckoutRequest"
       responses:
         "200":
           description: "Success"
@@ -805,10 +795,6 @@ paths:
           $ref: "#/components/responses/Problem403"
         "404":
           $ref: "#/components/responses/Problem404"
-        "409":
-          $ref: "#/components/responses/Problem409"
-        "422":
-          $ref: "#/components/responses/Problem422"
         "429":
           $ref: "#/components/responses/Problem429"
   "/customer/stores/{storeSlug}/orders":
@@ -828,26 +814,33 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-CHK-001, FR-CHK-002, FR-CHK-011, FR-CHK-012, FR-CHK-013, FR-CHK-014, FR-ORDER-001, FR-ORDER-002, FR-ORDER-003, FR-PRICE-010, FR-INV-003, FR-INV-004"
+        requirements: "FR-CHK-001, FR-CHK-002, FR-CHK-007, FR-CHK-009, FR-CHK-011, FR-CHK-012, FR-CHK-013, FR-CHK-014, FR-CHK-020, FR-CHK-021, FR-ORDER-001, FR-ORDER-002, FR-ORDER-003, FR-ORDER-007, FR-PRICE-010, FR-INV-003, FR-INV-004, FR-NOTIF-020"
         screens: "SCR-CUS-009, SCR-CUS-010"
         rateLimitCategory: "checkout"
         audit: true
-        idempotency: "Idempotency-Key required"
+        idempotency: "Idempotency-Key required; completed in the order transaction; a retry returns the original order; a reused key with a different body is refused"
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "[*] → Pending confirmation; reservations Active; payment Unpaid"
+        stateTransition: "[*] → Pending confirmation; reservations Active (reserved raised, on hand unchanged)"
         tenantScope: "Store resolved from slug; customer's own records only"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
+          - "CART_CHANGED"
+          - "CART_EMPTY"
+          - "FULFILLMENT_METHOD_UNAVAILABLE"
           - "INSUFFICIENT_STOCK"
           - "NOT_FOUND"
+          - "PAYMENT_METHOD_UNAVAILABLE"
+          - "POLICY_VERSION_CHANGED"
           - "PRICE_CHANGED"
+          - "PRODUCT_NOT_PURCHASABLE"
           - "RATE_LIMITED"
           - "STORE_NOT_ACCEPTING_ORDERS"
+          - "STORE_PAUSED"
           - "VALIDATION_FAILED"
       security:
         - customerBearer: []
@@ -891,7 +884,6 @@ paths:
             type: "string"
             maxLength: 64
         - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -945,7 +937,7 @@ paths:
           required: true
           schema:
             type: "string"
-            pattern: "^[A-Z0-9-]{6,20}$"
+            pattern: "^TC-[0-9A-Z]{8}$"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -999,8 +991,7 @@ paths:
           required: true
           schema:
             type: "string"
-            pattern: "^[A-Z0-9-]{6,20}$"
-        - $ref: "#/components/parameters/IdempotencyKey"
+            pattern: "^TC-[0-9A-Z]{8}$"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -1008,7 +999,7 @@ paths:
         screens: "SCR-CUS-014"
         rateLimitCategory: "authenticated"
         audit: true
-        idempotency: "Idempotency-Key required"
+        idempotency: "State-conditional: repeating a successful cancellation returns the cancelled order; no Idempotency-Key"
         recentReauthentication: false
         recentMfa: false
         conditional: false
@@ -1017,8 +1008,6 @@ paths:
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
           - "FORBIDDEN"
-          - "IDEMPOTENCY_KEY_REQUIRED"
-          - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
           - "RATE_LIMITED"
@@ -1026,11 +1015,11 @@ paths:
       security:
         - customerBearer: []
       requestBody:
-        required: true
+        required: false
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/ReasonRequest"
+              $ref: "#/components/schemas/CancelOrderRequest"
       responses:
         "200":
           description: "Success"
@@ -6605,17 +6594,15 @@ paths:
             type: "string"
             format: "uuid"
         - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
-        - name: "mode"
-          in: "query"
-          required: false
-          schema:
-            $ref: "#/components/schemas/OrderMode"
         - name: "status"
           in: "query"
           required: false
           schema:
             type: "string"
+            enum:
+              - "PENDING_CONFIRMATION"
+              - "EXPIRED"
+              - "CANCELLED"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -6702,7 +6689,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "401":
           $ref: "#/components/responses/Problem401"
         "403":
@@ -13018,9 +13005,11 @@ components:
         - "SIMULATED"
     FulfillmentMethod:
       type: "string"
+      description: "Checkpoint O (RD-O02): three simple methods; delivery zones are not part of checkout."
       enum:
-        - "DELIVERY"
         - "PICKUP"
+        - "DELIVERY_BY_APP"
+        - "DELIVERY_BY_STORE"
     OrderMode:
       type: "string"
       enum:
@@ -13642,32 +13631,43 @@ components:
           minimum: 0
       required:
         - "quantity"
-    CheckoutRequest:
+    FulfillmentOption:
+      type: "object"
+      additionalProperties: false
+      description: "A fulfillment method the store accepts now, with the payment methods the customer may prefer for it (FR-CHK-003, FR-CHK-007)."
+      properties:
+        method:
+          $ref: "#/components/schemas/FulfillmentMethod"
+        paymentMethods:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/PaymentMethod"
+          maxItems: 5
+      required:
+        - "method"
+        - "paymentMethods"
+    CheckoutPickup:
       type: "object"
       additionalProperties: false
       properties:
-        fulfillmentMethod:
-          $ref: "#/components/schemas/FulfillmentMethod"
-        deliveryZoneId:
+        location:
           type: "string"
-          format: "uuid"
-        address:
-          type: "string"
-          maxLength: 4000
-        mapPin:
-          $ref: "#/components/schemas/GeoPoint"
-        deliveryInstructions:
-          type: "string"
-          maxLength: 4000
-        contactPhone:
-          type: "string"
-          maxLength: 500
-        paymentMethod:
-          $ref: "#/components/schemas/PaymentMethod"
+          maxLength: 300
+        instructions:
+          $ref: "#/components/schemas/LocalizedText"
       required:
-        - "fulfillmentMethod"
-        - "contactPhone"
-        - "paymentMethod"
+        - "location"
+    SavedContact:
+      type: "object"
+      additionalProperties: false
+      description: "Contact details from the customer's previous order in this store, or their Telegram name (FR-CHK-002). Store-isolated."
+      properties:
+        name:
+          type: "string"
+          maxLength: 64
+        phone:
+          type: "string"
+          maxLength: 16
     GeoPoint:
       type: "object"
       additionalProperties: false
@@ -13681,80 +13681,134 @@ components:
       required:
         - "latitude"
         - "longitude"
-    CheckoutSubmission:
+    ReviewedLine:
       type: "object"
       additionalProperties: false
       properties:
-        quoteId:
+        skuId:
           type: "string"
           format: "uuid"
+        quantity:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+          maximum: 99
+        unitPrice:
+          $ref: "#/components/schemas/Money"
+      required:
+        - "skuId"
+        - "quantity"
+        - "unitPrice"
+    CheckoutSubmission:
+      type: "object"
+      additionalProperties: false
+      description: "PROMPT-016A (revised): the customer's reviewed lines and subtotal are compared with the server's recalculation; any difference refuses the request (CART_CHANGED, PRICE_CHANGED) so nothing is submitted at a price the customer did not see. The server never accepts a client total as authoritative."
+      properties:
         fulfillmentMethod:
           $ref: "#/components/schemas/FulfillmentMethod"
-        deliveryZoneId:
-          type: "string"
-          format: "uuid"
-        address:
-          type: "string"
-          maxLength: 4000
-        mapPin:
-          $ref: "#/components/schemas/GeoPoint"
-        deliveryInstructions:
-          type: "string"
-          maxLength: 4000
-        contactPhone:
-          type: "string"
-          maxLength: 500
         paymentMethod:
           $ref: "#/components/schemas/PaymentMethod"
-        expectedTotal:
+        contactName:
+          type: "string"
+          minLength: 1
+          maxLength: 64
+        contactPhone:
+          type: "string"
+          maxLength: 32
+          description: "Cambodian mobile number; stored in E.164. A contact number, not a verified phone."
+        deliveryAddress:
+          type: "string"
+          minLength: 10
+          maxLength: 500
+          description: "Required for DELIVERY_BY_APP and DELIVERY_BY_STORE; refused for PICKUP."
+        deliveryInstructions:
+          type: "string"
+          maxLength: 500
+        preferredDeliveryService:
+          type: "string"
+          maxLength: 60
+          description: "DELIVERY_BY_APP only; free text, no provider integration."
+        note:
+          type: "string"
+          maxLength: 500
+        reviewedItems:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ReviewedLine"
+          minItems: 1
+          maxItems: 100
+        reviewedSubtotal:
           $ref: "#/components/schemas/Money"
         acceptedPolicyVersionId:
           type: "string"
           format: "uuid"
       required:
-        - "quoteId"
         - "fulfillmentMethod"
-        - "contactPhone"
         - "paymentMethod"
-        - "expectedTotal"
+        - "contactName"
+        - "contactPhone"
+        - "reviewedItems"
+        - "reviewedSubtotal"
         - "acceptedPolicyVersionId"
     CheckoutQuote:
       type: "object"
       additionalProperties: false
+      description: "The authoritative review (FR-CHK-008, FR-CHK-021). No delivery fee and no payable total exist before the seller quotes one; nothing is reserved by a review."
       properties:
-        quoteId:
+        storeName:
           type: "string"
-          format: "uuid"
-        lines:
+          maxLength: 120
+        currency:
+          $ref: "#/components/schemas/Currency"
+        items:
           type: "array"
           items:
             $ref: "#/components/schemas/CartLine"
           maxItems: 100
         merchandiseTotal:
           $ref: "#/components/schemas/Money"
-        discountTotal:
-          $ref: "#/components/schemas/Money"
-        deliveryFee:
-          $ref: "#/components/schemas/Money"
-        orderTotal:
-          $ref: "#/components/schemas/Money"
+        itemCount:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        fulfillmentOptions:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/FulfillmentOption"
+          maxItems: 3
+        pickup:
+          $ref: "#/components/schemas/CheckoutPickup"
         policyVersionId:
           type: "string"
           format: "uuid"
-        disclosures:
-          $ref: "#/components/schemas/LocalizedText"
-        expiresAt:
-          type: "string"
-          format: "date-time"
+        savedContact:
+          $ref: "#/components/schemas/SavedContact"
+        confirmationHours:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+          maximum: 168
+        blockers:
+          type: "array"
+          description: "Why the request cannot be submitted now; empty when it can (STORE_PAUSED, STORE_NOT_ACCEPTING_ORDERS, CART_EMPTY, NOT_PURCHASABLE, INSUFFICIENT_STOCK)."
+          items:
+            type: "string"
+            maxLength: 40
+          maxItems: 10
+        warnings:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/CartWarning"
+          maxItems: 100
       required:
-        - "quoteId"
-        - "lines"
+        - "currency"
+        - "items"
         - "merchandiseTotal"
-        - "deliveryFee"
-        - "orderTotal"
-        - "policyVersionId"
-        - "disclosures"
-        - "expiresAt"
+        - "itemCount"
+        - "fulfillmentOptions"
+        - "confirmationHours"
+        - "blockers"
+        - "warnings"
     OrderStateView:
       type: "object"
       additionalProperties: false
@@ -13778,73 +13832,122 @@ components:
     OrderLine:
       type: "object"
       additionalProperties: false
+      description: "Immutable snapshot taken at submission (FR-PRICE-010); later catalog changes do not alter it."
       properties:
         lineId:
+          type: "string"
+          format: "uuid"
+        skuId:
+          type: "string"
+          format: "uuid"
+        productId:
           type: "string"
           format: "uuid"
         productName:
           $ref: "#/components/schemas/LocalizedText"
         variantLabel:
           $ref: "#/components/schemas/LocalizedText"
-        skuCode:
-          type: "string"
-          maxLength: 500
         quantity:
           type: "integer"
           format: "int32"
-          minimum: 0
+          minimum: 1
         unitPrice:
-          $ref: "#/components/schemas/Money"
-        discount:
           $ref: "#/components/schemas/Money"
         lineTotal:
           $ref: "#/components/schemas/Money"
       required:
         - "lineId"
         - "productName"
-        - "skuCode"
         - "quantity"
         - "unitPrice"
         - "lineTotal"
+    OrderFulfillment:
+      type: "object"
+      additionalProperties: false
+      properties:
+        method:
+          $ref: "#/components/schemas/FulfillmentMethod"
+        deliveryAddress:
+          type: "string"
+          maxLength: 500
+        deliveryInstructions:
+          type: "string"
+          maxLength: 500
+        preferredDeliveryService:
+          type: "string"
+          maxLength: 60
+        pickup:
+          $ref: "#/components/schemas/CheckoutPickup"
+      required:
+        - "method"
+    DeliveryFeeStatus:
+      type: "string"
+      description: "NOT_APPLICABLE for pickup; PENDING until the seller quotes the fee (PROMPT-016B); QUOTED afterwards."
+      enum:
+        - "NOT_APPLICABLE"
+        - "PENDING"
+        - "QUOTED"
     CustomerOrder:
       type: "object"
       additionalProperties: false
+      description: "The customer's own order request (PROMPT-016A). deliveryFee and total are absent while the delivery fee is pending: an unknown fee is never shown as zero (FR-CHK-021)."
       properties:
         orderId:
           type: "string"
           format: "uuid"
         reference:
           type: "string"
-          maxLength: 500
-        mode:
-          $ref: "#/components/schemas/OrderMode"
-        state:
-          $ref: "#/components/schemas/OrderStateView"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        storeName:
+          type: "string"
+          maxLength: 120
+        storeSlug:
+          type: "string"
+          maxLength: 64
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        endReason:
+          type: "string"
+          enum:
+            - "CUSTOMER_CANCELLED"
+            - "CONFIRMATION_DEADLINE_PASSED"
         lines:
           type: "array"
           items:
             $ref: "#/components/schemas/OrderLine"
           maxItems: 100
+        merchandiseTotal:
+          $ref: "#/components/schemas/Money"
+        deliveryFeeStatus:
+          $ref: "#/components/schemas/DeliveryFeeStatus"
         deliveryFee:
           $ref: "#/components/schemas/Money"
         total:
           $ref: "#/components/schemas/Money"
-        fulfillmentMethod:
-          $ref: "#/components/schemas/FulfillmentMethod"
+        fulfillment:
+          $ref: "#/components/schemas/OrderFulfillment"
         paymentMethod:
           $ref: "#/components/schemas/PaymentMethod"
+        contactName:
+          type: "string"
+          maxLength: 64
+        contactPhone:
+          type: "string"
+          maxLength: 16
+        note:
+          type: "string"
+          maxLength: 500
         confirmationDeadline:
-          type: "string"
-          format: "date-time"
-        paymentDeadline:
-          type: "string"
-          format: "date-time"
-        collectionDeadline:
           type: "string"
           format: "date-time"
         createdAt:
           type: "string"
           format: "date-time"
+        endedAt:
+          type: "string"
+          format: "date-time"
+        cancellable:
+          type: "boolean"
         history:
           type: "array"
           items:
@@ -13853,14 +13956,18 @@ components:
       required:
         - "orderId"
         - "reference"
-        - "mode"
-        - "state"
+        - "status"
         - "lines"
-        - "deliveryFee"
-        - "total"
-        - "fulfillmentMethod"
+        - "merchandiseTotal"
+        - "deliveryFeeStatus"
+        - "fulfillment"
         - "paymentMethod"
+        - "contactName"
+        - "contactPhone"
+        - "confirmationDeadline"
         - "createdAt"
+        - "history"
+        - "cancellable"
     StatusEvent:
       type: "object"
       additionalProperties: false
@@ -13883,6 +13990,9 @@ components:
         at:
           type: "string"
           format: "date-time"
+        actor:
+          type: "string"
+          maxLength: 20
         reasonCode:
           type: "string"
           maxLength: 500
@@ -16128,20 +16238,171 @@ components:
           maxLength: 500
       required:
         - "storeCustomerId"
+    SellerOrderRequest:
+      type: "object"
+      additionalProperties: false
+      description: "Read-only seller view of an order request (getOrder, PROMPT-016A). Order actions arrive with PROMPT-016B and will use SellerOrder."
+      properties:
+        orderId:
+          type: "string"
+          format: "uuid"
+        reference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        endReason:
+          type: "string"
+          enum:
+            - "CUSTOMER_CANCELLED"
+            - "CONFIRMATION_DEADLINE_PASSED"
+        lines:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/OrderLine"
+          maxItems: 100
+        merchandiseTotal:
+          $ref: "#/components/schemas/Money"
+        deliveryFeeStatus:
+          $ref: "#/components/schemas/DeliveryFeeStatus"
+        deliveryFee:
+          $ref: "#/components/schemas/Money"
+        total:
+          $ref: "#/components/schemas/Money"
+        fulfillment:
+          $ref: "#/components/schemas/OrderFulfillment"
+        paymentMethod:
+          $ref: "#/components/schemas/PaymentMethod"
+        contactName:
+          type: "string"
+          maxLength: 64
+        contactPhone:
+          type: "string"
+          maxLength: 16
+        note:
+          type: "string"
+          maxLength: 500
+        confirmationDeadline:
+          type: "string"
+          format: "date-time"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        endedAt:
+          type: "string"
+          format: "date-time"
+        history:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/StatusEvent"
+          maxItems: 100
+      required:
+        - "orderId"
+        - "reference"
+        - "status"
+        - "lines"
+        - "merchandiseTotal"
+        - "deliveryFeeStatus"
+        - "fulfillment"
+        - "paymentMethod"
+        - "contactName"
+        - "contactPhone"
+        - "confirmationDeadline"
+        - "createdAt"
+        - "history"
+    SellerOrderSummary:
+      type: "object"
+      additionalProperties: false
+      properties:
+        orderId:
+          type: "string"
+          format: "uuid"
+        reference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        merchandiseTotal:
+          $ref: "#/components/schemas/Money"
+        fulfillmentMethod:
+          $ref: "#/components/schemas/FulfillmentMethod"
+        itemCount:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        contactName:
+          type: "string"
+          maxLength: 64
+        createdAt:
+          type: "string"
+          format: "date-time"
+        confirmationDeadline:
+          type: "string"
+          format: "date-time"
+      required:
+        - "orderId"
+        - "reference"
+        - "status"
+        - "merchandiseTotal"
+        - "fulfillmentMethod"
+        - "itemCount"
+        - "createdAt"
+        - "confirmationDeadline"
     SellerOrderPage:
       type: "object"
       required:
         - "items"
+        - "pendingCount"
       properties:
         items:
           type: "array"
           items:
-            $ref: "#/components/schemas/SellerOrder"
+            $ref: "#/components/schemas/SellerOrderSummary"
           maxItems: 100
         nextCursor:
           type:
             - "string"
             - "null"
+        pendingCount:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+    CustomerOrderSummary:
+      type: "object"
+      additionalProperties: false
+      properties:
+        reference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        merchandiseTotal:
+          $ref: "#/components/schemas/Money"
+        deliveryFeeStatus:
+          $ref: "#/components/schemas/DeliveryFeeStatus"
+        total:
+          $ref: "#/components/schemas/Money"
+        fulfillmentMethod:
+          $ref: "#/components/schemas/FulfillmentMethod"
+        itemCount:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        createdAt:
+          type: "string"
+          format: "date-time"
+        confirmationDeadline:
+          type: "string"
+          format: "date-time"
+      required:
+        - "reference"
+        - "status"
+        - "merchandiseTotal"
+        - "deliveryFeeStatus"
+        - "fulfillmentMethod"
+        - "itemCount"
+        - "createdAt"
+        - "confirmationDeadline"
     CustomerOrderPage:
       type: "object"
       required:
@@ -16150,12 +16411,26 @@ components:
         items:
           type: "array"
           items:
-            $ref: "#/components/schemas/CustomerOrder"
+            $ref: "#/components/schemas/CustomerOrderSummary"
           maxItems: 100
         nextCursor:
           type:
             - "string"
             - "null"
+    CancelOrderRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: "string"
+          enum:
+            - "CHANGED_MIND"
+            - "ORDERED_BY_MISTAKE"
+            - "FOUND_ELSEWHERE"
+            - "OTHER"
+        note:
+          type: "string"
+          maxLength: 500
     EmptyCommand:
       type: "object"
       additionalProperties: false

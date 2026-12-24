@@ -5,6 +5,7 @@ import com.telecart.identity.RecentAuthentication;
 import com.telecart.identity.TeleCartPrincipal;
 import com.telecart.platform.tenant.TenantTransactions;
 import com.telecart.platform.web.BusinessRuleViolation;
+import com.telecart.platform.web.RequestRateLimits;
 import com.telecart.store.PublicStoreService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -38,12 +39,15 @@ public class CustomerCartController {
     private final PublicStoreService stores;
     private final TenantTransactions tenants;
     private final RecentAuthentication principals;
+    private final RequestRateLimits limits;
 
-    public CustomerCartController(CartService carts, PublicStoreService stores, TenantTransactions tenants, RecentAuthentication principals) {
+    public CustomerCartController(CartService carts, PublicStoreService stores, TenantTransactions tenants, RecentAuthentication principals,
+                                  RequestRateLimits limits) {
         this.carts = carts;
         this.stores = stores;
         this.tenants = tenants;
         this.principals = principals;
+        this.limits = limits;
     }
 
     @GetMapping
@@ -75,6 +79,7 @@ public class CustomerCartController {
         if (principal.actorType() != ActorType.CUSTOMER) {
             throw new BusinessRuleViolation(HttpStatus.FORBIDDEN, "FORBIDDEN", "This action is not available for this account.");
         }
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, principal.accountId().toString());
         PublicStoreService.Shop shop = stores.shop(slug).orElseThrow(CartService::notFound);
         CartService.Cart cart = tenants.inTenant(shop.storeId(), work.with(principal.accountId(), shop));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cart);

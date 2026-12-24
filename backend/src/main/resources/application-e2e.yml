@@ -2,6 +2,7 @@
 # Refused outside local/test/ci environments (IdentityConfigurationGuard). Production defaults are
 # unchanged: only the idle lock is shortened so the lock screen can be exercised in a browser, and
 # the per-network registration limit is raised because every browser test runs from 127.0.0.1.
+# Request rate limits are raised for the same reason; their own behaviour is covered by backend tests.
 telecart:
   identity:
     seller:
@@ -10,3 +11,8 @@ telecart:
       registration-ip: { max-attempts: 500, window: 1h, block: 1h, max-block: 24h }
       login-ip: { max-attempts: 500, window: 15m, block: 15m, max-block: 4h }
       telegram-ip: { max-attempts: 500, window: 1m, block: 5m, max-block: 1h }
+  rate-limits:
+    public-catalog: 20000
+    authenticated: 20000
+    checkout: 2000
+    checkout-network: 20000

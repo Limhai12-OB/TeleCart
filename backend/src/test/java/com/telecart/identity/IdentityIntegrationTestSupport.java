@@ -51,6 +51,8 @@ public abstract class IdentityIntegrationTestSupport extends PostgresTestSupport
     protected JdbcClient jdbc;
     @Autowired
     protected SecretBox secrets;
+    @Autowired
+    protected com.telecart.platform.web.RequestRateLimits rateLimits;
 
     protected final JsonMapper json = JsonMapper.builder().build();
 
@@ -58,6 +60,7 @@ public abstract class IdentityIntegrationTestSupport extends PostgresTestSupport
     void resetIdentityState() {
         clock.reset();
         jdbc.sql("DELETE FROM auth_throttle").update();
+        rateLimits.reset();
     }
 
     protected HttpClientSession seller() {

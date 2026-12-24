@@ -6,6 +6,7 @@ import com.telecart.platform.id.IdGenerator;
 import com.telecart.platform.web.BusinessRuleViolation;
 import com.telecart.platform.web.FieldValidationException;
 import com.telecart.store.PublicStoreService;
+import com.telecart.store.StoreCheckoutTerms;
 import com.telecart.store.StoreViews;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -71,12 +72,14 @@ public class CartService {
 
     private final JdbcClient jdbc;
     private final StorefrontCatalog catalog;
+    private final StoreCheckoutTerms checkoutTerms;
     private final IdGenerator ids;
     private final Clock clock;
 
-    public CartService(JdbcClient jdbc, StorefrontCatalog catalog, IdGenerator ids, Clock clock) {
+    public CartService(JdbcClient jdbc, StorefrontCatalog catalog, StoreCheckoutTerms checkoutTerms, IdGenerator ids, Clock clock) {
         this.jdbc = jdbc;
         this.catalog = catalog;
+        this.checkoutTerms = checkoutTerms;
         this.ids = ids;
         this.clock = clock;
     }
@@ -114,11 +117,15 @@ public class CartService {
             subtotal = subtotal.add(lineTotal);
             count += l.quantity();
         }
-        if (!shop.acceptsOrders()) {
+        // The same rule as the storefront and checkout (StoreCheckoutTerms.refusal): published, the seller in good
+        // standing, a way to receive the order with an eligible payment method and a current policy version.
+        boolean accepting = shop.acceptsOrders()
+                && checkoutTerms.terms(shop.storeId()).map(t -> t.refusal().isEmpty()).orElse(false);
+        if (!accepting) {
             warnings.add(new CartWarning(null, "STORE_NOT_ACCEPTING_ORDERS"));
         }
         return new Cart(cartId.orElse(null), shop.storeId(), items, StoreViews.Money.of(subtotal, shop.currency()), warnings, count,
-                shop.acceptsOrders());
+                accepting);
     }
 
     /** putCartItem: sets the quantity of one SKU (0 removes it). Refused, with the cart unchanged, when it cannot be bought now. */
@@ -185,6 +192,31 @@ public class CartService {
             touch(shop.storeId(), customerId);
         });
         return get(customerId, shop);
+    }
+
+    /** A cart line as ordering reads it (SKU and quantity only; prices are always re-read from the catalog). */
+    public record SubmittedLine(UUID skuId, int quantity) {
+    }
+
+    /**
+     * For order submission (PROMPT-016A): locks the customer's cart row for the rest of the caller's transaction, so a
+     * concurrent cart change or a second submission waits, and returns its lines in the order they were added.
+     */
+    public List<SubmittedLine> lockForSubmission(UUID customerId, UUID storeId) {
+        Optional<UUID> cartId = jdbc.sql("SELECT id FROM cart WHERE store_id = :s AND customer_id = :c FOR UPDATE").param("s", storeId)
+                .param("c", customerId).query(UUID.class).optional();
+        return cartId.map(id -> lines(storeId, id).stream().map(l -> new SubmittedLine(l.skuId(), l.quantity())).toList()).orElse(List.of());
+    }
+
+    /** Removes the submitted lines in the same transaction as the order; rolled back with it if the order fails. */
+    public void removeSubmitted(UUID customerId, UUID storeId, List<UUID> skuIds) {
+        cartId(storeId, customerId).ifPresent(cartId -> {
+            if (!skuIds.isEmpty()) {
+                jdbc.sql("DELETE FROM cart_item WHERE store_id = :s AND cart_id = :c AND variant_id IN (:v)").param("s", storeId)
+                        .param("c", cartId).param("v", skuIds).update();
+            }
+            touch(storeId, customerId);
+        });
     }
 
     private Optional<UUID> cartId(UUID storeId, UUID customerId) {

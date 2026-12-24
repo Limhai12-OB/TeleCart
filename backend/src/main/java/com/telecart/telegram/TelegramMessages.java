@@ -55,6 +55,25 @@ public class TelegramMessages {
                 json.writeValueAsString(payload), null));
     }
 
+    /**
+     * Queues a message whose text was rendered by the caller (order notices, PROMPT-016A), with at most one Mini App
+     * button. The text is sent without a parse mode, so names from the catalog cannot inject formatting or links. The
+     * button URL is the configured Seller Mini App address only (never a value from the order).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void queueText(long chatId, String text, String language, UUID aggregateId, String buttonLabel, String webAppUrl) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("keyboard", Keyboard.NONE.name());
+        payload.put("chatId", chatId);
+        payload.put("text", text.length() > 4000 ? text.substring(0, 3999) + "…" : text);
+        payload.put("language", language);
+        if (buttonLabel != null && webAppUrl != null) {
+            payload.put("buttonLabel", buttonLabel);
+            payload.put("webAppUrl", webAppUrl);
+        }
+        outbox.append(new OutboxEventDraft(EVENT_TYPE, 1, "telegram_chat", aggregateId, null, null, json.writeValueAsString(payload), null));
+    }
+
     static String text(Key key, String language) {
         boolean km = "km".equals(language);
         return switch (key) {

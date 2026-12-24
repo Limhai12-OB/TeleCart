@@ -76,6 +76,21 @@ export type PublicVariant = Schemas['PublicVariant'];
 export type Cart = Schemas['Cart'];
 export type CartLine = Schemas['CartLine'];
 export type CartWarning = Schemas['CartWarning'];
+// PROMPT-016A — checkout and order requests.
+export type CheckoutQuote = Schemas['CheckoutQuote'];
+export type CheckoutSubmission = Schemas['CheckoutSubmission'];
+export type FulfillmentMethod = Schemas['FulfillmentMethod'];
+export type FulfillmentOption = Schemas['FulfillmentOption'];
+export type PaymentMethod = Schemas['PaymentMethod'];
+export type CustomerOrder = Schemas['CustomerOrder'];
+export type CustomerOrderSummary = Schemas['CustomerOrderSummary'];
+export type CustomerOrderPage = Schemas['CustomerOrderPage'];
+export type CancelOrderRequest = Schemas['CancelOrderRequest'];
+export type OrderLine = Schemas['OrderLine'];
+export type OrderStatus = Schemas['OrderStatus'];
+export type SellerOrderRequest = Schemas['SellerOrderRequest'];
+export type SellerOrderSummary = Schemas['SellerOrderSummary'];
+export type SellerOrderPage = Schemas['SellerOrderPage'];
 export interface StorefrontQuery {
   q?: string;
   categoryId?: string;
@@ -551,6 +566,11 @@ export function createApiClient(options: ApiClientOptions) {
             idem(),
           ),
         ),
+      /** Read-only order requests (PROMPT-016A); order actions come with PROMPT-016B. */
+      orders: (storeId: string, status?: 'PENDING_CONFIRMATION' | 'EXPIRED' | 'CANCELLED', cursor?: string) =>
+        data(call<SellerOrderPage>('GET', `${store(storeId)}/orders${query({ status, cursor })}`)),
+      order: (storeId: string, orderId: string) =>
+        data(call<SellerOrderRequest>('GET', `${store(storeId)}/orders/${id(orderId)}`)),
       movements: (storeId: string, skuId?: string, cursor?: string) =>
         data(
           call<InventoryMovementPage>(
@@ -690,6 +710,33 @@ export function createApiClient(options: ApiClientOptions) {
       remove: (slug: string, skuId: string) =>
         data(call<Cart>('DELETE', `/customer/stores/${id(slug)}/cart/items/${id(skuId)}`)),
       clear: (slug: string) => data(call<Cart>('DELETE', `/customer/stores/${id(slug)}/cart`)),
+    },
+    /**
+     * Checkout and the customer's own order requests (PROMPT-016A). The submission key is the caller's:
+     * it keeps one key per reviewed request (also across a reopen), so a retry after a lost answer
+     * returns the order already created instead of a second one.
+     */
+    orders: {
+      quote: (slug: string) =>
+        data(call<CheckoutQuote>('POST', `/customer/stores/${id(slug)}/checkout/quotes`, {})),
+      submit: (slug: string, body: CheckoutSubmission, idempotencyKey: string) =>
+        data(
+          call<CustomerOrder>('POST', `/customer/stores/${id(slug)}/orders`, body, {
+            headers: { 'Idempotency-Key': idempotencyKey },
+          }),
+        ),
+      list: (slug: string, cursor?: string) =>
+        data(call<CustomerOrderPage>('GET', `/customer/stores/${id(slug)}/orders${query({ cursor })}`)),
+      get: (slug: string, reference: string) =>
+        data(call<CustomerOrder>('GET', `/customer/stores/${id(slug)}/orders/${id(reference)}`)),
+      cancel: (slug: string, reference: string, body: CancelOrderRequest = {}) =>
+        data(
+          call<CustomerOrder>(
+            'POST',
+            `/customer/stores/${id(slug)}/orders/${id(reference)}/cancellation`,
+            body,
+          ),
+        ),
     },
     customer: {
       createSession: (initData: string, storeSlug?: string) =>

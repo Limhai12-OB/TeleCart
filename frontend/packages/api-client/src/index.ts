@@ -1,5 +1,20 @@
 export { ApiError, createApiClient } from './client';
 export type {
+  // PROMPT-016A — checkout and order requests
+  CheckoutQuote,
+  CheckoutSubmission,
+  FulfillmentMethod,
+  FulfillmentOption,
+  PaymentMethod,
+  CustomerOrder,
+  CustomerOrderSummary,
+  CustomerOrderPage,
+  CancelOrderRequest,
+  OrderLine,
+  OrderStatus,
+  SellerOrderRequest,
+  SellerOrderSummary,
+  SellerOrderPage,
   AdminAuthState,
   ApiClient,
   ApiClientOptions,

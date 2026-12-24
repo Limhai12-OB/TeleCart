@@ -3532,8 +3532,11 @@ export interface components {
         RefundStatus: "REQUIRED" | "ACKNOWLEDGED" | "INITIATED" | "COMPLETED" | "FAILED" | "DISPUTED" | "ESCALATED" | "CLOSED";
         /** @enum {string} */
         PaymentMethod: "KHQR" | "BANK_TRANSFER" | "CASH_ON_DELIVERY" | "CASH_ON_PICKUP" | "SIMULATED";
-        /** @enum {string} */
-        FulfillmentMethod: "DELIVERY" | "PICKUP";
+        /**
+         * @description Checkpoint O (RD-O02): three simple methods; delivery zones are not part of checkout.
+         * @enum {string}
+         */
+        FulfillmentMethod: "PICKUP" | "DELIVERY_BY_APP" | "DELIVERY_BY_STORE";
         /** @enum {string} */
         OrderMode: "LIVE" | "TEST";
         /** @enum {string} */
@@ -3806,48 +3809,67 @@ export interface components {
             /** Format: int32 */
             quantity: number;
         };
-        CheckoutRequest: {
-            fulfillmentMethod: components["schemas"]["FulfillmentMethod"];
-            /** Format: uuid */
-            deliveryZoneId?: string;
-            address?: string;
-            mapPin?: components["schemas"]["GeoPoint"];
-            deliveryInstructions?: string;
-            contactPhone: string;
-            paymentMethod: components["schemas"]["PaymentMethod"];
+        /** @description A fulfillment method the store accepts now, with the payment methods the customer may prefer for it (FR-CHK-003, FR-CHK-007). */
+        FulfillmentOption: {
+            method: components["schemas"]["FulfillmentMethod"];
+            paymentMethods: components["schemas"]["PaymentMethod"][];
+        };
+        CheckoutPickup: {
+            location: string;
+            instructions?: components["schemas"]["LocalizedText"];
+        };
+        /** @description Contact details from the customer's previous order in this store, or their Telegram name (FR-CHK-002). Store-isolated. */
+        SavedContact: {
+            name?: string;
+            phone?: string;
         };
         GeoPoint: {
             latitude: string;
             longitude: string;
         };
+        ReviewedLine: {
+            /** Format: uuid */
+            skuId: string;
+            /** Format: int32 */
+            quantity: number;
+            unitPrice: components["schemas"]["Money"];
+        };
+        /** @description PROMPT-016A (revised): the customer's reviewed lines and subtotal are compared with the server's recalculation; any difference refuses the request (CART_CHANGED, PRICE_CHANGED) so nothing is submitted at a price the customer did not see. The server never accepts a client total as authoritative. */
         CheckoutSubmission: {
-            /** Format: uuid */
-            quoteId: string;
             fulfillmentMethod: components["schemas"]["FulfillmentMethod"];
-            /** Format: uuid */
-            deliveryZoneId?: string;
-            address?: string;
-            mapPin?: components["schemas"]["GeoPoint"];
-            deliveryInstructions?: string;
-            contactPhone: string;
             paymentMethod: components["schemas"]["PaymentMethod"];
-            expectedTotal: components["schemas"]["Money"];
+            contactName: string;
+            /** @description Cambodian mobile number; stored in E.164. A contact number, not a verified phone. */
+            contactPhone: string;
+            /** @description Required for DELIVERY_BY_APP and DELIVERY_BY_STORE; refused for PICKUP. */
+            deliveryAddress?: string;
+            deliveryInstructions?: string;
+            /** @description DELIVERY_BY_APP only; free text, no provider integration. */
+            preferredDeliveryService?: string;
+            note?: string;
+            reviewedItems: components["schemas"]["ReviewedLine"][];
+            reviewedSubtotal: components["schemas"]["Money"];
             /** Format: uuid */
             acceptedPolicyVersionId: string;
         };
+        /** @description The authoritative review (FR-CHK-008, FR-CHK-021). No delivery fee and no payable total exist before the seller quotes one; nothing is reserved by a review. */
         CheckoutQuote: {
-            /** Format: uuid */
-            quoteId: string;
-            lines: components["schemas"]["CartLine"][];
+            storeName?: string;
+            currency: components["schemas"]["Currency"];
+            items: components["schemas"]["CartLine"][];
             merchandiseTotal: components["schemas"]["Money"];
-            discountTotal?: components["schemas"]["Money"];
-            deliveryFee: components["schemas"]["Money"];
-            orderTotal: components["schemas"]["Money"];
+            /** Format: int32 */
+            itemCount: number;
+            fulfillmentOptions: components["schemas"]["FulfillmentOption"][];
+            pickup?: components["schemas"]["CheckoutPickup"];
             /** Format: uuid */
-            policyVersionId: string;
-            disclosures: components["schemas"]["LocalizedText"];
-            /** Format: date-time */
-            expiresAt: string;
+            policyVersionId?: string;
+            savedContact?: components["schemas"]["SavedContact"];
+            /** Format: int32 */
+            confirmationHours: number;
+            /** @description Why the request cannot be submitted now; empty when it can (STORE_PAUSED, STORE_NOT_ACCEPTING_ORDERS, CART_EMPTY, NOT_PURCHASABLE, INSUFFICIENT_STOCK). */
+            blockers: string[];
+            warnings: components["schemas"]["CartWarning"][];
         };
         OrderStateView: {
             order: components["schemas"]["OrderStatus"];
@@ -3856,38 +3878,61 @@ export interface components {
             progressLabel: string;
             cancellationRequest?: components["schemas"]["CancellationRequestStatus"];
         };
+        /** @description Immutable snapshot taken at submission (FR-PRICE-010); later catalog changes do not alter it. */
         OrderLine: {
             /** Format: uuid */
             lineId: string;
+            /** Format: uuid */
+            skuId?: string;
+            /** Format: uuid */
+            productId?: string;
             productName: components["schemas"]["LocalizedText"];
             variantLabel?: components["schemas"]["LocalizedText"];
-            skuCode: string;
             /** Format: int32 */
             quantity: number;
             unitPrice: components["schemas"]["Money"];
-            discount?: components["schemas"]["Money"];
             lineTotal: components["schemas"]["Money"];
         };
+        OrderFulfillment: {
+            method: components["schemas"]["FulfillmentMethod"];
+            deliveryAddress?: string;
+            deliveryInstructions?: string;
+            preferredDeliveryService?: string;
+            pickup?: components["schemas"]["CheckoutPickup"];
+        };
+        /**
+         * @description NOT_APPLICABLE for pickup; PENDING until the seller quotes the fee (PROMPT-016B); QUOTED afterwards.
+         * @enum {string}
+         */
+        DeliveryFeeStatus: "NOT_APPLICABLE" | "PENDING" | "QUOTED";
+        /** @description The customer's own order request (PROMPT-016A). deliveryFee and total are absent while the delivery fee is pending: an unknown fee is never shown as zero (FR-CHK-021). */
         CustomerOrder: {
             /** Format: uuid */
             orderId: string;
             reference: string;
-            mode: components["schemas"]["OrderMode"];
-            state: components["schemas"]["OrderStateView"];
+            storeName?: string;
+            storeSlug?: string;
+            status: components["schemas"]["OrderStatus"];
+            /** @enum {string} */
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED";
             lines: components["schemas"]["OrderLine"][];
-            deliveryFee: components["schemas"]["Money"];
-            total: components["schemas"]["Money"];
-            fulfillmentMethod: components["schemas"]["FulfillmentMethod"];
+            merchandiseTotal: components["schemas"]["Money"];
+            deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
+            deliveryFee?: components["schemas"]["Money"];
+            total?: components["schemas"]["Money"];
+            fulfillment: components["schemas"]["OrderFulfillment"];
             paymentMethod: components["schemas"]["PaymentMethod"];
+            contactName: string;
+            contactPhone: string;
+            note?: string;
             /** Format: date-time */
-            confirmationDeadline?: string;
-            /** Format: date-time */
-            paymentDeadline?: string;
-            /** Format: date-time */
-            collectionDeadline?: string;
+            confirmationDeadline: string;
             /** Format: date-time */
             createdAt: string;
-            history?: components["schemas"]["StatusEvent"][];
+            /** Format: date-time */
+            endedAt?: string;
+            cancellable: boolean;
+            history: components["schemas"]["StatusEvent"][];
         };
         StatusEvent: {
             /** @enum {string} */
@@ -3896,6 +3941,7 @@ export interface components {
             to: string;
             /** Format: date-time */
             at: string;
+            actor?: string;
             reasonCode?: string;
         };
         ReasonRequest: {
@@ -4789,13 +4835,75 @@ export interface components {
             displayName?: string;
             contactPhone?: string;
         };
+        /** @description Read-only seller view of an order request (getOrder, PROMPT-016A). Order actions arrive with PROMPT-016B and will use SellerOrder. */
+        SellerOrderRequest: {
+            /** Format: uuid */
+            orderId: string;
+            reference: string;
+            status: components["schemas"]["OrderStatus"];
+            /** @enum {string} */
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED";
+            lines: components["schemas"]["OrderLine"][];
+            merchandiseTotal: components["schemas"]["Money"];
+            deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
+            deliveryFee?: components["schemas"]["Money"];
+            total?: components["schemas"]["Money"];
+            fulfillment: components["schemas"]["OrderFulfillment"];
+            paymentMethod: components["schemas"]["PaymentMethod"];
+            contactName: string;
+            contactPhone: string;
+            note?: string;
+            /** Format: date-time */
+            confirmationDeadline: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            endedAt?: string;
+            history: components["schemas"]["StatusEvent"][];
+        };
+        SellerOrderSummary: {
+            /** Format: uuid */
+            orderId: string;
+            reference: string;
+            status: components["schemas"]["OrderStatus"];
+            merchandiseTotal: components["schemas"]["Money"];
+            fulfillmentMethod: components["schemas"]["FulfillmentMethod"];
+            /** Format: int32 */
+            itemCount: number;
+            contactName?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            confirmationDeadline: string;
+        };
         SellerOrderPage: {
-            items: components["schemas"]["SellerOrder"][];
+            items: components["schemas"]["SellerOrderSummary"][];
             nextCursor?: string | null;
+            /** Format: int32 */
+            pendingCount: number;
+        };
+        CustomerOrderSummary: {
+            reference: string;
+            status: components["schemas"]["OrderStatus"];
+            merchandiseTotal: components["schemas"]["Money"];
+            deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
+            total?: components["schemas"]["Money"];
+            fulfillmentMethod: components["schemas"]["FulfillmentMethod"];
+            /** Format: int32 */
+            itemCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            confirmationDeadline: string;
         };
         CustomerOrderPage: {
-            items: components["schemas"]["CustomerOrder"][];
+            items: components["schemas"]["CustomerOrderSummary"][];
             nextCursor?: string | null;
+        };
+        CancelOrderRequest: {
+            /** @enum {string} */
+            reasonCode?: "CHANGED_MIND" | "ORDERED_BY_MISTAKE" | "FOUND_ELSEWHERE" | "OTHER";
+            note?: string;
         };
         EmptyCommand: {
             /**
@@ -6056,11 +6164,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CheckoutRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -6074,8 +6178,6 @@ export interface operations {
             401: components["responses"]["Problem401"];
             403: components["responses"]["Problem403"];
             404: components["responses"]["Problem404"];
-            409: components["responses"]["Problem409"];
-            422: components["responses"]["Problem422"];
             429: components["responses"]["Problem429"];
         };
     };
@@ -6083,7 +6185,6 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
-                limit?: components["parameters"]["Limit"];
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -6182,9 +6283,7 @@ export interface operations {
     cancelPendingOrder: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            header?: {
                 /** @description km or en; affects problem titles and localized labels only */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
             };
@@ -6194,9 +6293,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["CancelOrderRequest"];
             };
         };
         responses: {
@@ -9369,9 +9468,7 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
-                limit?: components["parameters"]["Limit"];
-                mode?: components["schemas"]["OrderMode"];
-                status?: string;
+                status?: "PENDING_CONFIRMATION" | "EXPIRED" | "CANCELLED";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -9420,7 +9517,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             401: components["responses"]["Problem401"];

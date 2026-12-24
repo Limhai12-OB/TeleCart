@@ -161,6 +161,14 @@ const IMPLEMENTED = [
   'putCartItem',
   'deleteCartItem',
   'clearCart',
+  // PROMPT-016A — checkout, order requests and the read-only seller view.
+  'quoteCheckout',
+  'submitCheckout',
+  'listCustomerOrders',
+  'getCustomerOrder',
+  'cancelPendingOrder',
+  'listOrders',
+  'getOrder',
 ];
 for (const id of IMPLEMENTED)
   if (!ids.includes(id)) errors.push(`implemented operation ${id} missing from contract`);

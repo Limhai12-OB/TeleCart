@@ -262,6 +262,25 @@ public class StorefrontCatalog {
         return out;
     }
 
+    /** Internal snapshot fields of SKUs for order lines (FR-PRICE-010, DR-017); never shown to customers. */
+    public record SkuSnapshot(UUID skuId, String skuCode, BigDecimal unitCost) {
+    }
+
+    public Map<UUID, SkuSnapshot> snapshots(UUID storeId, Collection<UUID> skuIds) {
+        if (skuIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, SkuSnapshot> out = new LinkedHashMap<>();
+        jdbc.sql("""
+                SELECT v.id, v.sku_code, COALESCE(v.cost_price, p.cost_price)
+                  FROM product_variant v JOIN product p ON p.store_id = v.store_id AND p.id = v.product_id
+                 WHERE v.store_id = :s AND v.id IN (:v)
+                """).param("s", storeId).param("v", skuIds)
+                .query((rs, n) -> new SkuSnapshot(rs.getObject(1, UUID.class), rs.getString(2), rs.getBigDecimal(3))).list()
+                .forEach(x -> out.put(x.skuId(), x));
+        return out;
+    }
+
     /** Whether the store shows exact stock numbers to customers (FR-SHOP-009). */
     public boolean showsExactQuantity(UUID storeId) {
         return inventory().display(storeId).exactQuantity();

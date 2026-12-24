@@ -108,6 +108,24 @@
 			method PUT DELETE
 			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/cart/items/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 		}
+		# PROMPT-016A: checkout review, order requests and the customer's own orders (bearer realm; the
+		# backend scopes every order to the signed-in customer and the store).
+		@checkoutQuote {
+			method POST
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/checkout/quotes$
+		}
+		@orders {
+			method GET POST
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders$
+		}
+		@order {
+			method GET
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}$
+		}
+		@orderCancel {
+			method POST
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/cancellation$
+		}
 		@publicMedia {
 			method GET
 			path_regexp ^/api/v1/public/media/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
@@ -145,6 +163,18 @@
 			import customer_api
 		}
 		handle @cartItem {
+			import customer_api
+		}
+		handle @checkoutQuote {
+			import customer_api
+		}
+		handle @orders {
+			import customer_api
+		}
+		handle @order {
+			import customer_api
+		}
+		handle @orderCancel {
 			import customer_api
 		}
 		handle @publicMedia {

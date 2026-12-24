@@ -76,7 +76,8 @@ public class TelegramMessageDispatcher {
     void send(ClaimedOutboxEvent event) {
         JsonNode payload = json.readTree(event.payloadJson());
         long chatId = payload.get("chatId").asLong();
-        String text = TelegramMessages.text(TelegramMessages.Key.valueOf(payload.get("key").asString()), payload.get("language").asString());
+        String text = payload.has("text") ? payload.get("text").asString()
+                : TelegramMessages.text(TelegramMessages.Key.valueOf(payload.get("key").asString()), payload.get("language").asString());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("chat_id", chatId);
         body.put("text", text);
@@ -87,6 +88,10 @@ public class TelegramMessageDispatcher {
                     "request_contact", true))), "one_time_keyboard", true, "resize_keyboard", true));
         } else if ("REMOVE".equals(keyboard)) {
             body.put("reply_markup", Map.of("remove_keyboard", true));
+        } else if (payload.has("webAppUrl")) {
+            // One Mini App button (RD-P03 "View order"); web_app buttons open the app with signed launch data.
+            body.put("reply_markup", Map.of("inline_keyboard", List.of(List.of(Map.of("text", payload.get("buttonLabel").asString(),
+                    "web_app", Map.of("url", payload.get("webAppUrl").asString()))))));
         }
         HttpRequest request = HttpRequest.newBuilder(URI.create(properties.apiBaseUrl() + "/bot" + properties.botToken() + "/sendMessage"))
                 .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")

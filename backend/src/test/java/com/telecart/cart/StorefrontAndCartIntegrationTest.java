@@ -341,6 +341,8 @@ class StorefrontAndCartIntegrationTest extends Im3TestSupport {
         HttpClientSession c = live.shop().seller().client();
         String[] shirt = activeProduct(live, "Synthetic shirt", "10.00", 5);
         String[] cap = activeProduct(live, "Synthetic cap", "2.00", 4);
+        // PROMPT-016A: the cart reports the same "taking orders" rule as checkout, so this store needs a way to receive orders.
+        makeOrderable(live.shop());
         publish(live);
         HttpClientSession buyer = customer(newTelegramUser());
         put(buyer, live, shirt[1], 2);
