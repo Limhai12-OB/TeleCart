@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.29.0 |
+| Version | 1.30.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,20 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.30.0] — 2026-12-23 — PROMPT-015 customer storefront and cart
+
+### Added
+- IMP-024 [PROMPT-015 implementation record](05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md): audit, Checkpoint Q decisions, OI-090 wording, storefront and cart, verification with first-run failures, limitations.
+- Checkpoint Q in the decision register: RD-Q01 quote windows (OI-087), RD-Q02 reminder (OI-088), RD-Q03 return deadline in Cambodia calendar days with examples (OI-089), RD-Q04 return wording (OI-090), RD-Q05 seller tab order (OI-091). OI-092 (reminder when a revision leaves less than 30 minutes) added.
+- Database: `cart`, `cart_item` (migration `V202612230001`), with `seen_unit_price` for price-change notices (TD-011).
+- PDV2-021 §6.4g customer storefront device checklist S1–S15 (not executed); RTM §9.8.
+
+### Changed
+- Public catalog and customer cart operations implemented in the API catalog (TD-015) and the contract; customer gateway routes added.
+- Return wording in the seller website, Seller Mini App and customer Mini App: "within 7 days after the order is completed" (English and Khmer; Khmer provisional).
+- FR §3.24 refinements (FR-ORDER-023/024, FR-RET-020, FR-POL-003, storefront status); customer UX specification, shopping workflow, IA V2, PRV-012A and PRV-012B.
+- IMP-023: CI result of the final PROMPT-014C commit recorded.
 
 ## [1.29.0] — 2026-12-23 — PROMPT-014C Seller Mini App products, categories and stock
 

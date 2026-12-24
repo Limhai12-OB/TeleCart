@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
@@ -5564,6 +5564,19 @@ Added by TASK-014B.3 (RD-P01 to RD-P05). Status **Approved — not implemented**
 
 Revisions to §3.22: FR-ORDER-021 — a changed quote now follows FR-ORDER-023 instead of withdrawal; FR-NOTIF-020 — its View order button is the only action (FR-NOTIF-021); FR-POL-003 — the 7 days count from recorded completion (FR-RET-020).
 
+### 3.24 PROMPT-015 refinements (Checkpoint Q) and storefront status
+
+Added by PROMPT-015 (RD-Q01 to RD-Q05). The rows below **refine** the §3.23 requirements named; the §3.23 text stays as the record of Checkpoint P and is read together with these refinements. Approval is not implementation.
+
+| ID | Refinement | Source | Status |
+|---|---|---|---|
+| FR-ORDER-023 (refined) | A revision (version 2 or 3) gets a fresh 2-hour window, bounded by the 4-hour limit from version 1 (FR-ORDER-024 refined). | RD-Q01 | Approved — not implemented (ordering milestone) |
+| FR-ORDER-024 (refined) | The deadline of a version SHALL be `min(versionIssuedAt + 2 h, version1IssuedAt + 4 h)` on server time. Exactly one reminder SHALL be queued 30 minutes before that deadline and cancelled when the version is accepted, declined, expires or is replaced; a reminder SHALL be delivered at most once (durable outbox). When less than 30 minutes remain at the moment a version is issued, the behaviour is open (OI-092) and SHALL NOT be built until approved. The seller confirmation deadline ends when version 1 is issued, so the quote windows never overlap it. | RD-Q01, RD-Q02 | Approved — not implemented (ordering milestone) |
+| FR-RET-020 (refined) | The return deadline SHALL be the end (23:59:59.999) of the seventh calendar day after the Cambodia calendar day (`Asia/Phnom_Penh`, UTC+7) of the server-recorded completion; a request is in time when it is made before `completionDateICT + 8 days, 00:00 ICT` (17:00 UTC on completionDateICT + 7 days). Examples: completed 10 Dec 09:15 ICT → returns until 17 Dec 23:59 ICT; completed 10 Dec 23:50 ICT → until 17 Dec 23:59 ICT; completed 11 Dec 00:05 ICT (10 Dec 17:05 UTC) → until 18 Dec 23:59 ICT, because the Cambodia date decides, not the UTC date. A customer receipt date SHALL NOT be used. | RD-Q03, RD-P04 | Approved — not implemented (returns milestone); legal review open (OI-021, OI-019) |
+| FR-POL-003 (wording) | Interface text for the return choices SHALL say the 7 days run after the order is completed (English and Khmer). | RD-Q04 | Implemented (PROMPT-015) |
+
+Storefront and cart status after PROMPT-015 (details in IMP-024 and the RTM): FR-SHOP-001 to FR-SHOP-017 and FR-CART-001 to FR-CART-011 are implemented in the customer Mini App and backend, with these limits: discounts (FR-PRICE-009) are R1.1, so the regular price is shown; search matches product names only and RELEVANCE sorting falls back to newest first; price filters and advanced sorting stay P1 (FR-SHOP-018); the cart shows a product subtotal and never a payable total (FR-CHK-021); there is no checkout (PROMPT-016).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -5575,3 +5588,4 @@ Revisions to §3.22: FR-ORDER-021 — a changed quote now follows FR-ORDER-023 i
 | 1.4.0 | 2026-12-19 | TASK-011 | Checkpoint L: release labels (RD-L04) on all 336 requirements; FR-AUTH-020 to FR-AUTH-026, FR-ONB-011, FR-STORE-023 to FR-STORE-026, FR-CAT-020, FR-CAT-021, FR-ADMIN-020 to FR-ADMIN-022, FR-GOV-010 added; FR-AUTH-004/011 replaced; FR-DATA-002 and FR-ANLY-008 superseded; FR-PRICE-005 deferred to R2; FR-CAT-015 revised (OI-069 resolved). |
 | 1.5.0 | 2026-12-22 | TASK-014B.1 | Checkpoint O: §3.22 adds FR-FUL-020, FR-FUL-021, FR-POL-001 to FR-POL-004, FR-CHK-020, FR-CHK-021, FR-ORDER-020 to FR-ORDER-022, FR-NOTIF-020; FR-FUL-002, FR-FUL-005 and FR-CHK-006 superseded; FR-FUL-001, FR-CHK-003, FR-CHK-008, FR-RET-009, FR-NOTIF-005 and FR-STORE-009 revised. Nothing deleted or renumbered. |
 | 1.6.0 | 2026-12-23 | TASK-014B.3 | §3.23 FR-POL-005, FR-ORDER-023, FR-ORDER-024, FR-RET-020, FR-NOTIF-021 (Checkpoint P); FR-NOTIF-010 to 012 superseded for the MVP; FR-NOTIF-013 revised. |
+| 1.7.0 | 2026-12-23 | PROMPT-015 | §3.24: FR-ORDER-023, FR-ORDER-024 and FR-RET-020 refined (RD-Q01 to RD-Q03, date examples), FR-POL-003 wording (RD-Q04); storefront and cart implementation status recorded. |

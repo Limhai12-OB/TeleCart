@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-001 |
-| Version | 1.29.0 |
+| Version | 1.30.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-23 |
+| Last updated | 2026-12-24 |
 | Related documents | [Documentation Index](DOCUMENTATION_INDEX.md), [Changelog](CHANGELOG.md), [MVP Roadmap](00-discovery/MVP_ROADMAP.md), [Risks and Assumptions](00-discovery/RISKS_AND_ASSUMPTIONS.md), [Requirements Validation](01-requirements/REQUIREMENTS_VALIDATION.md) |
 
 ---
@@ -15,7 +15,7 @@
 | Item | Value |
 |---|---|
 | Current phase | Implementation — IM3 catalog and inventory implemented locally together with IM2 closure; pending owner review. Cloud deployment postponed (product owner direction). |
-| Current task | PROMPT-014C — Seller Mini App products, categories and stock ([IMP-023](05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md)): implemented and verified by automated tests; **not accepted by the owner**. No Telegram upload is possible (OI-076). The owner-reported PROMPT-014B.1 results (46 checks on one client) are recorded; PROMPT-014B.1 remains partially accepted. Device checklist PDV2-021 §6.4e and the consolidated deferred checks §6.4f are pending. Previous: PROMPT-014B.3 ([IMP-022](05-implementation-planning/PROMPT_014B3_DECISION_FINALIZATION_RECORD.md)) |
+| Current task | PROMPT-015 — Customer storefront and per-store cart ([IMP-024](05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md)): implemented and verified by automated tests; **not accepted by the owner**; no real-device result (PDV2-021 §6.4g). Checkpoint Q (RD-Q01 to RD-Q05) records the owner answers to OI-087 to OI-091; only the return wording (OI-090) is implemented. Checkout, orders and payments are not built (PROMPT-016, not authorized). Previous: PROMPT-014C ([IMP-023](05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md)), CI run 51317144666 passed |
 | Project state | **Resumed 2026-12-20** after the TASK-011.1 pause. Local environment restored with the documented procedure; database volume, uploads and `.env` preserved and verified. See [PROJECT_RESUME.md](PROJECT_RESUME.md) |
 | Documentation baseline | Requirements 1.3.0; workflows 1.2.0 (WF-13 to WF-15 at 1.1.0 where changed); product design 1.1.0 where changed; technical design 1.0.0; documentation set 1.4.0 |
 | Software ownership | Proprietary (no license granted) |
@@ -49,6 +49,7 @@
 | TASK-012.1 — Concept C, modern premium commerce | 2026-12-20: owner feedback recorded (A and B not approved: dated, overly simple); Concept C on 11 screens (seller home, add product, product list, storefront, product details, seller website, administrator verification, dark and Khmer samples) plus preliminary foundations and an interactive micro-interaction artboard; original synthetic product imagery; 2× previews; three-way comparison; proposals DD-07 to DD-09. **Stopped at Checkpoint A.** No code changed. [PDV2-004](07-product-design-v2/CONCEPT_C_MODERN_PREMIUM.md) |
 | TASK-013 — Design System V2 implementation (PROMPT-013, PROMPT-013.1) | 2026-12-20: Checkpoint B recorded; paused once by the owner, then finished with four sub-agents ([Task Register](handover/PROMPT_013_TASK_REGISTER.md)). 43 shared components, 47 checked screen states, light and dark, English and Khmer. No backend, contract or dependency change. Outstanding: owner acceptance, native Khmer review (RD-K07), real Telegram clients (OI-076). Test results: [PDV2-020](07-product-design-v2/DESIGN_SYSTEM_V2_IMPLEMENTATION_RECORD.md) §9 |
 | PROMPT-014C — Seller Mini App products, categories and stock | 2026-12-23: branch `feat/prompt-014c-catalog-inventory`, four implementation commits and one documentation commit ([IMP-023](05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md)). Backend 229 passed; frontend unit 397 passed; Chromium real-backend catalog 17 passed and gateway 46 passed; stubbed visual first run 344 passed, 6 failed (2 product defects fixed, 4 host-sleep timeouts that passed on rerun); Linux screenshots 52/52 (4 updated, 9 added, all inspected); Firefox/WebKit stubbed 638 passed; real backend 1 Firefox first-run failure (requests that never reached the preview proxy), rerun 9 passed; audit and OSV clean. Not accepted |
+| PROMPT-015 — Customer storefront and cart | 2026-12-23/24: branch `feat/prompt-015-customer-storefront-cart` ([IMP-024](05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md)). Backend 238 passed (first full run 1 module-rule error, D10); frontend unit 408 passed; Chromium real-backend customer suite 53 passed (5 runs; 2 product defects fixed); accessibility 146 passed after 3 accessibility defects fixed; Linux screenshots 58/58 (3 updated, 6 added, all inspected); Firefox/WebKit stubbed 659 passed, 3 first-run failures (1 defect fixed, 1 intermittent seller check); real backend 161 passed, 1 WebKit phone stall (rerun 3/3 passed); audit and OSV clean. Storefront journeys real-backend in Chromium only. Not accepted |
 | PROMPT-014B — Seller Mini App store setup and management | 2026-12-21: batches A to N on branch `feat/prompt-014b-seller-store-management` (`bce5d51` to the documentation commit). Backend 217 passed; frontend unit 381 passed; Chromium browser run 338 passed; Firefox/WebKit stubbed 574 passed; real-backend cross-browser 2 Firefox first-run failures (IMP-019 §7.2); 43 of 43 Linux screenshots. No migration. Not declared accepted |
 | TASK-014A.2 — Real Telegram verification closure (PROMPT-014A.2) | 2026-12-21: owner-observed results on Telegram iOS and Desktop recorded separately from agent-verified read-only database checks and automated coverage; E2E-094 executed in development; FR-ONB-011 found not implemented (OI-083); OI-082 added; environment stopped with data kept; PROMPT-014B scope proposed (IMP-018). See IMP-017 |
 | TASK-014A.1 — Isolated Telegram seller testing environment (PROMPT-014A.1) | 2026-12-21: `scripts/seller-test.sh` with its own database, Mailpit, backend, seller gateway and on-demand tunnel; synthetic seed; isolation verified (development-bot launch data refused, development database unchanged). Owner Telegram setup pending. See IMP-016 §10 |
@@ -120,12 +121,12 @@ See the [Documentation Index](DOCUMENTATION_INDEX.md#1-documentation-inventory) 
 | Product owner review of TASK-003 and TASK-004 documents | Required for Gate 1, Phase 1 approval and design approval |
 | OD-025 (conditional, RD-G04) and unresolved technical/owner decisions TOD-01 to TOD-20 | Need product owner or technical owner decisions ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md#2-consolidated-register-of-unresolved-technical-and-owner-decisions)) |
 | Technical design review | Required before PROMPT-006 (Gate 1, RG1-07) |
-| 70 issues not fully resolved (of 91; OI-091 added in PROMPT-014C; OI-084 to OI-086 decided with implementation pending and OI-087 to OI-090 added in PROMPT-014B.3; OI-084 to OI-086 added in PROMPT-014B.1; OI-083 implemented with closure proposed, pending owner review; not recounted; see register) | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
+| Open issues: 92 recorded (OI-092 added in PROMPT-015). OI-087 to OI-091 are decided by Checkpoint Q; only OI-090 is implemented, the others wait for the ordering, returns or seller Orders milestones. OI-084 to OI-086 decided with implementation pending; OI-083 implemented with closure proposed, pending owner review. Not recounted in this update; the register is authoritative | Classified by blocking milestone in [Risks and Assumptions §5](00-discovery/RISKS_AND_ASSUMPTIONS.md#5-open-issues) |
 | Legal review not engaged | Blocks real paid orders (commercial safety gate) |
 
 ## 8. Next planned task
 
-Owner review of PROMPT-014C (IMP-023) and the device checklist PDV2-021 §6.4e; the deferred PROMPT-014B.1 checks (§6.4f); the upload feasibility session (§6.3, §6.3b), which gates PROMPT-014D (Telegram photo uploads, proposed in IMP-023 §6, not authorized); owner answers to OI-087 to OI-091 before the ordering milestone; owner review of IMP-019 for OI-083. No next milestone is started.
+Owner review of PROMPT-015 (IMP-024) and the storefront device checklist PDV2-021 §6.4g (needs an authorized published synthetic store); the consolidated deferred checks §6.4f (PROMPT-014A to 015); the upload feasibility session (§6.3, §6.3b), which gates PROMPT-014D; owner decision on OI-092 (reminder for a revision with less than 30 minutes left) before the ordering milestone; owner review of IMP-019 for OI-083. Proposed next milestone: **PROMPT-016**, checkout and order requests; not authorized. No next milestone is started.
 
 ## 9. Revision history
 
@@ -166,3 +167,4 @@ Owner review of PROMPT-014C (IMP-023) and the device checklist PDV2-021 §6.4e; 
 | 1.27.0 | 2026-12-23 | PROMPT-014B.2 | Tomcat advisory remediation; decision brief. |
 | 1.28.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P decisions finalized; acceptance preparation; open issue count. |
 | 1.29.0 | 2026-12-23 | PROMPT-014C | Seller Mini App catalog and stock implemented; owner-reported PROMPT-014B.1 results recorded; next steps; open issue count. |
+| 1.30.0 | 2026-12-24 | PROMPT-015 | Customer storefront and cart implemented; Checkpoint Q; next steps; open issue count. |

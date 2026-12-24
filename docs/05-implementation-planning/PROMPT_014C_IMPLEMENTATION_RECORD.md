@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-023 |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Status | Draft — implemented and automatically verified; not accepted by the owner |
 | Last updated | 2026-12-23 |
 | Milestone | PROMPT-014C — Telegram-first product, category and inventory management |
@@ -133,7 +133,7 @@ All runs local on 2026-12-23 in the isolated QA environments; no development or 
 | Firefox and WebKit, real backend | `frontend/e2e/cross-browser/run.sh real` | Setup 46 passed; desktop **71 passed, 1 failed, 4 skipped**; phone **22 passed, 2 skipped**. The failure: Firefox, `stores.spec.ts` (website store setup, unchanged in this milestone), Payments stayed "Loading…". The Playwright trace shows two requests sent by Firefox that never got an answer; the new proxy log shows **neither reached the preview proxy** (nothing for that store after the previous answered request). This narrows the recorded Firefox stall (PROMPT-013.2, 014B, 014B.1) to the hop between Firefox and the local preview server, before any TeleCart code. Rerun of `stores.spec.ts` on Firefox, three repetitions: **9 passed, 0 failed, 3 skipped** by design. The first-run failure stays recorded; the stall itself is not fixed (cause between the browser and the preview server not yet determined) |
 | Secret scan | `gitleaks` on every staged diff | gitleaks 8.30.1 (CI image) on each of the five staged commits: **no leaks found**; no personal e-mail address in the diffs |
 | Dependency audit and OSV | `pnpm audit`; CycloneDX SBOM + `osv-scanner` v2.8.0 | **No known vulnerabilities**; OSV **no issues** (453 frontend, 108 backend packages). Spring Boot 4.2.1 and Tomcat 11.0.30 unchanged; no suppression or scanner configuration added |
-| CI | GitHub Actions on the final pushed commit | Not known when this record was written (before the push); the result on the final pushed commit is given in the completion report and recorded at the next documentation update |
+| CI | GitHub Actions on the final pushed commit | **Passed** on `f71a129` (run 51317144666): backend, frontend, API contract, security and end-to-end jobs passed; the responsive sweep was skipped as on every push (nightly or manual only). Recorded in PROMPT-015 from the public run result |
 
 Not run: real Telegram clients (all device checks pending, PDV2-021 §6.4e); a manual website check against the same database (P17).
 
@@ -150,3 +150,4 @@ Not run: real Telegram clients (all device checks pending, PDV2-021 §6.4e); a m
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-23 | PROMPT-014C | Initial record. |
+| 1.0.1 | 2026-12-23 | PROMPT-015 | CI result of the final PROMPT-014C commit recorded (run 51317144666 passed). |

@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-012B |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-23 |
 | Task | TASK-011 (PROMPT-011, Batch G) |
 | Related | [IA V2](INFORMATION_ARCHITECTURE_V2.md) §4, ADR-033 |
 
@@ -37,6 +37,16 @@
 | CM-12 | Order | Contextual |
 | CM-13 | Store information (policies, contact, business details) | — |
 
+## 2a. As implemented (PROMPT-015)
+
+| Element | Implemented behaviour |
+|---|---|
+| Routes | `/` CM-01; `/s/{slug}` CM-02; `/s/{slug}/p/{productId}` CM-04; `/s/{slug}/cart` CM-05; `/s/{slug}/info` CM-13. CM-03 replaces any store route when the store is not readable. A retired slug redirects to the current one. |
+| Bottom bar | **Store · Cart (count)** inside a store. "My orders" is not shown until ordering exists (no unfinished destination). |
+| Back | One level up: product → the list it was opened from, with its search and filters (kept in the address); cart and store information → store home; store home → CM-01. Only an address of the same store is accepted as the way back. Telegram `BackButton` when the client has it, otherwise an in-page Back link. |
+| Primary action | Product: Add to cart (`BottomButton` when available, otherwise an in-page button; Telegram's own button colours). Cart: Checkout is shown **disabled** with "Sending orders is not available yet" (PROMPT-016). |
+| Guests | Browse only; Add to cart and the cart explain that the store must be opened from Telegram. |
+
 ## 3. Rules
 
 1. Checkout in ≤ 4 steps for a returning customer with saved details (NFR-USE-011).
@@ -49,3 +59,4 @@
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011 | Initial specification. |
+| 1.1.0 | 2026-12-23 | PROMPT-015 | §2a records the implemented storefront and cart shell (routes, Store · Cart bar, back behaviour, guest rule, disabled checkout). |

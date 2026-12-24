@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDS-008 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Specify the screens of the Customer Mini App using the PROMPT-004 §20 screen standard. |
@@ -670,7 +670,20 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 - Quote screen: amount, version, and "Accept by {time}" in Cambodia time from the server; a revised quote replaces the old one with a visible "Updated" note; accepting an outdated quote shows "The store updated this quote" and the new one (RD-P02, RD-P05).
 - One reminder before expiry (timing open, OI-088); after expiry: "This quote expired. Nothing is due."
 - Order details after completion: "Return or exchange until {date and time}" from the recorded completion time (RD-P04).
-- Storefront wording today says "within 7 days of receiving your order"; the approved start is order completion (OI-090).
+- Storefront wording today says "within 7 days of receiving your order"; the approved start is order completion (OI-090). *Corrected in PROMPT-015 (RD-Q04).*
+
+## PROMPT-015 revision: storefront and cart (implemented)
+
+Screens CM-02, CM-04, CM-05 and CM-13 are built (navigation in [PRV-012B §2a](../06-product-revision/NAV_CUSTOMER_MINI_APP.md)). Real-device behaviour is not verified (PDV2-021 §6.4g).
+
+| Screen | Content | States |
+|---|---|---|
+| CM-02 Store home | Store card (logo or initial placeholder, banner, name, attribution, description, link to store information); "Ordering opens soon" note (or the paused note); search (names, debounced, at most 100 characters); category chips, then subcategory chips; availability chips (All products / In stock); two-column product grid (three from 540 px) with photo or placeholder, name (two lines), price or "From {lowest}", availability (In stock, "{n} available" when the store shows exact quantities, or Sold out); "Show more products" (20 per page). | Loading skeleton; "No products yet"; "No products found" with Clear filters; error with Try again (also on reconnect). |
+| CM-04 Product | Photos with Previous / Next and "Photo n of m" (the selected option's photos first; placeholder without photos); name, price or "From"; availability; description; option groups as radio chips (sold-out values shown struck through and disabled, combinations that do not exist disabled); quantity stepper limited by stock, the line maximum (99) and what is already in the cart; Add to cart with the line amount. | Guest: "Open the store in Telegram to shop". Paused store: adding is off. Not found: "This product is not available". Added: confirmation with View cart. Refusals explained (not enough stock, no longer available, cart full, session ended). |
+| CM-05 Cart | One cart per store. Lines with photo, name (link to the product), option label, "{price} each", line amount, stepper, Remove. Notices per line: price changed (old → new, OK), fewer available (Change to n), no longer available (not counted). Summary: "Products (n items)" subtotal, "Delivery: Confirmed by the store", "This is not the final amount"; Checkout disabled with "Sending orders is not available yet"; Empty cart with a confirmation dialog. | Guest explanation; loading; empty cart with Browse products; error with Try again; one change at a time. |
+| CM-13 Store information | Return choice, delivery methods with the per-order fee sentence, pickup location, Telegram contact, disclosures; TeleCart shopping rules as expandable sections, labelled "Test text, not yet approved" until legal approval. | Policies error with Try again. |
+
+Wording follows RD-Q04 ("within 7 days after your order is completed").
 
 ## Revision history
 
@@ -680,3 +693,4 @@ States use shared patterns: loading PAT-04, empty PAT-06, error PAT-02/PAT-03, s
 | 1.1.0 | 2026-12-17 | TASK-005 | Checkpoint G reconciliation: SCR-CUS-014, 015, 016, 018, 021. |
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Store information shows methods and return choice without fees (implemented); order request checkout design. |
 | 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: quote versions, expiry, reminder, return window display. |
+| 1.4.0 | 2026-12-23 | PROMPT-015 | Storefront and cart screens CM-02, CM-04, CM-05, CM-13 as implemented; OI-090 wording corrected. |

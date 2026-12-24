@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-05 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Let a customer open a store, browse, build a cart and submit an order exactly once. |
@@ -100,6 +100,14 @@ Superseded here: zone selection and zone fee at checkout (FR-CHK-006). Requireme
 
 After "Waiting for the store": the customer sees the quote with its version and expiry time (server time), may receive up to two revised quotes before accepting (RD-P02), always accepts the latest one, and receives one reminder before expiry (RD-P05; timing open, OI-088). An expired quote ends the order with no payment due. After completion the customer sees the end of the return window, counted from the recorded completion time (RD-P04).
 
+## PROMPT-015 revision: storefront and cart (implemented) and Checkpoint Q
+
+**Implemented (steps 1 to 6 of the main flow and A1):** opening `/s/{slug}` (store link or start value), guest browsing, name search, category and subcategory filters, an in-stock filter, product and option selection, and a persistent cart per customer and store for customers signed in with validated Telegram data. The cart never reserves stock. Quantities are sent as absolute values (a repeated request cannot add twice) and checked against current stock; the line limit is 99 and the cart limit 100 lines. Each time the cart is read, prices, stock and visibility are checked again: a changed price, stock that is now short and items that can no longer be bought are flagged on the line and left out of the subtotal; nothing is replaced and no quantity is raised automatically. Paused store: browsing and the cart can be read, nothing can be added. Draft, suspended, closing and closed stores: not found. Carts unused for 90 days are deleted (OI-008, provisional).
+
+**Not implemented (PROMPT-016 and later):** steps 7 to 9 (fulfillment choice, order request, quotes, payment). The cart shows "Checkout" disabled, with "Sending orders is not available yet". Delivery is shown as "Confirmed by the store", never as a zero fee.
+
+**Checkpoint Q (approved, not implemented):** quote windows follow RD-Q01 (`min(version + 2 h, version 1 + 4 h)`); one reminder 30 minutes before expiry (RD-Q02; the edge case with less than 30 minutes left is open, OI-092); return windows end at the close of the seventh Cambodia calendar day after completion (RD-Q03).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -108,3 +116,4 @@ After "Waiting for the store": the customer sees the quote with its version and 
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-22 | TASK-014B.1 | Order request checkout design (Checkpoint O): fulfillment after products, pending delivery fee, Confirm order request, customer acceptance of the final amount. |
 | 1.3.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: revised quotes, expiry time, reminder, return window display. |
+| 1.4.0 | 2026-12-23 | PROMPT-015 | Storefront and cart implemented (steps 1 to 6, A1); Checkpoint Q decisions for quotes, reminders and returns recorded (design). |

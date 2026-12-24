@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
@@ -969,6 +969,39 @@ Implementation reuses the IM3 backend; device evidence refers to PDV2-021 §6.4e
 | Tenant isolation (BR-C, KPI-010) | — | Store-scoped server queries; gateway does not trust store ids | `SellerAppCatalogIntegrationTest`, journey 8 | Pending (P15) | — |
 | Website consistency | PR-02 | One backend; shared variant logic | Journey 9 | Not run (P17) | Needs a shared-database session |
 
+### 9.8 Customer storefront and cart (PROMPT-015)
+
+Device evidence refers to PDV2-021 §6.4g (all pending). Details: [IMP-024](../05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md). Checkpoint Q decisions RD-Q01 to RD-Q03 and RD-Q05 are approved and not implemented (ordering and returns milestones).
+
+| Requirement | Decisions | Implementation | Automated evidence | Device evidence | Open |
+|---|---|---|---|---|---|
+| FR-SHOP-001 store link entry | PR-02 | `/s/{slug}` routes, start value, retired slug redirect (`ShopLayout`) | `StorefrontAndCartIntegrationTest`, `App.test.tsx`, `storefront.spec.ts` (journey 1) | Pending (S1) | — |
+| FR-SHOP-002 branding and attribution | — | Store card with logo or placeholder, banner, accent, attribution | `shop.test.tsx`, visual suite | Pending (S1) | — |
+| FR-SHOP-003 category browsing | — | `GET /public/stores/{slug}/categories` (empty categories hidden); category and subcategory chips | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journey 2) | Pending (S2) | — |
+| FR-SHOP-004 product listing with pagination | — | `GET .../products`, 20 per page, cursor, Show more | `StorefrontAndCartIntegrationTest`, `shop.test.tsx` | Pending (S2) | — |
+| FR-SHOP-005 product search | — | Name search, 1–100 characters | `StorefrontAndCartIntegrationTest`, `shop.test.tsx`, `storefront.spec.ts` (journey 3) | Pending (S3) | No relevance ranking |
+| FR-SHOP-006 filtering | — | Category and in-stock filters; price filters refused (422) | `StorefrontAndCartIntegrationTest` | Pending (S3) | FR-SHOP-018 (P1) not built |
+| FR-SHOP-007 product details | — | `GET .../products/{id}`, CM-04 | `StorefrontAndCartIntegrationTest`, `shop.test.tsx` | Pending (S4) | — |
+| FR-SHOP-008 variant selection | — | Option chips resolve one SKU; option photos first; sold-out disabled | `StorefrontAndCartIntegrationTest`, `shop.test.tsx`, `storefront.spec.ts` (journeys 6–7) | Pending (S5) | — |
+| FR-SHOP-009 availability display | FR-INV display settings | In stock / {n} available (EXACT) / Sold out; HIDE leaves sold-out products out | `StorefrontAndCartIntegrationTest` | Pending (S5) | — |
+| FR-SHOP-010 price display | FR-PRICE-009 (R1.1) | Regular price, From {lowest}; no cost price | `StorefrontAndCartIntegrationTest` | Pending (S4) | Discounts R1.1 |
+| FR-SHOP-011 image viewing | OI-076 | Existing derivatives through public media; placeholder | visual suite | Pending (S4) | No new uploads |
+| FR-SHOP-012 storefront language | — | English and Khmer with fallback | `shop.test.tsx`, visual suite | Pending (S14) | Khmer review OI-055 |
+| FR-SHOP-013/014 unavailable and suspended store | — | CM-03 for draft, suspended, closing, closed, unknown; paused readable, adding off | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journey 15) | Pending (S12) | — |
+| FR-SHOP-015 purchasable products only | XI-22 | Only ACTIVE, not moderation-hidden products and active SKUs | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journey 13) | Pending (S11) | — |
+| FR-SHOP-016 seller contact | — | CM-13 store information | `App.test.tsx` | Pending (S13) | — |
+| FR-SHOP-017 public read-only browsing | FR-AUTH-005 | Guests browse; cart needs a validated Telegram customer | `StorefrontAndCartIntegrationTest` (401 for guests, 403 for sellers), `shop.test.tsx` | Pending (S6) | — |
+| FR-CART-001 one cart per store | D1.1 | `cart` unique per store and customer (RLS) | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journey 10) | Pending (S9) | — |
+| FR-CART-002 persistent cart | OI-008 | Server cart, 90-day retention, housekeeping | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journey 9) | Pending (S8) | Retention provisional |
+| FR-CART-003 add variant | — | PUT absolute quantity, 1–99, merge by SKU; 1 s pause after adding | `StorefrontAndCartIntegrationTest` (8 parallel PUTs), `shop.test.tsx` | Pending (S6) | — |
+| FR-CART-004/005 remove and update | — | DELETE line, PUT quantity, clear with confirmation | `StorefrontAndCartIntegrationTest`, `shop.test.tsx`, `storefront.spec.ts` (journey 8) | Pending (S7) | — |
+| FR-CART-006 no reservation | XI-06 | Cart writes no reservation | `StorefrontAndCartIntegrationTest` (reserved stays 0) | — | — |
+| FR-CART-007/008 availability and price revalidation | — | INSUFFICIENT_STOCK, PRICE_CHANGED notices; `seen_unit_price` | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journeys 11–12) | Pending (S10) | — |
+| FR-CART-009 totals | FR-CHK-021 | Product subtotal of purchasable lines, exact decimals; delivery pending; no payable total | `StorefrontAndCartIntegrationTest` (KHR whole riel), `shop.test.tsx` | Pending (S7) | — |
+| FR-CART-010 archived and unavailable items | XI-22 | NOT_PURCHASABLE notice, excluded from subtotal | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journey 13) | Pending (S11) | — |
+| FR-CART-011 no cross-store mixing | D1.1 | SKU of another store refused (404) | `StorefrontAndCartIntegrationTest`, `storefront.spec.ts` (journey 16) | — | — |
+| FR-POL-003 wording | RD-Q04 | Return-choice text in three apps | `App.test.tsx`, visual baselines | Pending (S13) | OI-055, OI-019 |
+
 ## 10. Review decision traceability
 
 Original decision → review decision → requirements.
@@ -1071,6 +1104,10 @@ Review decisions with no citing requirement: 1 (RD-G05, documentation governance
 
 This matrix is generated from identifier references. An identifier appearing in a table shows a declared link; it does not prove that the linked artifact fully satisfies the requirement. Semantic coverage was reviewed manually for the areas listed in [Requirements Validation §8](REQUIREMENTS_VALIDATION.md#8-task-003-validation).
 
+## PROMPT-015 note
+
+§9.8 traces the storefront and cart requirements to the PROMPT-015 implementation and tests; RD-Q01 to RD-Q05 rows in the decision register.
+
 ## PROMPT-014B.3 note
 
 §9.6 traces Checkpoint P (RD-P01 to RD-P05) to five approved, not implemented requirements; D5.3 row updated for amendment D5.3-A1.
@@ -1088,3 +1125,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.6.0 | 2026-12-22 | TASK-014B.1 | §9.5 Checkpoint O traceability (implemented and design-only requirements); §10 rows RD-O01 to RD-O11. |
 | 1.7.0 | 2026-12-23 | TASK-014B.3 | §9.6 Checkpoint P; D5.3 row. |
 | 1.8.0 | 2026-12-23 | PROMPT-014C | §9.7 Seller Mini App products, categories and stock traceability. |
+| 1.9.0 | 2026-12-23 | PROMPT-015 | §9.8 customer storefront and cart traceability. |

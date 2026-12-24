@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
@@ -258,6 +258,8 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 
 **Stage 7 and later, decisions finalized (2026-12-23, PROMPT-014B.3).** Checkpoint P (RD-P01 to RD-P05) adds approved, not implemented work: quote versions with up to two revisions, server-time acceptance deadline with one reminder and no extension, View order only in seller bot notifications (ordering milestone, IM5–IM6); return window from recorded completion (returns milestone); platform policy administration with independent approval (administration milestone). Open before building: OI-087 (revision and deadline), OI-088 (reminder timing), OI-089 (return window counting), OI-090 (return wording). Next in stage 7: owner acceptance of PROMPT-014B.1, then the OI-076 photo session, then PROMPT-014C if authorized.
 
+**Stage 8 started (2026-12-23, PROMPT-015).** The customer storefront and per-store cart are implemented ([IMP-024](PROMPT_015_IMPLEMENTATION_RECORD.md)): public catalog reads, product options, a persistent cart with revalidation and no reservation; not accepted, no device result. Checkpoint Q (RD-Q01 to RD-Q05) settles quote windows, the reminder, the return deadline, the return wording (implemented) and the seller tab order; the first four are built in the ordering and returns milestones. Next: **PROMPT-016**, checkout and order requests (IM5 with the PROMPT-014B.1 order request model), not authorized.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -272,3 +274,4 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 | 1.7.0 | 2026-12-22 | TASK-014B.1 | Stage 7 progress; effect of PROMPT-014B.1 on IM5 to IM8. |
 | 1.8.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P work assigned to milestones; open questions before building. |
 | 1.9.0 | 2026-12-23 | PROMPT-014C | Stage 7 progress: catalog and stock screens; PROMPT-014D proposed. |
+| 1.10.0 | 2026-12-23 | PROMPT-015 | Stage 8 started: customer storefront and cart; Checkpoint Q; PROMPT-016 next. |

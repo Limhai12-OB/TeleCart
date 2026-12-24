@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.4.0 |
+| Version | 1.5.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
@@ -1172,7 +1172,7 @@ Reporting code is denied direct SELECT on `customer_order` by an ArchUnit rule; 
 | Foreign keys | (store_id, cart_id) → cart(store_id, id) ON DELETE CASCADE; (store_id, variant_id) → product_variant(store_id, id) ON DELETE CASCADE |
 | Unique constraints | — |
 | Check constraints | `quantity BETWEEN 1 AND 999` |
-| Indexes (beyond keys) | — |
+| Indexes (beyond keys) | (store_id, variant_id) — added in PROMPT-015 for the cascade from product variants |
 | Sensitivity | PII (linked) |
 | Retention | With cart |
 | Lifecycle | — |
@@ -1186,6 +1186,7 @@ Reporting code is denied direct SELECT on `customer_order` by an ArchUnit rule; 
 | `cart_id` | uuid | NOT NULL | — | — |
 | `variant_id` | uuid | NOT NULL | — | — |
 | `quantity` | integer | NOT NULL | — | — |
+| `seen_unit_price` | numeric(14,2) | NOT NULL | — | **Added in PROMPT-015** (`CHECK ≥ 0`): unit price last shown to the customer, so a later price change can be flagged (FR-CART-008). Never used as the order price. |
 | `added_at` | timestamptz | NOT NULL | now() | — |
 
 ## Module `ordering` (5 tables)
@@ -2447,6 +2448,10 @@ Seller-written `privacy_notice` and `terms` on `store_disclosure` are no longer 
 
 Ordering milestone: an order quote table with (order, version 1–3) unique, immutable rows, a superseded marker and the acceptance deadline; acceptance and expiry recorded once. Administration milestone: platform policy versions gain author, reviewer, approval time and reason, with a check that reviewer ≠ author. No migration in this task.
 
+## PROMPT-015 implementation note (cart)
+
+Migration `V202612230001__customer_cart.sql` creates `cart` and `cart_item` as specified above, with two documented additions: `cart_item.seen_unit_price` (price-change notice, FR-CART-008) and an index on `cart_item (store_id, variant_id)`. Both tables use the standard tenant RLS policy (FORCE) and grants to `telecart_app` only. The application limits a line to 99 and a cart to 100 lines (the 999 check constraint stays the database bound). Expired carts are deleted by `CartHousekeeping` in platform scope. Forward-only; no existing table changes; the migration runs on an empty or existing database without data movement (verified by the backend suite's Flyway run on a fresh PostgreSQL).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2456,3 +2461,4 @@ Ordering milestone: an order quote table with (order, version 1–3) unique, imm
 | 1.2.0 | 2026-12-18 | TASK-009 | IM3 implementation notes (catalog, inventory, business profile, disclosures). |
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | PROMPT-014B.1 implementation notes (fulfillment methods, return preferences, platform policies and acknowledgments). |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P design notes. |
+| 1.5.0 | 2026-12-23 | PROMPT-015 | `cart` and `cart_item` implemented; `seen_unit_price` and the variant index added. |

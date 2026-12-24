@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RDR-001 |
-| Version | 1.10.0 |
+| Version | 1.11.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Record the 78 product owner review decisions (60 approved in PROMPT-003, 8 in PROMPT-004, 10 in PROMPT-005) and their effect on requirements. |
@@ -1846,6 +1846,18 @@ Five decisions approved by the owner in PROMPT-014B.3 §3 after the decision bri
 | RD-P04 | (Owner decision 4, confirms RD-O07) The 7-day return and exchange window runs from the **order completion time recorded by the server**, never from device time. The policy version in force is kept with the order; customers see their eligibility; the period is never shortened silently; return, refund and complaint workflows are unchanged; mandatory consumer rights override any incompatible preference. Subject to legal review (OI-021, OI-019); not legal approval. | Approved (owner, 2026-12-23) | Refines RD-O07 (start point) | FR-RET-020; calendar-day, time-zone and exception questions open (OI-089); ordering and returns milestones. Current seller and storefront wording says "of receiving" (OI-090) |
 | RD-P05 | (Owner decision 5, confirms RD-O05) The 2-hour quote acceptance deadline is calculated on server time and shown to the customer as an expiry time; **one reminder is sent before expiry** through the authorized notification channel; acceptance after expiry is refused; unanswered quotes expire under SM-04 and their reservations are released; expired quotes create no payment obligation; **administrators cannot extend the deadline**; expiry is idempotent and safe against a simultaneous acceptance. No automatic extension, no unlimited hold. | Approved (owner, 2026-12-23) | Refines RD-O05 | FR-ORDER-024; reminder timing not decided (OI-088); ordering milestone |
 
+### Checkpoint Q — Ordering deadlines, return period, wording and seller tabs (PROMPT-015, 2026-12-23)
+
+Five owner decisions given in PROMPT-015 §3; they resolve OI-087 to OI-091. **Approval is not implementation**: only RD-Q04 (a wording change) is carried out now; the others are built in the milestones named under Effect.
+
+| ID | Decision | Status | Supersedes or modifies | Effect |
+|---|---|---|---|---|
+| RD-Q01 | (Resolves OI-087, option C) Each quote version gets its own 2-hour acceptance window, but no version can be accepted later than 4 hours after version 1 was issued: `quoteExpiresAt = min(versionIssuedAt + 2 h, version1IssuedAt + 4 h)`, on server time. The limit of three versions (RD-P02) and "only the latest valid version can be accepted" are unchanged. The seller confirmation deadline (24 h, RD-O05/FR-ORDER-021) ends when version 1 is issued; the quote windows start there, so the longest stock hold is seller deadline + 4 h + the payment deadline (RD-O11). | Approved (owner, 2026-12-23) | Completes RD-P02 and RD-P05 (deadline effect of a revision) | FR-ORDER-023, FR-ORDER-024, INV-052; ordering milestone (PROMPT-016) |
+| RD-Q02 | (Resolves OI-088) One reminder 30 minutes before the applicable quote expires; pending reminders are cancelled when the quote is accepted, declined, expires or is replaced; a reminder is delivered at most once; the durable notification outbox is used. When a revision leaves less than 30 minutes before the 4-hour limit, the behaviour is **not decided** (OI-092) and is not built until the owner approves it. | Approved (owner, 2026-12-23) | Completes RD-P05 (reminder timing) | FR-ORDER-024; ordering milestone |
+| RD-Q03 | (Resolves OI-089) The return period is counted in Cambodia calendar time (`Asia/Phnom_Penh`, UTC+7, no daylight saving). The deadline is the **end of the seventh calendar day after the calendar day of the server-recorded order completion**; an unverified customer receipt date is never used. Subject to legal approval and mandatory consumer protections (OI-021, OI-019); exceptions (perishable, hygiene, custom-made) stay open for legal review. Examples in FR-RET-020. | Approved (owner, 2026-12-23) | Refines RD-P04 (counting rule) | FR-RET-020; returns milestone. No return processing built now |
+| RD-Q04 | (Resolves OI-090) The return-choice wording in the seller website, Seller Mini App and customer Mini App says the 7 days run "after the order is completed" (English and Khmer), not "of receiving". Historical policy versions and acknowledgments are not rewritten (the wording is interface text; stored versions hold only the choice code). Native Khmer review (OI-055) and legal approval (OI-019) stay open. | Approved (owner, 2026-12-23) | Corrects interface text of RD-O07 | **Implemented in PROMPT-015** (IMP-024 §3) |
+| RD-Q05 | (Resolves OI-091) Future Seller Mini App tabs: **Home, Products, Orders, Stock**; store settings move under Home when Orders is built. The current tabs (Home, Products, Stock, Store) stay until then. | Approved (owner, 2026-12-23) | Confirms PRV-012A §1; ends the temporary Store tab when Orders exists | NAV_SELLER_MINI_APP updated now; tab change in the ordering milestone |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -1861,3 +1873,4 @@ Five decisions approved by the owner in PROMPT-014B.3 §3 after the decision bri
 | 1.8.0 | 2026-12-21 | TASK-014B | Checkpoint N: owner decisions Q-B1 to Q-B7 (IMP-018 §8) recorded as RD-N01 to RD-N07. |
 | 1.9.0 | 2026-12-22 | TASK-014B.1 | Checkpoint O: seller experience simplification and fulfillment redesign recorded as RD-O01 to RD-O11, including the owner's answers on the 2-hour acceptance deadline, pickup acceptance, return preferences and delivery fee refunds. Superseded parts of D3.2, RD-K04, RD-G03, FR-FUL-002, FR-FUL-005, FR-CHK-006 and FR-RET-009 named; nothing renumbered or deleted. |
 | 1.10.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: RD-P01 to RD-P05 (OI-084 to OI-086 resolved; RD-O05 and RD-O07 refined); D5.3 amended (D5.3-A1); RD-O09 status updated. Nothing renumbered or deleted. |
+| 1.11.0 | 2026-12-23 | PROMPT-015 | Checkpoint Q: RD-Q01 to RD-Q05 (OI-087 to OI-091 resolved); RD-Q04 wording implemented; OI-092 raised for the reminder edge case. Nothing renumbered or deleted. |

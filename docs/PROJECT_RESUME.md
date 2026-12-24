@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-004 |
-| Version | 1.0.10 |
+| Version | 1.0.11 |
 | Status | Current — project **resumed 2026-12-20** (TASK-012); this handover remains the reference for pausing and resuming |
 | Last updated | 2026-12-23 |
 | Task | TASK-011.1 (PROMPT-011.1, safe pause) |
@@ -50,7 +50,8 @@ This document lets a person or AI coding agent resume TeleCart without the earli
 | IM0 foundation, IM1 identity and security | Implemented, verified by automated tests; owner manual verification recorded for IM1/IM2 in TASK-008.1/009 |
 | IM2 seller onboarding, stores, store configuration | Implemented, verified; **not declared accepted** |
 | IM3 catalog, SKUs, inventory | Implemented, verified; **not declared accepted**. One acceptance criterion FAIL (admin moderation and business-profile screens never built, OI-070); two BLOCKED |
-| Storefront products, cart, checkout, orders, payments, notifications | **Pending** (roadmap stages 8–12) |
+| Customer storefront and per-store cart (PROMPT-015) | Implemented, verified by automated tests; **not accepted**; no device result ([IMP-024](05-implementation-planning/PROMPT_015_IMPLEMENTATION_RECORD.md)) |
+| Checkout, orders, payments, notifications | **Pending** (PROMPT-016 onward, roadmap stages 8–12) |
 | Seller Mini App | Identity foundation and shell implemented (PROMPT-014A); sign-in, registration, linking and sign-out **owner-observed in Telegram iOS and Desktop on 2026-12-21** ([IMP-017](05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android, photos and the independent security review open. Store screens: PROMPT-014B proposed ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md)), not started. **PROMPT-014B (2026-12-21):** store creation, switching, guided setup, payments, delivery, policies, verification, readiness, sharing, pause and resume implemented on branch `feat/prompt-014b-seller-store-management` with automated verification ([IMP-019](05-implementation-planning/PROMPT_014B_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4c not executed **PROMPT-014B.1 (2026-12-22):** simplified policies (TeleCart-managed, per-store acceptance, return choice) and three fulfillment methods on both seller clients and the storefront; order request flow designed ([IMP-020](05-implementation-planning/PROMPT_014B1_IMPLEMENTATION_RECORD.md)); device checklist PDV2-021 §6.4d not executed **PROMPT-014B.3 (2026-12-23):** decisions RD-P01 to RD-P05 finalized, not implemented ([IMP-022](05-implementation-planning/PROMPT_014B3_DECISION_FINALIZATION_RECORD.md)); synthetic policies seeded in the isolated environment for the acceptance session **PROMPT-014C (2026-12-23):** products, options, categories and stock screens on the IM3 backend, without uploads ([IMP-023](05-implementation-planning/PROMPT_014C_IMPLEMENTATION_RECORD.md)); automated verification only, device checklist PDV2-021 §6.4e pending; not accepted |
 | IM4 / PROMPT-012 | **Not started** |
 
@@ -60,6 +61,7 @@ Requirement documents: 354 FRs (18 added in TASK-011, release labels on all), 86
 
 | Run | Result |
 |---|---|
+| Local, 2026-12-24 (PROMPT-015) | Backend 238 passed · frontend unit 408 passed · Chromium real-backend customer suite 53 passed (after 4 failing runs: 2 product defects, test defects) · accessibility 146 passed after 3 accessibility fixes · Linux screenshots 58/58 · Firefox/WebKit stubbed 659 passed (3 first-run failures) · real backend 161 passed, 1 WebKit phone stall (rerun 3/3) · audit and OSV clean; see IMP-024 §6 |
 | Local, 2026-12-23 (PROMPT-014C) | Backend 229 passed · frontend unit 397 passed · Chromium real-backend catalog 17 and gateway 46 passed · visual first run 6 failed (2 product defects fixed, 4 host-sleep timeouts passed on rerun) · Linux screenshots 52/52 · Firefox/WebKit stubbed 638 passed · real backend: 1 Firefox first-run failure, rerun passed · audit and OSV clean; see IMP-023 §7 |
 | Local, 2026-12-23 (PROMPT-014B.2) | Spring Boot 4.2.1 / Tomcat 11.0.30: backend 225 passed · OSV no issues (was 1 critical) · contract, format, lint, build pass; see IMP-021 |
 | Local, 2026-12-22 (PROMPT-014B.1) | Backend 225 passed · frontend unit 385 passed · Chromium browser first run 336 passed, 2 failed (outdated store test, fixed; rerun 49 passed) · Firefox/WebKit stubbed 574 passed · real-backend cross-browser: 2 WebKit first-run failures and 2 Firefox rerun failures, all stalled `/api` proxy requests, see IMP-020 §12.1 · Linux screenshots 43/43 after 10 inspected updates |
@@ -78,7 +80,7 @@ All in [docs/06-product-revision/](06-product-revision/README.md): traceability 
 1. Decide the acceptance of TASK-011, IM2, IM3 and TASK-013 ([reconciliation](handover/ACCEPTANCE_RECONCILIATION.md#8-decisions-asked-from-the-owner)). Nothing is accepted yet.
 2. Review the Phase 0/1 documentation. ~~Answer the PROMPT-014 questions~~ Answered (RD-M01 to RD-M10). Review PROMPT-014A ([IMP-016](05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md)) and the PROMPT-014B proposal ([IMP-018](05-implementation-planning/PROMPT_014B_SCOPE.md), decisions Q-B1 to Q-B7, OI-082, OI-083) before starting PROMPT-014B; arrange the independent security review (OI-080).
 3. Confirm numeric success targets after prototype sessions (RD-L08).
-4. Deferred manual checks are consolidated in PDV2-021 §6.4f (PROMPT-014A to 014C). Test bot `@TeleCartSellerTestBot` configured; first owner session held 2026-12-21 (iOS, Desktop). Still to do with `scripts/seller-test.sh up` and `tunnel-start --confirmed`: Android, the remaining rows of checklist §6.4b and the photo test §6.3 (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure)). The isolated environment is stopped with its data kept.
+4. Deferred manual checks are consolidated in PDV2-021 §6.4f (PROMPT-014A to 015; storefront S1–S15 in §6.4g). Test bot `@TeleCartSellerTestBot` configured; first owner session held 2026-12-21 (iOS, Desktop). Still to do with `scripts/seller-test.sh up` and `tunnel-start --confirmed`: Android, the remaining rows of checklist §6.4b and the photo test §6.3 (OI-076, [procedure](07-product-design-v2/SELLER_MINI_APP_READINESS.md#6-telegram-device-procedure)). The isolated environment is stopped with its data kept.
 5. ~~AUD-01, AUD-06, AUD-13, AUD-22~~ Fixed in TASK-013.
 6. Arrange native Khmer review (RD-K07).
 7. Technical decisions TOD-01 to TOD-20 and OD-025 ([ADR register §2](04-technical-design/ARCHITECTURE_DECISION_RECORDS.md)).
@@ -91,7 +93,8 @@ All in [docs/06-product-revision/](06-product-revision/README.md): traceability 
 | OI-070 admin moderation and business-profile screens | Scope gap | IM3 acceptance criterion FAIL; required for R1.0 (FR-ADMIN-020/021) |
 | OI-072 legal approval records | Decided, not built | FR-ADMIN-022 (dual approval) |
 | OI-076 photo upload inside Telegram clients | Unverified external capability | Needs owner device session (PDV2-021 §6.3b); blocks every Telegram upload and PROMPT-014D |
-| OI-091 tab count once Orders is built | Owner decision | Recommendation: store settings back under Home when Orders is added |
+| OI-087 to OI-091 | Decided (Checkpoint Q) | Quote windows, reminder, return deadline and seller tab order are built in later milestones; the return wording (OI-090) is done |
+| OI-092 reminder for a short revision window | Owner decision | Needed before the ordering milestone; recommendation: no separate reminder |
 | OI-080 independent security review | Security gate | Required before release or any wider seller tunnel |
 | OI-082, OI-083 | Owner decisions | Test-bot webhook for phone verification; FR-ONB-011 for linked accounts (before PROMPT-014B) |
 | Payment, legal inputs OI-017, OI-021, OI-046 | Legal/payment | Needed before the payment milestone |
@@ -170,3 +173,4 @@ PROMPT-012 = **Figma design and prototype** (roadmap stage 5). Inputs: [Figma br
 | 1.0.8 | 2026-12-23 | PROMPT-014B.2 | Security remediation results. |
 | 1.0.9 | 2026-12-23 | TASK-014B.3 | Decision finalization and acceptance preparation. |
 | 1.0.10 | 2026-12-23 | PROMPT-014C | Seller Mini App catalog and stock status; OI-076 and OI-091; consolidated deferred checks; latest test results. |
+| 1.0.11 | 2026-12-24 | PROMPT-015 | Customer storefront and cart status; Checkpoint Q; OI-092; latest test results. |

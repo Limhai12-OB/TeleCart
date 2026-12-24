@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-012 |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review (input to Figma, PROMPT-012) |
 | Last updated | 2026-12-19 |
 | Task | TASK-011 (PROMPT-011, Batch G) |
@@ -63,7 +63,7 @@ Account (Telegram settings button) ─┬─ Verification status
                                     └─ Switch store / Create store
 ```
 
-Bottom tabs: **Home · Products · Stock · Orders**. Store settings and account are secondary (Home header and Telegram settings button). Before the order milestone ships, the Orders tab is absent (principle 6).
+Bottom tabs: **Home · Products · Orders · Stock** (order approved by RD-Q05, 2026-12-23). Store settings and account are secondary (Home header and Telegram settings button). Before the order milestone ships, the Orders tab is absent (principle 6) and the implemented app keeps a temporary Store tab (Home · Products · Stock · Store), which goes when Orders is added.
 
 ## 4. Customer Mini App — sitemap
 
@@ -76,7 +76,7 @@ My orders ─ Order (status, payment instructions, upload proof, cancel request)
 Store info (policies, contact, business details)
 ```
 
-Bottom bar (only inside a store): **Store · Cart · My orders**. No store directory (marketplace features are P2).
+Bottom bar (only inside a store): **Store · Cart · My orders**. No store directory (marketplace features are P2). *As built in PROMPT-015:* Store home, search, categories, product with options, cart and store information exist; the bar is **Store · Cart** until My orders and checkout are built (PRV-012B §2a).
 
 ## 5. Seller website — sitemap
 
@@ -128,3 +128,4 @@ Parameters stay within 64 URL-safe characters (Telegram limit unverified, §4 of
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011 | Initial information architecture. |
+| 1.1.0 | 2026-12-23 | PROMPT-015 | Seller tab order Home, Products, Orders, Stock (RD-Q05); customer sitemap marked with what PROMPT-015 built. |

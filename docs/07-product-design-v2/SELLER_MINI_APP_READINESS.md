@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PDV2-021 |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Product Owner Review. Questions §5 answered (RD-M01 to RD-M10). Waves 1 to 3 implemented in PROMPT-014A; dispositions in [IMP-016](../05-implementation-planning/PROMPT_014A_IMPLEMENTATION_RECORD.md) §2. Device procedure: **Seller Mini App sign-in and linking owner-observed on iOS and Desktop (2026-12-21, [IMP-017](../05-implementation-planning/TELEGRAM_SELLER_VERIFICATION_RECORD.md)); Android and the photo test (§6.3) not executed. PROMPT-014B store screens: device checklist §6.4c prepared, not executed**. PROMPT-014C products, categories and stock: checklist §6.4e, not executed; consolidated deferred checks §6.4f |
 | Last updated | 2026-12-23 |
 | Task | TASK-013.2 (PROMPT-013.2 §8 and §10); TASK-014A (§5 note, §6.4a); TASK-014A.1 (§6.4a environment, §6.4b checklist); TASK-014A.2 (§6.4b owner results); PROMPT-014B (§6.4a step 3 messaging, §6.4c store checklist) |
@@ -437,8 +437,31 @@ Everything still waiting for a person on a real Telegram client. Owner-reported 
 | PROMPT-014B (§6.4c) | Android throughout; published-store sharing (check 22, needs an authorized published fixture); second-client confirmation of the owner-reported areas |
 | PROMPT-014B.1 (§6.4d) | A1, A2, A7, B2–B7, C1–C6 (C6 needs a shared-database session), D2–D6 and the English part of D1, E1–E2 server-side refusal; every Android and second-client result |
 | PROMPT-014C (§6.4e) | P1–P19 on every client (P17 needs a shared-database session) |
+| PROMPT-015 (§6.4g) | S1–S15 on every client; needs an authorized published synthetic store and a customer Mini App session |
 | OI-076 photo session (§6.3, §6.3b) | U1–U8 on iOS, Android and Desktop; gates every Telegram upload |
-| Native Khmer review (OI-055) | All Khmer text, including the new catalog strings |
+| Native Khmer review (OI-055) | All Khmer text, including the new catalog and storefront strings |
+
+### 6.4g Customer storefront and cart real-device checklist (PROMPT-015)
+
+**Not executed.** Needs a customer Mini App session on a real Telegram client with a **published synthetic store**. Publication is legally gated (OI-019), so this needs either an owner-authorized test fixture on an isolated database (as the automated tests use) or a session after legal approval; the isolated seller test environment has no customer route today. Browser runs and Playwright WebKit do not count. Synthetic data only.
+
+| # | Check | Expected | iOS | Android | Desktop |
+|---|---|---|---|---|---|
+| S1 | Open the store link | Store card with name, logo or initial, "Ordering opens soon"; Store · Cart bar; no second header | Pending | Pending | Pending |
+| S2 | Categories and pages | Category chips filter the grid; subcategory chips appear; "Show more products" loads more | Pending | Pending | Pending |
+| S3 | Search and filters | Search by name; In stock filter; "No products found" with Clear filters | Pending | Pending | Pending |
+| S4 | Product | Photos (or placeholder), price or "From", description; Previous/Next photo | Pending | Pending | Pending |
+| S5 | Options | Choosing size and colour resolves one option; sold-out values are struck through and cannot be chosen | Pending | Pending | Pending |
+| S6 | Add to cart | Telegram's bottom button (or the in-page button) adds; a quick double tap adds once; the cart count updates | Pending | Pending | Pending |
+| S7 | Cart | Steppers, Remove, Empty cart with confirmation; subtotal; "Delivery: Confirmed by the store"; Checkout disabled with the explanation | Pending | Pending | Pending |
+| S8 | Close and reopen | Closing Telegram and opening the store again keeps the cart | Pending | Pending | Pending |
+| S9 | Two stores | A second store has its own, separate cart | Pending | Pending | Pending |
+| S10 | Seller changes | After the seller changes a price or lowers stock, the cart explains it (old → new price; "Only n available") | Pending | Pending | Pending |
+| S11 | Hidden product | A product the seller hides disappears from the store and shows "No longer available" in the cart | Pending | Pending | Pending |
+| S12 | Unavailable store | A draft or suspended store shows "This store is not open yet" | Pending | Pending | Pending |
+| S13 | Store information | Return choice "within 7 days after your order is completed", delivery methods without fees, pickup location, contact; rules marked as test text | Pending | Pending | Pending |
+| S14 | Khmer, themes, back button, keyboard, safe areas | Every new screen in Khmer and English, light and dark; back returns to the filtered list; search field not hidden by the keyboard; the Store · Cart bar and bottom button never cover content | Pending | Pending | Pending |
+| S15 | Network | Losing the connection shows a recoverable error; reconnecting reloads | Pending | Pending | Pending |
 
 ### 6.5 What to record
 
@@ -484,3 +507,4 @@ Official documentation, read 2026-12-20:
 | 1.5.1 | 2026-12-23 | PROMPT-014B.1 resume | §6.4d readiness note and item 9 (conditional fields), 17 items; §6.3 photo session reviewed. |
 | 1.6.0 | 2026-12-23 | PROMPT-014B.3 | §6.4d regrouped into groups A–E with actual screen text and environment state; §6.3b upload feasibility result sheet. |
 | 1.7.0 | 2026-12-23 | PROMPT-014C | §6.4e products, categories and stock device checklist (P1–P19); §6.4f consolidated deferred manual checks, including the owner-reported PROMPT-014B.1 results (IMP-023 §1). |
+| 1.8.0 | 2026-12-23 | PROMPT-015 | §6.4g customer storefront and cart device checklist S1–S15 (not executed); §6.4f updated. |

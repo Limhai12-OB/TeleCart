@@ -3,9 +3,9 @@
 | Attribute | Value |
 |---|---|
 | Document ID | PRV-012A |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Draft — Pending Product Owner Review |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-23 |
 | Task | TASK-011 (PROMPT-011, Batch G) |
 | Related | [IA V2](INFORMATION_ARCHITECTURE_V2.md) §3, FR-STORE-025, FR-STORE-026, ADR-033 |
 
@@ -16,7 +16,7 @@
 | Header | Telegram's own header. Page title as the first line of content (one line, truncation with full text on focus). No in-app header row. |
 | Back | Telegram `BackButton` on every screen below a tab root; hidden on tab roots. |
 | Primary action | Telegram `BottomButton` (main) with the screen's one primary action; `SecondaryButton` for the alternative (for example Save as draft). |
-| Bottom tabs | Home, Products, Stock, Orders (Orders only once built). Icon + label, 4 items maximum. Hidden while the bottom button is shown in a form (forms are full-screen tasks). |
+| Bottom tabs | **Approved (RD-Q05, 2026-12-23):** Home, Products, Orders, Stock, in that order, once Orders is built; store settings (SM-15) are then reached from Home only. **Until Orders is built** the implemented tabs stay Home, Products, Stock and Store (the temporary Store tab added in PROMPT-014B). Icon + label, 4 items maximum. Hidden while the bottom button is shown in a form (forms are full-screen tasks). |
 | Settings | Telegram `SettingsButton` → Account screen. |
 | Store context | Store name and switcher at the top of Home only; all other screens are scoped to the selected store. |
 | Theme | Telegram theme parameters; TeleCart accent for primary actions only. |
@@ -61,3 +61,4 @@
 | Version | Date | Task | Changes |
 |---|---|---|---|
 | 1.0.0 | 2026-12-19 | TASK-011 | Initial specification. |
+| 1.1.0 | 2026-12-23 | PROMPT-015 | Tab order Home, Products, Orders, Stock approved (RD-Q05, OI-091); store settings under Home when Orders exists; current tabs kept until then. |
