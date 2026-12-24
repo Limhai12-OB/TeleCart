@@ -270,6 +270,11 @@ test('PROMPT-016A: checkout and order calls reach the backend and need a custome
     // PROMPT-016B: the customer's answer to a delivery quote.
     ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/quote-acceptance'],
     ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/quote-decline'],
+    // PROMPT-016C: payment instructions, KHQR image and the payment report (JSON, no upload).
+    ['GET', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/payment-instructions'],
+    ['GET', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/payment-instructions/khqr-image'],
+    ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/payment-submissions'],
+    ['GET', '/api/v1/customer/notification-permission'],
   ] as const) {
     const r = await raw(
       method,
@@ -295,6 +300,12 @@ test('PROMPT-016A: checkout and order calls reach the backend and need a custome
     ['POST', '/api/v1/customer/stores/demo-store/orders/not-a-ref/quote-acceptance'],
     ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/quotes'],
     ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345%2Fquote-acceptance'],
+    // PROMPT-016C: only GET instructions, POST JSON report and GET/PUT messaging choice.
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/payment-instructions'],
+    ['GET', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/payment-submissions'],
+    ['GET', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/payment-instructions/other'],
+    ['DELETE', '/api/v1/customer/notification-permission'],
+    ['POST', '/api/v1/customer/notification-permission'],
   ] as const) {
     const r = await raw(
       method,

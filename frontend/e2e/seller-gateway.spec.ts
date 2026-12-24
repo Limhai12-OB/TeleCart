@@ -230,6 +230,25 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     ['POST', `/api/v1/seller/stores/${store}/orders/${media}/acceptance`],
     ['POST', `/api/v1/seller/stores/${store}/orders/${media}/rejection`],
     ['POST', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],
+    // PROMPT-016C: payment verification and fulfillment actions, POST and JSON only.
+    ...[
+      'payment/verification',
+      'payment/evidence-rejection',
+      'payment/mismatch',
+      'payment/mismatch-cancellation',
+      'payment/late-payment',
+      'payment/cash-collection',
+      'fulfillment/preparation',
+      'fulfillment/ready-for-pickup',
+      'fulfillment/collection',
+      'fulfillment/uncollected-cancellation',
+      'fulfillment/dispatch',
+      'fulfillment/out-for-delivery',
+      'fulfillment/delivery',
+      'fulfillment/delivery-failure',
+      'fulfillment/redelivery-attempts',
+      'fulfillment/return-to-seller',
+    ].map((a) => ['POST', `/api/v1/seller/stores/${store}/orders/${media}/${a}`] as const),
   ] as const) {
     const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
     expect([401, 403], `${method} ${path}`).toContain(r.status);
@@ -258,9 +277,15 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     ['DELETE', `/api/v1/seller/stores/${store}/products/${media}/variants/${media}`],
     ['GET', `/api/v1/seller/stores/${store}/products/${media}/images`],
     ['PUT', `/api/v1/seller/stores/${store}/payment-settings/methods/SIMULATED`],
-    // PROMPT-016B opens only POST confirm, reject and quotes; other order writes and methods stay closed
-    // (payments, dispatch and the rest come with PROMPT-016C).
+    // PROMPT-016B/C open only the listed POST order actions; other order writes and methods stay closed,
+    // including the evidence link (no evidence is uploaded, OI-076) and unknown payment or fulfillment paths.
     ['POST', `/api/v1/seller/stores/${store}/orders`],
+    ['GET', `/api/v1/seller/stores/${store}/orders/${media}/payment`],
+    ['GET', `/api/v1/seller/stores/${store}/orders/${media}/payment/verification`],
+    ['PUT', `/api/v1/seller/stores/${store}/orders/${media}/fulfillment/dispatch`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/fulfillment/undelivered-inspection`],
+    ['POST', `/api/v1/seller/stores/${store}/orders/${media}/payment/refund`],
+    ['GET', `/api/v1/seller/stores/${store}/orders/${media}/payment-submissions/${media}/evidence-link`],
     ['GET', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],
     ['PUT', `/api/v1/seller/stores/${store}/orders/${media}/acceptance`],
     ['DELETE', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],
@@ -363,6 +388,9 @@ test('encoded, traversal and ambiguous paths are rejected before routing', async
     '/api/v1/seller/stores/not-a-store-id/products',
     '/api/v1/seller/stores/0198A4B2-1C3D-7E4F-8A9B-0C1D2E3F4A5B/inventory%00',
     '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/inventory/movements/../../../../admin/stores',
+    // PROMPT-016C: payment and fulfillment actions cannot be reached through encoded separators.
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/orders/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5c/payment%2Fverification',
+    '/api/v1/seller/stores/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5b/orders/0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4a5c/fulfillment/../payment/verification',
   ]) {
     const r = await raw('GET', path);
     expect([400, 404], path).toContain(r.status);

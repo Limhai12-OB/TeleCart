@@ -21,6 +21,25 @@ export function setStatus(storeId: string, status: 'PUBLISHED' | 'PAUSED' | 'SUS
   });
 }
 
+/**
+ * Test-only fixture (PROMPT-016C): activates a synthetic store's bank-transfer details as if the
+ * administrator's ownership review had verified them (the review flow itself is not under test here).
+ */
+export function activateOnlineMethod(storeId: string, method: 'BANK_TRANSFER' | 'KHQR') {
+  if (!UUID.test(storeId)) throw new Error('not a store id');
+  const [command, ...args] = (PSQL ?? '').split(' ');
+  execFileSync(command ?? 'false', args, {
+    input:
+      `UPDATE telecart.payment_method_config c SET enabled = true, status = 'ACTIVE', verified_history_id = ` +
+      `(SELECT h.id FROM telecart.payment_method_config_history h WHERE h.config_id = c.id ORDER BY h.occurred_at DESC LIMIT 1) ` +
+      `WHERE c.store_id = '${storeId}' AND c.method = '${method}';\n` +
+      `UPDATE telecart.payment_config_review r SET status = 'VERIFIED', decided_at = now(), ` +
+      `decision_reason = 'TEST-ONLY fixture (isolated QA database)' FROM telecart.payment_method_config c ` +
+      `WHERE r.config_id = c.id AND r.status = 'FLAGGED' AND c.store_id = '${storeId}' AND c.method = '${method}';\n`,
+    stdio: ['pipe', 'ignore', 'inherit'],
+  });
+}
+
 export const usd = (amount: string) => ({ amount, currency: 'USD' });
 
 export interface Shop {
