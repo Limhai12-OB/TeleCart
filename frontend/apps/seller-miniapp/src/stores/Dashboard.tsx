@@ -35,6 +35,7 @@ import { ActionResult, LoadFailed } from '../shared';
 import { useAction, useLoad } from '../lib';
 import { useStores } from './storeState';
 import { itemState } from './rules';
+import { OrderRequestsCard } from '../orders/OrderRequests';
 
 /** Where the seller completes each requirement in this app; undefined when TeleCart completes it. */
 const PLACE: Record<string, string | undefined> = {
@@ -361,6 +362,7 @@ export function Dashboard() {
             <Readiness checklist={checklist.data} identity={identity.data} />
           ) : null}
           <Publish store={store.data} checklist={checklist.data} onChange={refresh} />
+          <OrderRequestsCard storeId={store.data.storeId} />
           <Shortcuts />
           <Lifecycle store={store.data} onChange={refresh} />
         </>

@@ -11,6 +11,8 @@ import { parentOf } from './shop/logic';
 import { StoreHome } from './shop/StoreHome';
 import { ProductPage } from './shop/ProductPage';
 import { CartPage } from './shop/CartPage';
+import { CheckoutPage } from './shop/CheckoutPage';
+import { OrderPage, OrdersPage } from './shop/OrderPage';
 import { StoreInfo } from './shop/StoreInfo';
 import { useCustomer } from './customer/useCustomer';
 
@@ -55,9 +57,9 @@ function Home({ telegram }: { telegram: TelegramEnvironment }) {
         <Info size={20} aria-hidden="true" />
         <div>
           <h2 id="scope-title" className="mini-note__title">
-            {t('shop.notOrderingTitle')}
+            {t('order016.home.scopeTitle')}
           </h2>
-          <p>{t('home.scopeText')}</p>
+          <p>{t('order016.home.scopeText')}</p>
         </div>
       </section>
 
@@ -152,6 +154,9 @@ export function App({ telegram }: { telegram: TelegramEnvironment }) {
             <Route index element={<StoreHome />} />
             <Route path="p/:productId" element={<ProductPage />} />
             <Route path="cart" element={<CartPage />} />
+            <Route path="checkout" element={<CheckoutPage />} />
+            <Route path="orders" element={<OrdersPage />} />
+            <Route path="orders/:ref" element={<OrderPage />} />
             <Route path="info" element={<StoreInfo />} />
           </Route>
           <Route path="*" element={<NotFound />} />

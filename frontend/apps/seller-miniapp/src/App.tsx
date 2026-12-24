@@ -54,6 +54,7 @@ import { ProductPage } from './catalog/ProductPage';
 import { Options } from './catalog/Options';
 import { Stock } from './catalog/Stock';
 import { StockHistory } from './catalog/StockHistory';
+import { OrderRequest, OrderRequests } from './orders/OrderRequests';
 import { Categories } from './catalog/Categories';
 
 /** Placeholder terms for development only (owner decision Q10, RD-M10; OI-057). */
@@ -329,6 +330,8 @@ function SignedIn({ startRoute }: { startRoute: string }) {
             <Route path="/stock" element={<Stock />} />
             <Route path="/stock/history" element={<StockHistory />} />
             <Route path="/store/categories" element={<Categories />} />
+            <Route path="/orders" element={<OrderRequests />} />
+            <Route path="/orders/:orderId" element={<OrderRequest />} />
             <Route path="*" element={<Dashboard />} />
           </Routes>
           <BottomNav />

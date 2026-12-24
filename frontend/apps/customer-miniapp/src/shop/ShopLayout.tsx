@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router';
-import { RefreshCw, ShoppingCart, Store } from 'lucide-react';
+import { ClipboardList, RefreshCw, ShoppingCart, Store } from 'lucide-react';
 import { ApiError, type Cart, type PublicStore, type PublicStorePolicies } from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
 import { Button, EmptyState, LoadingIndicator, useReconnect } from '@telecart/ui';
@@ -174,7 +174,7 @@ export function ShopLayout() {
       <div className="mini-stack">
         <Outlet />
       </div>
-      {/* PRV-012B: Store · Cart inside a store; "My orders" joins when ordering exists. */}
+      {/* PRV-012B: Store · Cart · My orders inside a store (My orders since PROMPT-016A). */}
       <nav className="mini-tabs" aria-label={t('shop015.nav.label')}>
         <NavLink to={shopPath(slug)} end className="mini-tabs__item">
           <Store size={22} aria-hidden="true" />
@@ -200,6 +200,10 @@ export function ShopLayout() {
               </>
             ) : null}
           </span>
+        </NavLink>
+        <NavLink to={shopPath(slug, '/orders')} className="mini-tabs__item">
+          <ClipboardList size={22} aria-hidden="true" />
+          <span>{t('order016.nav.orders')}</span>
         </NavLink>
       </nav>
     </ShopContext.Provider>

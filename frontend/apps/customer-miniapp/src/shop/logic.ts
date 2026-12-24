@@ -85,6 +85,9 @@ export function parentOf(pathname: string, from?: string): string | null {
   const store = `/s/${match[1]}`;
   if (!match[2] || match[2] === '/') return '/';
   if (match[2].startsWith('/p/') && from && (from === store || from.startsWith(`${store}?`))) return from;
+  // PROMPT-016A: checkout goes back to the cart, an order request to the order list.
+  if (match[2] === '/checkout') return `${store}/cart`;
+  if (/^\/orders\/[^/]+$/.test(match[2])) return `${store}/orders`;
   return store;
 }
 

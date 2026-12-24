@@ -15,5 +15,7 @@ export function parentOf(pathname: string): string {
   if (options) return `/products/${options[1]}`;
   if (pathname.startsWith('/products/')) return '/products';
   if (pathname === '/stock/history') return '/stock';
+  // PROMPT-016A: read-only order requests, reached from Home.
+  if (/^\/orders\/[^/]+$/.test(pathname)) return '/orders';
   return '/';
 }

@@ -249,6 +249,17 @@ describe('storefront and cart (PROMPT-015)', () => {
     expect(screen.getByRole('link', { name: 'Cart (2 items)' })).toBeInTheDocument();
   });
 
+  it('still lets customers add to the cart of a published store that is not taking orders (PROMPT-016A regression)', async () => {
+    const state: Backend = { calls: [], cart: { ...emptyCart, acceptingOrders: false } };
+    await open(`/s/demo-store/p/${SHIRT}`, state, signedIn);
+    expect(await screen.findByText('Choose your options')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'M' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Black' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add to cart · $14.50' }));
+    expect(await screen.findByText('Added to your cart')).toBeInTheDocument();
+    expect(state.calls.some((c) => c.startsWith('PUT'))).toBe(true);
+  });
+
   it('lets guests browse but not keep a cart', async () => {
     const state: Backend = { calls: [], cart: emptyCart };
     await open(`/s/demo-store/p/${SHIRT}`, state);
@@ -257,7 +268,7 @@ describe('storefront and cart (PROMPT-015)', () => {
     expect(state.calls.some((c) => c.includes('/cart'))).toBe(false);
   });
 
-  it('shows the cart with explained changes, a pending delivery fee and no checkout', async () => {
+  it('shows the cart with explained changes, a pending delivery fee and checkout blocked until fixed', async () => {
     const state: Backend = {
       calls: [],
       cart: {
@@ -305,8 +316,9 @@ describe('storefront and cart (PROMPT-015)', () => {
     // The delivery fee is never shown as zero and no payable total is calculated.
     expect(screen.getByText('Confirmed by the store')).toBeInTheDocument();
     expect(screen.queryByText(/\$0\.00/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled();
-    expect(screen.getByText(/Sending orders is not available yet/)).toBeInTheDocument();
+    // Lines that cannot be ordered must be fixed before checkout (FR-CHK-009).
+    expect(screen.getByRole('button', { name: 'Continue to checkout' })).toBeDisabled();
+    expect(screen.getByText('Fix the items marked above to continue.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'One more Classic Cotton T-Shirt' })).toBeDisabled();
   });
 

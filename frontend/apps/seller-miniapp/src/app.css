@@ -623,3 +623,36 @@ fieldset.mini-card > legend {
 .mini-delta small {
   color: var(--tc-color-text-muted);
 }
+
+/* PROMPT-016A read-only order requests. */
+.mini-order-lines {
+  display: grid;
+  gap: var(--tc-space-2);
+  margin: 0 0 var(--tc-space-3);
+  padding: 0;
+  list-style: none;
+}
+.mini-order-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--tc-space-2);
+  overflow-wrap: anywhere;
+}
+.mini-order-lines li > span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.mini-order-facts {
+  display: grid;
+  gap: var(--tc-space-3);
+  margin: 0;
+}
+.mini-order-facts dt {
+  color: var(--tc-color-text-muted);
+  font-size: var(--tc-font-size-sm);
+}
+.mini-order-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

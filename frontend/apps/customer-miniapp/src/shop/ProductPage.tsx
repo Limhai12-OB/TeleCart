@@ -101,9 +101,10 @@ export function ProductPage() {
   const inCart = quantityInCart(cart, variant?.skuId);
   const stockLimit = variant?.availableQuantity ?? MAX_LINE_QUANTITY;
   const maxMore = Math.max(0, Math.min(MAX_LINE_QUANTITY, stockLimit) - inCart);
-  // Adding to a cart needs a published store (a paused store keeps its cart readable). The store's
-  // acceptingOrders flag is about sending orders, which is not available yet, so it is not used here.
-  const accepting = store.status === 'PUBLISHED' && cart?.acceptingOrders !== false;
+  // Adding to a cart needs a published store (a paused store keeps its cart readable). The cart's
+  // acceptingOrders flag is about sending order requests (checkout), not about keeping items, so a
+  // published store that cannot take orders right now still lets customers add (PROMPT-016A).
+  const accepting = store.status === 'PUBLISHED';
   // The quantity sent is the cart's quantity plus this one, so the cart must be loaded first.
   const canAdd =
     signedIn && accepting && cartState === 'ready' && !cooling && !!variant?.available && maxMore > 0;

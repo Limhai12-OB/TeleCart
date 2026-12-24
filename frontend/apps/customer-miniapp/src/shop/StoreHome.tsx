@@ -180,15 +180,17 @@ export function StoreHome() {
         </Link>
       </section>
 
-      <section className="mini-note" aria-live="polite">
-        <Info size={20} aria-hidden="true" />
-        <div>
-          <h2 className="mini-note__title">
-            {store.status === 'PAUSED' ? t('shop.pausedTitle') : t('shop015.home.orderingTitle')}
-          </h2>
-          <p>{store.status === 'PAUSED' ? t('shop.pausedText') : t('shop015.home.orderingText')}</p>
-        </div>
-      </section>
+      {store.acceptingOrders ? null : (
+        <section className="mini-note" aria-live="polite">
+          <Info size={20} aria-hidden="true" />
+          <div>
+            <h2 className="mini-note__title">
+              {store.status === 'PAUSED' ? t('shop.pausedTitle') : t('order016.home.notTakingTitle')}
+            </h2>
+            <p>{store.status === 'PAUSED' ? t('shop.pausedText') : t('order016.home.notTakingText')}</p>
+          </div>
+        </section>
+      )}
 
       <section className="mini-catalog" aria-labelledby="catalog-title">
         <h2 id="catalog-title" className="tc-visually-hidden">

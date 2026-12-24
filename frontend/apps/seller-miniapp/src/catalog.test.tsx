@@ -386,4 +386,70 @@ describe('catalog logic', () => {
     expect([...tabScreens(true)]).toEqual(['/', '/products', '/stock', '/store']);
     expect([...tabScreens(false)]).toEqual(['/', '/account']);
   });
+
+  it('PROMPT-016A: lists order requests read-only and shows one with contact details and no actions', async () => {
+    const ORDER = '0198a4b2-1c3d-7e4f-8a9b-0c1d2e3f4f01';
+    server((m, p) => {
+      if (m !== 'GET') return undefined;
+      if (p.startsWith(`${BASE}/orders/${ORDER}`))
+        return [
+          200,
+          {
+            orderId: ORDER,
+            reference: 'TC-ABCD2345',
+            status: 'PENDING_CONFIRMATION',
+            lines: [
+              {
+                lineId: 'l1',
+                productName: { en: 'Synthetic Tea' },
+                quantity: 2,
+                unitPrice: usd('2.50'),
+                lineTotal: usd('5.00'),
+              },
+            ],
+            merchandiseTotal: usd('5.00'),
+            deliveryFeeStatus: 'PENDING',
+            fulfillment: { method: 'DELIVERY_BY_STORE', deliveryAddress: 'Street 2004, Synthetic Village' },
+            paymentMethod: 'CASH_ON_DELIVERY',
+            contactName: 'Sokha Synthetic',
+            contactPhone: '+85512345678',
+            confirmationDeadline: '2026-12-25T09:00:00Z',
+            createdAt: '2026-12-24T09:00:00Z',
+            history: [],
+          },
+        ];
+      if (p.startsWith(`${BASE}/orders`))
+        return [
+          200,
+          {
+            items: [
+              {
+                orderId: ORDER,
+                reference: 'TC-ABCD2345',
+                status: 'PENDING_CONFIRMATION',
+                merchandiseTotal: usd('5.00'),
+                fulfillmentMethod: 'DELIVERY_BY_STORE',
+                itemCount: 2,
+                contactName: 'Sokha Synthetic',
+                createdAt: '2026-12-24T09:00:00Z',
+                confirmationDeadline: '2026-12-25T09:00:00Z',
+              },
+            ],
+            nextCursor: null,
+            pendingCount: 1,
+          },
+        ];
+      return undefined;
+    });
+    await renderApp('/orders');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Order requests' })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('link', { name: /TC-ABCD2345/ }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'TC-ABCD2345' })).toBeInTheDocument();
+    expect(screen.getByText('Street 2004, Synthetic Village')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '+85512345678' })).toHaveAttribute('href', 'tel:+85512345678');
+    expect(screen.getByText('Not quoted yet')).toBeInTheDocument();
+    // Read-only: no confirm, decline or quote action exists yet (PROMPT-016B).
+    expect(screen.queryByRole('button', { name: /confirm|decline|accept|quote/i })).not.toBeInTheDocument();
+    expect(parentOf('/orders/' + ORDER)).toBe('/orders');
+  });
 });

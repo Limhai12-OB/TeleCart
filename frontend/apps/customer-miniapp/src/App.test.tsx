@@ -45,8 +45,10 @@ describe('customer mini app shell', () => {
     expect(screen.getByRole('heading', { name: 'Browsing as a guest' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'How TeleCart works' })).toBeInTheDocument();
     expect(screen.getByText(/not affiliated with Telegram/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Ordering is not available yet' })).toBeInTheDocument();
-    expect(screen.getByText(/Sending orders opens in a later update/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'How ordering works' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/The seller confirms it, and for delivery tells you the delivery fee/),
+    ).toBeInTheDocument();
     // developer diagnostics are collapsed and exist only in development builds (import.meta.env.DEV)
     expect(screen.getByText('Developer diagnostics').closest('details')).not.toHaveAttribute('open');
     expect(await screen.findByText('Connected to TeleCart')).toBeInTheDocument();
@@ -84,7 +86,7 @@ describe('customer mini app shell', () => {
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   });
 
-  it('shows a published store with its policies and that ordering is not available yet', async () => {
+  it('shows a published store with its policies and that it is not taking orders', async () => {
     const store = {
       storeId: '00000000-0000-4000-8000-000000000001',
       slug: 'demo-store',
@@ -128,7 +130,7 @@ describe('customer mini app shell', () => {
       }),
     );
     expect(await screen.findByRole('heading', { level: 1, name: 'Demo Store' })).toBeInTheDocument();
-    expect(screen.getByText('Ordering opens soon')).toBeInTheDocument();
+    expect(screen.getByText('Not taking orders right now')).toBeInTheDocument();
     expect(screen.queryByText('Browsing as a guest')).not.toBeInTheDocument(); // home only (AUD-17)
     expect(await screen.findByText('No products yet')).toBeInTheDocument();
     // Store information (CM-13) holds the delivery, return and contact details.

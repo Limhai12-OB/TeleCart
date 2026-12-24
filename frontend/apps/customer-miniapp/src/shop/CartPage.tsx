@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Minus, Package, Plus, RefreshCw, ShoppingCart, Trash2 } from 'lucide-react';
 import type { Cart, CartLine, CartWarning } from '@telecart/api-client';
 import { useTranslation } from '@telecart/i18n';
@@ -11,13 +11,14 @@ import { MAX_LINE_QUANTITY, money, pick, problemKey, shopPath, useShop } from '.
 
 /**
  * CM-05 (FR-CART-003 to FR-CART-010): lines with quantities, explained changes, product subtotal.
- * The delivery fee is agreed per order (RD-O04), so no payable total is shown; ordering itself is a
- * later milestone and is shown as not yet available (no confirmation flow, no order is created).
+ * The delivery fee is agreed per order (RD-O04), so no payable total is shown. Checkout (PROMPT-016A)
+ * opens when every line can be ordered; the server checks everything again at submission.
  */
 export function CartPage() {
   const { t } = useTranslation();
   const { slug, signedIn, cart, cartState, reloadCart, acceptCart } = useShop();
   const { webApp } = useCustomer();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -85,7 +86,12 @@ export function CartPage() {
   }
 
   const warnings = cart.warnings ?? [];
-  const closed = warnings.some((w) => w.code === 'STORE_NOT_ACCEPTING_ORDERS');
+  const closed = !cart.acceptingOrders || warnings.some((w) => w.code === 'STORE_NOT_ACCEPTING_ORDERS');
+  // Price changes are only explained; lines that cannot be ordered must be fixed first (FR-CHK-009).
+  const canCheckout =
+    !closed &&
+    busy === null &&
+    !warnings.some((w) => w.code === 'NOT_PURCHASABLE' || w.code === 'INSUFFICIENT_STOCK');
   return (
     <section className="mini-stack" aria-labelledby="cart-title">
       <h1 id="cart-title" className="mini-page-title">
@@ -128,12 +134,18 @@ export function CartPage() {
           </div>
         </dl>
         <p className="mini-muted">{t('shop015.cart.notFinal')}</p>
-        <Button disabled aria-describedby="checkout-note">
-          {t('shop015.cart.checkout')}
+        <Button
+          disabled={!canCheckout}
+          aria-describedby={canCheckout ? undefined : 'checkout-note'}
+          onClick={() => void navigate(shopPath(slug, '/checkout'))}
+        >
+          {t('order016.cart.checkout')}
         </Button>
-        <p id="checkout-note" className="mini-muted">
-          {t('shop015.cart.checkoutSoon')}
-        </p>
+        {canCheckout ? null : (
+          <p id="checkout-note" className="mini-muted">
+            {closed ? t('order016.cart.checkoutClosed') : t('order016.cart.checkoutFix')}
+          </p>
+        )}
       </section>
 
       <Button

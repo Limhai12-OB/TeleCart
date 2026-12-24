@@ -1,4 +1,5 @@
 import { storefrontResources } from './locales-015';
+import { orderResources } from './locales-016a';
 
 // App strings. Khmer is PROVISIONAL and not linguistically reviewed (TOD-16, OI-055).
 const base = {
@@ -162,6 +163,12 @@ function merge(a: Tree, b: Tree): Tree {
 }
 
 export const resources = {
-  en: merge(base.en as Tree, storefrontResources.en as unknown as Tree),
-  km: merge(base.km as Tree, storefrontResources.km as unknown as Tree),
+  en: merge(
+    merge(base.en as Tree, storefrontResources.en as unknown as Tree),
+    orderResources.en as unknown as Tree,
+  ),
+  km: merge(
+    merge(base.km as Tree, storefrontResources.km as unknown as Tree),
+    orderResources.km as unknown as Tree,
+  ),
 };
