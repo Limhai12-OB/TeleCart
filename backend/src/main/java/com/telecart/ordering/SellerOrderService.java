@@ -30,12 +30,15 @@ class SellerOrderService {
     private final OrderTransitions transitions;
     private final StoreCheckoutTerms terms;
     private final SellerStanding standing;
+    private final OrderSettlement settlement;
 
-    SellerOrderService(OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms, SellerStanding standing) {
+    SellerOrderService(OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms, SellerStanding standing,
+                       OrderSettlement settlement) {
         this.records = records;
         this.transitions = transitions;
         this.terms = terms;
         this.standing = standing;
+        this.settlement = settlement;
     }
 
     /** getOrder. */
@@ -136,6 +139,159 @@ class SellerOrderService {
         }
         transitions.issueQuote(order, quotes, sellerId, fee, estimate);
         return reread(sellerId, storeId, orderId);
+    }
+
+    // ---------------------------------------------------------------- PROMPT-016C: payment and fulfillment
+
+    /**
+     * The common frame of the payment and fulfillment actions: the order exists in this store (else 404) and is locked, the
+     * caller saw its current version (else ORDER_CHANGED), then the action checks its own state guards (OrderGuards) and
+     * rules inside {@link OrderSettlement}. Returns the re-read seller view.
+     */
+    private OrderViews.SellerOrder act(UUID sellerId, UUID storeId, UUID orderId, Long expectedVersion,
+                                       java.util.function.Consumer<OrderRecords.Row> action) {
+        long expected = expectedVersion(expectedVersion);
+        OrderRecords.Row order = records.byId(storeId, orderId, true).orElseThrow(OrderErrors::notFound);
+        requireVersion(order, expected);
+        action.accept(order);
+        return reread(sellerId, storeId, orderId);
+    }
+
+    OrderViews.SellerOrder verifyPayment(UUID sellerId, UUID storeId, UUID orderId, OrderViews.PaymentVerificationRequest body) {
+        OrderViews.PaymentVerificationRequest b = body == null ? new OrderViews.PaymentVerificationRequest(null, null, null, null, null, null) : body;
+        if (!OrderSettlement.amountFormat(b.amountReceived())) {
+            throw new FieldValidationException("amountReceived", "VALIDATION_FAILED", "Enter the amount received, for example 12.50.");
+        }
+        OrderViews.PaymentChecklist c = b.checklist();
+        if (c == null || !Boolean.TRUE.equals(c.fundsInOwnAccount()) || !Boolean.TRUE.equals(c.amountMatches())
+                || !Boolean.TRUE.equals(c.currencyMatches()) || !Boolean.TRUE.equals(c.recipientMatches())) {
+            throw new FieldValidationException("checklist", "VALIDATION_FAILED",
+                    "Check your own account: the money must be there, in full, in the order currency, to the account shown to the customer.");
+        }
+        OrderSettlement.reference(b.transactionReference(), "transactionReference");
+        OrderSettlement.note(b.note(), "note", false);
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> settlement.verify(o, sellerId, b));
+    }
+
+    OrderViews.SellerOrder rejectPayment(UUID sellerId, UUID storeId, UUID orderId, OrderViews.PaymentEvidenceRejectionRequest body) {
+        if (body == null) {
+            throw new FieldValidationException("expectedVersion", "VALIDATION_FAILED", "Refresh the order and try again.");
+        }
+        return act(sellerId, storeId, orderId, body.expectedVersion(), o -> settlement.rejectEvidence(o, sellerId, body.reasonCode(), body.note()));
+    }
+
+    OrderViews.SellerOrder recordMismatch(UUID sellerId, UUID storeId, UUID orderId, OrderViews.PaymentMismatchRequest body) {
+        if (body == null) {
+            throw new FieldValidationException("expectedVersion", "VALIDATION_FAILED", "Refresh the order and try again.");
+        }
+        if (!OrderSettlement.amountFormat(body.amountReceived())) {
+            throw new FieldValidationException("amountReceived", "VALIDATION_FAILED", "Enter the amount received, for example 12.50.");
+        }
+        return act(sellerId, storeId, orderId, body.expectedVersion(), o -> settlement.recordMismatch(o, sellerId, body));
+    }
+
+    OrderViews.SellerOrder cancelForMismatch(UUID sellerId, UUID storeId, UUID orderId, OrderViews.OrderNoteRequest body) {
+        OrderViews.OrderNoteRequest b = body == null ? new OrderViews.OrderNoteRequest(null, null) : body;
+        OrderSettlement.note(b.note(), "note", true);
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> settlement.cancelForMismatch(o, sellerId, b.note()));
+    }
+
+    OrderViews.SellerOrder latePayment(UUID sellerId, UUID storeId, UUID orderId, OrderViews.LatePaymentRequest body) {
+        if (body == null) {
+            throw new FieldValidationException("expectedVersion", "VALIDATION_FAILED", "Refresh the order and try again.");
+        }
+        if (!OrderSettlement.amountFormat(body.amountReceived())) {
+            throw new FieldValidationException("amountReceived", "VALIDATION_FAILED", "Enter the amount received, for example 12.50.");
+        }
+        return act(sellerId, storeId, orderId, body.expectedVersion(), o -> settlement.latePayment(o, sellerId, body));
+    }
+
+    OrderViews.SellerOrder cashCollection(UUID sellerId, UUID storeId, UUID orderId, OrderViews.CashCollectionRequest body) {
+        if (body == null) {
+            throw new FieldValidationException("expectedVersion", "VALIDATION_FAILED", "Refresh the order and try again.");
+        }
+        if (!OrderSettlement.amountFormat(body.amountReceived())) {
+            throw new FieldValidationException("amountReceived", "VALIDATION_FAILED", "Enter the cash received, for example 12.50.");
+        }
+        return act(sellerId, storeId, orderId, body.expectedVersion(), o -> settlement.cashCollection(o, sellerId, body));
+    }
+
+    OrderViews.SellerOrder startPreparing(UUID sellerId, UUID storeId, UUID orderId, OrderViews.OrderActionRequest body) {
+        return act(sellerId, storeId, orderId, body == null ? null : body.expectedVersion(), o -> settlement.startPreparing(o, sellerId));
+    }
+
+    OrderViews.SellerOrder markReady(UUID sellerId, UUID storeId, UUID orderId, OrderViews.OrderActionRequest body) {
+        return act(sellerId, storeId, orderId, body == null ? null : body.expectedVersion(), o -> settlement.markReady(o, sellerId));
+    }
+
+    /** recordCollection result: the view, or a pickup-code refusal raised after its failure count committed. */
+    record CollectionResult(OrderViews.SellerOrder view, com.telecart.platform.web.BusinessRuleViolation refusal) {
+    }
+
+    CollectionResult recordCollection(UUID sellerId, UUID storeId, UUID orderId, OrderViews.CollectionRequest body) {
+        OrderViews.CollectionRequest b = body == null ? new OrderViews.CollectionRequest(null, null, null, null) : body;
+        long expected = expectedVersion(b.expectedVersion());
+        // The order must exist in this store before anything about the request is answered.
+        OrderRecords.Row order = records.byId(storeId, orderId, true).orElseThrow(OrderErrors::notFound);
+        if (b.pickupCode() != null && !b.pickupCode().matches("^[0-9]{6}$")) {
+            throw new FieldValidationException("pickupCode", "VALIDATION_FAILED", "Enter the customer's 6-digit pickup code.");
+        }
+        String override = b.overrideReason() == null || b.overrideReason().isBlank() ? null : b.overrideReason().strip();
+        if (override != null && (override.length() < 5 || override.length() > MAX_NOTE
+                || override.chars().anyMatch(ch -> Character.isISOControl(ch) && ch != '\n'))) {
+            throw new FieldValidationException("overrideReason", "VALIDATION_FAILED", "Write why the code could not be checked (5 to 500 characters).");
+        }
+        if (b.pickupCode() == null && override == null) {
+            throw new FieldValidationException("pickupCode", "VALIDATION_FAILED",
+                    "Enter the customer's pickup code, or write why you hand over the order without it.");
+        }
+        if (b.cashAmountReceived() != null && !OrderSettlement.amountFormat(b.cashAmountReceived())) {
+            throw new FieldValidationException("cashAmountReceived", "VALIDATION_FAILED", "Enter the cash received, for example 12.50.");
+        }
+        requireVersion(order, expected);
+        java.math.BigDecimal cash = b.cashAmountReceived() == null ? null
+                : OrderSettlement.amount(b.cashAmountReceived(), order.currency(), "cashAmountReceived");
+        OrderSettlement.CollectionOutcome outcome = settlement.recordCollection(order, sellerId, b, cash, override);
+        if (!outcome.collected()) {
+            return new CollectionResult(null, outcome.lockedUntil() != null ? OrderErrors.pickupCodeLocked(outcome.lockedUntil())
+                    : OrderErrors.pickupCodeInvalid(outcome.attemptsLeft()));
+        }
+        return new CollectionResult(reread(sellerId, storeId, orderId), null);
+    }
+
+    OrderViews.SellerOrder cancelUncollected(UUID sellerId, UUID storeId, UUID orderId, OrderViews.OrderNoteRequest body) {
+        OrderViews.OrderNoteRequest b = body == null ? new OrderViews.OrderNoteRequest(null, null) : body;
+        OrderSettlement.note(b.note(), "note", true);
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> settlement.cancelUncollected(o, sellerId, b.note()));
+    }
+
+    OrderViews.SellerOrder dispatch(UUID sellerId, UUID storeId, UUID orderId, OrderViews.OrderActionRequest body) {
+        return act(sellerId, storeId, orderId, body == null ? null : body.expectedVersion(), o -> settlement.dispatch(o, sellerId));
+    }
+
+    OrderViews.SellerOrder outForDelivery(UUID sellerId, UUID storeId, UUID orderId, OrderViews.OrderActionRequest body) {
+        return act(sellerId, storeId, orderId, body == null ? null : body.expectedVersion(), o -> settlement.markOutForDelivery(o, sellerId));
+    }
+
+    OrderViews.SellerOrder delivered(UUID sellerId, UUID storeId, UUID orderId, OrderViews.OrderActionRequest body) {
+        return act(sellerId, storeId, orderId, body == null ? null : body.expectedVersion(), o -> settlement.markDelivered(o, sellerId));
+    }
+
+    OrderViews.SellerOrder deliveryFailure(UUID sellerId, UUID storeId, UUID orderId, OrderViews.DeliveryFailureRequest body) {
+        OrderViews.DeliveryFailureRequest b = body == null ? new OrderViews.DeliveryFailureRequest(null, null, null) : body;
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> settlement.deliveryFailure(o, sellerId, b.reasonCode(), b.note()));
+    }
+
+    OrderViews.SellerOrder redelivery(UUID sellerId, UUID storeId, UUID orderId, OrderViews.RedeliveryAttemptRequest body) {
+        OrderViews.RedeliveryAttemptRequest b = body == null ? new OrderViews.RedeliveryAttemptRequest(null, null) : body;
+        OrderSettlement.note(b.customerAgreementNote(), "customerAgreementNote", true);
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> settlement.redeliver(o, sellerId, b.customerAgreementNote()));
+    }
+
+    OrderViews.SellerOrder returnToSeller(UUID sellerId, UUID storeId, UUID orderId, OrderViews.OrderNoteRequest body) {
+        OrderViews.OrderNoteRequest b = body == null ? new OrderViews.OrderNoteRequest(null, null) : body;
+        OrderSettlement.note(b.note(), "note", true);
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> settlement.returnToSeller(o, sellerId, b.note()));
     }
 
     // ---------------------------------------------------------------- guards

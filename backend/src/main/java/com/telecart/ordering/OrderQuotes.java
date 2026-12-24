@@ -14,8 +14,9 @@ import java.util.Optional;
  * <ul>
  *   <li>Version 1 is the initial quote; versions 2 and 3 are revisions; there is no version 4.</li>
  *   <li>A version expires at min(issuedAt + 2 h, version 1 issuedAt + 4 h).</li>
- *   <li>A reminder is due 30 minutes before expiry only when that instant is strictly after issue: with exactly 30
- *       minutes or less left there is no separate reminder (the revision itself carries the expiry time).</li>
+ *   <li>RD-T04 (corrects RD-R01): a reminder is due 30 minutes before expiry when at least 30 minutes are left at issue.
+ *       With exactly 30 minutes left it is due at once (remind_at = issued_at); with less than 30 minutes there is no
+ *       separate reminder (the revision notice itself carries the exact expiry time).</li>
  * </ul>
  */
 final class OrderQuotes {
@@ -38,7 +39,7 @@ final class OrderQuotes {
 
     static Optional<Instant> remindAt(Instant issuedAt, Instant expiresAt) {
         Instant remind = expiresAt.minus(REMINDER_LEAD);
-        return remind.isAfter(issuedAt) ? Optional.of(remind) : Optional.empty();
+        return remind.isBefore(issuedAt) ? Optional.empty() : Optional.of(remind);
     }
 
     /**

@@ -33,10 +33,12 @@ public class TelegramMessages {
 
     private final OutboxWriter outbox;
     private final JsonMapper json;
+    private final java.time.Clock clock;
 
-    public TelegramMessages(OutboxWriter outbox, JsonMapper json) {
+    public TelegramMessages(OutboxWriter outbox, JsonMapper json, java.time.Clock clock) {
         this.outbox = outbox;
         this.json = json;
+        this.clock = clock;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -65,6 +67,29 @@ public class TelegramMessages {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("keyboard", Keyboard.NONE.name());
         payload.put("chatId", chatId);
+        payload.put("text", text.length() > 4000 ? text.substring(0, 3999) + "…" : text);
+        payload.put("language", language);
+        if (buttonLabel != null && webAppUrl != null) {
+            payload.put("buttonLabel", buttonLabel);
+            payload.put("webAppUrl", webAppUrl);
+        }
+        outbox.append(new OutboxEventDraft(EVENT_TYPE, 1, "telegram_chat", aggregateId, null, null, json.writeValueAsString(payload), null));
+    }
+
+    /**
+     * Queues a customer order notice (PROMPT-016C, RD-T01). Like {@link #queueText}, plus the customer id, so a 403 from
+     * Telegram (bot blocked) marks that customer's messaging permission Blocked. The chat id is always the customer's own
+     * validated Telegram user id, resolved by the caller from the customer identity.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void queueCustomerText(long chatId, UUID customerId, String text, String language, UUID aggregateId, String buttonLabel,
+                                  String webAppUrl) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("keyboard", Keyboard.NONE.name());
+        payload.put("chatId", chatId);
+        payload.put("customerId", customerId.toString());
+        // The dispatcher re-checks the permission at send time and drops notices older than six hours (M2).
+        payload.put("queuedAt", clock.instant().toString());
         payload.put("text", text.length() > 4000 ? text.substring(0, 3999) + "…" : text);
         payload.put("language", language);
         if (buttonLabel != null && webAppUrl != null) {

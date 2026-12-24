@@ -76,6 +76,14 @@ public class StoreCheckoutTerms {
         this.json = json;
     }
 
+    /**
+     * The collection period the store discloses now (RD-G01), read when a pickup order becomes Ready for pickup; later
+     * setting changes never alter a recorded collection deadline. Empty when no period is set.
+     */
+    public Optional<Integer> collectionPeriodHours(UUID storeId) {
+        return settings.fulfillment(storeId).map(StoreSettingsService.Fulfillment::collectionHours);
+    }
+
     /** Must run in the store's tenant transaction. Empty when the store does not exist. */
     public Optional<Terms> terms(UUID storeId) {
         return stores.find(storeId).map(s -> {

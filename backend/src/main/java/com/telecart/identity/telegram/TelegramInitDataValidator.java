@@ -26,7 +26,7 @@ import java.util.TreeMap;
 public class TelegramInitDataValidator {
 
     public record ValidatedInitData(long telegramUserId, String firstName, String lastName, String languageCode,
-                                    Instant authDate, String startParam, byte[] replayKey) {
+                                    Instant authDate, String startParam, byte[] replayKey, boolean allowsWriteToPm) {
     }
 
     public static class InvalidInitData extends RuntimeException {
@@ -128,7 +128,7 @@ public class TelegramInitDataValidator {
         }
         return new ValidatedInitData(id.asLong(), text(user, "first_name"), text(user, "last_name"),
                 text(user, "language_code"), authDate, startParam,
-                Digests.sha256(dataCheckString + "\n" + hash));
+                Digests.sha256(dataCheckString + "\n" + hash), user.path("allows_write_to_pm").isBoolean() && user.path("allows_write_to_pm").booleanValue());
     }
 
     private static String text(JsonNode node, String field) {

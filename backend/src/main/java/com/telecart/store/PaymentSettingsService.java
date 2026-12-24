@@ -154,9 +154,13 @@ public class PaymentSettingsService {
                             : "Enter the account name and upload the KHQR image.");
         }
         if (!changed) {
-            // Re-enabling unchanged details: active only if exactly these details were verified.
-            boolean verified = current.verifiedHistoryId() != null && openReview(storeId, configId).isEmpty();
-            String status = request.enabled() ? (verified ? "ACTIVE" : "PENDING_REVIEW") : "DISABLED";
+            // Re-enabling unchanged details: active only if exactly these details were verified, no review is open, the
+            // latest decided review (if any) was a verification, and an administrator did not keep the method disabled.
+            // A method kept disabled stays TEMPORARILY_DISABLED until its details are changed (which starts a new review).
+            boolean keptDisabled = "TEMPORARILY_DISABLED".equals(current.status());
+            boolean verified = !keptDisabled && current.verifiedHistoryId() != null && openReview(storeId, configId).isEmpty()
+                    && latestDecisionVerified(storeId, configId) && matchesVerified(current);
+            String status = request.enabled() ? (keptDisabled ? "TEMPORARILY_DISABLED" : verified ? "ACTIVE" : "PENDING_REVIEW") : "DISABLED";
             jdbc.sql("UPDATE payment_method_config SET enabled = :e, status = :st, version = version + 1, updated_at = :now WHERE id = :id")
                     .param("e", request.enabled()).param("st", status).param("now", Timestamp.from(now)).param("id", configId).update();
             history(storeId, configId, request.enabled() ? "ENABLE" : "DISABLE", Map.of("enabled", request.enabled()), sellerId, now, false);
@@ -239,6 +243,64 @@ public class PaymentSettingsService {
     Optional<UUID> openReview(UUID storeId, UUID configId) {
         return jdbc.sql("SELECT id FROM payment_config_review WHERE store_id = :s AND config_id = :c AND status = 'FLAGGED'")
                 .param("s", storeId).param("c", configId).query(UUID.class).optional();
+    }
+
+    /**
+     * The verified destination of an online method that customers may use now (PROMPT-016C, FR-PAY-029): enabled, ACTIVE and
+     * with verified details (RD-J08). Read under the config row lock in the caller's tenant transaction, so the order's
+     * instruction snapshot copies exactly the details that were active when the order became payable. The account number
+     * is returned in plain text only so the caller can re-seal it under the snapshot's own associated data.
+     */
+    public Optional<PaymentDestination> verifiedDestination(UUID storeId, String method) {
+        if (!"KHQR".equals(method) && !"BANK_TRANSFER".equals(method)) {
+            return Optional.empty();
+        }
+        // H1: the destination is built from the verified history values, never from the current (possibly changed and not yet
+        // reviewed) details; if the current details differ from what was verified, the method is not usable for new orders.
+        return lock(storeId, method).filter(c -> c.enabled() && "ACTIVE".equals(c.status()) && c.verifiedHistoryId() != null)
+                .filter(c -> openReview(storeId, c.id()).isEmpty())
+                .flatMap(c -> {
+                    Details verified = verifiedDetails(c.verifiedHistoryId());
+                    if (!verified.equals(Details.of(c, this)) || !verified.complete(method)) {
+                        return Optional.empty();
+                    }
+                    String number = verified.accountNumber();
+                    return Optional.of(new PaymentDestination(c.method(), c.verifiedHistoryId(), verified.accountName(), verified.bankName(),
+                            number, number == null ? null : number.substring(number.length() - 4), verified.khqrObjectId()));
+                });
+    }
+
+    /** The details recorded in a verified history row (written by {@link Details#asMap()}). */
+    Details verifiedDetails(UUID historyId) {
+        Map<String, Object> v = historyValues(historyId);
+        Object khqr = v.get("khqrObjectId");
+        return new Details((String) v.get("accountName"), (String) v.get("bankName"), (String) v.get("accountNumber"),
+                khqr == null ? null : UUID.fromString(khqr.toString()));
+    }
+
+    /** Whether the config's current details are exactly its verified details. */
+    boolean matchesVerified(Config c) {
+        return c.verifiedHistoryId() != null && verifiedDetails(c.verifiedHistoryId()).equals(Details.of(c, this));
+    }
+
+    /**
+     * True when the config has no decided review, or its most recent decided review verified ownership or reverted to the
+     * verified details. KEPT_DISABLED blocks re-enabling.
+     */
+    private boolean latestDecisionVerified(UUID storeId, UUID configId) {
+        return jdbc.sql("""
+                SELECT status FROM payment_config_review WHERE store_id = :s AND config_id = :c AND status <> 'FLAGGED'
+                 ORDER BY decided_at DESC LIMIT 1
+                """).param("s", storeId).param("c", configId).query(String.class).optional().map(st -> "VERIFIED".equals(st) || "REVERTED".equals(st)).orElse(true);
+    }
+
+    /** An online method's verified details (see {@link #verifiedDestination}); never logged. */
+    public record PaymentDestination(String method, UUID verifiedHistoryId, String accountName, String bankName, String accountNumber,
+                                     String last4, UUID khqrObjectId) {
+        @Override
+        public String toString() {
+            return "PaymentDestination[" + method + ", <redacted>]";
+        }
     }
 
     /** Whether at least one method customers could use exists (checklist PAYMENT_METHOD). */

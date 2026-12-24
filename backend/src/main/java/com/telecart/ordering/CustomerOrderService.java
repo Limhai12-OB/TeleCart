@@ -1,5 +1,8 @@
 package com.telecart.ordering;
 
+
+import com.telecart.platform.crypto.SecretBox;
+import com.telecart.platform.storage.StoredObjects;
 import com.telecart.store.PublicStoreService;
 import com.telecart.store.StoreCheckoutTerms;
 import com.telecart.store.StoreViews;
@@ -9,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -27,12 +31,64 @@ public class CustomerOrderService {
     private final OrderRecords records;
     private final OrderTransitions transitions;
     private final StoreCheckoutTerms terms;
+    private final OrderSettlement settlement;
+    private final SecretBox secrets;
+    private final StoredObjects objects;
 
-    public CustomerOrderService(JdbcClient jdbc, OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms) {
+    public CustomerOrderService(JdbcClient jdbc, OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms,
+                                OrderSettlement settlement, SecretBox secrets, StoredObjects objects) {
         this.jdbc = jdbc;
         this.records = records;
         this.transitions = transitions;
         this.terms = terms;
+        this.settlement = settlement;
+        this.secrets = secrets;
+        this.objects = objects;
+    }
+
+    // ---------------------------------------------------------------- PROMPT-016C: payment
+
+    /**
+     * getPaymentInstructions (FR-PAY-006, FR-PAY-029): the immutable snapshot of an online-payment order, to its own customer
+     * only. The full bank account number is given only while the payment is due (before the payment deadline); afterwards
+     * only the masked form. Cash orders and orders not yet payable have no instructions (404).
+     */
+    public OrderViews.PaymentInstructions paymentInstructions(UUID customerId, PublicStoreService.Shop shop, String reference) {
+        OrderRecords.Row row = records.byReference(shop.storeId(), customerId, reference, false).orElseThrow(OrderErrors::notFound);
+        if (!row.online() || row.s().payableAt() == null) {
+            throw OrderErrors.notFound();
+        }
+        OrderRecords.Instruction i = records.instruction(row.storeId(), row.id()).orElseThrow(OrderErrors::notFound);
+        boolean due = OrderGuards.paymentDue(row, transitions.now());
+        String full = due && i.accountNumberCiphertext() != null
+                ? new String(secrets.open(i.accountNumberCiphertext(), OrderPaymentStart.INSTRUCTIONS_AAD + i.id()), StandardCharsets.UTF_8) : null;
+        return new OrderViews.PaymentInstructions(i.method(), i.accountName(), i.bankName(), i.last4() == null ? null : "•••• " + i.last4(), full,
+                i.khqrObjectId() != null, StoreViews.Money.of(i.amount(), i.currency()), i.reference(), row.s().paymentDeadline(), i.id());
+    }
+
+    /** The KHQR image bytes of the snapshot (getPaymentKhqrImage): to its own customer while the payment is due; else empty. */
+    public Optional<KhqrImage> khqrImage(UUID customerId, PublicStoreService.Shop shop, String reference) {
+        return records.byReference(shop.storeId(), customerId, reference, false)
+                .filter(row -> OrderGuards.paymentDue(row, transitions.now()))
+                .flatMap(row -> records.instruction(row.storeId(), row.id()))
+                .filter(i -> i.khqrObjectId() != null)
+                .flatMap(i -> objects.find(i.khqrObjectId()))
+                .filter(o -> shop.storeId().equals(o.storeId()))
+                .map(o -> new KhqrImage(o.contentType(), objects.read(o)));
+    }
+
+    public record KhqrImage(String contentType, byte[] bytes) {
+    }
+
+    /** submitPaymentEvidence (RD-T02): "I have paid" with an optional reference; recorded in the request's transaction. */
+    public OrderViews.CustomerOrder reportPayment(UUID customerId, PublicStoreService.Shop shop, String reference, OrderViews.PaymentReport body,
+                                                  com.telecart.platform.idempotency.IdempotentCommands.Completion completion) {
+        String transactionReference = OrderSettlement.reference(body == null ? null : body.transactionReference(), "transactionReference");
+        OrderRecords.Row row = records.byReference(shop.storeId(), customerId, reference, true).orElseThrow(OrderErrors::notFound);
+        settlement.report(row, transactionReference);
+        OrderViews.CustomerOrder view = view(records.byId(shop.storeId(), row.id(), false).orElseThrow(), shop);
+        completion.complete(201, view, row.id());
+        return view;
     }
 
     public OrderViews.CustomerOrderPage list(UUID customerId, PublicStoreService.Shop shop, String cursor) {
@@ -43,7 +99,8 @@ public class CustomerOrderService {
         List<OrderViews.CustomerOrderSummary> items = rows.stream().limit(PAGE).map(r -> new OrderViews.CustomerOrderSummary(r.reference(),
                 r.status(), r.endReason(), StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(),
                 r.orderTotal() == null ? null : StoreViews.Money.of(r.orderTotal(), r.currency()), r.fulfillmentMethod(),
-                records.itemCount(r.storeId(), r.id()), r.createdAt(), r.quoteExpiresAt(), r.confirmationDeadline())).toList();
+                records.itemCount(r.storeId(), r.id()), r.createdAt(), r.quoteExpiresAt(), r.confirmationDeadline(), r.paymentStatus(),
+                r.fulfillmentStatus())).toList();
         return new OrderViews.CustomerOrderPage(items, rows.size() > PAGE ? OrderCursor.encode(offset + PAGE) : null);
     }
 

@@ -97,9 +97,9 @@ ALTER TABLE customer_order ADD CONSTRAINT ck_customer_order__end_reason CHECK (e
 UPDATE customer_order SET payment_status = 'VOID' WHERE status IN ('REJECTED', 'EXPIRED', 'CANCELLED');
 
 CREATE INDEX ix_customer_order__payment_due ON customer_order (payment_deadline)
-    WHERE payment_status IN ('AWAITING_PAYMENT', 'VERIFICATION_FAILED');
+    WHERE payment_status IN ('AWAITING_PAYMENT', 'PENDING_VERIFICATION', 'VERIFICATION_FAILED');
 CREATE INDEX ix_customer_order__reconciliation_due ON customer_order (reconciliation_deadline)
-    WHERE payment_status IN ('RECONCILIATION_REQUIRED', 'PENDING_VERIFICATION');
+    WHERE payment_status IN ('RECONCILIATION_REQUIRED', 'MISMATCH_RECONCILIATION');
 
 -- ---------------------------------------------------------------- order_payment_instruction (FR-PAY-029)
 

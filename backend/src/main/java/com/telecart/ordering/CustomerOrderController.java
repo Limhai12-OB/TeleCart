@@ -137,6 +137,46 @@ public class CustomerOrderController {
         return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.declineQuote(customer, shop, reference, version)));
     }
 
+    // ---------------------------------------------------------------- PROMPT-016C: payment
+
+    @GetMapping("/orders/{orderRef}/payment-instructions")
+    ResponseEntity<OrderViews.PaymentInstructions> paymentInstructions(@PathVariable String storeSlug, @PathVariable String orderRef) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.paymentInstructions(customer, shop, reference)));
+    }
+
+    /** The snapshot's KHQR image, to the order's customer while payment is due; private and never cached. */
+    @GetMapping("/orders/{orderRef}/payment-instructions/khqr-image")
+    ResponseEntity<byte[]> khqrImage(@PathVariable String storeSlug, @PathVariable String orderRef) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        CustomerOrderService.KhqrImage image = tenants.inTenant(shop.storeId(), () -> orders.khqrImage(customer, shop, reference))
+                .orElseThrow(OrderErrors::notFound);
+        return ResponseEntity.ok().contentType(org.springframework.http.MediaType.parseMediaType(image.contentType()))
+                .cacheControl(CacheControl.noStore().cachePrivate()).header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'; sandbox").body(image.bytes());
+    }
+
+    /** submitPaymentEvidence (RD-T02): the report and its stored response commit together (Idempotency-Key required). */
+    @PostMapping("/orders/{orderRef}/payment-submissions")
+    ResponseEntity<OrderViews.CustomerOrder> reportPayment(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                           @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                           @RequestBody(required = false) OrderViews.PaymentReport body) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        return idempotent.executeAtomically(IdempotencyScope.CUSTOMER, customer, key, "paymentReport:" + shop.storeId() + ":" + reference,
+                body == null ? new OrderViews.PaymentReport(null) : body, OrderViews.CustomerOrder.class, () -> { },
+                completion -> noStore(HttpStatus.CREATED, tenants.inTenant(shop.storeId(),
+                        () -> orders.reportPayment(customer, shop, reference, body, completion))));
+    }
+
     private UUID customer() {
         TeleCartPrincipal principal = principals.current();
         if (principal.actorType() != ActorType.CUSTOMER) {

@@ -36,11 +36,14 @@ public class TelegramUpdateProcessor {
     private final TelegramProperties properties;
     private final com.telecart.identity.TelegramSellerSignIns signIns;
     private final com.telecart.identity.TelegramIdentityVerification verifiedIdentities;
+    private final com.telecart.identity.CustomerMessaging customerMessaging;
 
     public TelegramUpdateProcessor(JdbcClient jdbc, OneTimeTokens tokens, SellerVerificationService verification, BotLinks links,
                                    TelegramMessages messages, AuditRecorder audit, Clock clock, TelegramProperties properties,
                                    com.telecart.identity.TelegramSellerSignIns signIns,
-                                   com.telecart.identity.TelegramIdentityVerification verifiedIdentities) {
+                                   com.telecart.identity.TelegramIdentityVerification verifiedIdentities,
+                                   com.telecart.identity.CustomerMessaging customerMessaging) {
+        this.customerMessaging = customerMessaging;
         this.properties = properties;
         this.signIns = signIns;
         this.verifiedIdentities = verifiedIdentities;
@@ -202,7 +205,10 @@ public class TelegramUpdateProcessor {
         String status = change.path("new_chat_member").path("status").asString("");
         if (chatId != 0 && ("kicked".equals(status) || "left".equals(status))) {
             Instant now = clock.instant();
-            if (links.blockChat(chatId, now) > 0) {
+            long userId = change.path("from").path("id").asLong(0);
+            // RD-T01: a customer who blocked the bot gets no further customer notices (their own validated user id only).
+            boolean customerBlocked = userId != 0 && userId == chatId && customerMessaging.blockTelegramUser(userId);
+            if (links.blockChat(chatId, now) > 0 || customerBlocked) {
                 return Outcome.PROCESSED;
             }
         }

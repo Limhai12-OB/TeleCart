@@ -42,13 +42,16 @@ import java.util.UUID;
  *       in the Seller Mini App.</li>
  *   <li>PROMPT-016B: the seller is also told when the customer accepts or declines a delivery quote and when a quote
  *       expires (reference, store, and the confirmed total or the stock release).</li>
+ *   <li>PROMPT-016C: the customer reported a payment, the payment deadline passed (reconciliation), the reconciliation
+ *       window ended undecided (escalation), and a payment expired by the system. Text only, no amounts or references.</li>
  * </ul>
  */
 @Component
 public class OrderNoticeRelay {
 
     static final List<String> EVENT_TYPES = List.of("ordering.order.requested", "ordering.order.cancelled", "ordering.order.expired",
-            "ordering.quote.accepted", "ordering.quote.declined", "ordering.quote.expired");
+            "ordering.quote.accepted", "ordering.quote.declined", "ordering.quote.expired", "ordering.payment.reported",
+            "ordering.payment.reconciliation_started", "ordering.payment.expired", "ordering.payment.reconciliation_escalated");
     private static final Logger log = LoggerFactory.getLogger(OrderNoticeRelay.class);
     private static final int MAX_ATTEMPTS = 6;
     private static final int MAX_ITEMS = 10;
@@ -108,6 +111,10 @@ public class OrderNoticeRelay {
             case "ordering.quote.accepted" -> "QUOTE_ACCEPTED";
             case "ordering.quote.declined" -> "QUOTE_DECLINED";
             case "ordering.quote.expired" -> "QUOTE_EXPIRED";
+            case "ordering.payment.reported" -> "PAYMENT_REPORTED";
+            case "ordering.payment.reconciliation_started" -> "PAYMENT_RECONCILIATION";
+            case "ordering.payment.expired" -> "PAYMENT_EXPIRED";
+            case "ordering.payment.reconciliation_escalated" -> "PAYMENT_ESCALATED";
             default -> "REQUESTED";
         };
         var destination = links.active(n.sellerId());
@@ -142,6 +149,20 @@ public class OrderNoticeRelay {
             if (n.total() != null) {
                 b.append(km ? " សរុប៖ " : " Total: ").append(money(n.total()));
             }
+            return b.toString();
+        }
+        if (kind.startsWith("PAYMENT_")) {
+            // PROMPT-016C: payment reminders for the seller. No amounts received, references or bank details.
+            b.append(switch (kind) {
+                case "PAYMENT_REPORTED" -> km ? "អតិថិជនបានរាយការណ៍ថាបានបង់ប្រាក់។ សូមពិនិត្យគណនីរបស់អ្នក មុននឹងផ្ទៀងផ្ទាត់។"
+                        : "The customer reports having paid. Check your own account before you verify.";
+                case "PAYMENT_RECONCILIATION" -> km ? "ផុតពេលបង់ប្រាក់ហើយ។ ស្តុកនៅតែកក់ ខណៈអ្នកពិនិត្យការទូទាត់។"
+                        : "The payment deadline passed. The stock stays held while you check for the payment.";
+                case "PAYMENT_ESCALATED" -> km ? "រយៈពេលពិនិត្យការទូទាត់បានបញ្ចប់ ប៉ុន្តែការទូទាត់នៅតែមិនទាន់សម្រេច។ សូមសម្រេចឥឡូវនេះ។"
+                        : "The payment check period ended with the payment still undecided. Please decide now.";
+                default -> km ? "ការទូទាត់មិនបានទទួល ហើយការបញ្ជាទិញបានផុតកំណត់។ ស្តុកដែលបានកក់ត្រូវបានដោះលែងវិញ។"
+                        : "No payment was confirmed and the order expired. The reserved stock was released.";
+            });
             return b.toString();
         }
         if (!"REQUESTED".equals(kind)) {

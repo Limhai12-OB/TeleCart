@@ -315,6 +315,7 @@ public class CheckoutService {
                 AuditEntry.Outcome.SUCCESS, null, Map.of("reference", reference, "lines", cart.size(), "fulfillmentMethod",
                 v.fulfillmentMethod())));
         transitions.event(OrderTransitions.REQUESTED_EVENT, storeId, orderId, Map.of());
+        transitions.customerNotice(storeId, orderId, "SUBMITTED", Map.of());
         carts.removeSubmitted(customerId, storeId, skuIds);
         OrderViews.CustomerOrder view = records.customerView(records.byId(storeId, orderId, false).orElseThrow(), terms.name(), terms.slug());
         completion.complete(201, view, orderId);

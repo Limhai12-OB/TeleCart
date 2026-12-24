@@ -276,7 +276,8 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
         assertThat(body.get("status").asString()).isEqualTo("CONFIRMED");
         assertThat(body.has("confirmedAt")).isTrue();
         assertThat(body.get("total").get("amount").asString()).isEqualTo("25.00");
-        assertThat(actions(body)).isEmpty();
+        // PROMPT-016C: a confirmed cash-on-pickup order is payable (cash due) and its fulfillment can start.
+        assertThat(actions(body)).containsExactly("START_PREPARING", "MARK_READY_FOR_PICKUP");
         assertThat(body.get("version").asLong()).isEqualTo(version + 1);
         assertThat(balance(live, p)).containsExactly(5, 2);
         assertThat(activeReservations(o)).isEqualTo(1);
@@ -293,12 +294,13 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
         assertThat(mine.get("cancellable").asBoolean()).isFalse();
         assertThat(mine.has("confirmedAt")).isTrue();
         assertThat(c.post(live.store() + "/orders/" + o.reference() + "/cancellation", Map.of()).code()).isEqualTo("INVALID_STATE_TRANSITION");
-        // Customer-facing event: completed as suppressed, there is no customer messaging destination.
+        // Customer-facing event: completed and refused (audited), the customer has not allowed bot messages (RD-T01).
         drain();
         assertThat(count(o, "SELECT count(*) FROM outbox_event WHERE aggregate_id = :o AND event_type = 'ordering.order.confirmed' AND status = 'DONE'"))
                 .as(outbox(o)).isEqualTo(1);
         assertThat(platform(() -> jdbc.sql("""
                 SELECT count(*) FROM audit_event WHERE action = 'order.customer_notice' AND target_id = :o AND outcome = 'REFUSED'
+                   AND details ->> 'notice' = 'CONFIRMED'
                 """).param("o", o.orderId()).query(Integer.class).single())).isEqualTo(1);
 
         Placed delivery = place(c, live, p, 1, "DELIVERY_BY_STORE");
@@ -426,7 +428,8 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
         assertThat(decide(c, live, o, "quote-acceptance", 1).status()).isEqualTo(200);
         assertThat(events(o, "ordering.quote.accepted")).isEqualTo(1);
         assertThat(decide(c, live, o, "quote-decline", 1).code()).isEqualTo("INVALID_STATE_TRANSITION");
-        assertThat(actions(detail(live, o))).isEmpty();
+        // PROMPT-016C: cash on delivery is due at the door, so the order can be prepared or dispatched now.
+        assertThat(actions(detail(live, o))).containsExactly("START_PREPARING", "DISPATCH");
         // The seller is told (no bot link here: recorded as no destination, never as delivered).
         drain();
         assertThat(count(o, "SELECT count(*) FROM outbox_event WHERE aggregate_id = :o AND event_type = 'ordering.quote.accepted' AND status = 'DONE'"))
@@ -520,10 +523,10 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
                 .isZero();
     }
 
-    // ---------------------------------------------------------------- (9) exactly 30 vs 31 minutes
+    // ---------------------------------------------------------------- (9) exactly 30 vs 31 minutes (RD-T04)
 
     @Test
-    void exactlyThirtyMinutesLeftWritesNoReminderAndThirtyOneWritesOneDueAtExpiryMinusThirty() {
+    void exactlyThirtyMinutesLeftWritesAReminderDueAtOnceAndThirtyOneWritesOneDueAtExpiryMinusThirty() {
         Live live = orderableStore("USD");
         Product p = product(live, "Synthetic tea", "2.00", 10);
         HttpClientSession c = customer(newTelegramUser());
@@ -545,8 +548,13 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
         advance(live, Duration.ofMinutes(1)); // exactly 30 minutes before the cap
         JsonNode v3Exact = quoted(live, exact, "1.20").get("quotes").get(2);
         assertThat(at(v3Exact, "expiresAt")).isEqualTo(at(v3Exact, "issuedAt").plus(Duration.ofMinutes(30)));
-        assertThat(reminders(exact)).filteredOn(r -> r.version() == 3).isEmpty();
-        assertThat(count(exact, "SELECT count(*) FROM order_quote WHERE order_id = :o AND version = 3 AND remind_at IS NULL")).isEqualTo(1);
+        // RD-T04 (corrects RD-R01): exactly 30 minutes left still gets the reminder, due at once (expiry − 30 min = issue time).
+        assertThat(reminders(exact)).filteredOn(r -> r.version() == 3).extracting(Reminder::due)
+                .containsExactly(at(v3Exact, "issuedAt"));
+        assertThat(count(exact, "SELECT count(*) FROM order_quote WHERE order_id = :o AND version = 3 AND remind_at = issued_at")).isEqualTo(1);
+        // The due reminder takes effect once (recorded; refused for delivery because this customer did not allow messages).
+        drain();
+        assertThat(audits(exact, "order.quote_reminder_due")).isEqualTo(1);
     }
 
     // ---------------------------------------------------------------- (10) obsolete reminders
@@ -983,9 +991,9 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
         assertThat(awaiting.get("items").size()).isEqualTo(1);
         assertThat(awaiting.get("items").get(0).has("quoteExpiresAt")).isTrue();
         assertThat(awaiting.get("pendingCount").asInt()).isEqualTo(1);
-        for (String s : List.of("CONFIRMED", "REJECTED", "EXPIRED", "CANCELLED", "PENDING_CONFIRMATION")) {
+        for (String s : List.of("CONFIRMED", "COMPLETED", "REJECTED", "EXPIRED", "CANCELLED", "PENDING_CONFIRMATION")) {
             assertThat(seller.get(live.orders() + "?status=" + s).status()).isEqualTo(200);
         }
-        assertThat(seller.get(live.orders() + "?status=COMPLETED").status()).isEqualTo(422);
+        assertThat(seller.get(live.orders() + "?status=SHIPPED").status()).isEqualTo(422);
     }
 }

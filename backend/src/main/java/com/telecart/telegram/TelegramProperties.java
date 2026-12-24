@@ -12,7 +12,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = "telecart.telegram")
 public record TelegramProperties(String botUsername, String botToken, String webhookSecret, String apiBaseUrl,
-                                 boolean deliveryEnabled, boolean knownSellersOnly, int webhookMaxPerMinute, String sellerAppUrl) {
+                                 boolean deliveryEnabled, boolean knownSellersOnly, int webhookMaxPerMinute, String sellerAppUrl,
+                                 String customerAppUrl) {
 
     public TelegramProperties {
         apiBaseUrl = apiBaseUrl == null || apiBaseUrl.isBlank() ? "https://api.telegram.org" : apiBaseUrl;
@@ -27,6 +28,15 @@ public record TelegramProperties(String botUsername, String botToken, String web
     java.util.Optional<String> sellerApp() {
         return sellerAppUrl != null && sellerAppUrl.matches("^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$")
                 ? java.util.Optional.of(sellerAppUrl) : java.util.Optional.empty();
+    }
+
+    /**
+     * The Customer Mini App address for customer order notices (PROMPT-016C, RD-T01), only when it is an HTTPS URL; without
+     * it customer notices carry no button.
+     */
+    java.util.Optional<String> customerApp() {
+        return customerAppUrl != null && customerAppUrl.matches("^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$")
+                ? java.util.Optional.of(customerAppUrl) : java.util.Optional.empty();
     }
 
     boolean deepLinksEnabled() {

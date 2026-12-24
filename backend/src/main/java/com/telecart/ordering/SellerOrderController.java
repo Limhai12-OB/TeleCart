@@ -31,7 +31,8 @@ import java.util.UUID;
 public class SellerOrderController {
 
     static final int PAGE = 20;
-    static final List<String> STATUSES = List.of("PENDING_CONFIRMATION", "AWAITING_ACCEPTANCE", "CONFIRMED", "REJECTED", "EXPIRED", "CANCELLED");
+    /** The listSellerOrders status filter as the contract defines it (COMPLETED is not a filter value there; see report). */
+    static final List<String> STATUSES = List.of("PENDING_CONFIRMATION", "AWAITING_ACCEPTANCE", "CONFIRMED", "COMPLETED", "REJECTED", "EXPIRED", "CANCELLED");
 
     private final StoreAccess access;
     private final JdbcClient jdbc;
@@ -64,7 +65,8 @@ public class SellerOrderController {
                     .param("s", storeId).query(Integer.class).single();
             List<OrderViews.SellerOrderSummary> items = rows.stream().limit(PAGE).map(r -> new OrderViews.SellerOrderSummary(r.id(),
                     r.reference(), r.status(), r.endReason(), com.telecart.store.StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.fulfillmentMethod(),
-                    records.itemCount(storeId, r.id()), r.contactName(), r.createdAt(), r.quoteExpiresAt(), r.confirmationDeadline())).toList();
+                    records.itemCount(storeId, r.id()), r.contactName(), r.createdAt(), r.quoteExpiresAt(), r.confirmationDeadline(),
+                    r.paymentStatus(), r.fulfillmentStatus())).toList();
             return new OrderViews.SellerOrderPage(items, rows.size() > PAGE ? CustomerOrderService.OrderCursor.encode(offset + PAGE) : null,
                     pending);
         });
@@ -106,6 +108,169 @@ public class SellerOrderController {
         return action(seller, key, "createOrderQuote:" + orderId, body,
                 completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId,
                         orders.quote(seller, storeId, orderId, body))));
+    }
+
+    // ---------------------------------------------------------------- PROMPT-016C: payment
+
+    @PostMapping("/{orderId}/payment/verification")
+    ResponseEntity<OrderViews.SellerOrder> verifyPayment(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                         @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                         @RequestBody(required = false) OrderViews.PaymentVerificationRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "verifyPayment:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.verifyPayment(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/payment/evidence-rejection")
+    ResponseEntity<OrderViews.SellerOrder> rejectPayment(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                         @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                         @RequestBody(required = false) OrderViews.PaymentEvidenceRejectionRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "rejectPaymentEvidence:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.rejectPayment(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/payment/mismatch")
+    ResponseEntity<OrderViews.SellerOrder> recordMismatch(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                          @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                          @RequestBody(required = false) OrderViews.PaymentMismatchRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordPaymentMismatch:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.recordMismatch(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/payment/mismatch-cancellation")
+    ResponseEntity<OrderViews.SellerOrder> cancelForMismatch(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                             @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                             @RequestBody(required = false) OrderViews.OrderNoteRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "mismatchCancellation:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.cancelForMismatch(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/payment/late-payment")
+    ResponseEntity<OrderViews.SellerOrder> latePayment(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                       @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                       @RequestBody(required = false) OrderViews.LatePaymentRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordLatePayment:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.latePayment(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/payment/cash-collection")
+    ResponseEntity<OrderViews.SellerOrder> cashCollection(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                          @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                          @RequestBody(required = false) OrderViews.CashCollectionRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordCashCollection:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.cashCollection(seller, storeId, orderId, body))));
+    }
+
+    // ---------------------------------------------------------------- PROMPT-016C: fulfillment
+
+    @PostMapping("/{orderId}/fulfillment/preparation")
+    ResponseEntity<OrderViews.SellerOrder> startPreparing(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                          @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                          @RequestBody(required = false) OrderViews.OrderActionRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "startPreparing:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.startPreparing(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/fulfillment/ready-for-pickup")
+    ResponseEntity<OrderViews.SellerOrder> markReady(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                     @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                     @RequestBody(required = false) OrderViews.OrderActionRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "markReadyForPickup:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.markReady(seller, storeId, orderId, body))));
+    }
+
+    /**
+     * recordCollection (RD-T03). A wrong pickup code is counted in the action's transaction, which commits; the refusal is
+     * raised afterwards, so the Idempotency-Key is released and the seller can retry with the right code.
+     */
+    @PostMapping("/{orderId}/fulfillment/collection")
+    ResponseEntity<OrderViews.SellerOrder> recordCollection(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                            @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                            @RequestBody(required = false) OrderViews.CollectionRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordCollection:" + orderId, body, completion -> {
+            SellerOrderService.CollectionResult result = access.inOwnedStore(storeId, () -> {
+                SellerOrderService.CollectionResult r = orders.recordCollection(seller, storeId, orderId, body);
+                if (r.view() != null) {
+                    completion.complete(200, r.view(), orderId);
+                }
+                return r;
+            });
+            if (result.refusal() != null) {
+                throw result.refusal();
+            }
+            return result.view();
+        });
+    }
+
+    @PostMapping("/{orderId}/fulfillment/uncollected-cancellation")
+    ResponseEntity<OrderViews.SellerOrder> cancelUncollected(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                             @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                             @RequestBody(required = false) OrderViews.OrderNoteRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "cancelUncollectedPickup:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.cancelUncollected(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/fulfillment/dispatch")
+    ResponseEntity<OrderViews.SellerOrder> dispatch(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                    @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                    @RequestBody(required = false) OrderViews.OrderActionRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "dispatchOrder:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.dispatch(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/fulfillment/out-for-delivery")
+    ResponseEntity<OrderViews.SellerOrder> outForDelivery(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                          @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                          @RequestBody(required = false) OrderViews.OrderActionRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "markOutForDelivery:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.outForDelivery(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/fulfillment/delivery")
+    ResponseEntity<OrderViews.SellerOrder> delivered(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                     @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                     @RequestBody(required = false) OrderViews.OrderActionRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "markDelivered:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.delivered(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/fulfillment/delivery-failure")
+    ResponseEntity<OrderViews.SellerOrder> deliveryFailure(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                           @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                           @RequestBody(required = false) OrderViews.DeliveryFailureRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordDeliveryFailure:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.deliveryFailure(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/fulfillment/redelivery-attempts")
+    ResponseEntity<OrderViews.SellerOrder> redelivery(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                      @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                      @RequestBody(required = false) OrderViews.RedeliveryAttemptRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordRedeliveryAttempt:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.redelivery(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/fulfillment/return-to-seller")
+    ResponseEntity<OrderViews.SellerOrder> returnToSeller(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                          @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                          @RequestBody(required = false) OrderViews.OrderNoteRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordReturnToSeller:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.returnToSeller(seller, storeId, orderId, body))));
     }
 
     private ResponseEntity<OrderViews.SellerOrder> action(UUID seller, String key, String operation, Object body,

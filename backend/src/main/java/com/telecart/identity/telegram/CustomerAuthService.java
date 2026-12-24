@@ -1,5 +1,6 @@
 package com.telecart.identity.telegram;
 
+import com.telecart.identity.CustomerMessaging;
 import com.telecart.identity.config.IdentityProperties;
 import com.telecart.identity.session.CustomerSessionStore;
 import com.telecart.identity.session.IssuedSecret;
@@ -37,9 +38,11 @@ public class CustomerAuthService {
     private final IdGenerator ids;
     private final IdentityProperties properties;
     private final Clock clock;
+    private final CustomerMessaging messaging;
 
     public CustomerAuthService(TelegramLaunches launches, CustomerSessionStore sessions, ThrottleService throttle,
-                               JdbcClient jdbc, IdGenerator ids, IdentityProperties properties, Clock clock) {
+                               JdbcClient jdbc, IdGenerator ids, IdentityProperties properties, Clock clock, CustomerMessaging messaging) {
+        this.messaging = messaging;
         this.launches = launches;
         this.sessions = sessions;
         this.throttle = throttle;
@@ -64,6 +67,10 @@ public class CustomerAuthService {
                 """).param("id", ids.newId()).param("u", data.telegramUserId()).param("d", display).param("l", language)
                 .param("now", Timestamp.from(now))
                 .query((rs, n) -> new CustomerProfile(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3))).single();
+        if (data.allowsWriteToPm()) {
+            // RD-T01: corroborating evidence from validated launch data only; it never turns messages on by itself.
+            messaging.writeAccessSeen(profile.customerId());
+        }
         IssuedSecret session = sessions.create(profile.customerId(), data.authDate(), properties.telegram().customerSession());
         return new CustomerSessionGrant(session, profile);
     }

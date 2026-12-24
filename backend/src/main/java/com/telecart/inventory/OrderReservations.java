@@ -95,17 +95,83 @@ public class OrderReservations {
                     VALUES (:id, :s, :o, 'LIVE', :line, :v, :q, 'ACTIVE', :now)
                     """).param("id", reservationId).param("s", storeId).param("o", orderId).param("line", l.orderLineId())
                     .param("v", l.variantId()).param("q", l.quantity()).param("now", Timestamp.from(now)).update();
-            movement(storeId, l.variantId(), "ORDER_RESERVATION", l.quantity(), s[0], s[1], orderId, reservationId, now);
+            movement(storeId, l.variantId(), "ORDER_RESERVATION", 0, l.quantity(), s[0], s[1], orderId, reservationId, "SYSTEM", null, now);
         }
         state.forEach((variant, s) -> write(storeId, variant, s[1], now));
     }
 
     /**
-     * Ends the order's ACTIVE reservations once (expiry, cancellation, rejection). Returns how many were released;
-     * zero when they were already released, so a repeated or concurrent second call has no effect.
+     * Ends the order's open reservations (ACTIVE or RECONCILIATION_HOLD) once (expiry, cancellation, rejection, payment
+     * expiry). Returns how many were released; zero when they were already ended, so a repeated or concurrent second call
+     * has no effect.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public int release(UUID storeId, UUID orderId, String endReason) {
+        record Open(UUID id, UUID variantId, int quantity) {
+        }
+        List<Open> open = jdbc.sql("""
+                SELECT id, variant_id, quantity FROM inventory_reservation
+                 WHERE store_id = :s AND order_id = :o AND status IN ('ACTIVE', 'RECONCILIATION_HOLD') ORDER BY variant_id, id FOR UPDATE
+                """).param("s", storeId).param("o", orderId)
+                .query((rs, n) -> new Open(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getInt(3))).list();
+        if (open.isEmpty()) {
+            return 0;
+        }
+        Map<UUID, Locked> balances = lock(storeId, open.stream().map(Open::variantId).distinct().toList());
+        Map<UUID, int[]> state = new LinkedHashMap<>();
+        balances.forEach((k, b) -> state.put(k, new int[]{b.onHand(), b.reserved()}));
+        Instant now = clock.instant();
+        int released = 0;
+        for (Open r : open) {
+            int ended = jdbc.sql("""
+                    UPDATE inventory_reservation SET status = 'RELEASED', ended_at = :now, end_reason = :reason
+                     WHERE store_id = :s AND id = :id AND status IN ('ACTIVE', 'RECONCILIATION_HOLD')
+                    """).param("now", Timestamp.from(now)).param("reason", endReason).param("s", storeId).param("id", r.id()).update();
+            if (ended != 1) {
+                continue;
+            }
+            int[] s = state.get(r.variantId());
+            s[1] -= r.quantity();
+            movement(storeId, r.variantId(), "RESERVATION_RELEASE", 0, -r.quantity(), s[0], s[1], orderId, r.id(), "SYSTEM", null, now);
+            released++;
+        }
+        state.forEach((variant, s) -> write(storeId, variant, s[1], now));
+        return released;
+    }
+
+    /**
+     * SM-07 Active → Reconciliation hold at the payment deadline (PROMPT-016C): still counted as reserved, no quantity
+     * change, no movement. Returns how many changed (a repeat changes nothing).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int hold(UUID storeId, UUID orderId) {
+        return jdbc.sql("""
+                UPDATE inventory_reservation SET status = 'RECONCILIATION_HOLD' WHERE store_id = :s AND order_id = :o AND status = 'ACTIVE'
+                """).param("s", storeId).param("o", orderId).update();
+    }
+
+    /** SM-07 Reconciliation hold → Active when the payment is verified (no quantity change). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int unhold(UUID storeId, UUID orderId) {
+        return jdbc.sql("""
+                UPDATE inventory_reservation SET status = 'ACTIVE' WHERE store_id = :s AND order_id = :o AND status = 'RECONCILIATION_HOLD'
+                """).param("s", storeId).param("o", orderId).update();
+    }
+
+    /**
+     * SM-07 Active → Consumed at dispatch or collection (FR-INV-008; PROMPT-016C): on_hand −= quantity and reserved −= quantity
+     * for each reservation, exactly once. Reservation rows and then balance rows are locked in ascending variant id order
+     * (the same order as every other inventory writer), so concurrent dispatches, adjustments and submissions queue instead
+     * of deadlocking. Each consumption is conditional on the reservation still being ACTIVE and writes one movement
+     * ({@code movementType} DISPATCH or CUSTOMER_COLLECTION; the unique index allows one per reservation), so a repeated or
+     * concurrent second call consumes nothing. A reservation on Reconciliation hold is never consumed. Returns how many
+     * reservations were consumed.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int consume(UUID storeId, UUID orderId, String movementType, UUID sellerId) {
+        if (!"DISPATCH".equals(movementType) && !"CUSTOMER_COLLECTION".equals(movementType)) {
+            throw new IllegalArgumentException("movementType");
+        }
         record Open(UUID id, UUID variantId, int quantity) {
         }
         List<Open> open = jdbc.sql("""
@@ -120,22 +186,27 @@ public class OrderReservations {
         Map<UUID, int[]> state = new LinkedHashMap<>();
         balances.forEach((k, b) -> state.put(k, new int[]{b.onHand(), b.reserved()}));
         Instant now = clock.instant();
-        int released = 0;
+        int consumed = 0;
         for (Open r : open) {
             int ended = jdbc.sql("""
-                    UPDATE inventory_reservation SET status = 'RELEASED', ended_at = :now, end_reason = :reason
+                    UPDATE inventory_reservation SET status = 'CONSUMED', ended_at = :now, end_reason = :reason
                      WHERE store_id = :s AND id = :id AND status = 'ACTIVE'
-                    """).param("now", Timestamp.from(now)).param("reason", endReason).param("s", storeId).param("id", r.id()).update();
+                    """).param("now", Timestamp.from(now)).param("reason", movementType).param("s", storeId).param("id", r.id()).update();
             if (ended != 1) {
                 continue;
             }
             int[] s = state.get(r.variantId());
+            s[0] -= r.quantity();
             s[1] -= r.quantity();
-            movement(storeId, r.variantId(), "RESERVATION_RELEASE", -r.quantity(), s[0], s[1], orderId, r.id(), now);
-            released++;
+            movement(storeId, r.variantId(), movementType, -r.quantity(), -r.quantity(), s[0], s[1], orderId, r.id(), "SELLER", sellerId, now);
+            consumed++;
         }
-        state.forEach((variant, s) -> write(storeId, variant, s[1], now));
-        return released;
+        // The CHECK constraints (on_hand ≥ 0, 0 ≤ reserved ≤ on_hand) are the last line of defense against a logic error.
+        state.forEach((variant, s) -> jdbc.sql("""
+                UPDATE inventory_balance SET on_hand = :oh, reserved = :r, version = version + 1, updated_at = :now
+                 WHERE store_id = :s AND variant_id = :v
+                """).param("oh", s[0]).param("r", s[1]).param("now", Timestamp.from(now)).param("s", storeId).param("v", variant).update());
+        return consumed;
     }
 
     private Map<UUID, Locked> lock(UUID storeId, List<UUID> variantIds) {
@@ -158,14 +229,14 @@ public class OrderReservations {
                 .param("r", reserved).param("now", Timestamp.from(now)).param("s", storeId).param("v", variantId).update();
     }
 
-    private void movement(UUID storeId, UUID variantId, String type, int reservedDelta, int onHandAfter, int reservedAfter, UUID orderId,
-                          UUID reservationId, Instant now) {
+    private void movement(UUID storeId, UUID variantId, String type, int onHandDelta, int reservedDelta, int onHandAfter, int reservedAfter,
+                          UUID orderId, UUID reservationId, String actorType, UUID actorId, Instant now) {
         jdbc.sql("""
                 INSERT INTO inventory_movement (id, store_id, variant_id, type, on_hand_delta, reserved_delta, on_hand_after, reserved_after,
-                    order_id, order_mode, reservation_id, actor_type, occurred_at)
-                VALUES (:id, :s, :v, :t, 0, :rd, :oh, :ra, :o, 'LIVE', :res, 'SYSTEM', :now)
-                """).param("id", ids.newId()).param("s", storeId).param("v", variantId).param("t", type).param("rd", reservedDelta)
-                .param("oh", onHandAfter).param("ra", reservedAfter).param("o", orderId).param("res", reservationId)
-                .param("now", Timestamp.from(now)).update();
+                    order_id, order_mode, reservation_id, actor_type, actor_id, occurred_at)
+                VALUES (:id, :s, :v, :t, :ohd, :rd, :oh, :ra, :o, 'LIVE', :res, :at, :aid, :now)
+                """).param("id", ids.newId()).param("s", storeId).param("v", variantId).param("t", type).param("ohd", onHandDelta)
+                .param("rd", reservedDelta).param("oh", onHandAfter).param("ra", reservedAfter).param("o", orderId).param("res", reservationId)
+                .param("at", actorType).param("aid", actorId).param("now", Timestamp.from(now)).update();
     }
 }

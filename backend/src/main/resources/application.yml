@@ -123,6 +123,9 @@ telecart:
     # HTTPS address of the Seller Mini App (PROMPT-016A). When set, seller order notifications carry one
     # "View order" button that opens it (RD-P03); when empty they carry no button and point to the bot menu.
     seller-app-url: ${TELECART_TELEGRAM_SELLER_APP_URL:}
+    # HTTPS address of the Customer Mini App (PROMPT-016C, RD-T01). When set, customer order notifications carry one
+    # "View order" button with the store slug and order reference; when empty they carry no button.
+    customer-app-url: ${TELECART_TELEGRAM_CUSTOMER_APP_URL:}
   # Request rate limits per minute (NFR-SEC-010, API_DESIGN_STANDARD §10; provisional, OI-036). 0 disables.
   rate-limits:
     public-catalog: ${TELECART_RATE_LIMIT_PUBLIC_CATALOG:120}

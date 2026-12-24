@@ -71,7 +71,9 @@ public final class OrderViews {
                                 StoreViews.Money deliveryFee, StoreViews.Money total, Fulfillment fulfillment, String paymentMethod,
                                 String contactName, String contactPhone, String note, Instant confirmationDeadline, Instant createdAt,
                                 Instant endedAt, List<OrderQuote> quotes, Instant quoteExpiresAt, Instant confirmedAt,
-                                String rejectionReason, boolean cancellable, List<StatusEvent> history) {
+                                String rejectionReason, boolean cancellable, List<StatusEvent> history, OrderPayment payment,
+                                FulfillmentProgress fulfillmentProgress, Boolean mayReportPayment, String pickupCode, Instant completedAt,
+                                Instant returnWindowEndsAt) {
     }
 
     /**
@@ -103,7 +105,7 @@ public final class OrderViews {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record CustomerOrderSummary(String reference, String status, String endReason, StoreViews.Money merchandiseTotal, String deliveryFeeStatus,
                                        StoreViews.Money total, String fulfillmentMethod, int itemCount, Instant createdAt,
-                                       Instant quoteExpiresAt, Instant confirmationDeadline) {
+                                       Instant quoteExpiresAt, Instant confirmationDeadline, String paymentStatus, String fulfillmentStatus) {
     }
 
     public record CustomerOrderPage(List<CustomerOrderSummary> items, String nextCursor) {
@@ -120,16 +122,97 @@ public final class OrderViews {
                               Fulfillment fulfillment, String paymentMethod, String contactName, String contactPhone, String note,
                               Instant confirmationDeadline, Instant createdAt, Instant endedAt, List<OrderQuote> quotes,
                               Instant quoteExpiresAt, Instant confirmedAt, String rejectionReason, String rejectionNote,
-                              List<String> allowedActions, long version, List<StatusEvent> history) {
+                              List<String> allowedActions, long version, List<StatusEvent> history, OrderPayment payment,
+                              FulfillmentProgress fulfillmentProgress, Instant completedAt, List<String> duplicateReferenceOrders) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SellerOrderSummary(UUID orderId, String reference, String status, String endReason, StoreViews.Money merchandiseTotal,
                                      String fulfillmentMethod,
                                      int itemCount, String contactName, Instant createdAt, Instant quoteExpiresAt,
-                                     Instant confirmationDeadline) {
+                                     Instant confirmationDeadline, String paymentStatus, String fulfillmentStatus) {
     }
 
     public record SellerOrderPage(List<SellerOrderSummary> items, String nextCursor, int pendingCount) {
+    }
+
+    // ---------------------------------------------------------------- PROMPT-016C: payment and fulfillment
+
+    /** Payment part of an order (SM-05; contract OrderPayment). Amounts are in the order currency unless stated. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record OrderPayment(String status, String method, StoreViews.Money amountDue, Instant deadline, Instant reconciliationDeadline,
+                               Instant reportedAt, String reportedReference, Instant verifiedAt, String verifiedReference,
+                               String rejectionReason, PaymentMismatchView mismatch, StoreViews.Money cashReceived,
+                               StoreViews.Money cashDifference, RefundObligationView refundObligation) {
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record PaymentMismatchView(String kind, StoreViews.Money amountReceived, Instant recordedAt) {
+    }
+
+    /** Money the seller owes the customer; settled in the refunds milestone (FR-RET-005). TeleCart holds no funds. */
+    public record RefundObligationView(StoreViews.Money amount, String reason, Instant createdAt) {
+    }
+
+    /** Fulfillment part of an order (SM-06; contract OrderFulfillmentProgress). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record FulfillmentProgress(String status, Instant preparingAt, Instant readyAt, Instant collectionDeadline, Instant dispatchedAt,
+                                      Instant outForDeliveryAt, Instant deliveredAt, Instant collectedAt, Boolean collectedWithOverride,
+                                      String deliveryFailure, Integer deliveryAttempts, Instant returnedAt, Instant pickupCodeLockedUntil) {
+    }
+
+    /**
+     * getPaymentInstructions: the immutable snapshot (FR-PAY-029). {@code accountNumber} (bank transfer) is the full number,
+     * given only to the order's customer while payment is due; otherwise only the masked form.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record PaymentInstructions(String method, String accountName, String bankName, String accountNumberMasked, String accountNumber,
+                                      Boolean khqrImageAvailable, StoreViews.Money amount, String reference, Instant deadline,
+                                      UUID snapshotId) {
+        @Override
+        public String toString() {
+            return "PaymentInstructions[" + method + ", " + snapshotId + ", <redacted>]";
+        }
+    }
+
+    /** submitPaymentEvidence body (RD-T02): the customer's report; never proof of payment. */
+    public record PaymentReport(String transactionReference) {
+    }
+
+    public record PaymentChecklist(Boolean fundsInOwnAccount, Boolean amountMatches, Boolean currencyMatches, Boolean recipientMatches) {
+    }
+
+    public record PaymentVerificationRequest(Long expectedVersion, String amountReceived, PaymentChecklist checklist, String transactionReference,
+                                             Boolean acknowledgeDuplicateReference, String note) {
+    }
+
+    public record PaymentEvidenceRejectionRequest(Long expectedVersion, String reasonCode, String note) {
+    }
+
+    public record PaymentMismatchRequest(Long expectedVersion, String kind, String amountReceived, String currencyReceived, String note) {
+    }
+
+    public record OrderNoteRequest(Long expectedVersion, String note) {
+    }
+
+    public record LatePaymentRequest(Long expectedVersion, String amountReceived, String currencyReceived, String transactionReference,
+                                     String note) {
+    }
+
+    public record CashCollectionRequest(Long expectedVersion, String amountReceived, String note) {
+    }
+
+    public record DeliveryFailureRequest(Long expectedVersion, String reasonCode, String note) {
+    }
+
+    public record RedeliveryAttemptRequest(Long expectedVersion, String customerAgreementNote) {
+    }
+
+    /** recordCollection body (RD-T03): the pickup code or an override reason; cash for cash on pickup. */
+    public record CollectionRequest(Long expectedVersion, String pickupCode, String overrideReason, String cashAmountReceived) {
+        @Override
+        public String toString() {
+            return "CollectionRequest[" + expectedVersion + ", <redacted>]";
+        }
     }
 }

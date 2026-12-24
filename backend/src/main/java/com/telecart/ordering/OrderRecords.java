@@ -2,6 +2,7 @@ package com.telecart.ordering;
 
 import com.telecart.store.StoreCheckoutTerms;
 import com.telecart.store.StoreViews;
+import com.telecart.platform.crypto.SecretBox;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
@@ -29,15 +30,69 @@ class OrderRecords {
                String currency, BigDecimal merchandiseTotal, BigDecimal deliveryFee, BigDecimal orderTotal, String contactName,
                String contactPhone, String deliveryAddress, String deliveryInstructions, String preferredDeliveryService, String note,
                String pickupJson, Instant confirmationDeadline, Instant endedAt, String endReason, Instant createdAt, long version,
-               BigDecimal discountTotal, Instant confirmedAt, Instant quoteExpiresAt, String rejectionReason, boolean quoted) {
+               BigDecimal discountTotal, Instant confirmedAt, Instant quoteExpiresAt, String rejectionReason, boolean quoted,
+               Settlement s) {
 
         boolean pickup() {
             return StoreCheckoutTerms.PICKUP.equals(fulfillmentMethod);
         }
 
+        /** KHQR or bank transfer (PROMPT-016C): the customer pays before handover and the seller verifies receipt. */
+        boolean online() {
+            return OrderGuards.ONLINE.contains(paymentMethod);
+        }
+
+        String paymentStatus() {
+            return s.paymentStatus();
+        }
+
+        String fulfillmentStatus() {
+            return s.fulfillmentStatus();
+        }
+
         /** NOT_APPLICABLE for pickup; PENDING until the seller quotes the fee; QUOTED afterwards (PROMPT-016B). */
         String deliveryFeeStatus() {
             return pickup() ? "NOT_APPLICABLE" : quoted || deliveryFee != null ? "QUOTED" : "PENDING";
+        }
+    }
+
+    /**
+     * Payment (SM-05) and fulfillment (SM-06) columns of the order row (PROMPT-016C). The pickup code is kept only as
+     * SecretBox ciphertext (RD-T03).
+     */
+    record Settlement(String paymentStatus, String fulfillmentStatus, Instant payableAt, Instant paymentDeadline, Instant reconciliationDeadline,
+                      Instant completedAt, Instant preparingAt, Instant readyAt, Instant collectionDeadline, Instant dispatchedAt,
+                      Instant outForDeliveryAt, Instant deliveredAt, Instant collectedAt, UUID collectedBy, Instant returnedAt,
+                      String deliveryFailureReason, int deliveryAttempts, boolean inspectionPending, byte[] pickupCodeCiphertext,
+                      int pickupCodeFailures, Instant pickupCodeLockedUntil, Instant pickupCodeUsedAt, String collectionOverrideReason,
+                      BigDecimal cashReceived, Instant cashCollectedAt) {
+
+        @Override
+        public String toString() {
+            return "Settlement[" + paymentStatus + ", " + fulfillmentStatus + ", <redacted>]";
+        }
+    }
+
+    /** The payment evidence trail of one order, reduced to what views and guards need (order_payment_event). */
+    record PaymentFacts(Event lastReport, Event verified, Event lastRejection, Event lastMismatch, boolean escalated, boolean undecidedReport,
+                        Obligation obligation) {
+
+        static final PaymentFacts NONE = new PaymentFacts(null, null, null, null, false, false, null);
+    }
+
+    record Event(String kind, String reference, BigDecimal amount, String currency, String reasonCode, Instant at) {
+    }
+
+    record Obligation(String reason, String currency, BigDecimal amount, Instant createdAt) {
+    }
+
+    /** The immutable instruction snapshot (FR-PAY-029). */
+    record Instruction(UUID id, String method, String accountName, String bankName, byte[] accountNumberCiphertext, String last4,
+                       UUID khqrObjectId, String currency, BigDecimal amount, String reference) {
+
+        @Override
+        public String toString() {
+            return "Instruction[" + id + ", " + method + ", <redacted>]";
         }
     }
 
@@ -55,17 +110,139 @@ class OrderRecords {
             order_total, contact_name, contact_phone, delivery_address, delivery_instructions, preferred_delivery_service, customer_note,
             CAST(pickup_snapshot AS text), confirmation_deadline, ended_at, end_reason, created_at, version, discount_total, confirmed_at,
             quote_expires_at, rejection_reason,
-            EXISTS (SELECT 1 FROM order_quote q WHERE q.store_id = customer_order.store_id AND q.order_id = customer_order.id)
+            EXISTS (SELECT 1 FROM order_quote q WHERE q.store_id = customer_order.store_id AND q.order_id = customer_order.id),
+            payment_status, fulfillment_status, payable_at, payment_deadline, reconciliation_deadline, completed_at, preparing_at, ready_at,
+            collection_deadline, dispatched_at, out_for_delivery_at, delivered_at, collected_at, collected_by, returned_at,
+            delivery_failure_reason, delivery_attempts, inspection_pending, pickup_code_ciphertext, pickup_code_failures,
+            pickup_code_locked_until, pickup_code_used_at, collection_override_reason, cash_received, cash_collected_at
             """;
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Clock clock;
+    private final SecretBox secrets;
 
-    OrderRecords(JdbcClient jdbc, JsonMapper json, Clock clock) {
+    OrderRecords(JdbcClient jdbc, JsonMapper json, Clock clock, SecretBox secrets) {
         this.jdbc = jdbc;
         this.json = json;
         this.clock = clock;
+        this.secrets = secrets;
+    }
+
+    // ---------------------------------------------------------------- PROMPT-016C reads
+
+    PaymentFacts paymentFacts(UUID storeId, UUID orderId) {
+        List<Event> events = jdbc.sql("""
+                SELECT kind, transaction_reference, amount_received, currency_received, reason_code, occurred_at FROM order_payment_event
+                 WHERE store_id = :s AND order_id = :o ORDER BY occurred_at, id
+                """).param("s", storeId).param("o", orderId).query((rs, n) -> new Event(rs.getString(1), rs.getString(2), rs.getBigDecimal(3),
+                rs.getString(4), rs.getString(5), instant(rs, 6))).list();
+        Event report = null;
+        Event verified = null;
+        Event rejection = null;
+        Event mismatch = null;
+        boolean escalated = false;
+        boolean undecided = false;
+        for (Event e : events) {
+            switch (e.kind()) {
+                case "CUSTOMER_REPORT" -> {
+                    report = e;
+                    undecided = true;
+                }
+                case "VERIFIED" -> {
+                    verified = e;
+                    undecided = false;
+                }
+                case "EVIDENCE_REJECTED" -> {
+                    rejection = e;
+                    undecided = false;
+                }
+                case "MISMATCH" -> {
+                    mismatch = e;
+                    undecided = false;
+                }
+                case "RECONCILIATION_ESCALATED" -> escalated = true;
+                default -> {
+                }
+            }
+        }
+        Obligation obligation = jdbc.sql("""
+                SELECT reason, currency, amount, created_at FROM refund_obligation WHERE store_id = :s AND order_id = :o
+                 ORDER BY created_at DESC, id DESC LIMIT 1
+                """).param("s", storeId).param("o", orderId).query((rs, n) -> new Obligation(rs.getString(1), rs.getString(2),
+                rs.getBigDecimal(3), instant(rs, 4))).optional().orElse(null);
+        return new PaymentFacts(report, verified, rejection, mismatch, escalated, undecided, obligation);
+    }
+
+    Optional<Instruction> instruction(UUID storeId, UUID orderId) {
+        return jdbc.sql("""
+                SELECT id, method, account_name, bank_name, account_number_ciphertext, account_number_last4, khqr_object_id, currency, amount,
+                       reference FROM order_payment_instruction WHERE store_id = :s AND order_id = :o
+                """).param("s", storeId).param("o", orderId).query((rs, n) -> new Instruction(rs.getObject(1, UUID.class), rs.getString(2),
+                rs.getString(3), rs.getString(4), rs.getBytes(5), rs.getString(6), rs.getObject(7, UUID.class), rs.getString(8),
+                rs.getBigDecimal(9), rs.getString(10))).optional();
+    }
+
+    /**
+     * FR-PAY-013: other orders of the store whose VERIFIED payment used {@code reference} (case and surrounding spaces
+     * ignored). At most 20.
+     */
+    List<String> duplicateReferenceOrders(UUID storeId, UUID orderId, String reference) {
+        if (reference == null || reference.isBlank()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                SELECT DISTINCT o.reference FROM order_payment_event e JOIN customer_order o ON o.store_id = e.store_id AND o.id = e.order_id
+                 WHERE e.store_id = :s AND e.kind = 'VERIFIED' AND e.order_id <> :o AND e.transaction_reference IS NOT NULL
+                   AND upper(btrim(e.transaction_reference)) = upper(btrim(:r))
+                 ORDER BY o.reference LIMIT 20
+                """).param("s", storeId).param("o", orderId).param("r", reference).query(String.class).list();
+    }
+
+    /** The order's amount due: the fixed order total (payable orders always have one). */
+    static StoreViews.Money due(Row r) {
+        return StoreViews.Money.of(r.orderTotal(), r.currency());
+    }
+
+    OrderViews.OrderPayment payment(Row r, PaymentFacts f) {
+        if (r.s().payableAt() == null || r.orderTotal() == null) {
+            return null;
+        }
+        OrderRecords.Settlement s = r.s();
+        StoreViews.Money cash = s.cashReceived() == null ? null : StoreViews.Money.of(s.cashReceived(), r.currency());
+        StoreViews.Money difference = s.cashReceived() == null || s.cashReceived().compareTo(r.orderTotal()) == 0 ? null
+                : StoreViews.Money.of(s.cashReceived().subtract(r.orderTotal()), r.currency());
+        boolean showRejection = f.lastRejection() != null && List.of("VERIFICATION_FAILED", "EXPIRED").contains(s.paymentStatus());
+        boolean showMismatch = f.lastMismatch() != null && f.verified() == null;
+        return new OrderViews.OrderPayment(s.paymentStatus(), r.paymentMethod(), due(r), s.paymentDeadline(), s.reconciliationDeadline(),
+                f.lastReport() == null ? null : f.lastReport().at(), f.lastReport() == null ? null : f.lastReport().reference(),
+                f.verified() == null ? null : f.verified().at(), f.verified() == null ? null : f.verified().reference(),
+                showRejection ? f.lastRejection().reasonCode() : null,
+                showMismatch ? new OrderViews.PaymentMismatchView(f.lastMismatch().reasonCode(), StoreViews.Money.of(f.lastMismatch().amount(),
+                        f.lastMismatch().currency()), f.lastMismatch().at()) : null,
+                cash, difference,
+                f.obligation() == null ? null : new OrderViews.RefundObligationView(StoreViews.Money.of(f.obligation().amount(),
+                        f.obligation().currency()), f.obligation().reason(), f.obligation().createdAt()));
+    }
+
+    static OrderViews.FulfillmentProgress progress(Row r, boolean seller) {
+        if (r.confirmedAt() == null) {
+            return null;
+        }
+        OrderRecords.Settlement s = r.s();
+        return new OrderViews.FulfillmentProgress(s.fulfillmentStatus(), s.preparingAt(), s.readyAt(), s.collectionDeadline(), s.dispatchedAt(),
+                s.outForDeliveryAt(), s.deliveredAt(), s.collectedAt(), s.collectedAt() == null ? null : s.collectionOverrideReason() != null,
+                s.deliveryFailureReason(), r.pickup() ? null : s.deliveryAttempts(), s.returnedAt(),
+                seller ? s.pickupCodeLockedUntil() : null);
+    }
+
+    /** RD-Q03, OI-089: end of the 7th Asia/Phnom_Penh calendar day after completion (information only). */
+    static Instant returnWindowEndsAt(Instant completedAt) {
+        if (completedAt == null) {
+            return null;
+        }
+        java.time.ZoneId zone = java.time.ZoneId.of("Asia/Phnom_Penh");
+        return completedAt.atZone(zone).toLocalDate().plusDays(8).atStartOfDay(zone).toInstant().minusSeconds(1);
     }
 
     /** Every quote version of the order, oldest first. Read under the order row lock when the caller changes them. */
@@ -139,11 +316,24 @@ class OrderRecords {
     OrderViews.CustomerOrder customerView(Row r, String storeName, String storeSlug) {
         List<QuoteRow> quotes = r.pickup() ? List.of() : quotes(r.storeId(), r.id());
         Amounts a = amounts(r, quotes);
+        PaymentFacts f = r.s().payableAt() == null ? PaymentFacts.NONE : paymentFacts(r.storeId(), r.id());
         return new OrderViews.CustomerOrder(r.id(), r.reference(), storeName, storeSlug, r.status(), r.endReason(),
                 lines(r.storeId(), r.id(), r.currency()), StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(),
                 a.fee(), a.total(), fulfillment(r), r.paymentMethod(), r.contactName(), r.contactPhone(), r.note(), r.confirmationDeadline(),
                 r.createdAt(), r.endedAt(), quoteViews(r, quotes), r.quoteExpiresAt(), r.confirmedAt(), r.rejectionReason(),
-                "PENDING_CONFIRMATION".equals(r.status()), history(r.storeId(), r.id()));
+                "PENDING_CONFIRMATION".equals(r.status()), history(r.storeId(), r.id()), payment(r, f), progress(r, false),
+                r.s().payableAt() == null || !r.online() ? null : OrderGuards.mayReport(r), pickupCode(r), r.s().completedAt(),
+                returnWindowEndsAt(r.s().completedAt()));
+    }
+
+    /** RD-T03: the 6-digit code, shown only to the order's customer while the order is Ready for pickup and the code unused. */
+    private String pickupCode(Row r) {
+        OrderRecords.Settlement s = r.s();
+        if (!"CONFIRMED".equals(r.status()) || !"READY_FOR_PICKUP".equals(s.fulfillmentStatus()) || s.pickupCodeCiphertext() == null
+                || s.pickupCodeUsedAt() != null) {
+            return null;
+        }
+        return PickupCodes.open(secrets, r.id(), s.pickupCodeCiphertext());
     }
 
     /**
@@ -153,16 +343,23 @@ class OrderRecords {
     OrderViews.SellerOrder sellerView(Row r, boolean sellerActive, boolean mayReject) {
         List<QuoteRow> quotes = r.pickup() ? List.of() : quotes(r.storeId(), r.id());
         Amounts a = amounts(r, quotes);
+        PaymentFacts f = r.s().payableAt() == null ? PaymentFacts.NONE : paymentFacts(r.storeId(), r.id());
+        String reported = f.lastReport() == null ? null : f.lastReport().reference();
         return new OrderViews.SellerOrder(r.id(), r.reference(), r.status(), r.endReason(), lines(r.storeId(), r.id(), r.currency()),
                 StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(), a.fee(), a.total(), fulfillment(r),
                 r.paymentMethod(), r.contactName(), r.contactPhone(), r.note(), r.confirmationDeadline(), r.createdAt(), r.endedAt(),
                 quoteViews(r, quotes), r.quoteExpiresAt(), r.confirmedAt(), r.rejectionReason(),
-                "REJECTED".equals(r.status()) ? rejectionNote(r.storeId(), r.id()) : null, allowedActions(r, quotes, sellerActive, mayReject),
-                r.version(), history(r.storeId(), r.id()));
+                "REJECTED".equals(r.status()) ? rejectionNote(r.storeId(), r.id()) : null, allowedActions(r, quotes, f, sellerActive, mayReject),
+                r.version(), history(r.storeId(), r.id()), payment(r, f), progress(r, true), r.s().completedAt(),
+                reported == null || f.verified() != null ? null : duplicateReferenceOrders(r.storeId(), r.id(), reported));
     }
 
-    /** SCR-SEL-028 actions the server would accept now (PROMPT-016B §9). */
-    List<String> allowedActions(Row r, List<QuoteRow> quotes, boolean sellerActive, boolean mayReject) {
+    /**
+     * SCR-SEL-028 actions the server would accept now (PROMPT-016B §9; PROMPT-016C payment and fulfillment actions from
+     * {@link OrderGuards}, the same predicates the commands check). The contract allows at most 4: payment actions come
+     * first, then handover, then the optional Preparing step.
+     */
+    List<String> allowedActions(Row r, List<QuoteRow> quotes, PaymentFacts f, boolean sellerActive, boolean mayReject) {
         Instant now = clock.instant();
         List<String> actions = new ArrayList<>();
         switch (r.status()) {
@@ -186,10 +383,9 @@ class OrderRecords {
                     actions.add("REJECT");
                 }
             }
-            default -> {
-            }
+            default -> actions.addAll(OrderGuards.settlementActions(r, f, now));
         }
-        return actions;
+        return actions.size() > OrderGuards.MAX_ACTIONS ? List.copyOf(actions.subList(0, OrderGuards.MAX_ACTIONS)) : actions;
     }
 
     private record Amounts(StoreViews.Money fee, StoreViews.Money total) {
@@ -224,7 +420,11 @@ class OrderRecords {
                 rs.getString(6), rs.getString(7), rs.getString(8), rs.getBigDecimal(9), rs.getBigDecimal(10), rs.getBigDecimal(11),
                 rs.getString(12), rs.getString(13), rs.getString(14), rs.getString(15), rs.getString(16), rs.getString(17), rs.getString(18),
                 instant(rs, 19), instant(rs, 20), rs.getString(21), instant(rs, 22), rs.getLong(23), rs.getBigDecimal(24), instant(rs, 25),
-                instant(rs, 26), rs.getString(27), rs.getBoolean(28));
+                instant(rs, 26), rs.getString(27), rs.getBoolean(28), new Settlement(rs.getString(29), rs.getString(30), instant(rs, 31),
+                instant(rs, 32), instant(rs, 33), instant(rs, 34), instant(rs, 35), instant(rs, 36), instant(rs, 37), instant(rs, 38),
+                instant(rs, 39), instant(rs, 40), instant(rs, 41), rs.getObject(42, UUID.class), instant(rs, 43), rs.getString(44), rs.getInt(45),
+                rs.getBoolean(46), rs.getBytes(47), rs.getInt(48), instant(rs, 49), instant(rs, 50), rs.getString(51), rs.getBigDecimal(52),
+                instant(rs, 53)));
     }
 
     static Instant instant(ResultSet rs, int i) throws SQLException {

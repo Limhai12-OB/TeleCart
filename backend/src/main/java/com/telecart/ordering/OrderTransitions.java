@@ -3,21 +3,13 @@ package com.telecart.ordering;
 import com.telecart.audit.AuditEntry;
 import com.telecart.audit.AuditRecorder;
 import com.telecart.inventory.OrderReservations;
-import com.telecart.platform.id.IdGenerator;
-import com.telecart.platform.outbox.OutboxEventDraft;
-import com.telecart.platform.outbox.OutboxWriter;
-import com.telecart.platform.web.CorrelationId;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
-import java.time.Clock;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -67,54 +59,40 @@ class OrderTransitions {
     private final OrderReservations reservations;
     private final OrderRecords records;
     private final AuditRecorder audit;
-    private final OutboxWriter outbox;
-    private final IdGenerator ids;
-    private final Clock clock;
-    private final JsonMapper json;
+    private final OrderJournal journal;
+    private final OrderPaymentStart paymentStart;
 
-    OrderTransitions(JdbcClient jdbc, OrderReservations reservations, OrderRecords records, AuditRecorder audit, OutboxWriter outbox,
-                     IdGenerator ids, Clock clock, JsonMapper json) {
+    OrderTransitions(JdbcClient jdbc, OrderReservations reservations, OrderRecords records, AuditRecorder audit, OrderJournal journal,
+                     OrderPaymentStart paymentStart) {
         this.jdbc = jdbc;
         this.reservations = reservations;
         this.records = records;
         this.audit = audit;
-        this.outbox = outbox;
-        this.ids = ids;
-        this.clock = clock;
-        this.json = json;
+        this.journal = journal;
+        this.paymentStart = paymentStart;
     }
 
     /** Microsecond precision, as PostgreSQL stores it, so instants compared later round-trip exactly. */
     Instant now() {
-        return clock.instant().truncatedTo(ChronoUnit.MICROS);
+        return journal.now();
     }
 
     void history(UUID storeId, UUID orderId, String dimension, String from, String to, String actorType, UUID actorId, String reason,
                  Instant at) {
-        history(storeId, orderId, dimension, from, to, actorType, actorId, reason, null, at);
+        journal.history(storeId, orderId, dimension, from, to, actorType, actorId, reason, null, at);
     }
 
     void history(UUID storeId, UUID orderId, String dimension, String from, String to, String actorType, UUID actorId, String reason,
                  String note, Instant at) {
-        jdbc.sql("""
-                INSERT INTO order_status_history (id, store_id, order_id, dimension, from_state, to_state, actor_type, actor_id, reason_code,
-                    note, correlation_id, occurred_at)
-                VALUES (:id, :s, :o, :d, :f, :t, :a, :aid, :r, :note, :c, :at)
-                """).param("id", ids.newId()).param("s", storeId).param("o", orderId).param("d", dimension).param("f", from).param("t", to)
-                .param("a", actorType).param("aid", actorId).param("r", reason).param("note", note)
-                .param("c", CorrelationId.current().orElse(null)).param("at", Timestamp.from(at)).update();
+        journal.history(storeId, orderId, dimension, from, to, actorType, actorId, reason, note, at);
     }
 
     void event(String type, UUID storeId, UUID orderId, Map<String, Object> extra) {
-        outbox.append(draft(type, storeId, orderId, extra));
+        journal.event(type, storeId, orderId, extra);
     }
 
-    private OutboxEventDraft draft(String type, UUID storeId, UUID orderId, Map<String, Object> extra) {
-        Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("orderId", orderId.toString());
-        payload.put("storeId", storeId.toString());
-        payload.putAll(extra);
-        return new OutboxEventDraft(type, 1, "customer_order", orderId, storeId, "LIVE", json.writeValueAsString(payload), null);
+    void customerNotice(UUID storeId, UUID orderId, String notice, Map<String, Object> extra) {
+        journal.customerNotice(storeId, orderId, notice, extra);
     }
 
     // ---------------------------------------------------------------- PROMPT-016A
@@ -139,6 +117,8 @@ class OrderTransitions {
 
     /** Seller confirms a pickup request (FR-ORDER-005, RD-O06): the amount is final; reservations stay Active. */
     void confirm(OrderRecords.Row order, UUID sellerId) {
+        // PROMPT-016C: an online method that cannot be paid now refuses the confirmation before anything changes.
+        var destination = paymentStart.requireAvailable(order);
         Instant now = now();
         int updated = jdbc.sql("""
                 UPDATE customer_order SET status = 'CONFIRMED', confirmed_at = :now, version = version + 1
@@ -149,6 +129,11 @@ class OrderTransitions {
         audit.record(new AuditEntry(AuditEntry.ActorType.SELLER, sellerId, order.storeId(), "order.confirmed", "customer_order",
                 order.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("reference", order.reference())));
         event(CONFIRMED_EVENT, order.storeId(), order.id(), Map.of("by", "SELLER"));
+        paymentStart.start(reread(order), order.orderTotal(), destination, "SELLER", sellerId, now);
+    }
+
+    private OrderRecords.Row reread(OrderRecords.Row order) {
+        return records.byId(order.storeId(), order.id(), false).orElseThrow();
     }
 
     /**
@@ -179,7 +164,7 @@ class OrderTransitions {
         if (revision) {
             endOpenQuote(order, "SUPERSEDED");
         }
-        UUID quoteId = ids.newId();
+        UUID quoteId = journal.newId();
         jdbc.sql("""
                 INSERT INTO order_quote (id, store_id, order_id, version, currency, merchandise_total, discount_total, delivery_fee, order_total,
                     estimate, issued_by, issued_at, expires_at, remind_at)
@@ -203,7 +188,7 @@ class OrderTransitions {
         event(QUOTE_ISSUED_EVENT, order.storeId(), order.id(), Map.of("version", version, "expiresAt", expiresAt.toString(), "revision", revision,
                 "reminderScheduled", remindAt.isPresent()));
         // Appended after the issue event; its occurred_at is its due time, so it never holds back earlier events.
-        remindAt.ifPresent(at -> outbox.appendDue(draft(QUOTE_REMINDER_EVENT, order.storeId(), order.id(), Map.of("version", version)), at));
+        remindAt.ifPresent(at -> journal.eventDue(QUOTE_REMINDER_EVENT, order.storeId(), order.id(), Map.of("version", version), at));
         return new OrderRecords.QuoteRow(quoteId, version, "OPEN", order.merchandiseTotal(), order.discountTotal(), fee, total, estimate, now,
                 expiresAt, remindAt.orElse(null));
     }
@@ -215,6 +200,7 @@ class OrderTransitions {
      * the order. Reservations stay Active; no payment stage starts here (PROMPT-016C).
      */
     void acceptQuote(OrderRecords.Row order, OrderRecords.QuoteRow quote) {
+        var destination = paymentStart.requireAvailable(order);
         Instant now = now();
         endQuote(order, quote, "ACCEPTED", now);
         int updated = jdbc.sql("""
@@ -228,6 +214,7 @@ class OrderTransitions {
         audit.record(new AuditEntry(AuditEntry.ActorType.CUSTOMER, order.customerId(), order.storeId(), "order.quote_accepted", "customer_order",
                 order.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("reference", order.reference(), "version", quote.version())));
         event(QUOTE_ACCEPTED_EVENT, order.storeId(), order.id(), Map.of("version", quote.version()));
+        paymentStart.start(reread(order), quote.orderTotal(), destination, "CUSTOMER", order.customerId(), now);
     }
 
     /** The customer declines the latest open quote: Cancelled (QUOTE_DECLINED); reservations released once. */
@@ -247,6 +234,7 @@ class OrderTransitions {
         audit.record(new AuditEntry(AuditEntry.ActorType.SYSTEM, null, order.storeId(), "order.quote_expired", "customer_order",
                 order.id().toString(), AuditEntry.Outcome.SUCCESS, "QUOTE_EXPIRED", Map.of("reference", order.reference(), "version", version)));
         event(QUOTE_EXPIRED_EVENT, order.storeId(), order.id(), Map.of("version", version));
+        journal.customerNotice(order.storeId(), order.id(), "QUOTE_EXPIRED", Map.of());
     }
 
     // ---------------------------------------------------------------- helpers
@@ -256,7 +244,7 @@ class OrderTransitions {
         int ended = jdbc.sql("""
                 UPDATE order_quote SET status = :st, ended_at = :now WHERE store_id = :s AND order_id = :o AND status = 'OPEN'
                 """).param("st", status).param("now", Timestamp.from(now())).param("s", order.storeId()).param("o", order.id()).update();
-        outbox.cancelPending(QUOTE_REMINDER_EVENT, order.id());
+        journal.cancelPending(QUOTE_REMINDER_EVENT, order.id());
         return ended;
     }
 
@@ -267,24 +255,75 @@ class OrderTransitions {
         if (ended != 1) {
             throw new IllegalStateException("Quote " + quote.id() + " is no longer open");
         }
-        outbox.cancelPending(QUOTE_REMINDER_EVENT, order.id());
+        journal.cancelPending(QUOTE_REMINDER_EVENT, order.id());
     }
 
     private void end(OrderRecords.Row order, String from, String to, String endReason, String actorType, UUID actorId, String reasonCode,
                      String note, String rejectionReason) {
+        end(order, from, to, endReason, actorType, actorId, reasonCode, note, rejectionReason, null);
+    }
+
+    /**
+     * Ends the order (Rejected, Expired, Cancelled) and releases its open reservations once. {@code paymentTo} sets the payment
+     * status in the same update; when null, an UNPAID payment becomes VOID (SM-05) and any other is kept. A fulfillment that
+     * never reached handover becomes CANCELLED (SM-06); one that did (dispatched, returned) is left to its caller.
+     */
+    void end(OrderRecords.Row order, String from, String to, String endReason, String actorType, UUID actorId, String reasonCode,
+             String note, String rejectionReason, String paymentTo) {
         Instant now = now();
         int updated = jdbc.sql("""
                 UPDATE customer_order SET status = :to, ended_at = :now, end_reason = :reason, rejection_reason = :rr, quote_expires_at = NULL,
+                       payment_status = COALESCE(CAST(:pay AS varchar), CASE WHEN payment_status = 'UNPAID' THEN 'VOID' ELSE payment_status END),
+                       fulfillment_status = CASE WHEN fulfillment_status IN ('NOT_STARTED', 'PREPARING', 'READY_FOR_PICKUP') THEN 'CANCELLED'
+                                                 ELSE fulfillment_status END,
                        version = version + 1
                  WHERE store_id = :s AND id = :id AND status = :from
                 """).param("to", to).param("now", Timestamp.from(now)).param("reason", endReason).param("rr", rejectionReason)
-                .param("s", order.storeId()).param("id", order.id()).param("from", from).update();
+                .param("pay", paymentTo).param("s", order.storeId()).param("id", order.id()).param("from", from).update();
         requireOne(updated, order);
         history(order.storeId(), order.id(), "ORDER", from, to, actorType, actorId, reasonCode == null ? endReason : reasonCode, note, now);
+        if (paymentTo != null && !paymentTo.equals(order.paymentStatus())) {
+            history(order.storeId(), order.id(), "PAYMENT", order.paymentStatus(), paymentTo, actorType, actorId, endReason, now);
+        }
+        if (List.of("NOT_STARTED", "PREPARING", "READY_FOR_PICKUP").contains(order.fulfillmentStatus()) && order.confirmedAt() != null) {
+            history(order.storeId(), order.id(), "FULFILLMENT", order.fulfillmentStatus(), "CANCELLED", actorType, actorId, endReason, now);
+        }
+        // L6: the history records the reservations' actual prior state (RECONCILIATION_HOLD when held). Read under the order
+        // row lock, which every reservation change of this order also takes first.
+        String priorReservation = jdbc.sql("""
+                SELECT status FROM inventory_reservation WHERE store_id = :s AND order_id = :o AND status IN ('ACTIVE', 'RECONCILIATION_HOLD')
+                 ORDER BY (status = 'RECONCILIATION_HOLD') DESC LIMIT 1
+                """).param("s", order.storeId()).param("o", order.id()).query(String.class).optional().orElse("ACTIVE");
         int released = reservations.release(order.storeId(), order.id(), endReason);
         if (released > 0) {
-            history(order.storeId(), order.id(), "RESERVATION", "ACTIVE", "RELEASED", actorType, actorId, endReason, now);
+            history(order.storeId(), order.id(), "RESERVATION", priorReservation, "RELEASED", actorType, actorId, endReason, now);
         }
+    }
+
+    /**
+     * SM-04 Confirmed → Completed, automatically in the transaction of whichever condition arrives last (PROMPT-016C): fulfillment
+     * Delivered or Collected and payment Verified or Cash collected without a cash difference. The completion time is the
+     * server time. Re-reads the row (locked by the caller). Returns true when the order completed now.
+     */
+    boolean completeIfSettled(UUID storeId, UUID orderId, String actorType, UUID actorId) {
+        OrderRecords.Row r = records.byId(storeId, orderId, false).orElseThrow();
+        boolean fulfilled = List.of("DELIVERED", "COLLECTED").contains(r.fulfillmentStatus());
+        boolean paid = List.of("VERIFIED", "CASH_COLLECTED").contains(r.paymentStatus())
+                && (r.s().cashReceived() == null || r.s().cashReceived().compareTo(r.orderTotal()) == 0);
+        if (!"CONFIRMED".equals(r.status()) || !fulfilled || !paid) {
+            return false;
+        }
+        Instant now = now();
+        int updated = jdbc.sql("""
+                UPDATE customer_order SET status = 'COMPLETED', completed_at = :now, version = version + 1
+                 WHERE store_id = :s AND id = :id AND status = 'CONFIRMED'
+                """).param("now", Timestamp.from(now)).param("s", storeId).param("id", orderId).update();
+        requireOne(updated, r);
+        history(storeId, orderId, "ORDER", "CONFIRMED", "COMPLETED", actorType, actorId, "SETTLED", now);
+        audit.record(new AuditEntry(AuditEntry.ActorType.SYSTEM, null, storeId, "order.completed", "customer_order", orderId.toString(),
+                AuditEntry.Outcome.SUCCESS, null, Map.of("reference", r.reference())));
+        journal.customerNotice(storeId, orderId, "COMPLETED", Map.of());
+        return true;
     }
 
     private static void requireOne(int updated, OrderRecords.Row order) {
