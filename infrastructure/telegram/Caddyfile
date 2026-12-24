@@ -94,6 +94,20 @@
 			method GET
 			path_regexp ^/api/v1/public/stores/[a-z0-9-]{3,32}(/policies)?$
 		}
+		# PROMPT-015: the public catalog of a readable store (anonymous, read-only).
+		@publicCatalog {
+			method GET
+			path_regexp ^/api/v1/public/stores/[a-z0-9-]{3,32}/(categories|products(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)$
+		}
+		# PROMPT-015: the customer's own cart of one store (bearer realm; the backend scopes it to the customer).
+		@cart {
+			method GET DELETE
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/cart$
+		}
+		@cartItem {
+			method PUT DELETE
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/cart/items/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+		}
 		@publicMedia {
 			method GET
 			path_regexp ^/api/v1/public/media/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
@@ -121,6 +135,16 @@
 		}
 		handle @publicStore {
 			request_header -Authorization
+			import customer_api
+		}
+		handle @publicCatalog {
+			request_header -Authorization
+			import customer_api
+		}
+		handle @cart {
+			import customer_api
+		}
+		handle @cartItem {
 			import customer_api
 		}
 		handle @publicMedia {
