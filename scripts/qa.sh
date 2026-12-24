@@ -31,7 +31,7 @@ case "$suite" in
   all) specs=() ;;
   seller) specs=(e2e/identity.spec.ts e2e/stores.spec.ts e2e/catalog.spec.ts e2e/acceptance) ;;
   admin) specs=(e2e/identity.spec.ts e2e/acceptance/admin.acceptance.spec.ts) ;;
-  customer) specs=(e2e/smoke.spec.ts e2e/gateway.spec.ts e2e/seller-gateway.spec.ts e2e/seller-app-catalog.spec.ts e2e/acceptance/customer.acceptance.spec.ts) ;;
+  customer) specs=(e2e/smoke.spec.ts e2e/gateway.spec.ts e2e/seller-gateway.spec.ts e2e/seller-app-catalog.spec.ts e2e/acceptance/customer.acceptance.spec.ts e2e/storefront.spec.ts) ;;
   catalog) specs=(e2e/catalog.spec.ts e2e/seller-app-catalog.spec.ts e2e/acceptance/catalog.acceptance.spec.ts) ;;
   visual) specs=(e2e/visual/visual.spec.ts) ;;
   a11y) specs=(e2e/visual/visual.spec.ts --grep "a11y:|focus:") ;;
@@ -122,6 +122,8 @@ status=0
     TELECART_E2E_MAILPIT_URL="http://127.0.0.1:$MAIL_UI_PORT" TELECART_E2E_GATEWAY_URL="http://127.0.0.1:$GATEWAY_PORT" \
     TELECART_E2E_SELLER_GATEWAY_URL="http://127.0.0.1:$SELLER_GATEWAY_PORT" \
     TELECART_E2E_BOT_TOKEN="$TELECART_TELEGRAM_BOT_TOKEN" TELECART_QA_REPORTS=1
+  # Test-only published-store fixture (e2e/storefront.spec.ts): the throwaway QA database's own superuser.
+  export TELECART_E2E_PSQL="docker exec -i $PROJECT-postgres-1 psql -U postgres -d telecart -v ON_ERROR_STOP=1 -q"
   [[ "$suite" == "audit" ]] && export TELECART_UX_AUDIT=1 TELECART_E2E_WEBHOOK_SECRET="$TELECART_TELEGRAM_WEBHOOK_SECRET"
   if [[ "$suite" == "visual" || "$suite" == "all" ]]; then
     # Screenshot baselines are Linux images (CI and the Playwright container): compare them only on

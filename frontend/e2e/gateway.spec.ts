@@ -117,7 +117,25 @@ test('seller, administrator, management and unknown API routes are not reachable
     ['GET', '/api/v1/seller/verification/telegram-links'],
     ['GET', '/api/v1/public/stores/UPPER-CASE'],
     ['GET', '/api/v1/public/stores/ab'],
-    ['GET', '/api/v1/public/stores/demo-store/products'],
+    // PROMPT-015: only the exact catalog and cart paths below are open (see the next tests)
+    ['POST', '/api/v1/public/stores/demo-store/products'],
+    ['GET', '/api/v1/public/stores/demo-store/products/not-a-uuid'],
+    ['GET', '/api/v1/public/stores/demo-store/products/0190a0b0-0000-7000-8000-000000000003/images'],
+    ['GET', '/api/v1/public/stores/demo-store/categories/0190a0b0-0000-7000-8000-000000000003'],
+    ['GET', '/api/v1/public/stores/demo-store/inventory'],
+    ['GET', '/api/v1/customer/stores/demo-store/cart/items'],
+    ['GET', '/api/v1/customer/stores/demo-store/cart/items/0190a0b0-0000-7000-8000-000000000003'],
+    ['POST', '/api/v1/customer/stores/demo-store/cart/items/0190a0b0-0000-7000-8000-000000000003'],
+    ['PUT', '/api/v1/customer/stores/demo-store/cart'],
+    ['POST', '/api/v1/customer/stores/demo-store/cart'],
+    ['PUT', '/api/v1/customer/stores/demo-store/cart/items/not-a-uuid'],
+    ['GET', '/api/v1/customer/stores/UPPER/cart'],
+    ['GET', '/api/v1/customer/orders'],
+    ['POST', '/api/v1/customer/stores/demo-store/checkout'],
+    [
+      'POST',
+      '/api/v1/seller/stores/0190a0b0-0000-7000-8000-000000000001/products/0190a0b0-0000-7000-8000-000000000002/images',
+    ],
     ['GET', '/api/v1/public/media/not-a-uuid'],
   ] as const) {
     const r = await raw(method, path);
@@ -159,6 +177,75 @@ test('IM2: public store reads and the bot webhook reach the backend; the webhook
   expect(JSON.parse(webhook.body).correlationId).toBeTruthy();
   // only POST is forwarded to the webhook
   expect((await raw('GET', '/api/v1/integrations/telegram/webhook')).status).toBe(404);
+});
+
+test('PROMPT-015: catalog reads and cart calls reach the backend; the cart needs a customer session', async () => {
+  const sku = '0190a0b0-0000-7000-8000-000000000004';
+  for (const path of [
+    '/api/v1/public/stores/no-such-store-e2e/categories',
+    '/api/v1/public/stores/no-such-store-e2e/products',
+    '/api/v1/public/stores/no-such-store-e2e/products?q=shirt&inStock=true&limit=20',
+    `/api/v1/public/stores/no-such-store-e2e/products/${sku}`,
+  ]) {
+    const r = await raw('GET', path);
+    expect(r.status, path).toBe(404);
+    expect(JSON.parse(r.body).correlationId, path).toBeTruthy(); // answered by the backend
+  }
+  // A seller or administrator bearer sent to a public read is dropped by the gateway.
+  const withBearer = await raw('GET', '/api/v1/public/stores/no-such-store-e2e/products', {
+    Authorization: 'Bearer not-a-real-token',
+  });
+  expect(withBearer.status).toBe(404);
+  for (const [method, path] of [
+    ['GET', '/api/v1/customer/stores/no-such-store-e2e/cart'],
+    ['DELETE', '/api/v1/customer/stores/no-such-store-e2e/cart'],
+    ['PUT', `/api/v1/customer/stores/no-such-store-e2e/cart/items/${sku}`],
+    ['DELETE', `/api/v1/customer/stores/no-such-store-e2e/cart/items/${sku}`],
+  ] as const) {
+    const r = await raw(
+      method,
+      path,
+      method === 'PUT' ? { 'Content-Type': 'application/json' } : {},
+      method === 'PUT' ? JSON.stringify({ quantity: 1 }) : undefined,
+    );
+    expect(r.status, `${method} ${path}`).toBe(401);
+    expect(JSON.parse(r.body).correlationId, path).toBeTruthy();
+  }
+  // Encoded or traversal variants of the cart paths never reach another route.
+  for (const path of [
+    '/api/v1/customer/stores/demo-store/cart/..%2F..%2F..%2Fseller%2Fstores',
+    '/api/v1/customer/stores/demo-store/cart/items/%2e%2e%2f%2e%2e',
+    '/api/v1/customer/stores/demo-store%2Fcart',
+    '/api/v1/public/stores/demo-store/products/..%2F..%2F..%2Fseller',
+  ]) {
+    const r = await raw('GET', path);
+    expect([400, 404], path).toContain(r.status);
+    expect(r.body, path).not.toContain('csrfToken');
+  }
+  // A signed-in customer's oversized cart body is refused by the gateway's size limit. (Without a
+  // session the backend refuses the request as unauthenticated before reading the body.)
+  const session = await raw(
+    'POST',
+    '/api/v1/customer/auth/telegram-sessions',
+    { 'Content-Type': 'application/json' },
+    JSON.stringify({ initData: signInitData(800_000_000 + Math.floor(Math.random() * 1e8), 'Gateway') }),
+  );
+  expect(session.status).toBe(201);
+  const bearer = String(JSON.parse(session.body).accessToken);
+  const big = await raw(
+    'PUT',
+    `/api/v1/customer/stores/no-such-store-e2e/cart/items/${sku}`,
+    { 'Content-Type': 'application/json', Authorization: `Bearer ${bearer}` },
+    JSON.stringify({ quantity: 1, padding: 'x'.repeat(20_000) }),
+  );
+  expect(big.status).toBe(413);
+  const unauthenticated = await raw(
+    'PUT',
+    `/api/v1/customer/stores/no-such-store-e2e/cart/items/${sku}`,
+    { 'Content-Type': 'application/json' },
+    JSON.stringify({ quantity: 1, padding: 'x'.repeat(20_000) }),
+  );
+  expect([401, 413]).toContain(unauthenticated.status);
 });
 
 test('unexpected methods are refused', async () => {

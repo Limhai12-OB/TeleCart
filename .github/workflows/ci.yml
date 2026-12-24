@@ -176,6 +176,8 @@ jobs:
         working-directory: frontend
         run: |
           set -a; source ../.env; set +a
+          # Test-only published-store fixture (e2e/storefront.spec.ts) on this throwaway runner database.
+          export TELECART_E2E_PSQL="docker compose -f $GITHUB_WORKSPACE/compose.yaml exec -T postgres psql -U postgres -d telecart -v ON_ERROR_STOP=1 -q"
           TELECART_E2E_GATEWAY_URL=http://127.0.0.1:3100 TELECART_E2E_SELLER_GATEWAY_URL=http://127.0.0.1:3200 \
             TELECART_VISUAL_SNAPSHOTS=1 pnpm e2e
       - name: Upload Playwright traces
