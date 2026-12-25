@@ -3694,6 +3694,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/seller/stores/{storeId}/return-requests/{returnId}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose replacement items for an inspected exchange or faulty-product claim */
+        post: operations["proposeExchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer/stores/{storeSlug}/orders/{orderRef}/return-requests/{returnId}/proposals/{proposalId}/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept an exchange proposal: creates the linked replacement order and reserves its stock */
+        post: operations["acceptExchangeProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customer/stores/{storeSlug}/orders/{orderRef}/return-requests/{returnId}/proposals/{proposalId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline an exchange proposal */
+        post: operations["declineExchangeProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/refunds/{refundId}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose reducing or removing a refund obligation (administrator approval required) */
+        post: operations["proposeRefundCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/public-holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public holidays of one year, with its configuration status */
+        get: operations["listPublicHolidays"];
+        put?: never;
+        /** Add an official public holiday (new calendar version; existing deadlines unchanged) */
+        post: operations["createPublicHoliday"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/public-holidays/{holidayId}/removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove a public holiday (kept as history; existing deadlines unchanged) */
+        post: operations["removePublicHoliday"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/public-holiday-years/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark a year's official holiday calendar as complete (or not) */
+        put: operations["confirmPublicHolidayYear"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3704,7 +3824,7 @@ export interface components {
          */
         OrderStatus: "PENDING_CONFIRMATION" | "AWAITING_ACCEPTANCE" | "CONFIRMED" | "COMPLETED" | "REJECTED" | "EXPIRED" | "CANCELLED";
         /** @enum {string} */
-        PaymentStatus: "UNPAID" | "AWAITING_PAYMENT" | "PENDING_VERIFICATION" | "VERIFICATION_FAILED" | "MISMATCH_RECONCILIATION" | "RECONCILIATION_REQUIRED" | "RECONCILIATION_ESCALATED" | "VERIFIED" | "CASH_DUE" | "CASH_COLLECTED" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED" | "EXPIRED" | "VOID";
+        PaymentStatus: "UNPAID" | "AWAITING_PAYMENT" | "PENDING_VERIFICATION" | "VERIFICATION_FAILED" | "MISMATCH_RECONCILIATION" | "RECONCILIATION_REQUIRED" | "RECONCILIATION_ESCALATED" | "VERIFIED" | "CASH_DUE" | "CASH_COLLECTED" | "REFUND_PENDING" | "PARTIALLY_REFUNDED" | "REFUNDED" | "EXPIRED" | "VOID" | "NOT_REQUIRED";
         /** @enum {string} */
         FulfillmentStatus: "NOT_STARTED" | "PREPARING" | "DISPATCHED" | "OUT_FOR_DELIVERY" | "DELIVERED" | "DELIVERY_FAILED" | "RETURNED_TO_SELLER" | "READY_FOR_PICKUP" | "COLLECTED" | "CANCELLED";
         /** @enum {string} */
@@ -4158,6 +4278,21 @@ export interface components {
              * @description The payment was not confirmed within 48 hours of becoming payable; the items were released (OI-097). The payment claim is kept.
              */
             stockReleasedAt?: string;
+            /**
+             * @description REPLACEMENT: created by an accepted exchange proposal (RD-V02); never a new purchase.
+             * @enum {string}
+             */
+            orderKind?: "STANDARD" | "REPLACEMENT";
+            /** @description Replacement orders: the original order. */
+            originOrderReference?: string;
+            /** @description Replacement orders: original merchandise credit applied (not new cash). */
+            exchangeCredit?: components["schemas"]["Money"];
+            replacementOrders?: components["schemas"]["ReplacementOrderSummary"][];
+            /**
+             * Format: uuid
+             * @description Replacement orders: the original order.
+             */
+            originOrderId?: string;
         };
         StatusEvent: {
             /** @enum {string} */
@@ -4220,10 +4355,10 @@ export interface components {
         /** @description Return request for a completed order (FR-RET-007, SM-09). No photos while uploads are closed (OI-076). */
         ReturnRequestCreate: {
             /**
-             * @description EXCHANGE only when the order's policy version is "Exchanges within 7 days"; exchange settlement is pending an owner decision (OI-100).
+             * @description EXCHANGE only when the order's policy version is "Exchanges within 7 days". FAULT_CLAIM only after the return period ended (RD-V03): a standard-rule reason and a note describing the fault are required; never approved automatically.
              * @enum {string}
              */
-            kind: "RETURN" | "EXCHANGE";
+            kind: "RETURN" | "EXCHANGE" | "FAULT_CLAIM";
             /**
              * @description CHANGED_MIND uses the store's return preference; the others follow the platform standard rules and are available whatever the preference.
              * @enum {string}
@@ -4245,7 +4380,7 @@ export interface components {
             orderId: string;
             orderReference: string;
             /** @enum {string} */
-            kind: "RETURN" | "EXCHANGE";
+            kind: "RETURN" | "EXCHANGE" | "FAULT_CLAIM";
             status: components["schemas"]["ReturnStatus"];
             /** @enum {string} */
             reasonCode: "CHANGED_MIND" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "MISSING_PARTS";
@@ -4254,9 +4389,9 @@ export interface components {
             note?: string;
             /**
              * Format: date-time
-             * @description End of the seventh Cambodia calendar day after the server-recorded completion (RD-Q03), from the policy version stored with the order.
+             * @description End of the seventh Cambodia calendar day after the server-recorded completion (RD-Q03), from the policy version stored with the order. Absent for FAULT_CLAIM (RD-V03: no period is enforced in the app).
              */
-            eligibleUntil: string;
+            eligibleUntil?: string;
             decisionNote?: string;
             items: components["schemas"]["ReturnItem"][];
             /** Format: date-time */
@@ -4270,16 +4405,16 @@ export interface components {
             /** Format: date-time */
             resolvedAt?: string;
             /**
-             * @description REFUND: a RETURN obligation was created for the received units. NO_PAYMENT_RECEIVED: the order was never paid. NOTHING_RECEIVED: paid, but no units of value came back, so nothing is owed.
+             * @description REFUND: an obligation was created for the received units. NO_PAYMENT_RECEIVED: never paid. NOTHING_RECEIVED: paid, but nothing of value came back. EXCHANGED: the linked replacement order completed (RD-V02).
              * @enum {string}
              */
-            resolution?: "REFUND" | "NO_PAYMENT_RECEIVED" | "NOTHING_RECEIVED";
+            resolution?: "REFUND" | "NO_PAYMENT_RECEIVED" | "NOTHING_RECEIVED" | "EXCHANGED";
             /** Format: uuid */
             refundId?: string;
-            /** @description EXCHANGE requests stop at INSPECTED until exchange settlement is decided (OI-100). */
-            exchangeSettlementPending?: boolean;
             /** @description Seller views only: actions the server allows now (re-checked on every request). */
-            allowedActions?: ("APPROVE" | "DECLINE" | "RECORD_RECEIPT" | "RECORD_INSPECTION" | "RESOLVE")[];
+            allowedActions?: ("APPROVE" | "DECLINE" | "RECORD_RECEIPT" | "RECORD_INSPECTION" | "RESOLVE" | "PROPOSE_EXCHANGE")[];
+            proposals?: components["schemas"]["ExchangeProposal"][];
+            replacementOrder?: components["schemas"]["ReplacementOrderSummary"];
         };
         ReturnItem: {
             /** Format: uuid */
@@ -4303,7 +4438,7 @@ export interface components {
             orderId: string;
             orderReference: string;
             /** @enum {string} */
-            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED" | "CANCELLATION" | "MISSING_STOCK" | "RETURN" | "CASH_EXCESS" | "PAYMENT_AFTER_STOCK_RELEASE";
+            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED" | "CANCELLATION" | "MISSING_STOCK" | "RETURN" | "CASH_EXCESS" | "PAYMENT_AFTER_STOCK_RELEASE" | "EXCHANGE_DIFFERENCE" | "EXCHANGE_CANCELLED" | "CORRECTED";
             status: components["schemas"]["RefundStatus"];
             amount: components["schemas"]["Money"];
             merchandiseAmount?: components["schemas"]["Money"];
@@ -4347,7 +4482,17 @@ export interface components {
             /** @description Always true once completed: the completion is the seller's own record, not a bank confirmation. */
             sellerReported?: boolean;
             /** @description Actions the server allows the caller now (seller or customer set). */
-            allowedActions?: ("ACKNOWLEDGE" | "INITIATE" | "RECORD_FAILURE" | "RETRY" | "RECORD_COMPLETION" | "RESOLVE_DISPUTE" | "ACKNOWLEDGE_RECEIPT" | "DISPUTE")[];
+            allowedActions?: ("ACKNOWLEDGE" | "INITIATE" | "RECORD_FAILURE" | "RETRY" | "RECORD_COMPLETION" | "RESOLVE_DISPUTE" | "ACKNOWLEDGE_RECEIPT" | "DISPUTE" | "PROPOSE_CORRECTION")[];
+            /**
+             * Format: int64
+             * @description Holiday calendar version the initiation target was computed with (RD-V06); never recomputed.
+             */
+            initiateCalendarVersion?: number;
+            /** @description False: public holidays of the target's year were not configured when computed, so only weekends were excluded. */
+            calendarYearConfigured?: boolean;
+            pendingCorrection?: components["schemas"]["CorrectionSummary"];
+            /** Format: uuid */
+            proposalId?: string;
         };
         RefundList: {
             items: components["schemas"]["Refund"][];
@@ -5211,6 +5356,23 @@ export interface components {
             /** @description Undelivered goods are back and wait for inspection before any restock. */
             inspectionPending?: boolean;
             undeliveredInspection?: components["schemas"]["InspectionItem"][];
+            /**
+             * @description REPLACEMENT: created by an accepted exchange proposal (RD-V02); never a new purchase.
+             * @enum {string}
+             */
+            orderKind?: "STANDARD" | "REPLACEMENT";
+            /** @description Replacement orders: the original order. */
+            originOrderReference?: string;
+            /** @description Replacement orders: original merchandise credit applied (not new cash). */
+            exchangeCredit?: components["schemas"]["Money"];
+            replacementOrders?: components["schemas"]["ReplacementOrderSummary"][];
+            pendingCorrection?: components["schemas"]["CorrectionSummary"];
+            missingStockCorrections?: components["schemas"]["MissingStockCorrectionResult"][];
+            /**
+             * Format: uuid
+             * @description Replacement orders: the original order.
+             */
+            originOrderId?: string;
         };
         SellerOrderSummary: {
             paymentStatus?: components["schemas"]["PaymentStatus"];
@@ -5232,6 +5394,9 @@ export interface components {
             quoteExpiresAt?: string;
             /** Format: date-time */
             confirmationDeadline: string;
+            /** @enum {string} */
+            orderKind?: "STANDARD" | "REPLACEMENT";
+            originOrderReference?: string;
         };
         SellerOrderPage: {
             items: components["schemas"]["SellerOrderSummary"][];
@@ -5258,6 +5423,9 @@ export interface components {
             quoteExpiresAt?: string;
             /** Format: date-time */
             confirmationDeadline: string;
+            /** @enum {string} */
+            orderKind?: "STANDARD" | "REPLACEMENT";
+            originOrderReference?: string;
         };
         CustomerOrderPage: {
             items: components["schemas"]["CustomerOrderSummary"][];
@@ -5414,6 +5582,8 @@ export interface components {
             refundObligation?: components["schemas"]["RefundObligationView"];
             cashOutstanding?: components["schemas"]["Money"];
             cashExcess?: components["schemas"]["Money"];
+            /** @description Excess cash the seller still owes back (open CASH_EXCESS obligations). The order is not financially settled while present. */
+            cashExcessOwed?: components["schemas"]["Money"];
         };
         PaymentMismatchView: {
             /** @enum {string} */
@@ -5426,7 +5596,7 @@ export interface components {
         RefundObligationView: {
             amount: components["schemas"]["Money"];
             /** @enum {string} */
-            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED" | "CANCELLATION" | "MISSING_STOCK" | "RETURN" | "CASH_EXCESS" | "PAYMENT_AFTER_STOCK_RELEASE";
+            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED" | "CANCELLATION" | "MISSING_STOCK" | "RETURN" | "CASH_EXCESS" | "PAYMENT_AFTER_STOCK_RELEASE" | "EXCHANGE_DIFFERENCE" | "EXCHANGE_CANCELLED" | "CORRECTED";
             /** Format: date-time */
             createdAt: string;
         };
@@ -5570,7 +5740,7 @@ export interface components {
             /** Format: int32 */
             notSellableQuantity: number;
         };
-        /** @description Resolves an inspected RETURN request. The server computes the refund obligation from the order snapshots; no client amount. */
+        /** @description Resolves an inspected RETURN or FAULT_CLAIM, or an inspected EXCHANGE with no open or accepted proposal, as a refund. The server computes the obligation from the order snapshots (proportional delivery fee for returns, RD-V01); no client amount. */
         ReturnResolution: {
             /** Format: int64 */
             expectedVersion: number;
@@ -6158,7 +6328,12 @@ export interface components {
                 returnableQuantity: number;
             }[];
             /** @enum {string} */
-            notEligibleReason?: "NOT_COMPLETED" | "WINDOW_ENDED" | "NOTHING_LEFT_TO_RETURN" | "OPEN_REQUEST";
+            notEligibleReason?: "NOT_COMPLETED" | "WINDOW_ENDED" | "NOTHING_LEFT_TO_RETURN" | "OPEN_REQUEST" | "REPLACEMENT_ORDER";
+            faultClaim?: {
+                /** @description The return period ended; a faulty, wrong, incomplete or not-as-described item may still be reported (RD-V03). */
+                available: boolean;
+                reasonCodes?: ("DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "MISSING_PARTS")[];
+            };
         };
         ReturnDecisionRequest: {
             /** Format: int64 */
@@ -6185,7 +6360,7 @@ export interface components {
             /** @description Required when reasonCode is OTHER. */
             note?: string;
         };
-        /** @description Cash difference resolution (OI-095): collect a shortfall, return or owe an excess, or correct a wrong recording. No waiver; the order completes only when the cash retained equals the order total. */
+        /** @description Cash difference resolution (OI-095, RD-V07): collect a shortfall or return an excess (normal events), owe an excess, record a refusal, or correct a wrong recording. A CORRECTION that reduces the difference, or any correction on a completed order, becomes a proposal for administrator approval and changes nothing until approved. No waiver. */
         CashAdjustmentRequest: {
             /** Format: int64 */
             expectedVersion: number;
@@ -6200,7 +6375,7 @@ export interface components {
             /** Format: uuid */
             escalationId: string;
             /** @enum {string} */
-            kind: "PAYMENT_RECONCILIATION" | "PAYMENT_MISMATCH" | "CASH_DIFFERENCE" | "REFUND_DISPUTE" | "REFUND_OVERDUE" | "SELLER_LOCKDOWN";
+            kind: "PAYMENT_RECONCILIATION" | "PAYMENT_MISMATCH" | "CASH_DIFFERENCE" | "REFUND_DISPUTE" | "REFUND_OVERDUE" | "SELLER_LOCKDOWN" | "FINANCIAL_CORRECTION" | "FAULT_CLAIM_DECLINED";
             /** @enum {string} */
             status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
             reasonCode: string;
@@ -6230,7 +6405,7 @@ export interface components {
             /** Format: uuid */
             escalationId: string;
             /** @enum {string} */
-            kind: "PAYMENT_RECONCILIATION" | "PAYMENT_MISMATCH" | "CASH_DIFFERENCE" | "REFUND_DISPUTE" | "REFUND_OVERDUE" | "SELLER_LOCKDOWN";
+            kind: "PAYMENT_RECONCILIATION" | "PAYMENT_MISMATCH" | "CASH_DIFFERENCE" | "REFUND_DISPUTE" | "REFUND_OVERDUE" | "SELLER_LOCKDOWN" | "FINANCIAL_CORRECTION" | "FAULT_CLAIM_DECLINED";
             /** @enum {string} */
             status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
             reasonCode: string;
@@ -6279,7 +6454,7 @@ export interface components {
             history: components["schemas"]["StatusEvent"][];
             notes: {
                 /** @enum {string} */
-                action: "ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND";
+                action: "ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND" | "APPROVE_CORRECTION" | "REJECT_CORRECTION";
                 note: string;
                 /** Format: date-time */
                 createdAt: string;
@@ -6288,20 +6463,219 @@ export interface components {
             resolutionNote?: string;
             /** Format: date-time */
             resolvedAt?: string;
-            allowedActions: ("ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND")[];
+            allowedActions: ("ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND" | "APPROVE_CORRECTION" | "REJECT_CORRECTION")[];
+            correction?: components["schemas"]["CorrectionDetail"];
+            returnRequest?: components["schemas"]["ReturnRequest"];
         };
-        /** @description An administrator action never changes amounts, payment verification or stock. */
+        /** @description An administrator action never edits amounts, payment verification or stock directly. APPROVE_CORRECTION applies the seller's pending correction after revalidation (RD-V07); REJECT_CORRECTION leaves the records unchanged. RESOLVE is refused for FINANCIAL_CORRECTION cases. */
         OrderEscalationAction: {
             /** Format: int64 */
             expectedVersion: number;
             /** @enum {string} */
-            action: "ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND";
+            action: "ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND" | "APPROVE_CORRECTION" | "REJECT_CORRECTION";
             note: string;
             /**
              * @description RESOLVE only. Refused while the underlying condition is still unresolved, except NO_FURTHER_ACTION for SELLER_LOCKDOWN and REFUND_OVERDUE cases.
              * @enum {string}
              */
-            resolutionCode?: "SELLER_RESOLVED" | "ORDER_ENDED" | "REFUND_CLOSED" | "NO_FURTHER_ACTION";
+            resolutionCode?: "SELLER_RESOLVED" | "ORDER_ENDED" | "REFUND_CLOSED" | "NO_FURTHER_ACTION" | "REFERRED_TO_SUPPORT";
+        };
+        ExchangeProposalItem: {
+            /** Format: uuid */
+            skuId: string;
+            productName: components["schemas"]["LocalizedText"];
+            variantLabel?: components["schemas"]["LocalizedText"];
+            /** Format: int32 */
+            quantity: number;
+            unitPrice: components["schemas"]["Money"];
+            lineTotal: components["schemas"]["Money"];
+            /**
+             * Format: int32
+             * @description Seller views of an OPEN proposal only: units available now (shown, never held before acceptance).
+             */
+            available?: number;
+        };
+        /** @description Exchange proposal (RD-V02). Immutable once decided; nothing is reserved until the customer accepts. */
+        ExchangeProposal: {
+            /** Format: uuid */
+            proposalId: string;
+            /** Format: int32 */
+            number: number;
+            /** @enum {string} */
+            status: "OPEN" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "WITHDRAWN" | "CANCELLED" | "COMPLETED";
+            items: components["schemas"]["ExchangeProposalItem"][];
+            /** @description Value of the received original units (merchandise only, from the order snapshots). */
+            creditValue: components["schemas"]["Money"];
+            replacementValue: components["schemas"]["Money"];
+            /** @description RD-V05: zero for faulty, wrong or not-as-described items and for pickup; a change-of-mind delivery fee is stated here and accepted explicitly. */
+            deliveryFee: components["schemas"]["Money"];
+            /** @description max(replacement − credit, 0) + delivery fee: what the customer pays on the replacement order. */
+            additionalPayment: components["schemas"]["Money"];
+            /** @description max(credit − replacement, 0): refunded on the original order (EXCHANGE_DIFFERENCE) at acceptance. */
+            refundDifference: components["schemas"]["Money"];
+            /** @enum {string} */
+            fulfillmentMethod: "PICKUP" | "DELIVERY_BY_APP" | "DELIVERY_BY_STORE";
+            paymentMethods?: components["schemas"]["PaymentMethod"][];
+            note?: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /**
+             * Format: date-time
+             * @description RD-V04: issued + 2 hours. Server time only.
+             */
+            expiresAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            replacementOrderReference?: string;
+            /** @description Customer views: ACCEPT and DECLINE while OPEN and not expired. */
+            allowedActions?: ("ACCEPT" | "DECLINE")[];
+        };
+        /** @description Seller proposal of replacement items for an inspected exchange or faulty-product claim. Prices come from the catalog, never from the client. */
+        ExchangeProposalCreate: {
+            /** Format: int64 */
+            expectedVersion: number;
+            items: {
+                /** Format: uuid */
+                skuId: string;
+                /** Format: int32 */
+                quantity: number;
+            }[];
+            /**
+             * @description PICKUP (store pickup enabled) or the original order's delivery method.
+             * @enum {string}
+             */
+            fulfillmentMethod: "PICKUP" | "DELIVERY_BY_APP" | "DELIVERY_BY_STORE";
+            /** @description Change-of-mind exchanges with delivery only (RD-V05); otherwise omitted or 0. */
+            deliveryFee?: string;
+            note?: string;
+        };
+        /** @description Accepting creates the linked replacement order and reserves its stock atomically (RD-V02). */
+        ExchangeAcceptance: {
+            /** @description Required when the proposal has an additional payment; one of its paymentMethods. */
+            paymentMethod?: components["schemas"]["PaymentMethod"];
+        };
+        ReplacementOrderSummary: {
+            /** Format: uuid */
+            orderId: string;
+            orderReference: string;
+            status: components["schemas"]["OrderStatus"];
+            paymentStatus?: components["schemas"]["PaymentStatus"];
+            fulfillmentStatus?: components["schemas"]["FulfillmentStatus"];
+            orderTotal?: components["schemas"]["Money"];
+            /** Format: uuid */
+            returnId: string;
+        };
+        /** @description RD-V07: a correction awaiting or after administrator approval. Nothing changes before approval. */
+        CorrectionSummary: {
+            /** Format: uuid */
+            correctionId: string;
+            /** @enum {string} */
+            kind: "CASH_AMOUNT" | "REFUND_OBLIGATION";
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "STALE";
+            /** Format: uuid */
+            refundId?: string;
+            originalAmount: components["schemas"]["Money"];
+            proposedAmount: components["schemas"]["Money"];
+            reason: string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            decisionNote?: string;
+        };
+        CorrectionDetail: {
+            /** Format: uuid */
+            correctionId: string;
+            /** @enum {string} */
+            kind: "CASH_AMOUNT" | "REFUND_OBLIGATION";
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "STALE";
+            originalAmount: components["schemas"]["Money"];
+            proposedAmount: components["schemas"]["Money"];
+            /** @description Cash corrections: |recorded − order total| now. Refund corrections: the obligation amount. */
+            differenceBefore?: components["schemas"]["Money"];
+            /** @description The same figure if approved. */
+            differenceAfter?: components["schemas"]["Money"];
+            refund?: components["schemas"]["Refund"];
+            reason: string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            decisionNote?: string;
+        };
+        RefundCorrectionCreate: {
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @description Lower than the obligation amount; 0 removes it. Applied only after administrator approval (RD-V07). */
+            proposedAmount: string;
+            reason: string;
+        };
+        MissingStockCorrectionResult: {
+            /** Format: uuid */
+            lineId: string;
+            /** Format: int32 */
+            requestedQuantity: number;
+            /** Format: int32 */
+            appliedQuantity: number;
+            /** Format: int32 */
+            unappliedQuantity: number;
+            /**
+             * @description Present when unappliedQuantity > 0: on-hand stock never drops below what other orders hold.
+             * @enum {string}
+             */
+            reason?: "RESERVED_BY_OTHER_ORDERS";
+        };
+        PublicHoliday: {
+            /** Format: uuid */
+            holidayId: string;
+            /** Format: date */
+            date: string;
+            nameEn: string;
+            nameKm?: string;
+            sourceReference: string;
+            /** Format: int64 */
+            calendarVersion: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PublicHolidayCreate: {
+            /** Format: date */
+            date: string;
+            nameEn: string;
+            nameKm?: string;
+            /** @description The official publication the date was taken from. */
+            sourceReference: string;
+        };
+        PublicHolidayRemoval: {
+            note?: string;
+        };
+        PublicHolidayYearUpdate: {
+            /** Format: int64 */
+            expectedVersion: number;
+            configured: boolean;
+        };
+        PublicHolidayCalendar: {
+            /** Format: int32 */
+            year: number;
+            /** @description An administrator confirmed this year's official holidays are complete. */
+            configured: boolean;
+            /** Format: date-time */
+            configuredAt?: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * Format: int64
+             * @description Current global calendar version; stored on each refund deadline computed from it (RD-V06).
+             */
+            calendarVersion: number;
+            /**
+             * @description Deadlines in this year exclude weekends only until the year is configured.
+             * @enum {string}
+             */
+            warning?: "YEAR_NOT_CONFIGURED";
+            holidays: components["schemas"]["PublicHoliday"][];
         };
     };
     responses: {
@@ -14221,6 +14595,303 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SellerOrderRequest"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    proposeExchange: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                returnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeProposalCreate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderRequest"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    acceptExchangeProposal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeSlug: string;
+                orderRef: string;
+                returnId: string;
+                proposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ExchangeAcceptance"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOrder"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    declineExchangeProposal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeSlug: string;
+                orderRef: string;
+                returnId: string;
+                proposalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOrder"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    proposeRefundCorrection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundCorrectionCreate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderRequest"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    listPublicHolidays: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHolidayCalendar"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    createPublicHoliday: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicHolidayCreate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHolidayCalendar"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    removePublicHoliday: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                holidayId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublicHolidayRemoval"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHolidayCalendar"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    confirmPublicHolidayYear: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicHolidayYearUpdate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHolidayCalendar"];
                 };
             };
             400: components["responses"]["Problem400"];

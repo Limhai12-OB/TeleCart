@@ -108,12 +108,13 @@
 			method GET
 			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(cancellation-requests|return-requests|refunds)$
 		}
-		# PROMPT-017: cancellation, missing stock, undelivered inspection, cash differences, returns and refunds (POST,
+		# PROMPT-017 / 017.1: cancellation, missing stock, undelivered inspection, cash differences, returns, exchange
+		# proposals, refunds and refund correction proposals (POST,
 		# small JSON). The backend checks ownership, state, version and standing. No evidence upload route (OI-076).
 		@aftersalesActions {
 			method POST
 			header Content-Type application/json*
-			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(orders/[0-9a-f-]{36}/(missing-stock-cancellation|undelivered-goods-inspection|payment/cash-adjustments)|cancellation-requests/[0-9a-f-]{36}/(approval|decline)|return-requests/[0-9a-f-]{36}/(decision|receipt|inspection|resolution)|refunds/[0-9a-f-]{36}/(progress|completion|dispute-resolution))$
+			path_regexp ^/api/v1/seller/stores/[0-9a-f-]{36}/(orders/[0-9a-f-]{36}/(missing-stock-cancellation|undelivered-goods-inspection|payment/cash-adjustments)|cancellation-requests/[0-9a-f-]{36}/(approval|decline)|return-requests/[0-9a-f-]{36}/(decision|receipt|inspection|resolution|proposals)|refunds/[0-9a-f-]{36}/(progress|completion|dispute-resolution|corrections))$
 		}
 		# PROMPT-016B: order actions (confirm a pickup order, reject, quote or revise the delivery fee). POST with
 		# a small JSON body only; the backend checks ownership, state, version and the seller's standing.

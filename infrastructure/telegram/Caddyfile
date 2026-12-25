@@ -143,12 +143,13 @@
 			header Content-Type application/json*
 			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/payment-submissions$
 		}
-		# PROMPT-017: cancellation request, return request, refund acknowledgment and dispute (POST JSON, no
+		# PROMPT-017 / 017.1: cancellation request, return request, exchange proposal answer, refund acknowledgment and
+		# dispute (POST JSON, no
 		# upload; OI-076) and the order's refunds (GET). The backend scopes all of them to the order's customer.
 		@orderAftersales {
 			method POST
 			header Content-Type application/json*
-			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/(cancellation-requests|return-requests|refunds/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(acknowledgement|disputes))$
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/(cancellation-requests|return-requests|return-requests/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/proposals/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(acceptance|decline)|refunds/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(acknowledgement|disputes))$
 		}
 		@orderRefunds {
 			method GET

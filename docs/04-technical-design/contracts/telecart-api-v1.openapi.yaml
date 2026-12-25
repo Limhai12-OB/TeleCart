@@ -1552,7 +1552,7 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-RET-007, FR-RET-008, RD-Q03, OI-100"
+        requirements: "FR-RET-007, FR-RET-008, RD-Q03, RD-V03"
         screens: "SCR-CUS-016"
         rateLimitCategory: "authenticated"
         audit: true
@@ -7925,6 +7925,7 @@ paths:
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
           - "CASH_ALREADY_RECORDED"
+          - "CORRECTION_PENDING"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
@@ -8282,6 +8283,7 @@ paths:
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
+          - "CORRECTION_PENDING"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
@@ -9393,7 +9395,7 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-RET-005, FR-RET-011"
+        requirements: "FR-RET-011, FR-RET-012, RD-V01, RD-V02"
         screens: "SCR-SEL-034"
         rateLimitCategory: "authenticated"
         audit: true
@@ -9405,7 +9407,7 @@ paths:
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
-          - "EXCHANGE_SETTLEMENT_PENDING"
+          - "EXCHANGE_IN_PROGRESS"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
@@ -9627,6 +9629,7 @@ paths:
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
+          - "CORRECTION_PENDING"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
@@ -9703,6 +9706,7 @@ paths:
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
+          - "CORRECTION_PENDING"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
@@ -13736,7 +13740,7 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-PAY-027, OI-097, FR-RET-020, SM-10"
+        requirements: "FR-PAY-027, OI-097, FR-RET-020, SM-10, RD-V07, RD-V03"
         screens: "SCR-ADM-003"
         rateLimitCategory: "admin"
         audit: true
@@ -13748,6 +13752,7 @@ paths:
         tenantScope: "Platform (audited; case-bound for customer data)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
+          - "CORRECTION_STALE"
           - "ESCALATION_CHANGED"
           - "ESCALATION_NOT_RESOLVABLE"
           - "FORBIDDEN"
@@ -13809,7 +13814,7 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-PAY-018, OI-095"
+        requirements: "FR-PAY-018, OI-095, RD-V07"
         screens: "SCR-SEL-030"
         rateLimitCategory: "authenticated"
         audit: true
@@ -13817,10 +13822,11 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "Cash retained adjusted (append-only events); completion when retained = order total; EXCESS_OWED creates a CASH_EXCESS refund obligation; CUSTOMER_REFUSED opens a CASH_DIFFERENCE case; a CORRECTION that reduces or removes a difference opens a CASH_DIFFERENCE case (CORRECTION_REVIEW, OI-102)"
+        stateTransition: "Cash retained adjusted (append-only events); completion when retained = order total and no correction is pending; EXCESS_OWED → CASH_EXCESS refund obligation; CUSTOMER_REFUSED → CASH_DIFFERENCE case; a difference-reducing or post-completion CORRECTION → pending FINANCIAL_CORRECTION case (nothing applied)"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
+          - "CORRECTION_PENDING"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
@@ -13849,6 +13855,566 @@ paths:
             "application/json":
               schema:
                 $ref: "#/components/schemas/SellerOrderRequest"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/return-requests/{returnId}/proposals":
+    post:
+      operationId: "proposeExchange"
+      summary: "Propose replacement items for an inspected exchange or faulty-product claim"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema: &a26
+            type: "string"
+            format: "uuid"
+        - name: "returnId"
+          in: "path"
+          required: true
+          schema: *a26
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        requirements: "FR-RET-010, RD-V02, RD-V04, RD-V05"
+        screens: "SCR-SEL-030"
+        stateTransition: "Exchange proposal [*] → Open (2 hours; nothing reserved)"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "CURRENCY_MISMATCH"
+          - "EXCHANGE_IN_PROGRESS"
+          - "EXCHANGE_QUANTITY_EXCEEDED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "RATE_LIMITED"
+          - "REPLACEMENT_UNAVAILABLE"
+          - "SELLER_LOCKED_DOWN"
+          - "SESSION_LOCKED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/ExchangeProposalCreate"
+      responses:
+        "201":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerOrderRequest"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/customer/stores/{storeSlug}/orders/{orderRef}/return-requests/{returnId}/proposals/{proposalId}/acceptance":
+    post:
+      operationId: "acceptExchangeProposal"
+      summary: "Accept an exchange proposal: creates the linked replacement order and reserves its stock"
+      tags:
+        - "Customer"
+      parameters:
+        - name: "storeSlug"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "orderRef"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            pattern: "^[A-Z0-9-]{6,20}$"
+        - name: "returnId"
+          in: "path"
+          required: true
+          schema: &a27
+            type: "string"
+            format: "uuid"
+        - name: "proposalId"
+          in: "path"
+          required: true
+          schema: *a27
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required (atomic)"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        requirements: "FR-RET-010, RD-V02, RD-V04"
+        screens: "SCR-CUS-016"
+        stateTransition: "Proposal Open → Accepted; replacement order [*] → Confirmed (payable or payment not required); reservations Active; EXCHANGE_DIFFERENCE refund obligation when the replacement is worth less"
+        tenantScope: "Store resolved from slug; customer's own records only"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "PROPOSAL_EXPIRED"
+          - "PROPOSAL_NOT_OPEN"
+          - "RATE_LIMITED"
+          - "REPLACEMENT_UNAVAILABLE"
+          - "VALIDATION_FAILED"
+      security:
+        - customerBearer: []
+      requestBody:
+        required: false
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/ExchangeAcceptance"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/CustomerOrder"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/customer/stores/{storeSlug}/orders/{orderRef}/return-requests/{returnId}/proposals/{proposalId}/decline":
+    post:
+      operationId: "declineExchangeProposal"
+      summary: "Decline an exchange proposal"
+      tags:
+        - "Customer"
+      parameters:
+        - name: "storeSlug"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "orderRef"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            pattern: "^[A-Z0-9-]{6,20}$"
+        - name: "returnId"
+          in: "path"
+          required: true
+          schema: &a28
+            type: "string"
+            format: "uuid"
+        - name: "proposalId"
+          in: "path"
+          required: true
+          schema: *a28
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        requirements: "FR-RET-010, RD-V02"
+        screens: "SCR-CUS-016"
+        stateTransition: "Proposal Open → Declined (nothing reserved or owed)"
+        tenantScope: "Store resolved from slug; customer's own records only"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "PROPOSAL_EXPIRED"
+          - "PROPOSAL_NOT_OPEN"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+      security:
+        - customerBearer: []
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/CustomerOrder"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/refunds/{refundId}/corrections":
+    post:
+      operationId: "proposeRefundCorrection"
+      summary: "Propose reducing or removing a refund obligation (administrator approval required)"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema: &a29
+            type: "string"
+            format: "uuid"
+        - name: "refundId"
+          in: "path"
+          required: true
+          schema: *a29
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        requirements: "RD-V07, OI-102, SM-10"
+        screens: "SCR-SEL-030"
+        stateTransition: "Correction [*] → Pending; FINANCIAL_CORRECTION case opened; the obligation is unchanged until approval"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "CORRECTION_PENDING"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
+          - "SESSION_LOCKED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/RefundCorrectionCreate"
+      responses:
+        "201":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerOrderRequest"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/admin/public-holidays":
+    get:
+      operationId: "listPublicHolidays"
+      summary: "Public holidays of one year, with its configuration status"
+      tags:
+        - "Admin"
+      parameters:
+        - name: "year"
+          in: "query"
+          required: true
+          schema:
+            type: "integer"
+            format: "int32"
+            minimum: 2020
+            maximum: 2100
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        screens: "SCR-ADM-010"
+        rateLimitCategory: "admin"
+        audit: false
+        recentReauthentication: false
+        conditional: false
+        tenantScope: "Platform (no store data)"
+        requirements: "RD-V06, OI-101, FR-RET-019"
+        idempotency: "Naturally idempotent"
+        recentMfa: false
+        stateTransition: "—"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/PublicHolidayCalendar"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "429":
+          $ref: "#/components/responses/Problem429"
+    post:
+      operationId: "createPublicHoliday"
+      summary: "Add an official public holiday (new calendar version; existing deadlines unchanged)"
+      tags:
+        - "Admin"
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        screens: "SCR-ADM-010"
+        rateLimitCategory: "admin"
+        audit: true
+        recentReauthentication: false
+        conditional: false
+        tenantScope: "Platform (no store data)"
+        requirements: "RD-V06, OI-101, FR-RET-019"
+        idempotency: "Idempotency-Key required"
+        recentMfa: true
+        stateTransition: "Calendar version + 1"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "HOLIDAY_EXISTS"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "MFA_STEP_UP_REQUIRED"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/PublicHolidayCreate"
+      responses:
+        "201":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/PublicHolidayCalendar"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/admin/public-holidays/{holidayId}/removal":
+    post:
+      operationId: "removePublicHoliday"
+      summary: "Remove a public holiday (kept as history; existing deadlines unchanged)"
+      tags:
+        - "Admin"
+      parameters:
+        - name: "holidayId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        screens: "SCR-ADM-010"
+        rateLimitCategory: "admin"
+        audit: true
+        recentReauthentication: false
+        conditional: false
+        tenantScope: "Platform (no store data)"
+        requirements: "RD-V06, OI-101, FR-RET-019"
+        idempotency: "Idempotency-Key required"
+        recentMfa: true
+        stateTransition: "Calendar version + 1"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "MFA_STEP_UP_REQUIRED"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      requestBody:
+        required: false
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/PublicHolidayRemoval"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/PublicHolidayCalendar"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/admin/public-holiday-years/{year}":
+    put:
+      operationId: "confirmPublicHolidayYear"
+      summary: "Mark a year's official holiday calendar as complete (or not)"
+      tags:
+        - "Admin"
+      parameters:
+        - name: "year"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            format: "int32"
+            minimum: 2020
+            maximum: 2100
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        screens: "SCR-ADM-010"
+        rateLimitCategory: "admin"
+        audit: true
+        recentReauthentication: false
+        conditional: false
+        tenantScope: "Platform (no store data)"
+        requirements: "RD-V06, OI-101, FR-RET-019"
+        idempotency: "Idempotency-Key required"
+        recentMfa: true
+        stateTransition: "Year configured ↔ not configured"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "MFA_STEP_UP_REQUIRED"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+          - "VERSION_CONFLICT"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/PublicHolidayYearUpdate"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/PublicHolidayCalendar"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -13894,6 +14460,7 @@ components:
         - "REFUNDED"
         - "EXPIRED"
         - "VOID"
+        - "NOT_REQUIRED"
     FulfillmentStatus:
       type: "string"
       enum:
@@ -14988,6 +15555,28 @@ components:
           type: "string"
           format: "date-time"
           description: "The payment was not confirmed within 48 hours of becoming payable; the items were released (OI-097). The payment claim is kept."
+        orderKind:
+          type: "string"
+          enum:
+            - "STANDARD"
+            - "REPLACEMENT"
+          description: "REPLACEMENT: created by an accepted exchange proposal (RD-V02); never a new purchase."
+        originOrderReference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+          description: "Replacement orders: the original order."
+        exchangeCredit:
+          $ref: "#/components/schemas/Money"
+          description: "Replacement orders: original merchandise credit applied (not new cash)."
+        replacementOrders:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ReplacementOrderSummary"
+          maxItems: 20
+        originOrderId:
+          type: "string"
+          format: "uuid"
+          description: "Replacement orders: the original order."
       required:
         - "orderId"
         - "reference"
@@ -15159,7 +15748,8 @@ components:
           enum:
             - "RETURN"
             - "EXCHANGE"
-          description: "EXCHANGE only when the order's policy version is \"Exchanges within 7 days\"; exchange settlement is pending an owner decision (OI-100)."
+            - "FAULT_CLAIM"
+          description: "EXCHANGE only when the order's policy version is \"Exchanges within 7 days\". FAULT_CLAIM only after the return period ended (RD-V03): a standard-rule reason and a note describing the fault are required; never approved automatically."
         reasonCode:
           type: "string"
           enum:
@@ -15212,6 +15802,7 @@ components:
           enum:
             - "RETURN"
             - "EXCHANGE"
+            - "FAULT_CLAIM"
         status:
           $ref: "#/components/schemas/ReturnStatus"
         reasonCode:
@@ -15233,7 +15824,7 @@ components:
         eligibleUntil:
           type: "string"
           format: "date-time"
-          description: "End of the seventh Cambodia calendar day after the server-recorded completion (RD-Q03), from the policy version stored with the order."
+          description: "End of the seventh Cambodia calendar day after the server-recorded completion (RD-Q03), from the policy version stored with the order. Absent for FAULT_CLAIM (RD-V03: no period is enforced in the app)."
         decisionNote: *a4
         items:
           type: "array"
@@ -15253,11 +15844,9 @@ components:
             - "REFUND"
             - "NO_PAYMENT_RECEIVED"
             - "NOTHING_RECEIVED"
-          description: "REFUND: a RETURN obligation was created for the received units. NO_PAYMENT_RECEIVED: the order was never paid. NOTHING_RECEIVED: paid, but no units of value came back, so nothing is owed."
+            - "EXCHANGED"
+          description: "REFUND: an obligation was created for the received units. NO_PAYMENT_RECEIVED: never paid. NOTHING_RECEIVED: paid, but nothing of value came back. EXCHANGED: the linked replacement order completed (RD-V02)."
         refundId: *a3
-        exchangeSettlementPending:
-          type: "boolean"
-          description: "EXCHANGE requests stop at INSPECTED until exchange settlement is decided (OI-100)."
         allowedActions:
           type: "array"
           description: "Seller views only: actions the server allows now (re-checked on every request)."
@@ -15269,7 +15858,15 @@ components:
               - "RECORD_RECEIPT"
               - "RECORD_INSPECTION"
               - "RESOLVE"
-          maxItems: 5
+              - "PROPOSE_EXCHANGE"
+          maxItems: 6
+        proposals:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ExchangeProposal"
+          maxItems: 20
+        replacementOrder:
+          $ref: "#/components/schemas/ReplacementOrderSummary"
       required:
         - "returnId"
         - "orderId"
@@ -15278,7 +15875,6 @@ components:
         - "status"
         - "reasonCode"
         - "basis"
-        - "eligibleUntil"
         - "items"
         - "createdAt"
     ReturnItem:
@@ -15335,6 +15931,9 @@ components:
             - "RETURN"
             - "CASH_EXCESS"
             - "PAYMENT_AFTER_STOCK_RELEASE"
+            - "EXCHANGE_DIFFERENCE"
+            - "EXCHANGE_CANCELLED"
+            - "CORRECTED"
         status:
           $ref: "#/components/schemas/RefundStatus"
         amount:
@@ -15411,7 +16010,21 @@ components:
               - "RESOLVE_DISPUTE"
               - "ACKNOWLEDGE_RECEIPT"
               - "DISPUTE"
-          maxItems: 6
+              - "PROPOSE_CORRECTION"
+          maxItems: 7
+        initiateCalendarVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+          description: "Holiday calendar version the initiation target was computed with (RD-V06); never recomputed."
+        calendarYearConfigured:
+          type: "boolean"
+          description: "False: public holidays of the target's year were not configured when computed, so only weekends were excluded."
+        pendingCorrection:
+          $ref: "#/components/schemas/CorrectionSummary"
+        proposalId:
+          type: "string"
+          format: "uuid"
       required:
         - "refundId"
         - "orderId"
@@ -17583,6 +18196,35 @@ components:
           items:
             $ref: "#/components/schemas/InspectionItem"
           maxItems: 100
+        orderKind:
+          type: "string"
+          enum:
+            - "STANDARD"
+            - "REPLACEMENT"
+          description: "REPLACEMENT: created by an accepted exchange proposal (RD-V02); never a new purchase."
+        originOrderReference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+          description: "Replacement orders: the original order."
+        exchangeCredit:
+          $ref: "#/components/schemas/Money"
+          description: "Replacement orders: original merchandise credit applied (not new cash)."
+        replacementOrders:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ReplacementOrderSummary"
+          maxItems: 20
+        pendingCorrection:
+          $ref: "#/components/schemas/CorrectionSummary"
+        missingStockCorrections:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/MissingStockCorrectionResult"
+          maxItems: 100
+        originOrderId:
+          type: "string"
+          format: "uuid"
+          description: "Replacement orders: the original order."
       required:
         - "orderId"
         - "reference"
@@ -17647,6 +18289,14 @@ components:
         confirmationDeadline:
           type: "string"
           format: "date-time"
+        orderKind:
+          type: "string"
+          enum:
+            - "STANDARD"
+            - "REPLACEMENT"
+        originOrderReference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
       required:
         - "orderId"
         - "reference"
@@ -17721,6 +18371,14 @@ components:
         confirmationDeadline:
           type: "string"
           format: "date-time"
+        orderKind:
+          type: "string"
+          enum:
+            - "STANDARD"
+            - "REPLACEMENT"
+        originOrderReference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
       required:
         - "reference"
         - "status"
@@ -18103,6 +18761,9 @@ components:
           $ref: "#/components/schemas/Money"
         cashExcess:
           $ref: "#/components/schemas/Money"
+        cashExcessOwed:
+          $ref: "#/components/schemas/Money"
+          description: "Excess cash the seller still owes back (open CASH_EXCESS obligations). The order is not financially settled while present."
       required:
         - "status"
         - "method"
@@ -18144,6 +18805,9 @@ components:
             - "RETURN"
             - "CASH_EXCESS"
             - "PAYMENT_AFTER_STOCK_RELEASE"
+            - "EXCHANGE_DIFFERENCE"
+            - "EXCHANGE_CANCELLED"
+            - "CORRECTED"
         createdAt:
           type: "string"
           format: "date-time"
@@ -18507,7 +19171,7 @@ components:
     ReturnResolution:
       type: "object"
       additionalProperties: false
-      description: "Resolves an inspected RETURN request. The server computes the refund obligation from the order snapshots; no client amount."
+      description: "Resolves an inspected RETURN or FAULT_CLAIM, or an inspected EXCHANGE with no open or accepted proposal, as a refund. The server computes the obligation from the order snapshots (proportional delivery fee for returns, RD-V01); no client amount."
       properties:
         expectedVersion:
           type: "integer"
@@ -20110,6 +20774,26 @@ components:
             - "WINDOW_ENDED"
             - "NOTHING_LEFT_TO_RETURN"
             - "OPEN_REQUEST"
+            - "REPLACEMENT_ORDER"
+        faultClaim:
+          type: "object"
+          additionalProperties: false
+          properties:
+            available:
+              type: "boolean"
+              description: "The return period ended; a faulty, wrong, incomplete or not-as-described item may still be reported (RD-V03)."
+            reasonCodes:
+              type: "array"
+              items:
+                type: "string"
+                enum:
+                  - "DEFECTIVE"
+                  - "WRONG_ITEM"
+                  - "NOT_AS_DESCRIBED"
+                  - "MISSING_PARTS"
+              maxItems: 4
+          required:
+            - "available"
       required:
         - "eligible"
     ReturnDecisionRequest:
@@ -20180,7 +20864,7 @@ components:
     CashAdjustmentRequest:
       type: "object"
       additionalProperties: false
-      description: "Cash difference resolution (OI-095): collect a shortfall, return or owe an excess, or correct a wrong recording. No waiver; the order completes only when the cash retained equals the order total."
+      description: "Cash difference resolution (OI-095, RD-V07): collect a shortfall or return an excess (normal events), owe an excess, record a refusal, or correct a wrong recording. A CORRECTION that reduces the difference, or any correction on a completed order, becomes a proposal for administrator approval and changes nothing until approved. No waiver."
       properties:
         expectedVersion:
           type: "integer"
@@ -20221,6 +20905,8 @@ components:
             - "REFUND_DISPUTE"
             - "REFUND_OVERDUE"
             - "SELLER_LOCKDOWN"
+            - "FINANCIAL_CORRECTION"
+            - "FAULT_CLAIM_DECLINED"
         status:
           type: "string"
           enum:
@@ -20294,6 +20980,8 @@ components:
             - "REFUND_DISPUTE"
             - "REFUND_OVERDUE"
             - "SELLER_LOCKDOWN"
+            - "FINANCIAL_CORRECTION"
+            - "FAULT_CLAIM_DECLINED"
         status:
           type: "string"
           enum:
@@ -20391,6 +21079,8 @@ components:
                   - "RESOLVE"
                   - "ESCALATE_REFUND"
                   - "CLOSE_REFUND"
+                  - "APPROVE_CORRECTION"
+                  - "REJECT_CORRECTION"
               note: &a13
                 type: "string"
                 maxLength: 500
@@ -20410,7 +21100,11 @@ components:
           items:
             type: "string"
             enum: *a14
-          maxItems: 5
+          maxItems: 7
+        correction:
+          $ref: "#/components/schemas/CorrectionDetail"
+        returnRequest:
+          $ref: "#/components/schemas/ReturnRequest"
       required:
         - "escalationId"
         - "kind"
@@ -20427,7 +21121,7 @@ components:
     OrderEscalationAction:
       type: "object"
       additionalProperties: false
-      description: "An administrator action never changes amounts, payment verification or stock."
+      description: "An administrator action never edits amounts, payment verification or stock directly. APPROVE_CORRECTION applies the seller's pending correction after revalidation (RD-V07); REJECT_CORRECTION leaves the records unchanged. RESOLVE is refused for FINANCIAL_CORRECTION cases."
       properties:
         expectedVersion:
           type: "integer"
@@ -20441,6 +21135,8 @@ components:
             - "RESOLVE"
             - "ESCALATE_REFUND"
             - "CLOSE_REFUND"
+            - "APPROVE_CORRECTION"
+            - "REJECT_CORRECTION"
         note:
           type: "string"
           maxLength: 500
@@ -20451,11 +21147,459 @@ components:
             - "ORDER_ENDED"
             - "REFUND_CLOSED"
             - "NO_FURTHER_ACTION"
+            - "REFERRED_TO_SUPPORT"
           description: "RESOLVE only. Refused while the underlying condition is still unresolved, except NO_FURTHER_ACTION for SELLER_LOCKDOWN and REFUND_OVERDUE cases."
       required:
         - "expectedVersion"
         - "action"
         - "note"
+    ExchangeProposalItem:
+      type: "object"
+      additionalProperties: false
+      properties:
+        skuId:
+          type: "string"
+          format: "uuid"
+        productName:
+          $ref: "#/components/schemas/LocalizedText"
+        variantLabel:
+          $ref: "#/components/schemas/LocalizedText"
+        quantity:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+        unitPrice: &a16
+          $ref: "#/components/schemas/Money"
+        lineTotal: *a16
+        available:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+          description: "Seller views of an OPEN proposal only: units available now (shown, never held before acceptance)."
+      required:
+        - "skuId"
+        - "productName"
+        - "quantity"
+        - "unitPrice"
+        - "lineTotal"
+    ExchangeProposal:
+      type: "object"
+      additionalProperties: false
+      description: "Exchange proposal (RD-V02). Immutable once decided; nothing is reserved until the customer accepts."
+      properties:
+        proposalId:
+          type: "string"
+          format: "uuid"
+        number:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+        status:
+          type: "string"
+          enum:
+            - "OPEN"
+            - "ACCEPTED"
+            - "DECLINED"
+            - "EXPIRED"
+            - "WITHDRAWN"
+            - "CANCELLED"
+            - "COMPLETED"
+        items:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ExchangeProposalItem"
+          maxItems: 10
+        creditValue:
+          $ref: "#/components/schemas/Money"
+          description: "Value of the received original units (merchandise only, from the order snapshots)."
+        replacementValue:
+          $ref: "#/components/schemas/Money"
+        deliveryFee:
+          $ref: "#/components/schemas/Money"
+          description: "RD-V05: zero for faulty, wrong or not-as-described items and for pickup; a change-of-mind delivery fee is stated here and accepted explicitly."
+        additionalPayment:
+          $ref: "#/components/schemas/Money"
+          description: "max(replacement − credit, 0) + delivery fee: what the customer pays on the replacement order."
+        refundDifference:
+          $ref: "#/components/schemas/Money"
+          description: "max(credit − replacement, 0): refunded on the original order (EXCHANGE_DIFFERENCE) at acceptance."
+        fulfillmentMethod:
+          type: "string"
+          enum:
+            - "PICKUP"
+            - "DELIVERY_BY_APP"
+            - "DELIVERY_BY_STORE"
+        paymentMethods:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/PaymentMethod"
+          maxItems: 4
+        note:
+          type: "string"
+          maxLength: 500
+        issuedAt: &a17
+          type: "string"
+          format: "date-time"
+        expiresAt:
+          type: "string"
+          format: "date-time"
+          description: "RD-V04: issued + 2 hours. Server time only."
+        decidedAt: *a17
+        replacementOrderReference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        allowedActions:
+          type: "array"
+          description: "Customer views: ACCEPT and DECLINE while OPEN and not expired."
+          items:
+            type: "string"
+            enum:
+              - "ACCEPT"
+              - "DECLINE"
+          maxItems: 2
+      required:
+        - "proposalId"
+        - "number"
+        - "status"
+        - "items"
+        - "creditValue"
+        - "replacementValue"
+        - "deliveryFee"
+        - "additionalPayment"
+        - "refundDifference"
+        - "fulfillmentMethod"
+        - "issuedAt"
+        - "expiresAt"
+    ExchangeProposalCreate:
+      type: "object"
+      additionalProperties: false
+      description: "Seller proposal of replacement items for an inspected exchange or faulty-product claim. Prices come from the catalog, never from the client."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        items:
+          type: "array"
+          items:
+            type: "object"
+            additionalProperties: false
+            properties:
+              skuId:
+                type: "string"
+                format: "uuid"
+              quantity:
+                type: "integer"
+                format: "int32"
+                minimum: 1
+            required:
+              - "skuId"
+              - "quantity"
+          minItems: 1
+          maxItems: 10
+        fulfillmentMethod:
+          type: "string"
+          enum:
+            - "PICKUP"
+            - "DELIVERY_BY_APP"
+            - "DELIVERY_BY_STORE"
+          description: "PICKUP (store pickup enabled) or the original order's delivery method."
+        deliveryFee:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+          description: "Change-of-mind exchanges with delivery only (RD-V05); otherwise omitted or 0."
+        note:
+          type: "string"
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "items"
+        - "fulfillmentMethod"
+    ExchangeAcceptance:
+      type: "object"
+      additionalProperties: false
+      description: "Accepting creates the linked replacement order and reserves its stock atomically (RD-V02)."
+      properties:
+        paymentMethod:
+          $ref: "#/components/schemas/PaymentMethod"
+          description: "Required when the proposal has an additional payment; one of its paymentMethods."
+    ReplacementOrderSummary:
+      type: "object"
+      additionalProperties: false
+      properties:
+        orderId: &a18
+          type: "string"
+          format: "uuid"
+        orderReference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        paymentStatus:
+          $ref: "#/components/schemas/PaymentStatus"
+        fulfillmentStatus:
+          $ref: "#/components/schemas/FulfillmentStatus"
+        orderTotal:
+          $ref: "#/components/schemas/Money"
+        returnId: *a18
+      required:
+        - "orderId"
+        - "orderReference"
+        - "status"
+        - "returnId"
+    CorrectionSummary:
+      type: "object"
+      additionalProperties: false
+      description: "RD-V07: a correction awaiting or after administrator approval. Nothing changes before approval."
+      properties:
+        correctionId: &a19
+          type: "string"
+          format: "uuid"
+        kind:
+          type: "string"
+          enum:
+            - "CASH_AMOUNT"
+            - "REFUND_OBLIGATION"
+        status:
+          type: "string"
+          enum:
+            - "PENDING"
+            - "APPROVED"
+            - "REJECTED"
+            - "STALE"
+        refundId: *a19
+        originalAmount: &a20
+          $ref: "#/components/schemas/Money"
+        proposedAmount: *a20
+        reason: &a22
+          type: "string"
+          maxLength: 500
+        requestedAt: &a21
+          type: "string"
+          format: "date-time"
+        decidedAt: *a21
+        decisionNote: *a22
+      required:
+        - "correctionId"
+        - "kind"
+        - "status"
+        - "originalAmount"
+        - "proposedAmount"
+        - "reason"
+        - "requestedAt"
+    CorrectionDetail:
+      type: "object"
+      additionalProperties: false
+      properties:
+        correctionId:
+          type: "string"
+          format: "uuid"
+        kind:
+          type: "string"
+          enum:
+            - "CASH_AMOUNT"
+            - "REFUND_OBLIGATION"
+        status:
+          type: "string"
+          enum:
+            - "PENDING"
+            - "APPROVED"
+            - "REJECTED"
+            - "STALE"
+        originalAmount: &a23
+          $ref: "#/components/schemas/Money"
+        proposedAmount: *a23
+        differenceBefore:
+          $ref: "#/components/schemas/Money"
+          description: "Cash corrections: |recorded − order total| now. Refund corrections: the obligation amount."
+        differenceAfter:
+          $ref: "#/components/schemas/Money"
+          description: "The same figure if approved."
+        refund:
+          $ref: "#/components/schemas/Refund"
+        reason: &a25
+          type: "string"
+          maxLength: 500
+        requestedAt: &a24
+          type: "string"
+          format: "date-time"
+        decidedAt: *a24
+        decisionNote: *a25
+      required:
+        - "correctionId"
+        - "kind"
+        - "status"
+        - "originalAmount"
+        - "proposedAmount"
+        - "reason"
+        - "requestedAt"
+    RefundCorrectionCreate:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        proposedAmount:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+          description: "Lower than the obligation amount; 0 removes it. Applied only after administrator approval (RD-V07)."
+        reason:
+          type: "string"
+          minLength: 1
+          maxLength: 500
+      required:
+        - "expectedVersion"
+        - "proposedAmount"
+        - "reason"
+    MissingStockCorrectionResult:
+      type: "object"
+      additionalProperties: false
+      properties:
+        lineId:
+          type: "string"
+          format: "uuid"
+        requestedQuantity:
+          type: "integer"
+          format: "int32"
+          minimum: 1
+        appliedQuantity:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        unappliedQuantity:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        reason:
+          type: "string"
+          enum:
+            - "RESERVED_BY_OTHER_ORDERS"
+          description: "Present when unappliedQuantity > 0: on-hand stock never drops below what other orders hold."
+      required:
+        - "lineId"
+        - "requestedQuantity"
+        - "appliedQuantity"
+        - "unappliedQuantity"
+    PublicHoliday:
+      type: "object"
+      additionalProperties: false
+      properties:
+        holidayId:
+          type: "string"
+          format: "uuid"
+        date:
+          type: "string"
+          format: "date"
+        nameEn:
+          type: "string"
+          minLength: 1
+          maxLength: 120
+        nameKm:
+          type: "string"
+          maxLength: 120
+        sourceReference:
+          type: "string"
+          minLength: 1
+          maxLength: 300
+        calendarVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        createdAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "holidayId"
+        - "date"
+        - "nameEn"
+        - "sourceReference"
+        - "calendarVersion"
+        - "createdAt"
+    PublicHolidayCreate:
+      type: "object"
+      additionalProperties: false
+      properties:
+        date:
+          type: "string"
+          format: "date"
+        nameEn:
+          type: "string"
+          minLength: 1
+          maxLength: 120
+        nameKm:
+          type: "string"
+          maxLength: 120
+        sourceReference:
+          type: "string"
+          minLength: 1
+          maxLength: 300
+          description: "The official publication the date was taken from."
+      required:
+        - "date"
+        - "nameEn"
+        - "sourceReference"
+    PublicHolidayRemoval:
+      type: "object"
+      additionalProperties: false
+      properties:
+        note:
+          type: "string"
+          maxLength: 500
+    PublicHolidayYearUpdate:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        configured:
+          type: "boolean"
+      required:
+        - "expectedVersion"
+        - "configured"
+    PublicHolidayCalendar:
+      type: "object"
+      additionalProperties: false
+      properties:
+        year:
+          type: "integer"
+          format: "int32"
+          minimum: 2020
+          maximum: 2100
+        configured:
+          type: "boolean"
+          description: "An administrator confirmed this year's official holidays are complete."
+        configuredAt:
+          type: "string"
+          format: "date-time"
+        version:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        calendarVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+          description: "Current global calendar version; stored on each refund deadline computed from it (RD-V06)."
+        warning:
+          type: "string"
+          enum:
+            - "YEAR_NOT_CONFIGURED"
+          description: "Deadlines in this year exclude weekends only until the year is configured."
+        holidays:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/PublicHoliday"
+          maxItems: 60
+      required:
+        - "year"
+        - "configured"
+        - "version"
+        - "calendarVersion"
+        - "holidays"
   responses:
     Problem400:
       description: "RFC 9457 problem (400); machine-readable code in `code` (see x-telecart.errorCodes)"

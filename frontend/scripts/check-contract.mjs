@@ -52,6 +52,15 @@ for (const r of catalogRows) if (!ids.includes(r.id)) errors.push(`${r.id}: in c
 
 // Implemented operations (IM0, IM1). Keep in sync with the backend controllers.
 const IMPLEMENTED = [
+  // PROMPT-017.1
+  'proposeExchange',
+  'acceptExchangeProposal',
+  'declineExchangeProposal',
+  'proposeRefundCorrection',
+  'listPublicHolidays',
+  'createPublicHoliday',
+  'removePublicHoliday',
+  'confirmPublicHolidayYear',
   'getPlatformStatus',
   // IM1 — seller authentication and account security
   'registerSeller',
