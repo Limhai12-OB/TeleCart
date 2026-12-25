@@ -214,7 +214,7 @@ class CustomerTelegramNoticesIntegrationTest extends Im3TestSupport {
 
     /** Outbox events are claimed in order per order (aggregate), one step at a time, so a few rounds are needed. */
     private void drain() {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 30; i++) { // 20 events per run; earlier tests' events may still be queued
             relay.relay();
             notices.process();
         }

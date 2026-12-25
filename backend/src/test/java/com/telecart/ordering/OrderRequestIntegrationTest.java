@@ -565,11 +565,17 @@ class OrderRequestIntegrationTest extends Im3TestSupport {
         Response order = submit(c, live, body, UUID.randomUUID().toString());
         assertThat(order.status()).isEqualTo(201);
 
-        relay.relay();
-        List<String> payloads = platform(() -> jdbc.sql("""
+        // The relay claims 20 events per run; events queued by earlier tests in the same database come first, so run it
+        // (bounded) until this order's notice has been handled.
+        java.util.function.Supplier<List<String>> queued = () -> platform(() -> jdbc.sql("""
                 SELECT CAST(payload AS text) FROM outbox_event WHERE event_type = 'telegram.message.requested'
                    AND payload->>'text' LIKE :ref
                 """).param("ref", "%" + order.body().get("reference").asString() + "%").query(String.class).list());
+        List<String> payloads = queued.get();
+        for (int i = 0; i < 100 && payloads.isEmpty(); i++) {
+            relay.relay();
+            payloads = queued.get();
+        }
         assertThat(payloads).hasSize(1);
         String text = payloads.getFirst();
         // In the seller's own language (Khmer by default).

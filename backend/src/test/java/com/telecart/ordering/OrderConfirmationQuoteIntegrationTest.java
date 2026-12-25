@@ -168,7 +168,7 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
      * customer-facing consumer's events wait for the seller relay's earlier ones and vice versa.
      */
     private void drain() {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 20; i++) { // 20 events per run; earlier tests' events may still be queued
             relay.relay();
             notices.process();
         }
