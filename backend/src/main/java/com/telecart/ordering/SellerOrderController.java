@@ -273,6 +273,36 @@ public class SellerOrderController {
                 completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.returnToSeller(seller, storeId, orderId, body))));
     }
 
+    // ---------------------------------------------------------------- PROMPT-017: order-level exceptions
+
+    @PostMapping("/{orderId}/missing-stock-cancellation")
+    ResponseEntity<OrderViews.SellerOrder> missingStock(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                        @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                        @RequestBody(required = false) AftersalesViews.MissingStockCancellation body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "cancelForMissingStock:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.missingStock(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/undelivered-goods-inspection")
+    ResponseEntity<OrderViews.SellerOrder> undeliveredInspection(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                                 @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                                 @RequestBody(required = false) AftersalesViews.ReturnInspection body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordUndeliveredInspection:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId,
+                        orders.undeliveredInspection(seller, storeId, orderId, body))));
+    }
+
+    @PostMapping("/{orderId}/payment/cash-adjustments")
+    ResponseEntity<OrderViews.SellerOrder> cashAdjustment(@PathVariable UUID storeId, @PathVariable UUID orderId,
+                                                          @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                          @RequestBody(required = false) AftersalesViews.CashAdjustmentRequest body) {
+        UUID seller = access.currentSeller();
+        return action(seller, key, "recordCashAdjustment:" + orderId, body,
+                completion -> access.inOwnedStore(storeId, () -> stored(completion, orderId, orders.cashAdjustment(seller, storeId, orderId, body))));
+    }
+
     private ResponseEntity<OrderViews.SellerOrder> action(UUID seller, String key, String operation, Object body,
                                                           java.util.function.Function<IdempotentCommands.Completion, OrderViews.SellerOrder> work) {
         // The stored response commits in the same transaction as the order change (review finding 2): a retry after a

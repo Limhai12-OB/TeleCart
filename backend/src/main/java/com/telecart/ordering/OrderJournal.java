@@ -63,6 +63,18 @@ class OrderJournal {
                 .param("c", CorrelationId.current().orElse(null)).param("at", Timestamp.from(at)).update();
     }
 
+    /**
+     * PROMPT-017: an after-sales change (cancellation request, return, refund, cash adjustment) bumps the order version, so a
+     * seller acting on an older view of the order is refused with ORDER_CHANGED. The caller holds the order row lock.
+     */
+    void bumpVersion(UUID storeId, UUID orderId) {
+        int updated = jdbc.sql("UPDATE customer_order SET version = version + 1 WHERE store_id = :s AND id = :o").param("s", storeId)
+                .param("o", orderId).update();
+        if (updated != 1) {
+            throw new IllegalStateException("Order " + orderId + " not found");
+        }
+    }
+
     void event(String type, UUID storeId, UUID orderId, Map<String, Object> extra) {
         outbox.append(draft(type, storeId, orderId, extra));
     }

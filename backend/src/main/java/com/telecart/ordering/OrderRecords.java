@@ -65,7 +65,7 @@ class OrderRecords {
                       Instant outForDeliveryAt, Instant deliveredAt, Instant collectedAt, UUID collectedBy, Instant returnedAt,
                       String deliveryFailureReason, int deliveryAttempts, boolean inspectionPending, byte[] pickupCodeCiphertext,
                       int pickupCodeFailures, Instant pickupCodeLockedUntil, Instant pickupCodeUsedAt, String collectionOverrideReason,
-                      BigDecimal cashReceived, Instant cashCollectedAt) {
+                      BigDecimal cashReceived, Instant cashCollectedAt, Instant stockHoldDeadline, Instant stockReleasedAt) {
 
         @Override
         public String toString() {
@@ -75,9 +75,9 @@ class OrderRecords {
 
     /** The payment evidence trail of one order, reduced to what views and guards need (order_payment_event). */
     record PaymentFacts(Event lastReport, Event verified, Event lastRejection, Event lastMismatch, boolean escalated, boolean undecidedReport,
-                        Obligation obligation) {
+                        Obligation obligation, boolean cancellationPending) {
 
-        static final PaymentFacts NONE = new PaymentFacts(null, null, null, null, false, false, null);
+        static final PaymentFacts NONE = new PaymentFacts(null, null, null, null, false, false, null, false);
     }
 
     record Event(String kind, String reference, BigDecimal amount, String currency, String reasonCode, Instant at) {
@@ -114,19 +114,22 @@ class OrderRecords {
             payment_status, fulfillment_status, payable_at, payment_deadline, reconciliation_deadline, completed_at, preparing_at, ready_at,
             collection_deadline, dispatched_at, out_for_delivery_at, delivered_at, collected_at, collected_by, returned_at,
             delivery_failure_reason, delivery_attempts, inspection_pending, pickup_code_ciphertext, pickup_code_failures,
-            pickup_code_locked_until, pickup_code_used_at, collection_override_reason, cash_received, cash_collected_at
+            pickup_code_locked_until, pickup_code_used_at, collection_override_reason, cash_received, cash_collected_at,
+            stock_hold_deadline, stock_released_at
             """;
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Clock clock;
     private final SecretBox secrets;
+    private final AftersalesRecords aftersales;
 
-    OrderRecords(JdbcClient jdbc, JsonMapper json, Clock clock, SecretBox secrets) {
+    OrderRecords(JdbcClient jdbc, JsonMapper json, Clock clock, SecretBox secrets, AftersalesRecords aftersales) {
         this.jdbc = jdbc;
         this.json = json;
         this.clock = clock;
         this.secrets = secrets;
+        this.aftersales = aftersales;
     }
 
     // ---------------------------------------------------------------- PROMPT-016C reads
@@ -166,12 +169,15 @@ class OrderRecords {
                 }
             }
         }
+        // What is still owed (PROMPT-017): open obligations only, summed; a completed or closed refund is no longer owed.
         Obligation obligation = jdbc.sql("""
-                SELECT reason, currency, amount, created_at FROM refund_obligation WHERE store_id = :s AND order_id = :o
-                 ORDER BY created_at DESC, id DESC LIMIT 1
+                SELECT (array_agg(reason ORDER BY created_at DESC, id DESC))[1], currency, sum(amount), max(created_at)
+                  FROM refund_obligation WHERE store_id = :s AND order_id = :o AND status NOT IN ('COMPLETED', 'CLOSED')
+                 GROUP BY currency
                 """).param("s", storeId).param("o", orderId).query((rs, n) -> new Obligation(rs.getString(1), rs.getString(2),
                 rs.getBigDecimal(3), instant(rs, 4))).optional().orElse(null);
-        return new PaymentFacts(report, verified, rejection, mismatch, escalated, undecided, obligation);
+        return new PaymentFacts(report, verified, rejection, mismatch, escalated, undecided, obligation,
+                aftersales.cancellationPending(storeId, orderId));
     }
 
     Optional<Instruction> instruction(UUID storeId, UUID orderId) {
@@ -212,6 +218,11 @@ class OrderRecords {
         StoreViews.Money cash = s.cashReceived() == null ? null : StoreViews.Money.of(s.cashReceived(), r.currency());
         StoreViews.Money difference = s.cashReceived() == null || s.cashReceived().compareTo(r.orderTotal()) == 0 ? null
                 : StoreViews.Money.of(s.cashReceived().subtract(r.orderTotal()), r.currency());
+        // OI-095: the shortfall still to collect, or the excess to return or owe.
+        StoreViews.Money outstanding = s.cashReceived() == null || s.cashReceived().compareTo(r.orderTotal()) >= 0 ? null
+                : StoreViews.Money.of(r.orderTotal().subtract(s.cashReceived()), r.currency());
+        StoreViews.Money excess = s.cashReceived() == null || s.cashReceived().compareTo(r.orderTotal()) <= 0 ? null
+                : StoreViews.Money.of(s.cashReceived().subtract(r.orderTotal()), r.currency());
         boolean showRejection = f.lastRejection() != null && List.of("VERIFICATION_FAILED", "EXPIRED").contains(s.paymentStatus());
         boolean showMismatch = f.lastMismatch() != null && f.verified() == null;
         return new OrderViews.OrderPayment(s.paymentStatus(), r.paymentMethod(), due(r), s.paymentDeadline(), s.reconciliationDeadline(),
@@ -222,7 +233,7 @@ class OrderRecords {
                         f.lastMismatch().currency()), f.lastMismatch().at()) : null,
                 cash, difference,
                 f.obligation() == null ? null : new OrderViews.RefundObligationView(StoreViews.Money.of(f.obligation().amount(),
-                        f.obligation().currency()), f.obligation().reason(), f.obligation().createdAt()));
+                        f.obligation().currency()), f.obligation().reason(), f.obligation().createdAt()), outstanding, excess);
     }
 
     static OrderViews.FulfillmentProgress progress(Row r, boolean seller) {
@@ -323,7 +334,38 @@ class OrderRecords {
                 r.createdAt(), r.endedAt(), quoteViews(r, quotes), r.quoteExpiresAt(), r.confirmedAt(), r.rejectionReason(),
                 "PENDING_CONFIRMATION".equals(r.status()), history(r.storeId(), r.id()), payment(r, f), progress(r, false),
                 r.s().payableAt() == null || !r.online() ? null : OrderGuards.mayReport(r), pickupCode(r), r.s().completedAt(),
-                returnWindowEndsAt(r.s().completedAt()));
+                returnWindowEndsAt(r.s().completedAt()), cancellation(r), r.confirmedAt() == null ? null : OrderGuards.mayRequestCancellation(r,
+                f.cancellationPending() || aftersales.cancellationPending(r.storeId(), r.id())),
+                "COMPLETED".equals(r.status()) ? aftersales.eligibilityView(r) : null, returnViews(r, false), refundViews(r, false),
+                r.s().stockReleasedAt());
+    }
+
+    /** PROMPT-017: the latest cancellation request of the order (SM-08), if any. */
+    private AftersalesViews.CancellationRequestView cancellation(Row r) {
+        if (r.confirmedAt() == null) {
+            return null;
+        }
+        List<AftersalesRecords.CancelRow> all = aftersales.cancellations(r.storeId(), r.id());
+        return all.isEmpty() ? null : AftersalesRecords.view(all.getLast());
+    }
+
+    private List<AftersalesViews.ReturnRequestView> returnViews(Row r, boolean seller) {
+        if (r.s().completedAt() == null) {
+            return null;
+        }
+        List<AftersalesViews.ReturnRequestView> views = aftersales.returns(r.storeId(), r.id()).stream()
+                .map(x -> aftersales.view(x, seller ? AftersalesRecords.sellerReturnActions(x) : null)).toList();
+        return views.isEmpty() ? null : views;
+    }
+
+    private List<AftersalesViews.RefundView> refundViews(Row r, boolean seller) {
+        if (r.s().payableAt() == null) {
+            return null;
+        }
+        List<AftersalesViews.RefundView> views = aftersales.refunds(r.storeId(), r.id()).stream()
+                .map(x -> aftersales.view(x, seller ? AftersalesRecords.sellerRefundActions(x) : AftersalesRecords.customerRefundActions(x)))
+                .toList();
+        return views.isEmpty() ? null : views;
     }
 
     /** RD-T03: the 6-digit code, shown only to the order's customer while the order is Ready for pickup and the code unused. */
@@ -351,7 +393,10 @@ class OrderRecords {
                 quoteViews(r, quotes), r.quoteExpiresAt(), r.confirmedAt(), r.rejectionReason(),
                 "REJECTED".equals(r.status()) ? rejectionNote(r.storeId(), r.id()) : null, allowedActions(r, quotes, f, sellerActive, mayReject),
                 r.version(), history(r.storeId(), r.id()), payment(r, f), progress(r, true), r.s().completedAt(),
-                reported == null || f.verified() != null ? null : duplicateReferenceOrders(r.storeId(), r.id(), reported));
+                reported == null || f.verified() != null ? null : duplicateReferenceOrders(r.storeId(), r.id(), reported),
+                cancellation(r), returnViews(r, true), refundViews(r, true), aftersales.escalationOpen(r.storeId(), r.id()),
+                r.s().stockHoldDeadline(), r.s().stockReleasedAt(), r.s().inspectionPending() ? Boolean.TRUE : null,
+                "RETURNED_UNDELIVERED".equals(r.endReason()) ? emptyToNull(aftersales.undeliveredInspection(r.storeId(), r.id())) : null);
     }
 
     /**
@@ -383,9 +428,19 @@ class OrderRecords {
                     actions.add("REJECT");
                 }
             }
-            default -> actions.addAll(OrderGuards.settlementActions(r, f, now));
+            default -> {
+                // RD-U05: a locked-down (or deactivated) seller is offered nothing; the server refuses every mutation anyway.
+                if (mayReject) {
+                    actions.addAll(OrderGuards.settlementActions(r, f, now));
+                    actions.addAll(OrderGuards.aftersalesActions(r, f));
+                }
+            }
         }
         return actions.size() > OrderGuards.MAX_ACTIONS ? List.copyOf(actions.subList(0, OrderGuards.MAX_ACTIONS)) : actions;
+    }
+
+    private static <T> List<T> emptyToNull(List<T> list) {
+        return list.isEmpty() ? null : list;
     }
 
     private record Amounts(StoreViews.Money fee, StoreViews.Money total) {
@@ -424,7 +479,7 @@ class OrderRecords {
                 instant(rs, 32), instant(rs, 33), instant(rs, 34), instant(rs, 35), instant(rs, 36), instant(rs, 37), instant(rs, 38),
                 instant(rs, 39), instant(rs, 40), instant(rs, 41), rs.getObject(42, UUID.class), instant(rs, 43), rs.getString(44), rs.getInt(45),
                 rs.getBoolean(46), rs.getBytes(47), rs.getInt(48), instant(rs, 49), instant(rs, 50), rs.getString(51), rs.getBigDecimal(52),
-                instant(rs, 53)));
+                instant(rs, 53), instant(rs, 54), instant(rs, 55)));
     }
 
     static Instant instant(ResultSet rs, int i) throws SQLException {

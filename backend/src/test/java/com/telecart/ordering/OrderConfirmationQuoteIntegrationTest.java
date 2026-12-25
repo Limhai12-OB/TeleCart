@@ -277,7 +277,7 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
         assertThat(body.has("confirmedAt")).isTrue();
         assertThat(body.get("total").get("amount").asString()).isEqualTo("25.00");
         // PROMPT-016C: a confirmed cash-on-pickup order is payable (cash due) and its fulfillment can start.
-        assertThat(actions(body)).containsExactly("START_PREPARING", "MARK_READY_FOR_PICKUP");
+        assertThat(actions(body)).containsExactly("START_PREPARING", "MARK_READY_FOR_PICKUP", "CANCEL_FOR_MISSING_STOCK"); // PROMPT-017
         assertThat(body.get("version").asLong()).isEqualTo(version + 1);
         assertThat(balance(live, p)).containsExactly(5, 2);
         assertThat(activeReservations(o)).isEqualTo(1);
@@ -429,7 +429,7 @@ class OrderConfirmationQuoteIntegrationTest extends Im3TestSupport {
         assertThat(events(o, "ordering.quote.accepted")).isEqualTo(1);
         assertThat(decide(c, live, o, "quote-decline", 1).code()).isEqualTo("INVALID_STATE_TRANSITION");
         // PROMPT-016C: cash on delivery is due at the door, so the order can be prepared or dispatched now.
-        assertThat(actions(detail(live, o))).containsExactly("START_PREPARING", "DISPATCH");
+        assertThat(actions(detail(live, o))).containsExactly("START_PREPARING", "DISPATCH", "CANCEL_FOR_MISSING_STOCK"); // PROMPT-017
         // The seller is told (no bot link here: recorded as no destination, never as delivered).
         drain();
         assertThat(count(o, "SELECT count(*) FROM outbox_event WHERE aggregate_id = :o AND event_type = 'ordering.quote.accepted' AND status = 'DONE'"))

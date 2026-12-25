@@ -31,14 +31,25 @@ class SellerOrderService {
     private final StoreCheckoutTerms terms;
     private final SellerStanding standing;
     private final OrderSettlement settlement;
+    private final AftersalesRecords aftersales;
+    private final OrderCancellations cancellations;
+    private final OrderReturns returns;
+    private final OrderRefunds refunds;
+    private final CashDifferences cash;
 
     SellerOrderService(OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms, SellerStanding standing,
-                       OrderSettlement settlement) {
+                       OrderSettlement settlement, AftersalesRecords aftersales, OrderCancellations cancellations, OrderReturns returns,
+                       OrderRefunds refunds, CashDifferences cash) {
         this.records = records;
         this.transitions = transitions;
         this.terms = terms;
         this.standing = standing;
         this.settlement = settlement;
+        this.aftersales = aftersales;
+        this.cancellations = cancellations;
+        this.returns = returns;
+        this.refunds = refunds;
+        this.cash = cash;
     }
 
     /** getOrder. */
@@ -152,8 +163,26 @@ class SellerOrderService {
                                        java.util.function.Consumer<OrderRecords.Row> action) {
         long expected = expectedVersion(expectedVersion);
         OrderRecords.Row order = records.byId(storeId, orderId, true).orElseThrow(OrderErrors::notFound);
+        requireNotLockedDown(sellerId);
         requireVersion(order, expected);
         action.accept(order);
+        return reread(sellerId, storeId, orderId);
+    }
+
+    /**
+     * The frame of the request-scoped after-sales actions (PROMPT-017): the record ({@code table}) exists in this store (else
+     * 404); its order is locked first, then the record; standing and version are checked as for every order action.
+     */
+    private <T> OrderViews.SellerOrder actOn(UUID sellerId, UUID storeId, String table, UUID recordId, Long expectedVersion,
+                                             java.util.function.Function<OrderRecords.Row, T> load,
+                                             java.util.function.BiConsumer<OrderRecords.Row, T> action) {
+        long expected = expectedVersion(expectedVersion);
+        UUID orderId = aftersales.orderOf(table, storeId, recordId).orElseThrow(OrderErrors::notFound);
+        OrderRecords.Row order = records.byId(storeId, orderId, true).orElseThrow(OrderErrors::notFound);
+        requireNotLockedDown(sellerId);
+        requireVersion(order, expected);
+        T record = load.apply(order);
+        action.accept(order, record);
         return reread(sellerId, storeId, orderId);
     }
 
@@ -233,6 +262,7 @@ class SellerOrderService {
         long expected = expectedVersion(b.expectedVersion());
         // The order must exist in this store before anything about the request is answered.
         OrderRecords.Row order = records.byId(storeId, orderId, true).orElseThrow(OrderErrors::notFound);
+        requireNotLockedDown(sellerId);
         if (b.pickupCode() != null && !b.pickupCode().matches("^[0-9]{6}$")) {
             throw new FieldValidationException("pickupCode", "VALIDATION_FAILED", "Enter the customer's 6-digit pickup code.");
         }
@@ -294,7 +324,123 @@ class SellerOrderService {
         return act(sellerId, storeId, orderId, b.expectedVersion(), o -> settlement.returnToSeller(o, sellerId, b.note()));
     }
 
+    // ---------------------------------------------------------------- PROMPT-017: after-sales exceptions
+
+    OrderViews.SellerOrder approveCancellation(UUID sellerId, UUID storeId, UUID requestId, OrderViews.OrderActionRequest body) {
+        return actOn(sellerId, storeId, "cancellation_request", requestId, body == null ? null : body.expectedVersion(),
+                o -> aftersales.cancellation(storeId, requestId, true).orElseThrow(OrderErrors::notFound),
+                (o, r) -> cancellations.approve(o, r, sellerId));
+    }
+
+    OrderViews.SellerOrder declineCancellation(UUID sellerId, UUID storeId, UUID requestId, OrderViews.OrderNoteRequest body) {
+        OrderViews.OrderNoteRequest b = body == null ? new OrderViews.OrderNoteRequest(null, null) : body;
+        OrderSettlement.note(b.note(), "note", true);
+        return actOn(sellerId, storeId, "cancellation_request", requestId, b.expectedVersion(),
+                o -> aftersales.cancellation(storeId, requestId, true).orElseThrow(OrderErrors::notFound),
+                (o, r) -> cancellations.decline(o, r, sellerId, b.note()));
+    }
+
+    OrderViews.SellerOrder missingStock(UUID sellerId, UUID storeId, UUID orderId, AftersalesViews.MissingStockCancellation body) {
+        AftersalesViews.MissingStockCancellation b = body == null ? new AftersalesViews.MissingStockCancellation(null, null, null) : body;
+        OrderSettlement.note(b.note(), "note", true);
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> cancellations.missingStock(o, sellerId, b));
+    }
+
+    OrderViews.SellerOrder decideReturn(UUID sellerId, UUID storeId, UUID returnId, AftersalesViews.ReturnDecisionRequest body) {
+        AftersalesViews.ReturnDecisionRequest b = body == null ? new AftersalesViews.ReturnDecisionRequest(null, null, null) : body;
+        return actOn(sellerId, storeId, "return_request", returnId, b.expectedVersion(), o -> returnRow(storeId, returnId),
+                (o, r) -> returns.decide(o, r, sellerId, b));
+    }
+
+    OrderViews.SellerOrder returnReceipt(UUID sellerId, UUID storeId, UUID returnId, AftersalesViews.ReturnReceiptRequest body) {
+        AftersalesViews.ReturnReceiptRequest b = body == null ? new AftersalesViews.ReturnReceiptRequest(null, null) : body;
+        return actOn(sellerId, storeId, "return_request", returnId, b.expectedVersion(), o -> returnRow(storeId, returnId),
+                (o, r) -> returns.receipt(o, r, sellerId, b));
+    }
+
+    OrderViews.SellerOrder returnInspection(UUID sellerId, UUID storeId, UUID returnId, AftersalesViews.ReturnInspection body) {
+        AftersalesViews.ReturnInspection b = body == null ? new AftersalesViews.ReturnInspection(null, null) : body;
+        return actOn(sellerId, storeId, "return_request", returnId, b.expectedVersion(), o -> returnRow(storeId, returnId),
+                (o, r) -> returns.inspect(o, r, sellerId, b));
+    }
+
+    OrderViews.SellerOrder resolveReturn(UUID sellerId, UUID storeId, UUID returnId, AftersalesViews.ReturnResolution body) {
+        AftersalesViews.ReturnResolution b = body == null ? new AftersalesViews.ReturnResolution(null, null) : body;
+        return actOn(sellerId, storeId, "return_request", returnId, b.expectedVersion(), o -> returnRow(storeId, returnId),
+                (o, r) -> returns.resolve(o, r, sellerId, b.note()));
+    }
+
+    OrderViews.SellerOrder undeliveredInspection(UUID sellerId, UUID storeId, UUID orderId, AftersalesViews.ReturnInspection body) {
+        AftersalesViews.ReturnInspection b = body == null ? new AftersalesViews.ReturnInspection(null, null) : body;
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> returns.inspectUndelivered(o, sellerId, b));
+    }
+
+    OrderViews.SellerOrder cashAdjustment(UUID sellerId, UUID storeId, UUID orderId, AftersalesViews.CashAdjustmentRequest body) {
+        AftersalesViews.CashAdjustmentRequest b = body == null ? new AftersalesViews.CashAdjustmentRequest(null, null, null, null) : body;
+        if (b.amount() != null && !OrderSettlement.amountFormat(b.amount())) {
+            throw new FieldValidationException("amount", "VALIDATION_FAILED", "Enter the amount, for example 12.50.");
+        }
+        return act(sellerId, storeId, orderId, b.expectedVersion(), o -> cash.adjust(o, sellerId, b));
+    }
+
+    OrderViews.SellerOrder refundProgress(UUID sellerId, UUID storeId, UUID refundId, AftersalesViews.RefundProgress body) {
+        AftersalesViews.RefundProgress b = body == null ? new AftersalesViews.RefundProgress(null, null, null) : body;
+        return actOn(sellerId, storeId, "refund_obligation", refundId, b.expectedVersion(), o -> refundRow(storeId, refundId),
+                (o, f) -> refunds.progress(o, f, sellerId, b.action(), b.note()));
+    }
+
+    OrderViews.SellerOrder refundCompletion(UUID sellerId, UUID storeId, UUID refundId, AftersalesViews.RefundCompletion body) {
+        AftersalesViews.RefundCompletion b = body == null ? new AftersalesViews.RefundCompletion(null, null, null, null, null, null) : body;
+        if (!OrderSettlement.amountFormat(b.amount())) {
+            throw new FieldValidationException("amount", "VALIDATION_FAILED", "Enter the amount refunded, for example 12.50.");
+        }
+        return actOn(sellerId, storeId, "refund_obligation", refundId, b.expectedVersion(), o -> refundRow(storeId, refundId),
+                (o, f) -> refunds.complete(o, f, sellerId, b));
+    }
+
+    OrderViews.SellerOrder refundDisputeResolution(UUID sellerId, UUID storeId, UUID refundId, OrderViews.OrderNoteRequest body) {
+        OrderViews.OrderNoteRequest b = body == null ? new OrderViews.OrderNoteRequest(null, null) : body;
+        OrderSettlement.note(b.note(), "note", true);
+        return actOn(sellerId, storeId, "refund_obligation", refundId, b.expectedVersion(), o -> refundRow(storeId, refundId),
+                (o, f) -> refunds.resolveDispute(o, f, sellerId, b.note()));
+    }
+
+    AftersalesViews.CancellationRequestPage cancellationPage(UUID storeId, String status, int limit, int offset) {
+        List<AftersalesRecords.CancelRow> rows = aftersales.cancellationPage(storeId, status, limit + 1, offset);
+        List<AftersalesViews.CancellationRequestView> items = rows.stream().limit(limit).map(AftersalesRecords::view).toList();
+        return new AftersalesViews.CancellationRequestPage(items, rows.size() > limit ? CustomerOrderService.OrderCursor.encode(offset + limit) : null);
+    }
+
+    AftersalesViews.ReturnRequestPage returnPage(UUID storeId, String status, int limit, int offset) {
+        List<AftersalesRecords.ReturnRow> rows = aftersales.returnPage(storeId, status, limit + 1, offset);
+        List<AftersalesViews.ReturnRequestView> items = rows.stream().limit(limit)
+                .map(r -> aftersales.view(r, AftersalesRecords.sellerReturnActions(r))).toList();
+        return new AftersalesViews.ReturnRequestPage(items, rows.size() > limit ? CustomerOrderService.OrderCursor.encode(offset + limit) : null);
+    }
+
+    AftersalesViews.RefundPage refundPage(UUID storeId, String status, int limit, int offset) {
+        List<AftersalesRecords.RefundRow> rows = aftersales.refundPage(storeId, status, limit + 1, offset);
+        List<AftersalesViews.RefundView> items = rows.stream().limit(limit)
+                .map(f -> aftersales.view(f, AftersalesRecords.sellerRefundActions(f))).toList();
+        return new AftersalesViews.RefundPage(items, rows.size() > limit ? CustomerOrderService.OrderCursor.encode(offset + limit) : null);
+    }
+
+    private AftersalesRecords.ReturnRow returnRow(UUID storeId, UUID returnId) {
+        return aftersales.returnRequest(storeId, returnId, true).orElseThrow(OrderErrors::notFound);
+    }
+
+    private AftersalesRecords.RefundRow refundRow(UUID storeId, UUID refundId) {
+        return aftersales.refund(storeId, refundId, true).orElseThrow(OrderErrors::notFound);
+    }
+
     // ---------------------------------------------------------------- guards
+
+    /** RD-U05: strict lockdown refuses every seller order mutation (defense in depth; lockdown also revokes sessions). */
+    private void requireNotLockedDown(UUID sellerId) {
+        if (!mayReject(sellerId)) {
+            throw OrderErrors.sellerLockedDown();
+        }
+    }
 
     /** Rejection is allowed for Restricted sellers (RD-G06) and refused under lockdown or deactivation. */
     private boolean mayReject(UUID sellerId) {

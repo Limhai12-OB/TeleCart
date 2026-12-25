@@ -64,9 +64,16 @@ class OrderSettlement {
     private final SecretBox secrets;
     private final StoreCheckoutTerms terms;
     private final JsonMapper json;
+    private final OrderRefunds refunds;
+    private final OrderEscalations escalations;
+    private final AftersalesRecords aftersales;
 
     OrderSettlement(JdbcClient jdbc, OrderRecords records, OrderTransitions transitions, OrderJournal journal, OrderReservations reservations,
-                    OrderPaymentStart paymentStart, AuditRecorder audit, SecretBox secrets, StoreCheckoutTerms terms, JsonMapper json) {
+                    OrderPaymentStart paymentStart, AuditRecorder audit, SecretBox secrets, StoreCheckoutTerms terms, JsonMapper json,
+                    OrderRefunds refunds, OrderEscalations escalations, AftersalesRecords aftersales) {
+        this.refunds = refunds;
+        this.escalations = escalations;
+        this.aftersales = aftersales;
         this.jdbc = jdbc;
         this.records = records;
         this.transitions = transitions;
@@ -126,6 +133,10 @@ class OrderSettlement {
         OrderRecords.PaymentFacts f = records.paymentFacts(o.storeId(), o.id());
         Instant now = journal.now();
         boolean balance = "MISMATCH_RECONCILIATION".equals(o.paymentStatus());
+        if (OrderGuards.confirmed(o) && OrderGuards.stockReleased(o) && OrderGuards.UNRESOLVED.contains(o.paymentStatus())) {
+            // OI-097: the reservations were released at the maximum hold; the payment is recorded as a late payment instead.
+            throw OrderErrors.stockReleased();
+        }
         if (balance && OrderGuards.confirmed(o) && OrderGuards.balanceOutstanding(o, f) == null) {
             throw OrderErrors.paymentMismatchUnresolved();
         }
@@ -251,14 +262,18 @@ class OrderSettlement {
         Instant now = journal.now();
         transitions.end(o, "CONFIRMED", "CANCELLED", "PAYMENT_MISMATCH_CANCELLED", "SELLER", sellerId, null, note, null, "REFUND_PENDING");
         paymentEvent(o, "MISMATCH_CANCELLED", null, m.amount(), m.currency(), null, null, note, false, "SELLER", sellerId, now);
-        obligation(o, "MISMATCH_CANCELLED", m.currency(), m.amount(), sellerId, now);
+        refunds.create(o, "MISMATCH_CANCELLED", null, m.currency(), m.amount(), null, "NOT_APPLICABLE", "SELLER", sellerId, now);
         audit.record(new AuditEntry(AuditEntry.ActorType.SELLER, sellerId, o.storeId(), "order.cancelled_for_payment_mismatch", "customer_order",
                 o.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("reference", o.reference(), "refundAmount", m.amount().toPlainString(),
                 "refundCurrency", m.currency())));
         journal.customerNotice(o.storeId(), o.id(), "CANCELLED_MISMATCH", Map.of());
     }
 
-    /** recordLatePayment (FR-PAY-028): Expired → Refund pending with an obligation; the order stays Expired. */
+    /**
+     * recordLatePayment (FR-PAY-028): Expired → Refund pending with an obligation; the order stays Expired. PROMPT-017: after
+     * the maximum stock hold (OI-097) the payment established now cancels the order (PAYMENT_AFTER_STOCK_RELEASE) with an
+     * obligation and no re-reservation; for an online order cancelled before payment (Void) the order stays Cancelled.
+     */
     void latePayment(OrderRecords.Row o, UUID sellerId, OrderViews.LatePaymentRequest body) {
         String currency = currency(body.currencyReceived(), "currencyReceived");
         String note = note(body.note(), "note", true);
@@ -268,16 +283,23 @@ class OrderSettlement {
         }
         BigDecimal received = positive(amount(body.amountReceived(), currency, "amountReceived"), "amountReceived");
         Instant now = journal.now();
-        int updated = jdbc.sql("""
-                UPDATE customer_order SET payment_status = 'REFUND_PENDING', version = version + 1
-                 WHERE store_id = :s AND id = :id AND status = 'EXPIRED' AND payment_status = 'EXPIRED'
-                """).param("s", o.storeId()).param("id", o.id()).update();
-        requireOne(updated, o);
-        journal.history(o.storeId(), o.id(), "PAYMENT", "EXPIRED", "REFUND_PENDING", "SELLER", sellerId, "LATE_PAYMENT", note, now);
+        String reason = "LATE_PAYMENT";
+        if (OrderGuards.confirmed(o)) {
+            reason = "PAYMENT_AFTER_STOCK_RELEASE";
+            transitions.end(o, "CONFIRMED", "CANCELLED", reason, "SELLER", sellerId, null, note, null, "REFUND_PENDING");
+        } else {
+            String from = o.paymentStatus();
+            int updated = jdbc.sql("""
+                    UPDATE customer_order SET payment_status = 'REFUND_PENDING', version = version + 1
+                     WHERE store_id = :s AND id = :id AND status = :st AND payment_status = :from
+                    """).param("s", o.storeId()).param("id", o.id()).param("st", o.status()).param("from", from).update();
+            requireOne(updated, o);
+            journal.history(o.storeId(), o.id(), "PAYMENT", from, "REFUND_PENDING", "SELLER", sellerId, "LATE_PAYMENT", note, now);
+        }
         paymentEvent(o, "LATE_PAYMENT", reference, received, currency, null, null, note, false, "SELLER", sellerId, now);
-        obligation(o, "LATE_PAYMENT", currency, received, sellerId, now);
+        refunds.create(o, reason, null, currency, received, null, "NOT_APPLICABLE", "SELLER", sellerId, now);
         audit.record(new AuditEntry(AuditEntry.ActorType.SELLER, sellerId, o.storeId(), "payment.late_payment_recorded", "customer_order",
-                o.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("reference", o.reference(), "amount", received.toPlainString(),
+                o.id().toString(), AuditEntry.Outcome.SUCCESS, reason, Map.of("reference", o.reference(), "amount", received.toPlainString(),
                 "currency", currency)));
     }
 
@@ -356,8 +378,11 @@ class OrderSettlement {
      * returned as an outcome, not thrown, so the count commits; the fifth wrong code locks code entry for 15 minutes.
      */
     CollectionOutcome recordCollection(OrderRecords.Row o, UUID sellerId, OrderViews.CollectionRequest body, BigDecimal cash, String override) {
-        if (!OrderGuards.confirmed(o) || !o.pickup() || !"READY_FOR_PICKUP".equals(o.fulfillmentStatus())) {
+        if (!OrderGuards.confirmed(o) || !o.pickup() || !"READY_FOR_PICKUP".equals(o.fulfillmentStatus()) || OrderGuards.stockReleased(o)) {
             throw OrderErrors.invalidTransition(o.status());
+        }
+        if (aftersales.cancellationPending(o.storeId(), o.id())) {
+            throw OrderErrors.cancellationRequestPending();
         }
         if (!OrderGuards.collectionPaymentReady(o)) {
             throw OrderErrors.paymentNotVerified();
@@ -431,7 +456,7 @@ class OrderSettlement {
         boolean paid = "VERIFIED".equals(o.paymentStatus());
         transitions.end(o, "CONFIRMED", "CANCELLED", "UNCOLLECTED", "SELLER", sellerId, null, note, null, paid ? "REFUND_PENDING" : "VOID");
         if (paid) {
-            obligation(o, "UNCOLLECTED", o.currency(), o.orderTotal(), sellerId, now);
+            refunds.create(o, "UNCOLLECTED", null, o.currency(), o.orderTotal(), OrderRefunds.wholeOrder(o), "CUSTOMER", "SELLER", sellerId, now);
         }
         audit.record(new AuditEntry(AuditEntry.ActorType.SELLER, sellerId, o.storeId(), "order.cancelled_uncollected", "customer_order",
                 o.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("reference", o.reference(), "refundObligation", paid)));
@@ -440,8 +465,12 @@ class OrderSettlement {
 
     /** dispatchOrder (FR-FUL-006, FR-INV-008): consumes the reservations and deducts on-hand once, atomically. */
     void dispatch(OrderRecords.Row o, UUID sellerId) {
-        if (!OrderGuards.confirmed(o) || o.pickup() || !Set.of("NOT_STARTED", "PREPARING").contains(o.fulfillmentStatus())) {
+        if (!OrderGuards.confirmed(o) || o.pickup() || !Set.of("NOT_STARTED", "PREPARING").contains(o.fulfillmentStatus())
+                || OrderGuards.stockReleased(o)) {
             throw OrderErrors.invalidTransition(o.status());
+        }
+        if (aftersales.cancellationPending(o.storeId(), o.id())) {
+            throw OrderErrors.cancellationRequestPending();
         }
         if (!OrderGuards.dispatchPaymentReady(o)) {
             throw OrderErrors.paymentNotVerified();
@@ -528,9 +557,9 @@ class OrderSettlement {
         String paymentTo = paid ? "REFUND_PENDING" : "CASH_DUE".equals(o.paymentStatus()) ? "VOID" : o.paymentStatus();
         transitions.end(o, "CONFIRMED", "CANCELLED", "RETURNED_UNDELIVERED", "SELLER", sellerId, null, note, null, paymentTo);
         if (paid) {
-            // The amount paid for now; the final refundable amount under the delivery-fee rule (RD-G03) is settled by the
-            // refunds milestone (FR-RET-005), which may reduce this obligation.
-            obligation(o, "RETURNED_UNDELIVERED", o.currency(), o.orderTotal(), sellerId, now);
+            // RD-U03: full protection while delivery-fee deductions are not legally approved: the whole amount paid, fee included.
+            String fault = "CUSTOMER_REFUSED".equals(o.s().deliveryFailureReason()) ? "CUSTOMER" : "NOT_CUSTOMER";
+            refunds.create(o, "RETURNED_UNDELIVERED", null, o.currency(), o.orderTotal(), OrderRefunds.wholeOrder(o), fault, "SELLER", sellerId, now);
         }
         audit.record(new AuditEntry(AuditEntry.ActorType.SELLER, sellerId, o.storeId(), "order.returned_to_seller", "customer_order",
                 o.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("reference", o.reference(), "refundObligation", paid,
@@ -580,6 +609,7 @@ class OrderSettlement {
             }
             paymentEvent(o, "RECONCILIATION_ESCALATED", null, null, null, null, "MISMATCH_WINDOW_ENDED", null, false, "SYSTEM", null, at);
             escalationNotice(o, "MISMATCH_WINDOW_ENDED");
+            escalations.open(o, "PAYMENT_MISMATCH", "MISMATCH_WINDOW_ENDED", null, AuditEntry.ActorType.SYSTEM, null);
             return true;
         }
         if (!"RECONCILIATION_REQUIRED".equals(o.paymentStatus())) {
@@ -589,6 +619,7 @@ class OrderSettlement {
             setPayment(o, "RECONCILIATION_REQUIRED", "RECONCILIATION_ESCALATED", "SYSTEM", null, "WINDOW_ENDED_WITH_EVIDENCE", null, at);
             paymentEvent(o, "RECONCILIATION_ESCALATED", null, null, null, null, "WINDOW_ENDED_WITH_EVIDENCE", null, false, "SYSTEM", null, at);
             escalationNotice(o, "WINDOW_ENDED_WITH_EVIDENCE");
+            escalations.open(o, "PAYMENT_RECONCILIATION", "WINDOW_ENDED_WITH_EVIDENCE", null, AuditEntry.ActorType.SYSTEM, null);
             return true;
         }
         expirePayment(o, "SYSTEM", null, "RECONCILIATION_WINDOW_ENDED", null, at);
@@ -662,7 +693,7 @@ class OrderSettlement {
                 AuditEntry.Outcome.SUCCESS, null, details));
     }
 
-    private void paymentEvent(OrderRecords.Row o, String kind, String reference, BigDecimal amount, String currency, Map<String, Object> checklist,
+    void paymentEvent(OrderRecords.Row o, String kind, String reference, BigDecimal amount, String currency, Map<String, Object> checklist,
                               String reasonCode, String note, boolean duplicateAcknowledged, String actorType, UUID actorId, Instant at) {
         jdbc.sql("""
                 INSERT INTO order_payment_event (id, store_id, order_id, kind, transaction_reference, amount_received, currency_received, checklist,
@@ -672,15 +703,6 @@ class OrderSettlement {
                 .param("amt", amount).param("cur", currency).param("cl", checklist == null ? null : json.writeValueAsString(checklist))
                 .param("rc", reasonCode).param("note", note).param("dup", duplicateAcknowledged).param("at", actorType)
                 .param("aid", "SYSTEM".equals(actorType) ? null : actorId).param("now", Timestamp.from(at)).update();
-    }
-
-    private void obligation(OrderRecords.Row o, String reason, String currency, BigDecimal amount, UUID sellerId, Instant now) {
-        jdbc.sql("""
-                INSERT INTO refund_obligation (id, store_id, order_id, reason, currency, amount, status, created_by, created_at)
-                VALUES (:id, :s, :o, :r, :c, :a, 'OPEN', :by, :now)
-                """).param("id", journal.newId()).param("s", o.storeId()).param("o", o.id()).param("r", reason).param("c", currency).param("a", amount)
-                .param("by", sellerId).param("now", Timestamp.from(now)).update();
-        journal.history(o.storeId(), o.id(), "REFUND", null, "REQUIRED", "SELLER", sellerId, reason, null, now);
     }
 
     private static void requireOne(int updated, OrderRecords.Row o) {

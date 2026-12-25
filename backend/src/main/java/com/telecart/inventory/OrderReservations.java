@@ -209,6 +209,72 @@ public class OrderReservations {
         return consumed;
     }
 
+    /**
+     * FR-INV-023 (PROMPT-017): after an order is cancelled for missing stock and its reservations were released, the units the
+     * seller found missing are removed from on-hand as MISSING_STOCK_CORRECTION movements. Balances are locked in ascending
+     * variant id order. The correction never takes on-hand below what other orders still hold (reserved), so it removes at most
+     * the free units of each variant. Returns how many variants were corrected.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int correctMissingStock(UUID storeId, UUID orderId, Map<UUID, Integer> missingByVariant, UUID sellerId, String reason) {
+        Map<UUID, Locked> balances = lock(storeId, missingByVariant.keySet().stream().sorted().toList());
+        Instant now = clock.instant();
+        int corrected = 0;
+        for (Locked b : balances.values()) {
+            int remove = Math.min(missingByVariant.getOrDefault(b.variantId(), 0), b.onHand() - b.reserved());
+            if (remove <= 0) {
+                continue;
+            }
+            int onHand = b.onHand() - remove;
+            jdbc.sql("""
+                    UPDATE inventory_balance SET on_hand = :oh, version = version + 1, updated_at = :now WHERE store_id = :s AND variant_id = :v
+                    """).param("oh", onHand).param("now", Timestamp.from(now)).param("s", storeId).param("v", b.variantId()).update();
+            jdbc.sql("""
+                    INSERT INTO inventory_movement (id, store_id, variant_id, type, on_hand_delta, reserved_delta, on_hand_after, reserved_after,
+                        order_id, order_mode, actor_type, actor_id, reason, occurred_at)
+                    VALUES (:id, :s, :v, 'MISSING_STOCK_CORRECTION', :ohd, 0, :oh, :ra, :o, 'LIVE', 'SELLER', :aid, :reason, :now)
+                    """).param("id", ids.newId()).param("s", storeId).param("v", b.variantId()).param("ohd", -remove).param("oh", onHand)
+                    .param("ra", b.reserved()).param("o", orderId).param("aid", sellerId).param("reason", reason).param("now", Timestamp.from(now))
+                    .update();
+            corrected++;
+        }
+        return corrected;
+    }
+
+    /**
+     * FR-RET-009 / FR-INV (PROMPT-017): sellable units of an inspected return line (or inspected undelivered order line) go back
+     * to on-hand, exactly once per source line: an existing SELLABLE_RETURN movement for the line (unique index) makes a repeated
+     * or concurrent call a no-op. Damaged, not-sellable or unreceived units are never restocked. Returns true when restocked.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean restockSellableReturn(UUID storeId, UUID orderId, UUID sourceLineId, UUID returnRequestId, UUID variantId, int quantity,
+                                         UUID sellerId) {
+        if (quantity <= 0) {
+            return false;
+        }
+        Locked b = lock(storeId, List.of(variantId)).get(variantId);
+        if (b == null) {
+            throw new IllegalStateException("No inventory balance for variant " + variantId);
+        }
+        boolean done = jdbc.sql("SELECT EXISTS (SELECT 1 FROM inventory_movement WHERE source_line_id = :l AND type = 'SELLABLE_RETURN')")
+                .param("l", sourceLineId).query(Boolean.class).single();
+        if (done) {
+            return false;
+        }
+        Instant now = clock.instant();
+        int onHand = b.onHand() + quantity;
+        jdbc.sql("UPDATE inventory_balance SET on_hand = :oh, version = version + 1, updated_at = :now WHERE store_id = :s AND variant_id = :v")
+                .param("oh", onHand).param("now", Timestamp.from(now)).param("s", storeId).param("v", variantId).update();
+        jdbc.sql("""
+                INSERT INTO inventory_movement (id, store_id, variant_id, type, on_hand_delta, reserved_delta, on_hand_after, reserved_after,
+                    order_id, order_mode, return_request_id, source_line_id, actor_type, actor_id, occurred_at)
+                VALUES (:id, :s, :v, 'SELLABLE_RETURN', :ohd, 0, :oh, :ra, :o, 'LIVE', :rr, :l, 'SELLER', :aid, :now)
+                """).param("id", ids.newId()).param("s", storeId).param("v", variantId).param("ohd", quantity).param("oh", onHand)
+                .param("ra", b.reserved()).param("o", orderId).param("rr", returnRequestId).param("l", sourceLineId).param("aid", sellerId)
+                .param("now", Timestamp.from(now)).update();
+        return true;
+    }
+
     private Map<UUID, Locked> lock(UUID storeId, List<UUID> variantIds) {
         Map<UUID, Locked> balances = new LinkedHashMap<>();
         if (variantIds.isEmpty()) {

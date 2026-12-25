@@ -330,7 +330,9 @@ class PaymentFulfillmentIntegrationTest extends Im3TestSupport {
 
         JsonNode confirmed = ok(confirmPickup(live, o));
         assertThat(confirmed.get("payment").get("status").asString()).isEqualTo("AWAITING_PAYMENT");
-        assertThat(actions(confirmed)).containsExactly("VERIFY_PAYMENT", "RECORD_MISMATCH", "START_PREPARING", "MARK_READY_FOR_PICKUP");
+        // PROMPT-017: missing-stock cancellation is offered after the settlement actions while the reservations are held.
+        assertThat(actions(confirmed)).containsExactly("VERIFY_PAYMENT", "RECORD_MISMATCH", "START_PREPARING", "MARK_READY_FOR_PICKUP",
+                "CANCEL_FOR_MISSING_STOCK");
         Response instructions = o.customer().get(live.store() + "/orders/" + o.reference() + "/payment-instructions");
         assertThat(instructions.status()).as(String.valueOf(instructions.body())).isEqualTo(200);
         JsonNode i = instructions.body();

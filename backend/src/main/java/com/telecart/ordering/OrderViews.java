@@ -73,7 +73,10 @@ public final class OrderViews {
                                 Instant endedAt, List<OrderQuote> quotes, Instant quoteExpiresAt, Instant confirmedAt,
                                 String rejectionReason, boolean cancellable, List<StatusEvent> history, OrderPayment payment,
                                 FulfillmentProgress fulfillmentProgress, Boolean mayReportPayment, String pickupCode, Instant completedAt,
-                                Instant returnWindowEndsAt) {
+                                Instant returnWindowEndsAt, AftersalesViews.CancellationRequestView cancellationRequest,
+                                Boolean mayRequestCancellation, AftersalesViews.ReturnEligibilityView returnEligibility,
+                                List<AftersalesViews.ReturnRequestView> returnRequests, List<AftersalesViews.RefundView> refunds,
+                                Instant stockReleasedAt) {
     }
 
     /**
@@ -123,7 +126,10 @@ public final class OrderViews {
                               Instant confirmationDeadline, Instant createdAt, Instant endedAt, List<OrderQuote> quotes,
                               Instant quoteExpiresAt, Instant confirmedAt, String rejectionReason, String rejectionNote,
                               List<String> allowedActions, long version, List<StatusEvent> history, OrderPayment payment,
-                              FulfillmentProgress fulfillmentProgress, Instant completedAt, List<String> duplicateReferenceOrders) {
+                              FulfillmentProgress fulfillmentProgress, Instant completedAt, List<String> duplicateReferenceOrders,
+                              AftersalesViews.CancellationRequestView cancellationRequest, List<AftersalesViews.ReturnRequestView> returnRequests,
+                              List<AftersalesViews.RefundView> refunds, boolean escalated, Instant stockHoldDeadline, Instant stockReleasedAt,
+                              Boolean inspectionPending, List<AftersalesViews.InspectionItem> undeliveredInspection) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -143,14 +149,15 @@ public final class OrderViews {
     public record OrderPayment(String status, String method, StoreViews.Money amountDue, Instant deadline, Instant reconciliationDeadline,
                                Instant reportedAt, String reportedReference, Instant verifiedAt, String verifiedReference,
                                String rejectionReason, PaymentMismatchView mismatch, StoreViews.Money cashReceived,
-                               StoreViews.Money cashDifference, RefundObligationView refundObligation) {
+                               StoreViews.Money cashDifference, RefundObligationView refundObligation, StoreViews.Money cashOutstanding,
+                               StoreViews.Money cashExcess) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PaymentMismatchView(String kind, StoreViews.Money amountReceived, Instant recordedAt) {
     }
 
-    /** Money the seller owes the customer; settled in the refunds milestone (FR-RET-005). TeleCart holds no funds. */
+    /** The most recent refund obligation (the full list is in {@code refunds}). TeleCart holds no funds. */
     public record RefundObligationView(StoreViews.Money amount, String reason, Instant createdAt) {
     }
 

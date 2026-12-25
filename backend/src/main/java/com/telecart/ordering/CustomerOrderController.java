@@ -177,6 +177,77 @@ public class CustomerOrderController {
                         () -> orders.reportPayment(customer, shop, reference, body, completion))));
     }
 
+    // ---------------------------------------------------------------- PROMPT-017: after-sales
+
+    @PostMapping("/orders/{orderRef}/cancellation-requests")
+    ResponseEntity<OrderViews.CustomerOrder> requestCancellation(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                                 @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                                 @RequestBody(required = false) AftersalesViews.CancellationRequestCreate body) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        AftersalesViews.CancellationRequestCreate b = body == null ? new AftersalesViews.CancellationRequestCreate(null, null) : body;
+        return idempotent.executeAtomically(IdempotencyScope.CUSTOMER, customer, key, "cancelRequest:" + shop.storeId() + ":" + reference,
+                b, OrderViews.CustomerOrder.class, () -> { },
+                completion -> noStore(HttpStatus.CREATED, tenants.inTenant(shop.storeId(),
+                        () -> orders.requestCancellation(customer, shop, reference, b, completion))));
+    }
+
+    @PostMapping("/orders/{orderRef}/return-requests")
+    ResponseEntity<OrderViews.CustomerOrder> requestReturn(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                           @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                           @RequestBody(required = false) AftersalesViews.ReturnRequestCreate body) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        AftersalesViews.ReturnRequestCreate b = body == null ? new AftersalesViews.ReturnRequestCreate(null, null, null, null) : body;
+        return idempotent.executeAtomically(IdempotencyScope.CUSTOMER, customer, key, "returnRequest:" + shop.storeId() + ":" + reference,
+                b, OrderViews.CustomerOrder.class, () -> { },
+                completion -> noStore(HttpStatus.CREATED, tenants.inTenant(shop.storeId(),
+                        () -> orders.requestReturn(customer, shop, reference, b, completion))));
+    }
+
+    @GetMapping("/orders/{orderRef}/refunds")
+    ResponseEntity<AftersalesViews.RefundList> refunds(@PathVariable String storeSlug, @PathVariable String orderRef) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        return noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(), () -> orders.refunds(customer, shop, reference)));
+    }
+
+    @PostMapping("/orders/{orderRef}/refunds/{refundId}/acknowledgement")
+    ResponseEntity<OrderViews.CustomerOrder> acknowledgeRefund(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                               @PathVariable UUID refundId,
+                                                               @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        return idempotent.executeAtomically(IdempotencyScope.CUSTOMER, customer, key, "acknowledgeRefund:" + refundId,
+                java.util.Map.of(), OrderViews.CustomerOrder.class, () -> { },
+                completion -> noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(),
+                        () -> orders.acknowledgeRefund(customer, shop, reference, refundId, completion))));
+    }
+
+    @PostMapping("/orders/{orderRef}/refunds/{refundId}/disputes")
+    ResponseEntity<OrderViews.CustomerOrder> disputeRefund(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                           @PathVariable UUID refundId,
+                                                           @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                           @RequestBody(required = false) AftersalesViews.RefundDisputeRequest body) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        AftersalesViews.RefundDisputeRequest b = body == null ? new AftersalesViews.RefundDisputeRequest(null, null) : body;
+        return idempotent.executeAtomically(IdempotencyScope.CUSTOMER, customer, key, "disputeRefund:" + refundId,
+                b, OrderViews.CustomerOrder.class, () -> { },
+                completion -> noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(),
+                        () -> orders.disputeRefund(customer, shop, reference, refundId, b, completion))));
+    }
+
     private UUID customer() {
         TeleCartPrincipal principal = principals.current();
         if (principal.actorType() != ActorType.CUSTOMER) {

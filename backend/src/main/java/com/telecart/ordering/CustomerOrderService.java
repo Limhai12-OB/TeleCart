@@ -34,9 +34,18 @@ public class CustomerOrderService {
     private final OrderSettlement settlement;
     private final SecretBox secrets;
     private final StoredObjects objects;
+    private final AftersalesRecords aftersales;
+    private final OrderCancellations cancellations;
+    private final OrderReturns returns;
+    private final OrderRefunds refunds;
 
-    public CustomerOrderService(JdbcClient jdbc, OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms,
-                                OrderSettlement settlement, SecretBox secrets, StoredObjects objects) {
+    CustomerOrderService(JdbcClient jdbc, OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms,
+                         OrderSettlement settlement, SecretBox secrets, StoredObjects objects, AftersalesRecords aftersales,
+                         OrderCancellations cancellations, OrderReturns returns, OrderRefunds refunds) {
+        this.aftersales = aftersales;
+        this.cancellations = cancellations;
+        this.returns = returns;
+        this.refunds = refunds;
         this.jdbc = jdbc;
         this.records = records;
         this.transitions = transitions;
@@ -88,6 +97,57 @@ public class CustomerOrderService {
         settlement.report(row, transactionReference);
         OrderViews.CustomerOrder view = view(records.byId(shop.storeId(), row.id(), false).orElseThrow(), shop);
         completion.complete(201, view, row.id());
+        return view;
+    }
+
+    // ---------------------------------------------------------------- PROMPT-017: after-sales
+
+    /** submitCancellationRequest (FR-RET-002): own confirmed order; 201 with the order; the stored response commits with it. */
+    OrderViews.CustomerOrder requestCancellation(UUID customerId, PublicStoreService.Shop shop, String reference,
+                                                 AftersalesViews.CancellationRequestCreate body,
+                                                 com.telecart.platform.idempotency.IdempotentCommands.Completion completion) {
+        return mutate(customerId, shop, reference, 201, completion, row -> cancellations.submit(row, body));
+    }
+
+    /** submitReturnRequest (FR-RET-007, FR-RET-008). */
+    OrderViews.CustomerOrder requestReturn(UUID customerId, PublicStoreService.Shop shop, String reference, AftersalesViews.ReturnRequestCreate body,
+                                           com.telecart.platform.idempotency.IdempotentCommands.Completion completion) {
+        return mutate(customerId, shop, reference, 201, completion, row -> returns.submit(row, body));
+    }
+
+    /** acknowledgeRefund: the customer confirms receipt of a completed refund (SM-10 Completed → Closed). */
+    OrderViews.CustomerOrder acknowledgeRefund(UUID customerId, PublicStoreService.Shop shop, String reference, UUID refundId,
+                                               com.telecart.platform.idempotency.IdempotentCommands.Completion completion) {
+        return mutate(customerId, shop, reference, 200, completion, row -> refunds.acknowledge(row, refund(row, refundId)));
+    }
+
+    /** disputeRefund (FR-RET-020): Completed → Disputed; an administrator case opens. */
+    OrderViews.CustomerOrder disputeRefund(UUID customerId, PublicStoreService.Shop shop, String reference, UUID refundId,
+                                           AftersalesViews.RefundDisputeRequest body,
+                                           com.telecart.platform.idempotency.IdempotentCommands.Completion completion) {
+        AftersalesViews.RefundDisputeRequest b = body == null ? new AftersalesViews.RefundDisputeRequest(null, null) : body;
+        return mutate(customerId, shop, reference, 200, completion, row -> refunds.dispute(row, refund(row, refundId), b.reasonCode(), b.note()));
+    }
+
+    /** listOrderRefunds: the refunds of the customer's own order, with the customer's actions. */
+    AftersalesViews.RefundList refunds(UUID customerId, PublicStoreService.Shop shop, String reference) {
+        OrderRecords.Row row = records.byReference(shop.storeId(), customerId, reference, false).orElseThrow(OrderErrors::notFound);
+        return new AftersalesViews.RefundList(aftersales.refunds(row.storeId(), row.id()).stream()
+                .map(f -> aftersales.view(f, AftersalesRecords.customerRefundActions(f))).toList());
+    }
+
+    private AftersalesRecords.RefundRow refund(OrderRecords.Row row, UUID refundId) {
+        // The refund must belong to this customer's order in this store; anything else is not found.
+        return aftersales.refund(row.storeId(), refundId, true).filter(f -> f.orderId().equals(row.id())).orElseThrow(OrderErrors::notFound);
+    }
+
+    private OrderViews.CustomerOrder mutate(UUID customerId, PublicStoreService.Shop shop, String reference, int status,
+                                            com.telecart.platform.idempotency.IdempotentCommands.Completion completion,
+                                            java.util.function.Consumer<OrderRecords.Row> action) {
+        OrderRecords.Row row = records.byReference(shop.storeId(), customerId, reference, true).orElseThrow(OrderErrors::notFound);
+        action.accept(row);
+        OrderViews.CustomerOrder view = view(records.byId(shop.storeId(), row.id(), false).orElseThrow(), shop);
+        completion.complete(status, view, row.id());
         return view;
     }
 

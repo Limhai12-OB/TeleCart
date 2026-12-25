@@ -111,6 +111,21 @@ public class CustomerTelegramNotices implements CustomerNoticeSender {
                     : "The delivery could not be completed and the order was cancelled.";
             case "CANCELLED_UNCOLLECTED" -> km ? "ការបញ្ជាទិញមិនត្រូវបានមកយកទាន់ពេល ហើយត្រូវបានបោះបង់។"
                     : "The order was not collected in time and was cancelled.";
+            // PROMPT-017: no amounts, account details, addresses or codes.
+            case "CANCELLATION_DECLINED" -> km ? "ហាងមិនអាចបោះបង់ការបញ្ជាទិញនេះបានទេ។ សូមបើកការបញ្ជាទិញ ដើម្បីមើលមូលហេតុ។"
+                    : "The store could not cancel this order. Open the order to see why.";
+            case "CANCELLED_BY_REQUEST" -> km ? "ហាងបានបោះបង់ការបញ្ជាទិញតាមសំណើរបស់អ្នក។"
+                    : "The store cancelled the order as you asked.";
+            case "CANCELLED_MISSING_STOCK" -> km ? "ហាងបានបោះបង់ការបញ្ជាទិញ ព្រោះទំនិញអស់ពីស្តុក។"
+                    : "The store cancelled the order because items were out of stock.";
+            case "RETURN_APPROVED" -> km ? "ហាងបានយល់ព្រមលើសំណើប្រគល់ទំនិញវិញរបស់អ្នក។" : "The store approved your return request.";
+            case "RETURN_DECLINED" -> km ? "ហាងមិនបានយល់ព្រមលើសំណើប្រគល់ទំនិញវិញរបស់អ្នកទេ។ សូមបើកការបញ្ជាទិញ ដើម្បីមើលមូលហេតុ។"
+                    : "The store declined your return request. Open the order to see why.";
+            case "RETURN_RESOLVED" -> km ? "សំណើប្រគល់ទំនិញវិញរបស់អ្នកត្រូវបានដោះស្រាយ។" : "Your return was resolved.";
+            case "REFUND_RECORDED" -> km ? "ហាងបានកត់ត្រាថាបានសងប្រាក់ឱ្យអ្នក។ សូមបើកការបញ្ជាទិញ ដើម្បីបញ្ជាក់។"
+                    : "The store recorded a refund to you. Open the order to confirm it.";
+            case "STOCK_RELEASED" -> km ? "ការទូទាត់មិនត្រូវបានបញ្ជាក់ទាន់ពេល ហើយទំនិញលែងបានកក់ទុកទៀត។ ការរាយការណ៍ការទូទាត់របស់អ្នកនៅតែត្រូវបានរក្សាទុក។"
+                    : "The payment was not confirmed in time and the items are no longer held. Your payment report is kept.";
             default -> km ? "ការបញ្ជាទិញរបស់អ្នកមានការផ្លាស់ប្ដូរ។" : "Your order was updated.";
         };
     }

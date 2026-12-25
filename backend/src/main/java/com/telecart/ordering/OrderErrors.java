@@ -121,4 +121,86 @@ final class OrderErrors {
     static BusinessRuleViolation cashAlreadyRecorded() {
         return new BusinessRuleViolation(HttpStatus.CONFLICT, "CASH_ALREADY_RECORDED", "Cash for this order was already recorded.");
     }
+
+    // ---------------------------------------------------------------- PROMPT-017
+
+    /** RD-U05: strict lockdown (Security lockdown or deactivated): every seller mutation is refused. */
+    static BusinessRuleViolation sellerLockedDown() {
+        return new BusinessRuleViolation(HttpStatus.FORBIDDEN, "SELLER_LOCKED_DOWN",
+                "This account is locked for security review, so orders cannot be changed. Contact TeleCart support.");
+    }
+
+    static BusinessRuleViolation cancellationNotAllowedAfterHandover() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "CANCELLATION_NOT_ALLOWED_AFTER_HANDOVER",
+                "This order was already handed over. Request a return after you receive it instead.");
+    }
+
+    static BusinessRuleViolation cancellationRequestExists() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "CANCELLATION_REQUEST_EXISTS", "A cancellation request for this order is already open.");
+    }
+
+    /** Dispatch and collection wait while the customer's cancellation request is open (SM-08). */
+    static BusinessRuleViolation cancellationRequestPending() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "CANCELLATION_REQUEST_PENDING",
+                "The customer asked to cancel this order. Approve or decline the request first.");
+    }
+
+    static BusinessRuleViolation paymentDecisionRequired() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "PAYMENT_DECISION_REQUIRED",
+                "Decide the customer's payment first (verify it, reject it or record a mismatch).");
+    }
+
+    static BusinessRuleViolation returnNotEligible(HttpStatus status, String reason) {
+        return new BusinessRuleViolation(status, "RETURN_NOT_ELIGIBLE", "This order cannot be returned this way.",
+                java.util.Map.of("reason", reason));
+    }
+
+    static BusinessRuleViolation returnQuantityExceeded(java.util.UUID lineId, int returnable) {
+        return new BusinessRuleViolation(HttpStatus.UNPROCESSABLE_CONTENT, "RETURN_QUANTITY_EXCEEDED",
+                "You asked to return more units than can still be returned.", java.util.Map.of("lineId", lineId.toString(), "returnable", returnable));
+    }
+
+    static BusinessRuleViolation returnRequestExists() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "RETURN_REQUEST_EXISTS", "A return request for this order is already open.");
+    }
+
+    static BusinessRuleViolation exchangeSettlementPending() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "EXCHANGE_SETTLEMENT_PENDING",
+                "Exchanges cannot be settled in TeleCart yet. Keep the request open and contact TeleCart support.");
+    }
+
+    static BusinessRuleViolation missingQuantityExceeded(java.util.UUID lineId, int quantity) {
+        return new BusinessRuleViolation(HttpStatus.UNPROCESSABLE_CONTENT, "MISSING_QUANTITY_EXCEEDED",
+                "The missing quantity is more than the order line.", java.util.Map.of("lineId", lineId.toString(), "quantity", quantity));
+    }
+
+    static BusinessRuleViolation refundExceedsRefundable() {
+        return new BusinessRuleViolation(HttpStatus.UNPROCESSABLE_CONTENT, "REFUND_EXCEEDS_REFUNDABLE",
+                "This is more than the customer is owed.");
+    }
+
+    static BusinessRuleViolation refundAmountMismatch() {
+        return new BusinessRuleViolation(HttpStatus.UNPROCESSABLE_CONTENT, "REFUND_AMOUNT_MISMATCH",
+                "Record the full amount owed. A partial refund leaves the customer short.");
+    }
+
+    static BusinessRuleViolation noCashDifference() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "NO_CASH_DIFFERENCE", "The cash recorded already equals the order total.");
+    }
+
+    static BusinessRuleViolation escalationChanged(long current) {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "ESCALATION_CHANGED", "This case changed. Refresh it and try again.",
+                java.util.Map.of("currentVersion", current));
+    }
+
+    static BusinessRuleViolation escalationNotResolvable() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "ESCALATION_NOT_RESOLVABLE",
+                "The underlying problem is not resolved yet, so this case cannot be closed.");
+    }
+
+    /** OI-097: the stock hold ended; a payment established now is recorded as a late payment and refunded. */
+    static BusinessRuleViolation stockReleased() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "STOCK_RELEASED",
+                "The items were released because the payment was not confirmed within the maximum hold time. Record a late payment instead.");
+    }
 }

@@ -31,12 +31,17 @@ import java.util.UUID;
  *       associated data and never stored in plain text; later payment-setting changes never alter it.</li>
  *   <li>Deadlines: payment = payable time + {@code payments.online_window_minutes} (default 30); reconciliation = payment
  *       deadline + {@code payments.reconciliation_window_hours} (default 24). Cash methods have none.</li>
+ *   <li>Maximum unverified stock hold (OI-097, RD-U04): payable time + {@code payments.max_unverified_hold_hours} (default 48),
+ *       online methods only. Fixed here and never moved afterwards (reports, retries, seller actions and escalation leave it
+ *       unchanged); {@link StockHoldExpiry} releases the reservations once when it passes with the payment unresolved.</li>
  * </ul>
  */
 @Component
 class OrderPaymentStart {
 
     static final String INSTRUCTIONS_AAD = "order_payment_instruction:";
+    static final String MAX_HOLD_SETTING = "payments.max_unverified_hold_hours";
+    static final int DEFAULT_MAX_HOLD_HOURS = 48;
 
     private final JdbcClient jdbc;
     private final PaymentSettingsService payments;
@@ -91,15 +96,19 @@ class OrderPaymentStart {
         String status = d == null ? "CASH_DUE" : "AWAITING_PAYMENT";
         Instant deadline = null;
         Instant reconciliation = null;
+        Instant holdDeadline = null;
         if (d != null) {
             deadline = now.plus(Duration.ofMinutes(settings.intValue("payments.online_window_minutes", 30)));
             reconciliation = deadline.plus(Duration.ofHours(settings.intValue("payments.reconciliation_window_hours", 24)));
+            holdDeadline = now.plus(Duration.ofHours(Math.max(1, settings.intValue(MAX_HOLD_SETTING, DEFAULT_MAX_HOLD_HOURS))));
         }
         int updated = jdbc.sql("""
-                UPDATE customer_order SET payment_status = :st, payable_at = :now, payment_deadline = :dl, reconciliation_deadline = :rd
+                UPDATE customer_order SET payment_status = :st, payable_at = :now, payment_deadline = :dl, reconciliation_deadline = :rd,
+                       stock_hold_deadline = :hd
                  WHERE store_id = :s AND id = :id AND payment_status = 'UNPAID' AND status = 'CONFIRMED'
                 """).param("st", status).param("now", Timestamp.from(now)).param("dl", deadline == null ? null : Timestamp.from(deadline))
-                .param("rd", reconciliation == null ? null : Timestamp.from(reconciliation)).param("s", order.storeId()).param("id", order.id())
+                .param("rd", reconciliation == null ? null : Timestamp.from(reconciliation))
+                .param("hd", holdDeadline == null ? null : Timestamp.from(holdDeadline)).param("s", order.storeId()).param("id", order.id())
                 .update();
         if (updated != 1) {
             throw new IllegalStateException("Order " + order.id() + " changed concurrently");

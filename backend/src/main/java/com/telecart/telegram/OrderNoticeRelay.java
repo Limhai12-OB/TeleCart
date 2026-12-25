@@ -51,7 +51,9 @@ public class OrderNoticeRelay {
 
     static final List<String> EVENT_TYPES = List.of("ordering.order.requested", "ordering.order.cancelled", "ordering.order.expired",
             "ordering.quote.accepted", "ordering.quote.declined", "ordering.quote.expired", "ordering.payment.reported",
-            "ordering.payment.reconciliation_started", "ordering.payment.expired", "ordering.payment.reconciliation_escalated");
+            "ordering.payment.reconciliation_started", "ordering.payment.expired", "ordering.payment.reconciliation_escalated",
+            // PROMPT-017 after-sales reminders for the seller.
+            "ordering.cancellation.requested", "ordering.return.requested", "ordering.refund.disputed", "ordering.stock_hold.released");
     private static final Logger log = LoggerFactory.getLogger(OrderNoticeRelay.class);
     private static final int MAX_ATTEMPTS = 6;
     private static final int MAX_ITEMS = 10;
@@ -115,6 +117,10 @@ public class OrderNoticeRelay {
             case "ordering.payment.reconciliation_started" -> "PAYMENT_RECONCILIATION";
             case "ordering.payment.expired" -> "PAYMENT_EXPIRED";
             case "ordering.payment.reconciliation_escalated" -> "PAYMENT_ESCALATED";
+            case "ordering.cancellation.requested" -> "CANCELLATION_REQUESTED";
+            case "ordering.return.requested" -> "RETURN_REQUESTED";
+            case "ordering.refund.disputed" -> "REFUND_DISPUTED";
+            case "ordering.stock_hold.released" -> "STOCK_HOLD_RELEASED";
             default -> "REQUESTED";
         };
         var destination = links.active(n.sellerId());
@@ -163,6 +169,22 @@ public class OrderNoticeRelay {
                 default -> km ? "ការទូទាត់មិនបានទទួល ហើយការបញ្ជាទិញបានផុតកំណត់។ ស្តុកដែលបានកក់ត្រូវបានដោះលែងវិញ។"
                         : "No payment was confirmed and the order expired. The reserved stock was released.";
             });
+            return b.toString();
+        }
+        String aftersales = switch (kind) {
+            // PROMPT-017: no amounts, account details, addresses or codes.
+            case "CANCELLATION_REQUESTED" -> km ? "អតិថិជនស្នើសុំបោះបង់ការបញ្ជាទិញនេះ។ សូមយល់ព្រម ឬបដិសេធ មុននឹងបញ្ជូន ឬប្រគល់។"
+                    : "The customer asked to cancel this order. Approve or decline before you dispatch or hand it over.";
+            case "RETURN_REQUESTED" -> km ? "អតិថិជនស្នើសុំប្តូរ ឬប្រគល់ទំនិញវិញ។ សូមពិនិត្យសំណើ។"
+                    : "The customer requested a return or exchange. Please review the request.";
+            case "REFUND_DISPUTED" -> km ? "អតិថិជនមិនយល់ព្រមលើការសងប្រាក់ដែលបានកត់ត្រា។ TeleCart នឹងពិនិត្យករណីនេះ។"
+                    : "The customer disputes the recorded refund. TeleCart will review the case.";
+            case "STOCK_HOLD_RELEASED" -> km ? "ការទូទាត់មិនត្រូវបានបញ្ជាក់ក្នុងរយៈពេលកក់ទុកអតិបរមា។ ស្តុកដែលបានកក់ត្រូវបានដោះលែងវិញ ហើយករណីត្រូវបានបញ្ជូនទៅ TeleCart។"
+                    : "The payment was not confirmed within the maximum hold time. The reserved stock was released and the case was sent to TeleCart.";
+            default -> null;
+        };
+        if (aftersales != null) {
+            b.append(aftersales);
             return b.toString();
         }
         if (!"REQUESTED".equals(kind)) {
