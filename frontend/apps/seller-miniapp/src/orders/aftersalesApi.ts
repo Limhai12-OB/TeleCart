@@ -58,6 +58,16 @@ export const aftersales = {
   /** resolveRefundDispute */
   resolveDispute: (storeId: string, refundId: string, body: S['OrderNoteRequest'], key: string) =>
     post(`${store(storeId)}/refunds/${enc(refundId)}/dispute-resolution`, body, key),
+  /** proposeExchange (PROMPT-017.1, RD-V02): replacement items for an inspected exchange or claim */
+  proposeExchange: (storeId: string, returnId: string, body: S['ExchangeProposalCreate'], key: string) =>
+    post(`${store(storeId)}/return-requests/${enc(returnId)}/proposals`, body, key),
+  /** proposeRefundCorrection (PROMPT-017.1, RD-V07): waits for administrator approval */
+  proposeRefundCorrection: (
+    storeId: string,
+    refundId: string,
+    body: S['RefundCorrectionCreate'],
+    key: string,
+  ) => post(`${store(storeId)}/refunds/${enc(refundId)}/corrections`, body, key),
   /** listCancellationRequests (SUBMITTED: waiting for the seller) */
   cancellationQueue: (storeId: string) =>
     sellerRequest<S['CancellationRequestPage']>(

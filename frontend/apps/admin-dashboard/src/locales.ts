@@ -6,6 +6,12 @@ import {
   adminEscalationErrorsKm,
   adminEscalationKm,
 } from './locales-017';
+import {
+  adminCalendarEn,
+  adminCalendarErrorsEn,
+  adminCalendarErrorsKm,
+  adminCalendarKm,
+} from './locales-0171';
 export const resources = {
   en: {
     appName: 'TeleCart Administration',
@@ -15,11 +21,13 @@ export const resources = {
     },
     ...adminIm2En,
     ...adminEscalationEn,
+    ...adminCalendarEn,
     nav: {
       overview: 'Overview',
       sellers: 'Sellers',
       payments: 'Payment reviews',
       escalations: 'Escalations',
+      holidays: 'Public holidays',
       verification: 'Seller verification',
       stores: 'Stores',
       security: 'Security',
@@ -75,6 +83,7 @@ export const resources = {
         MFA_STEP_UP_REQUIRED: 'Confirm with your authenticator code to continue.',
         ...adminIm2ErrorsEn,
         ...adminEscalationErrorsEn,
+        ...adminCalendarErrorsEn,
         CSRF_TOKEN_INVALID: 'Your page is out of date. Reload the page and try again.',
         NETWORK: 'The TeleCart service cannot be reached right now.',
         GENERIC: 'Something went wrong. Please try again.',
@@ -135,11 +144,13 @@ export const resources = {
     },
     ...adminIm2Km,
     ...adminEscalationKm,
+    ...adminCalendarKm,
     nav: {
       overview: 'ទិដ្ឋភាពទូទៅ',
       sellers: 'អ្នកលក់',
       payments: 'ការពិនិត្យការទូទាត់',
       escalations: 'ករណីបញ្ជូនបន្ត',
+      holidays: 'ថ្ងៃឈប់សម្រាកសាធារណៈ',
       verification: 'ការផ្ទៀងផ្ទាត់អ្នកលក់',
       stores: 'ហាង',
       security: 'សុវត្ថិភាព',
@@ -195,6 +206,7 @@ export const resources = {
         MFA_STEP_UP_REQUIRED: 'សូមបញ្ជាក់ដោយលេខកូដកម្មវិធីផ្ទៀងផ្ទាត់ដើម្បីបន្ត។',
         ...adminIm2ErrorsKm,
         ...adminEscalationErrorsKm,
+        ...adminCalendarErrorsKm,
         CSRF_TOKEN_INVALID: 'ទំព័ររបស់អ្នកហួសសម័យ។ សូមផ្ទុកទំព័រឡើងវិញ ហើយព្យាយាមម្តងទៀត។',
         NETWORK: 'មិនអាចភ្ជាប់ទៅសេវា TeleCart បានទេនៅពេលនេះ។',
         GENERIC: 'មានបញ្ហាកើតឡើង។ សូមព្យាយាមម្តងទៀត។',

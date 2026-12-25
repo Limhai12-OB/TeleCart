@@ -3,6 +3,7 @@ import { orderResources } from './locales-016a';
 import { quoteResources } from './locales-016b';
 import { paymentResources } from './locales-016c';
 import { aftersalesResources } from './locales-017';
+import { exchangeResources } from './locales-0171';
 
 // App strings. Khmer is PROVISIONAL and not linguistically reviewed (TOD-16, OI-055).
 const base = {
@@ -170,26 +171,32 @@ export const resources = {
     merge(
       merge(
         merge(
-          merge(base.en as Tree, storefrontResources.en as unknown as Tree),
-          orderResources.en as unknown as Tree,
+          merge(
+            merge(base.en as Tree, storefrontResources.en as unknown as Tree),
+            orderResources.en as unknown as Tree,
+          ),
+          quoteResources.en as unknown as Tree,
         ),
-        quoteResources.en as unknown as Tree,
+        paymentResources.en as unknown as Tree,
       ),
-      paymentResources.en as unknown as Tree,
+      aftersalesResources.en as unknown as Tree,
     ),
-    aftersalesResources.en as unknown as Tree,
+    exchangeResources.en as unknown as Tree,
   ),
   km: merge(
     merge(
       merge(
         merge(
-          merge(base.km as Tree, storefrontResources.km as unknown as Tree),
-          orderResources.km as unknown as Tree,
+          merge(
+            merge(base.km as Tree, storefrontResources.km as unknown as Tree),
+            orderResources.km as unknown as Tree,
+          ),
+          quoteResources.km as unknown as Tree,
         ),
-        quoteResources.km as unknown as Tree,
+        paymentResources.km as unknown as Tree,
       ),
-      paymentResources.km as unknown as Tree,
+      aftersalesResources.km as unknown as Tree,
     ),
-    aftersalesResources.km as unknown as Tree,
+    exchangeResources.km as unknown as Tree,
   ),
 };

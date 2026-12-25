@@ -55,6 +55,17 @@ const FORM_017 = new Set([
   'STORE_SUSPENDED',
 ]);
 
+/** PROMPT-017.1 answers a form explains in place (exchange proposals, corrections). */
+const FORM_0171 = new Set([
+  'CURRENCY_MISMATCH',
+  'REPLACEMENT_UNAVAILABLE',
+  'EXCHANGE_QUANTITY_EXCEEDED',
+  'CORRECTION_PENDING',
+]);
+
+/** PROMPT-017.1 answers that mean the request moved on: explained with the current order shown. */
+const RELOAD_0171 = new Set(['EXCHANGE_IN_PROGRESS']);
+
 /** Answers a form explains in place, so the seller can correct the input. */
 const FORM_CODES = new Set([
   'PAYMENT_AMOUNT_MISMATCH',
@@ -120,7 +131,7 @@ export function useOrderCommand({
     name: string,
     call: (body: SentBody, key: string) => Promise<SellerOrderRequest>,
     extra: Record<string, unknown>,
-    success: string,
+    success: string | ((updated: SellerOrderRequest) => string),
   ): Promise<boolean> => {
     if (running.current) return false;
     running.current = true;
@@ -131,7 +142,7 @@ export function useOrderCommand({
       keys.current[name] = undefined;
       hapticNotify(webApp, 'success');
       setState({ busy: false, error: null, code: null, fields: {} });
-      onUpdated(updated, success);
+      onUpdated(updated, typeof success === 'function' ? success(updated) : success);
       return true;
     } catch (e) {
       hapticNotify(webApp, 'error');
@@ -147,18 +158,28 @@ export function useOrderCommand({
       }
       keys.current[name] = undefined;
       const code = (e as ApiError).code;
-      if (RELOAD_CODES.has(code) || RELOAD_017.has(code)) {
+      if (RELOAD_CODES.has(code) || RELOAD_017.has(code) || RELOAD_0171.has(code)) {
         setState({ busy: false, error: null, code: null, fields: {} });
-        onStale(t(RELOAD_017.has(code) ? `orders017.error.${code}` : `orders016c.error.${code}`));
+        onStale(
+          t(
+            RELOAD_0171.has(code)
+              ? `orders0171.error.${code}`
+              : RELOAD_017.has(code)
+                ? `orders017.error.${code}`
+                : `orders016c.error.${code}`,
+          ),
+        );
         return false;
       }
       setState({
         busy: false,
-        error: FORM_017.has(code)
-          ? t(`orders017.error.${code}`)
-          : FORM_CODES.has(code)
-            ? t(`orders016c.error.${code}`)
-            : errorMessage(t, e),
+        error: FORM_0171.has(code)
+          ? t(`orders0171.error.${code}`)
+          : FORM_017.has(code)
+            ? t(`orders017.error.${code}`)
+            : FORM_CODES.has(code)
+              ? t(`orders016c.error.${code}`)
+              : errorMessage(t, e),
         code,
         fields: fieldErrors(e),
       });

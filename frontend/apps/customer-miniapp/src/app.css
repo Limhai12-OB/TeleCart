@@ -893,3 +893,17 @@
 .mini-switch span {
   flex: 1;
 }
+
+/* PROMPT-017.1 exchange proposals and replacement order labels. */
+.mini-proposal {
+  padding: var(--tc-space-3);
+  border: 1px solid var(--tc-color-border);
+  border-radius: var(--tc-radius-md);
+}
+.mini-replacement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tc-space-2);
+  margin: 0;
+}

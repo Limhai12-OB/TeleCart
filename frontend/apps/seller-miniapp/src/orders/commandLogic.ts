@@ -20,6 +20,7 @@ export const PAYMENT_TONE: Record<PaymentStatus, StatusTone> = {
   REFUNDED: 'neutral',
   EXPIRED: 'neutral',
   VOID: 'neutral',
+  NOT_REQUIRED: 'success',
 };
 
 export const FULFILLMENT_TONE: Record<FulfillmentStatus, StatusTone> = {

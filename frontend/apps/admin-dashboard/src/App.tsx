@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
+  CalendarDays,
   ChevronRight,
   FileCheck2,
   LayoutDashboard,
@@ -43,6 +44,7 @@ import { SellersAdminPage } from './admin/SellersAdminPage';
 import { StoresAdminPage } from './admin/StoresAdminPage';
 import { PaymentReviewsPage } from './admin/PaymentReviewsPage';
 import { EscalationsPage } from './admin/EscalationsPage';
+import { HolidaysPage } from './admin/HolidaysPage';
 import { useAdminList } from './admin/useAdminList';
 
 /** Only built destinations (UX-10). Audit history, moderation and legal records are not built (OI-070). */
@@ -53,6 +55,7 @@ const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon }> = [
   { to: '/stores', key: 'stores', icon: Store },
   { to: '/payment-reviews', key: 'payments', icon: FileCheck2 },
   { to: '/escalations', key: 'escalations', icon: Siren },
+  { to: '/holidays', key: 'holidays', icon: CalendarDays },
   { to: '/security', key: 'security', icon: ShieldCheck },
 ];
 
@@ -306,6 +309,7 @@ function Dashboard() {
         <Route path="/stores" element={<StoresAdminPage />} />
         <Route path="/payment-reviews" element={<PaymentReviewsPage />} />
         <Route path="/escalations" element={<EscalationsPage />} />
+        <Route path="/holidays" element={<HolidaysPage />} />
         <Route
           path="*"
           element={

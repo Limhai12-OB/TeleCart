@@ -493,7 +493,7 @@ describe('customer after-sales (PROMPT-017)', () => {
     };
     await open(ORDER_URL, state, 'km');
     const card = await screen.findByTestId('customer-returns');
-    expect(within(card).getByRole('heading', { name: 'ការប្រគល់វិញ និងការប្តូរ' })).toBeInTheDocument();
+    expect(within(card).getByRole('heading', { name: 'ការប្រគល់វិញ ការប្តូរ និងការទាមទារ' })).toBeInTheDocument();
     expect(within(card).getByRole('button', { name: 'ស្នើសុំប្រគល់វិញ ឬប្តូរ' })).toBeInTheDocument();
   });
 });

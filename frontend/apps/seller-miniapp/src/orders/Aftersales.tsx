@@ -5,6 +5,8 @@ import {
   ClipboardCheck,
   HandCoins,
   PackageX,
+  Repeat2,
+  Scale,
   RotateCcw,
   Send,
   XCircle,
@@ -19,6 +21,15 @@ import { NoteDialog } from './PaymentForms';
 import { aftersales, type CancellationRequest, type Refund, type ReturnRequest } from './aftersalesApi';
 import { CANCELLATION_TONE, REFUND_TONE, RETURN_TONE } from './aftersalesLogic';
 import { InspectionForm, MissingStockForm, ReceiptForm, RefundCompletionForm } from './AftersalesForms';
+import {
+  CalendarNote,
+  CorrectionBanner,
+  MissingStockResult,
+  ProposalList,
+  ProposeExchangeForm,
+  RefundCorrectionForm,
+  ReplacementOrders,
+} from './ExchangeForms';
 
 type Props = {
   storeId: string;
@@ -30,8 +41,8 @@ type Props = {
 /** What is open: one panel at a time, keyed by the target (order, a return or a refund). */
 type Panel =
   | { kind: 'approveCancellation' | 'declineCancellation' | 'missing' | 'undelivered' }
-  | { kind: 'declineReturn' | 'receipt' | 'inspection' | 'resolve'; id: string }
-  | { kind: 'refundFailure' | 'refundComplete' | 'refundDispute'; id: string };
+  | { kind: 'declineReturn' | 'receipt' | 'inspection' | 'resolve' | 'propose'; id: string }
+  | { kind: 'refundFailure' | 'refundComplete' | 'refundDispute' | 'refundCorrection'; id: string };
 
 const PAYMENT_UNDECIDED = new Set([
   'PENDING_VERIFICATION',
@@ -62,8 +73,9 @@ export function OrderAftersales({ storeId, order, onUpdated, onStale }: Props) {
     allowed.has('CANCEL_FOR_MISSING_STOCK') ||
     allowed.has('RECORD_UNDELIVERED_INSPECTION') ||
     Boolean(order.inspectionPending) ||
-    (order.undeliveredInspection?.length ?? 0) > 0;
-  const attention = Boolean(order.escalated || order.stockReleasedAt);
+    (order.undeliveredInspection?.length ?? 0) > 0 ||
+    (order.missingStockCorrections?.length ?? 0) > 0;
+  const attention = Boolean(order.escalated || order.stockReleasedAt || order.pendingCorrection);
   if (!request && !problems && !attention && returns.length === 0 && refunds.length === 0) return null;
   const close = () => show(null);
   return (
@@ -208,6 +220,9 @@ function AttentionCard({ order }: { order: SellerOrderRequest }) {
   const { t, i18n } = useTranslation();
   return (
     <section className="mini-stack" aria-label={t('orders017.attention')} data-testid="order-attention">
+      {order.pendingCorrection ? (
+        <CorrectionBanner correction={order.pendingCorrection} scope="order" />
+      ) : null}
       {order.escalated ? (
         <Alert tone="warning" title={t('orders017.escalated.title')}>
           <p>{t('orders017.escalated.text')}</p>
@@ -356,6 +371,7 @@ function ProblemsCard({ order, children }: { order: SellerOrderRequest; children
       <h2 id="problems-title" className="mini-section-title">
         {t('orders017.problems.title')}
       </h2>
+      <MissingStockResult order={order} />
       {order.inspectionPending ? <p>{t('orders017.undelivered.pending')}</p> : null}
       {done.length > 0 ? (
         <>
@@ -438,10 +454,12 @@ function ReturnCard({
           <dt>{t('orders017.requestedAt')}</dt>
           <dd>{time(request.createdAt)}</dd>
         </div>
-        <div>
-          <dt>{t('orders017.return.window')}</dt>
-          <dd>{time(request.eligibleUntil)}</dd>
-        </div>
+        {request.eligibleUntil ? (
+          <div>
+            <dt>{t('orders017.return.window')}</dt>
+            <dd>{time(request.eligibleUntil)}</dd>
+          </div>
+        ) : null}
         {request.decisionNote ? (
           <div>
             <dt>{t('orders017.yourNote')}</dt>
@@ -474,11 +492,11 @@ function ReturnCard({
           </li>
         ))}
       </ul>
-      {request.exchangeSettlementPending ? (
-        <Alert tone="info" title={t('orders017.return.exchangePendingTitle')}>
-          <p>{t('orders017.return.exchangePending')}</p>
-        </Alert>
+      {request.kind === 'FAULT_CLAIM' ? (
+        <p className="mini-muted">{t('orders0171.claim.sellerNote')}</p>
       ) : null}
+      <ProposalList proposals={request.proposals ?? []} />
+      {request.replacementOrder ? <ReplacementOrders items={[request.replacementOrder]} /> : null}
       {request.refundId ? (
         <p>
           <a href={`#refund-${request.refundId}`}>{t('orders017.return.refundLink')}</a>
@@ -509,6 +527,10 @@ function ReturnPanel({
   const allowed = new Set(request.allowedActions ?? []);
   const mine = open && 'id' in open && open.id === request.returnId ? open.kind : null;
   const close = () => show(null);
+  if (mine === 'propose')
+    return (
+      <ProposeExchangeForm storeId={storeId} order={order} request={request} cmd={cmd} onCancel={close} />
+    );
   if (mine === 'receipt')
     return <ReceiptForm storeId={storeId} order={order} cmd={cmd} onCancel={close} request={request} />;
   if (mine === 'inspection')
@@ -580,9 +602,25 @@ function ReturnPanel({
             {t('orders017.inspection.action')}
           </Button>
         ) : null}
+        {allowed.has('PROPOSE_EXCHANGE') ? (
+          <Button
+            block
+            icon={Repeat2}
+            onClick={() => show({ kind: 'propose', id: request.returnId })}
+            data-testid="propose-exchange"
+          >
+            {t('orders0171.propose.action')}
+          </Button>
+        ) : null}
         {allowed.has('RESOLVE') ? (
-          <Button block icon={CheckCircle2} onClick={() => show({ kind: 'resolve', id: request.returnId })}>
-            {t('orders017.resolve.action')}
+          <Button
+            block
+            variant={request.kind === 'RETURN' ? 'primary' : 'secondary'}
+            icon={CheckCircle2}
+            onClick={() => show({ kind: 'resolve', id: request.returnId })}
+            data-testid="resolve-return"
+          >
+            {t(request.kind === 'RETURN' ? 'orders017.resolve.action' : 'orders0171.resolve.asRefund')}
           </Button>
         ) : null}
       </Actions>
@@ -614,7 +652,11 @@ function ReturnPanel({
         <Dialog
           title={t('orders017.resolve.title')}
           description={t(
-            request.kind === 'EXCHANGE' ? 'orders017.resolve.textExchange' : 'orders017.resolve.text',
+            request.kind === 'RETURN'
+              ? 'orders017.resolve.text'
+              : request.kind === 'EXCHANGE'
+                ? 'orders0171.resolve.textExchange'
+                : 'orders0171.resolve.textClaim',
           )}
           closeLabel={t('orders016c.actions.keep')}
           onClose={() => !cmd.busy && close()}
@@ -714,6 +756,10 @@ function RefundItem({ refund, children }: { refund: Refund; children: ReactNode 
           </div>
         ) : null}
       </dl>
+      <CalendarNote refund={refund} />
+      {refund.pendingCorrection ? (
+        <CorrectionBanner correction={refund.pendingCorrection} scope="refund" />
+      ) : null}
       {refund.overdue ? (
         <Alert tone="danger" title={t('orders017.refund.overdue')}>
           <p>{t('orders017.refund.provisional')}</p>
@@ -762,6 +808,8 @@ function RefundPanel({
     );
   if (mine === 'refundComplete')
     return <RefundCompletionForm storeId={storeId} cmd={cmd} onCancel={close} refund={refund} />;
+  if (mine === 'refundCorrection')
+    return <RefundCorrectionForm storeId={storeId} cmd={cmd} onCancel={close} refund={refund} />;
   return (
     <>
       <Actions>
@@ -814,6 +862,17 @@ function RefundPanel({
             onClick={() => show({ kind: 'refundFailure', id: refund.refundId })}
           >
             {t('orders017.refund.failed')}
+          </Button>
+        ) : null}
+        {allowed.has('PROPOSE_CORRECTION') ? (
+          <Button
+            block
+            variant="secondary"
+            icon={Scale}
+            onClick={() => show({ kind: 'refundCorrection', id: refund.refundId })}
+            data-testid="propose-refund-correction"
+          >
+            {t('orders0171.correction.action')}
           </Button>
         ) : null}
         {allowed.has('RESOLVE_DISPUTE') ? (

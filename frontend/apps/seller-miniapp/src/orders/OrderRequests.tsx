@@ -29,6 +29,7 @@ import { OrderActions } from './OrderActions';
 import { OrderProgress } from './OrderProgress';
 import { OrderAftersales } from './Aftersales';
 import { AftersalesQueues } from './AftersalesQueues';
+import { ReplacementOrders } from './ExchangeForms';
 import { FULFILLMENT_TONE, PAYMENT_TONE } from './commandLogic';
 
 function statusTone(status: string): StatusTone {
@@ -360,7 +361,23 @@ function DetailFor({ storeId, orderId }: { storeId: string; orderId: string }) {
           <StatusBadge tone={statusTone(o.status)}>{t(`orders016.status.${o.status}`)}</StatusBadge>
         </div>
         <p className="mini-muted">{formatDateTime(o.createdAt, i18n.language)}</p>
+        {o.orderKind === 'REPLACEMENT' ? (
+          <p data-testid="replacement-label">
+            <StatusBadge tone="info">{t('orders0171.replacement.badge')}</StatusBadge>{' '}
+            {o.originOrderReference
+              ? t('orders0171.replacement.for', { reference: o.originOrderReference })
+              : null}
+          </p>
+        ) : null}
       </section>
+      {(o.replacementOrders ?? []).length > 0 ? (
+        <section className="mini-card" aria-labelledby="replacements-title">
+          <h2 id="replacements-title" className="mini-section-title">
+            {t('orders0171.replacement.title')}
+          </h2>
+          <ReplacementOrders items={o.replacementOrders ?? []} />
+        </section>
+      ) : null}
       <div ref={noticeRef} tabIndex={-1} className="mini-focus-target">
         {notice ? (
           <Alert
@@ -446,6 +463,12 @@ function DetailFor({ storeId, orderId }: { storeId: string; orderId: string }) {
                   : t('orders016.feePending')}
             </dd>
           </div>
+          {o.exchangeCredit ? (
+            <div data-testid="exchange-credit">
+              <dt>{t('orders0171.replacement.credit')}</dt>
+              <dd>− {formatMoney(o.exchangeCredit)}</dd>
+            </div>
+          ) : null}
           {o.total ? (
             <div>
               <dt>{t('orders016b.total')}</dt>

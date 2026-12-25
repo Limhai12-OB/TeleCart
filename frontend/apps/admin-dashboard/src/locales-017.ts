@@ -7,6 +7,8 @@ const kindEn = {
   REFUND_DISPUTE: 'Refund dispute',
   REFUND_OVERDUE: 'Refund overdue',
   SELLER_LOCKDOWN: 'Seller locked down',
+  FINANCIAL_CORRECTION: 'Financial correction',
+  FAULT_CLAIM_DECLINED: 'Faulty-product claim declined',
 };
 const kindKm: typeof kindEn = {
   PAYMENT_RECONCILIATION: 'ការផ្ទៀងផ្ទាត់ការបង់ប្រាក់',
@@ -15,6 +17,8 @@ const kindKm: typeof kindEn = {
   REFUND_DISPUTE: 'ការជំទាស់ការសងប្រាក់វិញ',
   REFUND_OVERDUE: 'ការសងប្រាក់វិញហួសកាលកំណត់',
   SELLER_LOCKDOWN: 'អ្នកលក់ត្រូវបានចាក់សោ',
+  FINANCIAL_CORRECTION: 'ការកែតម្រូវហិរញ្ញវត្ថុ',
+  FAULT_CLAIM_DECLINED: 'ការទាមទារផលិតផលខូចត្រូវបានបដិសេធ',
 };
 
 export const adminEscalationEn = {
@@ -69,6 +73,9 @@ export const adminEscalationEn = {
       ORDER_ENDED: 'Order ended',
       REFUND_CLOSED: 'Refund closed',
       NO_FURTHER_ACTION: 'No further action',
+      REFERRED_TO_SUPPORT: 'Referred to support',
+      CORRECTION_APPROVED: 'Correction approved',
+      CORRECTION_REJECTED: 'Correction rejected',
     },
     limits:
       'Actions do not change amounts, payment verification or stock. A case can be resolved only when its cause is settled (except "No further action" for overdue refunds and locked sellers). You may be asked for your authenticator code.',
@@ -78,6 +85,8 @@ export const adminEscalationEn = {
       RESOLVE: 'Resolve case',
       ESCALATE_REFUND: 'Take over refund',
       CLOSE_REFUND: 'Close refund',
+      APPROVE_CORRECTION: 'Approve correction',
+      REJECT_CORRECTION: 'Reject correction',
     },
     done: {
       ACKNOWLEDGE: 'Case acknowledged.',
@@ -85,6 +94,8 @@ export const adminEscalationEn = {
       RESOLVE: 'Case resolved.',
       ESCALATE_REFUND: 'Refund escalated to TeleCart.',
       CLOSE_REFUND: 'Refund closed.',
+      APPROVE_CORRECTION: 'Correction approved and applied.',
+      REJECT_CORRECTION: 'Correction rejected. Nothing was changed.',
     },
   },
 };
@@ -141,6 +152,9 @@ export const adminEscalationKm: typeof adminEscalationEn = {
       ORDER_ENDED: 'ការបញ្ជាទិញបានបញ្ចប់',
       REFUND_CLOSED: 'ការសងប្រាក់វិញបានបិទ',
       NO_FURTHER_ACTION: 'គ្មានសកម្មភាពបន្ថែម',
+      REFERRED_TO_SUPPORT: 'បានបញ្ជូនទៅផ្នែកជំនួយ',
+      CORRECTION_APPROVED: 'ការកែតម្រូវត្រូវបានយល់ព្រម',
+      CORRECTION_REJECTED: 'ការកែតម្រូវត្រូវបានបដិសេធ',
     },
     limits:
       'សកម្មភាពមិនផ្លាស់ប្តូរចំនួនទឹកប្រាក់ ការផ្ទៀងផ្ទាត់ការបង់ប្រាក់ ឬស្តុកទេ។ ករណីអាចដោះស្រាយបានតែនៅពេលមូលហេតុត្រូវបានដោះស្រាយ (លើកលែង "គ្មានសកម្មភាពបន្ថែម" សម្រាប់ការសងប្រាក់វិញហួសកាលកំណត់ និងអ្នកលក់ដែលត្រូវបានចាក់សោ)។ អ្នកអាចត្រូវបានសុំលេខកូដកម្មវិធីផ្ទៀងផ្ទាត់។',
@@ -150,6 +164,8 @@ export const adminEscalationKm: typeof adminEscalationEn = {
       RESOLVE: 'ដោះស្រាយករណី',
       ESCALATE_REFUND: 'ទទួលបន្តការសងប្រាក់វិញ',
       CLOSE_REFUND: 'បិទការសងប្រាក់វិញ',
+      APPROVE_CORRECTION: 'យល់ព្រមលើការកែតម្រូវ',
+      REJECT_CORRECTION: 'បដិសេធការកែតម្រូវ',
     },
     done: {
       ACKNOWLEDGE: 'ករណីត្រូវបានទទួលស្គាល់។',
@@ -157,6 +173,8 @@ export const adminEscalationKm: typeof adminEscalationEn = {
       RESOLVE: 'ករណីត្រូវបានដោះស្រាយ។',
       ESCALATE_REFUND: 'ការសងប្រាក់វិញត្រូវបានបញ្ជូនទៅ TeleCart។',
       CLOSE_REFUND: 'ការសងប្រាក់វិញត្រូវបានបិទ។',
+      APPROVE_CORRECTION: 'ការកែតម្រូវត្រូវបានយល់ព្រម និងអនុវត្ត។',
+      REJECT_CORRECTION: 'ការកែតម្រូវត្រូវបានបដិសេធ។ គ្មានអ្វីត្រូវបានផ្លាស់ប្តូរទេ។',
     },
   },
 };

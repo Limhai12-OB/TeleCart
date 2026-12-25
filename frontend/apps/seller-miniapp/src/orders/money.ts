@@ -67,3 +67,25 @@ export function sameAmount(a: string, b: string, currency: Currency): boolean {
     return false;
   }
 }
+
+/** -1, 0 or 1 as a is below, equal to or above b (same currency, exact). PROMPT-017.1 corrections. */
+export function compareAmounts(a: string, b: string, currency: Currency): -1 | 0 | 1 {
+  const x = toUnits(a, currency);
+  const y = toUnits(b, currency);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+/** True when the amount is exactly zero ("0", "0.00"); false for anything else or an invalid amount. */
+export function isZeroAmount(amount: string, currency: Currency): boolean {
+  try {
+    return toUnits(amount, currency) === 0n;
+  } catch {
+    return false;
+  }
+}
+
+/** |a − b| for two amounts of one currency, exactly. */
+export function amountDistance(a: string, b: string, currency: Currency): string {
+  const d = toUnits(a, currency) - toUnits(b, currency);
+  return fromUnits(d < 0n ? -d : d, currency);
+}

@@ -15,6 +15,7 @@ import {
   type ReturnRequest,
 } from './aftersalesApi';
 import { REFERENCE_MAX, cambodiaToday, parseQuantity } from './aftersalesLogic';
+import { cashCorrectionNeedsApproval, missingStockFeedback } from './exchangeLogic';
 
 interface Base {
   storeId: string;
@@ -79,7 +80,10 @@ export function MissingStockForm({ storeId, order, cmd, onCancel }: Base) {
       (body, key) =>
         aftersales.missingStock(storeId, order.orderId, { ...body, lines, note: note.trim() }, key),
       {},
-      t('orders017.missing.done'),
+      (updated) =>
+        (missingStockFeedback(updated)?.unapplied ?? 0) > 0
+          ? t('orders0171.missing.donePartial')
+          : t('orders017.missing.done'),
     );
   };
 
@@ -437,7 +441,10 @@ export function CashAdjustmentForm({ storeId, order, cmd, onCancel }: Base) {
           key,
         ),
       {},
-      t('orders017.cash.done'),
+      (updated) =>
+        updated.pendingCorrection?.status === 'PENDING'
+          ? t('orders0171.cash.pendingDone')
+          : t('orders017.cash.done'),
     );
   };
 
@@ -469,6 +476,18 @@ export function CashAdjustmentForm({ storeId, order, cmd, onCancel }: Base) {
         error={submitted && !kind ? t('orders017.cash.chooseKind') : undefined}
       />
       {kind ? <p className="mini-muted">{t(`orders017.cash.kindHelp.${kind}`)}</p> : null}
+      {kind === 'CORRECTION' ? (
+        <Alert
+          tone={cashCorrectionNeedsApproval(order, parsed) ? 'warning' : 'info'}
+          title={
+            cashCorrectionNeedsApproval(order, parsed)
+              ? t('orders0171.cash.approvalTitle')
+              : t('orders0171.cash.directTitle')
+          }
+        >
+          <p data-testid="cash-correction-approval">{t('orders0171.cash.approvalRule')}</p>
+        </Alert>
+      ) : null}
       {kind === 'EXCESS_OWED' && excess ? (
         <Alert tone="warning" title={t('orders017.cash.owedTitle', { amount: formatMoney(excess) })} />
       ) : null}

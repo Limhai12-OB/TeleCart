@@ -34,6 +34,7 @@ import {
   UncollectedDialog,
 } from './FulfillmentForms';
 import { CashAdjustmentForm } from './AftersalesForms';
+import { excessCashOwed } from './exchangeLogic';
 
 type Allowed = SellerOrderRequest['allowedActions'][number];
 type Panel =
@@ -305,6 +306,8 @@ function PaymentCard({
   const time = (iso: string) => formatDateTime(iso, i18n.language);
   const online = ONLINE.has(payment.method);
   const differs = payment.cashDifference && Number(payment.cashDifference.amount) !== 0;
+  // Finding B: excess cash still owed back; the payment is never shown as settled while it is open.
+  const owed = excessCashOwed(payment);
   return (
     <section className="mini-card mini-form" aria-labelledby="payment-title" data-testid="seller-payment">
       <div className="mini-quotes__head">
@@ -362,7 +365,18 @@ function PaymentCard({
             <dd>{formatMoney(payment.cashReceived)}</dd>
           </div>
         ) : null}
+        {owed ? (
+          <div data-testid="cash-excess-owed">
+            <dt>{t('orders0171.cash.excessOwedLabel')}</dt>
+            <dd>
+              <strong>{formatMoney(owed)}</strong>
+            </dd>
+          </div>
+        ) : null}
       </dl>
+      {payment.status === 'NOT_REQUIRED' ? (
+        <p data-testid="payment-not-required">{t('orders0171.payment.notRequired')}</p>
+      ) : null}
       {payment.reportedAt && !payment.verifiedAt ? (
         <Alert tone="warning" title={t('orders016c.payment.reportTitle')}>
           <dl className="mini-order-facts">
@@ -395,6 +409,9 @@ function PaymentCard({
             </div>
           </dl>
         </Alert>
+      ) : null}
+      {owed ? (
+        <p className="mini-warning">{t('orders0171.cash.excessOwed', { amount: formatMoney(owed) })}</p>
       ) : null}
       {payment.cashOutstanding ? (
         <p className="mini-warning" data-testid="cash-outstanding">

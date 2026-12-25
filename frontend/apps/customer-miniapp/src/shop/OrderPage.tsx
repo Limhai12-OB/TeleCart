@@ -35,6 +35,7 @@ import {
 import { PaymentCard } from './PaymentCard';
 import { ProgressCard } from './ProgressCard';
 import { CustomerAftersales } from './Aftersales';
+import { ReplacementLink } from './Exchanges';
 import { UpdatesPrompt, UpdatesToggle } from './TelegramUpdates';
 import {
   FULFILLMENT_TONE,
@@ -216,6 +217,26 @@ export function OrderPage() {
           {t(statusKey(order.status, order.endReason))}
         </StatusBadge>
       </header>
+      {order.orderKind === 'REPLACEMENT' ? (
+        <p className="mini-replacement" data-testid="customer-replacement-label">
+          <StatusBadge tone="info">{t('order0171.replacement.badge')}</StatusBadge>{' '}
+          {order.originOrderReference ? (
+            <Link to={shopPath(slug, `/orders/${order.originOrderReference}`)}>
+              {t('order0171.replacement.for', { reference: order.originOrderReference })}
+            </Link>
+          ) : null}
+        </p>
+      ) : null}
+      {(order.replacementOrders ?? []).length > 0 ? (
+        <section className="mini-card mini-stack" aria-labelledby="replacements-title">
+          <h2 id="replacements-title" className="mini-section-title">
+            {t('order0171.replacement.title')}
+          </h2>
+          {(order.replacementOrders ?? []).map((r) => (
+            <ReplacementLink key={r.orderId} slug={slug} summary={r} />
+          ))}
+        </section>
+      ) : null}
       {problem ? <Alert tone="danger" title={t(`order016.problem.${problem}`)} /> : null}
       <div ref={noticeRef} tabIndex={-1} className="mini-focus-target" aria-live="polite">
         {notice ? <Alert tone={notice.tone} title={notice.text} /> : null}
@@ -319,6 +340,12 @@ export function OrderPage() {
                     : t('order016.fee.pending')}
             </dd>
           </div>
+          {order.exchangeCredit ? (
+            <div data-testid="customer-exchange-credit">
+              <dt>{t('order0171.replacement.credit')}</dt>
+              <dd>− {money(order.exchangeCredit)}</dd>
+            </div>
+          ) : null}
           {order.total ? (
             <div className="mini-summary__total">
               <dt>{t('order016.fee.total')}</dt>
@@ -326,6 +353,7 @@ export function OrderPage() {
             </div>
           ) : null}
         </dl>
+        {order.exchangeCredit ? <p className="mini-muted">{t('order0171.replacement.creditNote')}</p> : null}
         {order.deliveryFeeStatus === 'PENDING' ? (
           <p className="mini-muted">{t('order016.checkout.deliveryNote')}</p>
         ) : null}

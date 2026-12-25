@@ -749,3 +749,27 @@ fieldset.mini-card > legend {
   background: var(--tc-color-primary, currentColor);
   content: '';
 }
+
+/* PROMPT-017.1 exchange proposal form: search with its button, and one chosen line per row. */
+.mini-exchange-search,
+.mini-exchange-line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tc-space-2);
+}
+.mini-exchange-search > :first-child,
+.mini-exchange-line > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mini-exchange-line + .mini-exchange-line {
+  margin-top: var(--tc-space-2);
+}
+.mini-replacements a {
+  flex-wrap: wrap;
+}
+/* Proposal card: the same gap between its head, item list, money and facts as between rows. */
+.mini-proposal {
+  display: grid;
+  gap: var(--tc-space-3);
+}

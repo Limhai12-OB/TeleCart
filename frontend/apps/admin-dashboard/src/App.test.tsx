@@ -248,6 +248,7 @@ describe('admin-dashboard authentication', () => {
       'Stores',
       'Payment reviews',
       'Escalations',
+      'Public holidays',
       'Security',
     ]);
     expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');

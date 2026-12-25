@@ -13,6 +13,7 @@ import { api } from '../api';
 import { useCustomer } from '../customer/useCustomer';
 import { money } from './logic';
 import { cambodiaTime } from './orderLogic';
+import { isZero } from './exchangeLogic';
 import { PAYMENT_TONE, isCashPayment, timeLeft } from './progressLogic';
 
 const REFERENCE_MAX = 64;
@@ -66,7 +67,9 @@ export function PaymentCard({
           {t(`order016c.paymentStatus.${payment.status}`)}
         </StatusBadge>
       </div>
-      {cash ? (
+      {payment.status === 'NOT_REQUIRED' ? (
+        <p data-testid="customer-payment-not-required">{t('order0171.payment.notRequired')}</p>
+      ) : cash ? (
         <CashPayment payment={payment} />
       ) : (
         <OnlinePayment
@@ -97,8 +100,26 @@ function CashPayment({ payment }: { payment: OrderPayment }) {
         </strong>
       </p>
     );
-  if (payment.status === 'CASH_COLLECTED') return <p>{t('order016c.pay.cashPaid')}</p>;
-  return <Outcome payment={payment} />;
+  const owed = payment.cashExcessOwed && !isZero(payment.cashExcessOwed) ? payment.cashExcessOwed : null;
+  // Finding B: excess cash the seller still owes back is shown, and the payment is never called settled.
+  const excess = owed ? (
+    <p className="mini-note" role="status" data-testid="customer-cash-excess-owed">
+      {t('order0171.payment.excessOwed', { amount: money(owed) })}
+    </p>
+  ) : null;
+  if (payment.status === 'CASH_COLLECTED')
+    return (
+      <>
+        {owed ? null : <p>{t('order016c.pay.cashPaid')}</p>}
+        {excess}
+      </>
+    );
+  return (
+    <>
+      <Outcome payment={payment} />
+      {excess}
+    </>
+  );
 }
 
 /** Results after the payment window: refunds owed, refunds recorded, expiry. No timing is promised. */

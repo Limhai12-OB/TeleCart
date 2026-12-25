@@ -110,7 +110,7 @@ describe('administrator escalations (PROMPT-017)', () => {
     expect(urls.some((u) => u.includes('status=RESOLVED') && u.includes('kind=CASH_DIFFERENCE'))).toBe(true);
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     const detail = await screen.findByRole('region', { name: 'TC-ABCD2345 · Refund dispute' });
-    expect(within(detail).getByText('$30.50 · DISPUTED')).toBeInTheDocument();
+    expect(within(detail).getByText('$30.50 · Disputed')).toBeInTheDocument();
     expect(within(detail).getByText('SYN-REF-77')).toBeInTheDocument();
     expect(within(detail).getByText(/customer’s claim, never proof of payment/)).toBeInTheDocument();
     expect(within(detail).getByText('26 Dec 2026, 10:05')).toBeInTheDocument();

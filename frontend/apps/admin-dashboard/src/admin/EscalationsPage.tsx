@@ -18,6 +18,15 @@ import { AdminFeedback } from './hooks';
 import { DetailPanel, Facts, ListState, OpenButton, ReviewLayout, RowTitle } from './review';
 import { OPEN, useAdminAction } from './useAdminAction';
 import { useAdminList } from './useAdminList';
+import { CorrectionDetails, DeclinedClaim } from './CorrectionReview';
+import {
+  CASE_ACTIONS,
+  KINDS,
+  NOTE_MAX,
+  correctionActions,
+  noteMissing,
+  resolutionsFor,
+} from './correctionLogic';
 
 type S = components['schemas'];
 type Summary = S['OrderEscalationSummary'];
@@ -28,22 +37,6 @@ type Resolution = NonNullable<S['OrderEscalationAction']['resolutionCode']>;
 
 const STATUSES = ['ACTIVE', 'OPEN', 'ACKNOWLEDGED', 'RESOLVED'] as const;
 type Status = (typeof STATUSES)[number];
-const KINDS: readonly Kind[] = [
-  'PAYMENT_RECONCILIATION',
-  'PAYMENT_MISMATCH',
-  'CASH_DIFFERENCE',
-  'REFUND_DISPUTE',
-  'REFUND_OVERDUE',
-  'SELLER_LOCKDOWN',
-];
-const RESOLUTIONS: readonly Resolution[] = [
-  'SELLER_RESOLVED',
-  'ORDER_ENDED',
-  'REFUND_CLOSED',
-  'NO_FURTHER_ACTION',
-];
-const ACTIONS: readonly Action[] = ['ACKNOWLEDGE', 'NOTE', 'RESOLVE', 'ESCALATE_REFUND', 'CLOSE_REFUND'];
-const NOTE_MAX = 2000;
 const TONE: Record<Summary['status'], StatusTone> = {
   OPEN: 'warning',
   ACKNOWLEDGED: 'info',
@@ -113,7 +106,12 @@ export function EscalationsPage() {
           }
         } catch (e) {
           if (e instanceof ApiError && e.kind === 'problem' && (e.status ?? 0) < 500) attempt.current = null;
-          if (e instanceof ApiError && e.code === 'ESCALATION_CHANGED' && isCurrent()) {
+          // The case or its correction changed meanwhile (CORRECTION_STALE keeps the case open): show it again.
+          if (
+            e instanceof ApiError &&
+            (e.code === 'ESCALATION_CHANGED' || e.code === 'CORRECTION_STALE') &&
+            isCurrent()
+          ) {
             const fresh = await adminRequest<Escalation>('GET', path(item.escalationId));
             if (isCurrent()) setSelected(fresh);
           }
@@ -132,7 +130,8 @@ export function EscalationsPage() {
     <StatusBadge tone={TONE[s]}>{t(`escalation.status.${s}`)}</StatusBadge>
   );
   const allowed = new Set(selected?.allowedActions ?? []);
-  const noteBad = note.trim() === '' || note.trim().length > NOTE_MAX;
+  const noteBad = noteMissing(note);
+  const decisions = selected ? correctionActions(selected) : [];
 
   return (
     <div className="tc-stack tc-stack--lg">
@@ -213,9 +212,15 @@ export function EscalationsPage() {
                     t(`escalation.reasonCode.${selected.reasonCode}`, { defaultValue: selected.reasonCode }),
                   ],
                   [t('escalation.opened'), time(selected.openedAt)],
-                  selected.orderStatus ? [t('escalation.orderStatus'), selected.orderStatus] : null,
-                  selected.paymentStatus ? [t('escalation.paymentStatus'), selected.paymentStatus] : null,
-                  selected.paymentMethod ? [t('escalation.method'), selected.paymentMethod] : null,
+                  selected.orderStatus
+                    ? [t('escalation.orderStatus'), t(`caseLabel.orderStatus.${selected.orderStatus}`)]
+                    : null,
+                  selected.paymentStatus
+                    ? [t('escalation.paymentStatus'), t(`caseLabel.paymentStatus.${selected.paymentStatus}`)]
+                    : null,
+                  selected.paymentMethod
+                    ? [t('escalation.method'), t(`caseLabel.paymentMethod.${selected.paymentMethod}`)]
+                    : null,
                   selected.orderTotal ? [t('escalation.total'), formatMoney(selected.orderTotal)] : null,
                   selected.payableAt ? [t('escalation.payableAt'), time(selected.payableAt)] : null,
                   selected.paymentDeadline
@@ -251,7 +256,9 @@ export function EscalationsPage() {
                   selected.cashDifference
                     ? [t('escalation.cashDifference'), formatMoney(selected.cashDifference)]
                     : null,
-                  selected.sellerRestriction ? [t('escalation.seller'), selected.sellerRestriction] : null,
+                  selected.sellerRestriction
+                    ? [t('escalation.seller'), t(`sellers.restriction.${selected.sellerRestriction}`)]
+                    : null,
                   selected.openObligations !== undefined
                     ? [t('escalation.openObligations'), String(selected.openObligations)]
                     : null,
@@ -267,6 +274,14 @@ export function EscalationsPage() {
                 ]}
               />
               {selected.reportedReference ? <p className="app-muted">{t('escalation.claimNote')}</p> : null}
+              {selected.correction ? (
+                <CorrectionDetails
+                  correction={selected.correction}
+                  orderStatus={selected.orderStatus}
+                  paymentStatus={selected.paymentStatus}
+                />
+              ) : null}
+              {selected.returnRequest ? <DeclinedClaim request={selected.returnRequest} /> : null}
               {(selected.refunds ?? []).length > 0 ? (
                 <div className="tc-stack tc-stack--sm">
                   <h3>{t('escalation.refunds')}</h3>
@@ -274,8 +289,8 @@ export function EscalationsPage() {
                     {(selected.refunds ?? []).map((r) => (
                       <li key={r.refundId}>
                         <RowTitle
-                          title={`${formatMoney(r.amount)} · ${r.status}`}
-                          meta={`${r.reason}${r.overdue ? ` · ${t('escalation.overdue')}` : ''}${r.disputeReason ? ` · ${r.disputeReason}` : ''}`}
+                          title={`${formatMoney(r.amount)} · ${t(`caseLabel.refundStatus.${r.status}`)}`}
+                          meta={`${t(`caseLabel.refundReason.${r.reason}`)}${r.overdue ? ` · ${t('escalation.overdue')}` : ''}${r.disputeReason ? ` · ${t(`caseLabel.disputeReason.${r.disputeReason}`)}` : ''}`}
                         />
                       </li>
                     ))}
@@ -333,13 +348,36 @@ export function EscalationsPage() {
                       onChange={(e) => setResolution(e.target.value as Resolution | '')}
                       options={[
                         { value: '', label: t('escalation.chooseResolution') },
-                        ...RESOLUTIONS.map((r) => ({ value: r, label: t(`escalation.resolutionCode.${r}`) })),
+                        ...resolutionsFor(selected.kind).map((r) => ({
+                          value: r,
+                          label: t(`escalation.resolutionCode.${r}`),
+                        })),
                       ]}
                     />
                   ) : null}
-                  <p className="app-muted">{t('escalation.limits')}</p>
+                  <p className="app-muted">
+                    {t(decisions.length > 0 ? 'correction.decisionLimits' : 'escalation.limits')}
+                  </p>
+                  {decisions.length > 0 ? (
+                    <div className="admin-actions" data-testid="correction-decisions">
+                      {decisions.map((a) => (
+                        <Button
+                          key={a}
+                          variant={a === 'APPROVE_CORRECTION' ? 'primary' : 'danger'}
+                          disabled={noteBad || (action.deciding && action.busy !== a)}
+                          loading={action.busy === a}
+                          onClick={() => act(selected, a)}
+                          data-testid={
+                            a === 'APPROVE_CORRECTION' ? 'approve-correction' : 'reject-correction'
+                          }
+                        >
+                          {t(`escalation.action.${a}`)}
+                        </Button>
+                      ))}
+                    </div>
+                  ) : null}
                   <div className="admin-actions">
-                    {ACTIONS.filter((a) => allowed.has(a)).map((a) => (
+                    {CASE_ACTIONS.filter((a) => allowed.has(a)).map((a) => (
                       <Button
                         key={a}
                         variant={a === 'RESOLVE' ? 'primary' : a === 'CLOSE_REFUND' ? 'danger' : 'secondary'}

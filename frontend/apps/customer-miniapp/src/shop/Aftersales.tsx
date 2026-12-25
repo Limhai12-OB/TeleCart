@@ -1,11 +1,13 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Minus, Plus } from 'lucide-react';
-import { ApiError, type components, type CustomerOrder } from '@telecart/api-client';
+import { type components, type CustomerOrder } from '@telecart/api-client';
 import { formatDate, useTranslation } from '@telecart/i18n';
-import { Alert, Button, IconButton, StatusBadge, TextArea, type StatusTone } from '@telecart/ui';
-import { hapticNotify } from '@telecart/telegram';
+import { Alert, Button, IconButton, StatusBadge, type StatusTone } from '@telecart/ui';
 import { customerRequest } from '../api';
-import { useCustomer } from '../customer/useCustomer';
+import { useAftersalesAction } from './useAftersalesAction';
+import { FaultClaimForm, ProposalCard, ReplacementLink } from './Exchanges';
+import { faultClaimReasons, isZero } from './exchangeLogic';
+import { NOTE_MAX, Note, Problem, Radios } from './aftersalesShared';
 import { money, pick } from './logic';
 import { cambodiaTime } from './orderLogic';
 
@@ -17,7 +19,6 @@ type ReturnReason = S['ReturnRequestCreate']['reasonCode'];
 type ReturnKind = S['ReturnRequestCreate']['kind'];
 type DisputeReason = S['RefundDisputeRequest']['reasonCode'];
 
-const NOTE_MAX = 500;
 const CANCEL_REASONS: readonly CancelReason[] = [
   'CHANGED_MIND',
   'ORDERED_BY_MISTAKE',
@@ -25,16 +26,6 @@ const CANCEL_REASONS: readonly CancelReason[] = [
   'OTHER',
 ];
 const DISPUTE_REASONS: readonly DisputeReason[] = ['NOT_RECEIVED', 'WRONG_AMOUNT', 'OTHER'];
-
-/** Answers that mean the order moved on: explained, and the current order is loaded again. */
-const RELOAD = new Set([
-  'INVALID_STATE_TRANSITION',
-  'CANCELLATION_NOT_ALLOWED_AFTER_HANDOVER',
-  'CANCELLATION_REQUEST_EXISTS',
-  'RETURN_REQUEST_EXISTS',
-  'RETURN_NOT_ELIGIBLE',
-]);
-const KNOWN = new Set([...RELOAD, 'RETURN_QUANTITY_EXCEEDED', 'VALIDATION_FAILED', 'RATE_LIMITED']);
 
 const RETURN_TONE: Record<S['ReturnStatus'], StatusTone> = {
   REQUESTED: 'info',
@@ -58,57 +49,6 @@ const REFUND_TONE: Record<S['RefundStatus'], StatusTone> = {
 const enc = encodeURIComponent;
 const orderPath = (slug: string, reference: string) =>
   `/customer/stores/${enc(slug)}/orders/${enc(reference)}`;
-
-/** One action at a time; one Idempotency-Key per attempt, reused when the same input is sent again after no answer. */
-function useAction(onUpdated: Props['onUpdated'], onStale: Props['onStale']) {
-  const { t } = useTranslation();
-  const { webApp } = useCustomer();
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const running = useRef(false);
-  const attempt = useRef<{ fingerprint: string; key: string } | null>(null);
-
-  const run = async (
-    fingerprint: string,
-    call: (key: string) => Promise<CustomerOrder>,
-    success: string,
-  ): Promise<boolean> => {
-    if (running.current) return false;
-    running.current = true;
-    setBusy(true);
-    setProblem(null);
-    if (!attempt.current || attempt.current.fingerprint !== fingerprint)
-      attempt.current = { fingerprint, key: crypto.randomUUID() };
-    try {
-      const updated = await call(attempt.current.key);
-      attempt.current = null;
-      hapticNotify(webApp, 'success');
-      onUpdated(updated, success);
-      return true;
-    } catch (e) {
-      hapticNotify(webApp, 'error');
-      const uncertain = !(e instanceof ApiError) || e.kind !== 'problem' || (e.status ?? 0) >= 500;
-      if (uncertain) {
-        setProblem(t('order017.problem.NETWORK'));
-        return false;
-      }
-      attempt.current = null;
-      const err = e as ApiError;
-      const code =
-        err.status === 401 ? 'AUTHENTICATION_REQUIRED' : KNOWN.has(err.code) ? err.code : 'GENERIC';
-      if (RELOAD.has(code)) {
-        onStale(t(`order017.problem.${code}`));
-        return false;
-      }
-      setProblem(t(`order017.problem.${code}`));
-      return false;
-    } finally {
-      running.current = false;
-      setBusy(false);
-    }
-  };
-  return { busy, problem, run, clear: () => setProblem(null) };
-}
 
 interface Props {
   order: CustomerOrder;
@@ -147,77 +87,6 @@ function ReleasedNotice({ order }: { order: CustomerOrder }) {
   );
 }
 
-function Problem({ text }: { text: string | null }) {
-  return <div aria-live="polite">{text ? <Alert tone="danger" title={text} /> : null}</div>;
-}
-
-function Radios<V extends string>({
-  legend,
-  options,
-  value,
-  onChange,
-  error,
-}: {
-  legend: string;
-  options: ReadonlyArray<{ value: V; label: string }>;
-  value: V | null;
-  onChange: (value: V) => void;
-  error?: string;
-}) {
-  const group = useId();
-  return (
-    <fieldset className="mini-choices" aria-describedby={error ? `${group}-error` : undefined}>
-      <legend className="tc-field__label">{legend}</legend>
-      {options.map((o) => (
-        <label key={o.value} className="mini-choice">
-          <input
-            type="radio"
-            name={group}
-            value={o.value}
-            checked={value === o.value}
-            onChange={() => onChange(o.value)}
-          />
-          <strong>{o.label}</strong>
-        </label>
-      ))}
-      {error ? (
-        <p id={`${group}-error`} className="tc-field__error" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
-  );
-}
-
-function Note({
-  label,
-  value,
-  onChange,
-  required,
-  error,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  required?: boolean;
-  error?: string;
-}) {
-  const { t } = useTranslation();
-  return (
-    <TextArea
-      label={label}
-      hint={t('order017.noteHint')}
-      optionalLabel={required ? undefined : t('order016.field.optional')}
-      required={required}
-      error={error}
-      maxLength={NOTE_MAX}
-      rows={3}
-      value={value}
-      onChange={(e) => onChange(e.currentTarget.value)}
-    />
-  );
-}
-
 function Card({
   id,
   title,
@@ -242,7 +111,7 @@ function Card({
 /** FR-RET-001..006: ask the seller to cancel a confirmed order that has not been handed over. */
 function CancellationSection({ order, slug, onUpdated, onStale }: Props) {
   const { t, i18n } = useTranslation();
-  const action = useAction(onUpdated, onStale);
+  const action = useAftersalesAction(onUpdated, onStale);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<CancelReason | null>(null);
   const [note, setNote] = useState('');
@@ -350,6 +219,8 @@ function ReturnsSection({ order, slug, onUpdated, onStale }: Props) {
   const eligibility = order.returnEligibility;
   const requests = order.returnRequests ?? [];
   const [open, setOpen] = useState(false);
+  const [claiming, setClaiming] = useState(false);
+  const claimAvailable = faultClaimReasons(order).length > 0;
   if (!eligibility && requests.length === 0) return null;
   return (
     <Card id="returns-title" title={t('order017.return.title')} testId="customer-returns">
@@ -364,8 +235,40 @@ function ReturnsSection({ order, slug, onUpdated, onStale }: Props) {
         <p className="mini-muted">{t(`order017.return.notEligible.${eligibility.notEligibleReason}`)}</p>
       ) : null}
       {requests.map((r) => (
-        <ReturnItem key={r.returnId} order={order} request={r} />
+        <ReturnItem
+          key={r.returnId}
+          order={order}
+          slug={slug}
+          request={r}
+          onUpdated={onUpdated}
+          onStale={onStale}
+        />
       ))}
+      {claimAvailable && !claiming ? (
+        <div className="mini-stack" data-testid="fault-claim-entry">
+          <p className="mini-muted">{t('order0171.claim.intro')}</p>
+          <Button
+            variant="secondary"
+            block
+            onClick={() => setClaiming(true)}
+            data-testid="request-fault-claim"
+          >
+            {t('order0171.claim.action')}
+          </Button>
+        </div>
+      ) : null}
+      {claimAvailable && claiming ? (
+        <FaultClaimForm
+          order={order}
+          slug={slug}
+          onUpdated={(o, m) => {
+            setClaiming(false);
+            onUpdated(o, m);
+          }}
+          onStale={onStale}
+          onCancel={() => setClaiming(false)}
+        />
+      ) : null}
       {eligibility?.eligible && !open ? (
         <Button variant="secondary" block onClick={() => setOpen(true)} data-testid="request-return">
           {t('order017.return.action')}
@@ -398,7 +301,7 @@ function ReturnForm({
   onCancel,
 }: Props & { eligibility: S['ReturnEligibility']; onCancel: () => void }) {
   const { t, i18n } = useTranslation();
-  const action = useAction(onUpdated, onStale);
+  const action = useAftersalesAction(onUpdated, onStale);
   const kinds = eligibility.kinds ?? ['RETURN'];
   const reasons = eligibility.reasonCodes ?? [];
   const lines = (eligibility.lines ?? []).filter((l) => l.returnableQuantity > 0);
@@ -525,7 +428,7 @@ function ReturnForm({
   );
 }
 
-function ReturnItem({ order, request }: { order: CustomerOrder; request: ReturnRequest }) {
+function ReturnItem({ order, slug, request, onUpdated, onStale }: Props & { request: ReturnRequest }) {
   const { t, i18n } = useTranslation();
   const name = (lineId: string) => {
     const line = order.lines.find((l) => l.lineId === lineId);
@@ -546,9 +449,17 @@ function ReturnItem({ order, request }: { order: CustomerOrder; request: ReturnR
       <p className="mini-muted">
         {t(`order017.return.reason.${request.reasonCode}`)} · {cambodiaTime(request.createdAt, i18n.language)}
       </p>
-      <p>{t(`order017.return.statusText.${request.status}`)}</p>
+      <p className="mini-muted">{t(`order0171.kindText.${request.kind}`)}</p>
+      <p>
+        {request.kind === 'FAULT_CLAIM'
+          ? t(`order0171.claim.statusText.${request.status}`)
+          : t(`order017.return.statusText.${request.status}`)}
+      </p>
       {request.decisionNote && request.status === 'DECLINED' ? (
         <p>{t('order017.cancel.sellerReason', { reason: request.decisionNote })}</p>
+      ) : null}
+      {request.note && request.kind === 'FAULT_CLAIM' ? (
+        <p className="mini-muted">{t('order0171.claim.yourDescription', { note: request.note })}</p>
       ) : null}
       <ul className="mini-quote__list">
         {request.items.map((i) => (
@@ -566,9 +477,20 @@ function ReturnItem({ order, request }: { order: CustomerOrder; request: ReturnR
           </li>
         ))}
       </ul>
-      {request.exchangeSettlementPending ? (
-        <p className="mini-muted">{t('order017.return.exchangePending')}</p>
-      ) : null}
+      {[...(request.proposals ?? [])]
+        .sort((a, b) => b.number - a.number)
+        .map((p) => (
+          <ProposalCard
+            key={p.proposalId}
+            order={order}
+            slug={slug}
+            returnId={request.returnId}
+            proposal={p}
+            onUpdated={onUpdated}
+            onStale={onStale}
+          />
+        ))}
+      {request.replacementOrder ? <ReplacementLink slug={slug} summary={request.replacementOrder} /> : null}
       {request.resolution ? <p>{t(`order017.return.resolution.${request.resolution}`)}</p> : null}
       {request.refundId ? (
         <p>
@@ -603,7 +525,7 @@ function RefundsSection({ order, slug, onUpdated, onStale }: Props) {
 
 function RefundItem({ order, slug, refund, onUpdated, onStale }: Props & { refund: Refund }) {
   const { t, i18n } = useTranslation();
-  const action = useAction(onUpdated, onStale);
+  const action = useAftersalesAction(onUpdated, onStale);
   const allowed = new Set(refund.allowedActions ?? []);
   const [disputing, setDisputing] = useState(false);
   const [reason, setReason] = useState<DisputeReason | null>(null);
@@ -640,7 +562,19 @@ function RefundItem({ order, slug, refund, onUpdated, onStale }: Props & { refun
         </StatusBadge>
       </div>
       <p className="mini-muted">{t(`order017.refund.reason.${refund.reason}`)}</p>
-      <dl className="mini-details">
+      <dl className="mini-details" data-testid="customer-refund-breakdown">
+        {refund.merchandiseAmount ? (
+          <div>
+            <dt>{t('order0171.refund.merchandise')}</dt>
+            <dd>{money(refund.merchandiseAmount)}</dd>
+          </div>
+        ) : null}
+        {refund.deliveryFeeAmount && !isZero(refund.deliveryFeeAmount) ? (
+          <div>
+            <dt>{t('order0171.refund.deliveryFee')}</dt>
+            <dd>{money(refund.deliveryFeeAmount)}</dd>
+          </div>
+        ) : null}
         {refund.method ? (
           <div>
             <dt>{t('order017.refund.method')}</dt>

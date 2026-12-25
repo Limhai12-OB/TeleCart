@@ -21,7 +21,7 @@ export const api = createApiClient({
  * TODO(Lead): move these calls into @telecart/api-client and drop this helper.
  */
 export async function adminRequest<T>(
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PUT',
   path: string,
   body?: unknown,
   idempotencyKey?: string,

@@ -425,7 +425,7 @@ describe('seller after-sales (PROMPT-017)', () => {
     expect(screen.getByRole('button', { name: 'Resolve request' })).toBeInTheDocument();
   });
 
-  it('shows the exchange settlement pending state and maps EXCHANGE_SETTLEMENT_PENDING', async () => {
+  it('offers an inspected exchange as a refund and explains EXCHANGE_IN_PROGRESS (PROMPT-017.1)', async () => {
     const path = `${BASE}/return-requests/${RETURN}/resolution`;
     server((m, p) => {
       if (p === ORDER_PATH && m === 'GET')
@@ -437,23 +437,23 @@ describe('seller after-sales (PROMPT-017)', () => {
               returnRequest({
                 kind: 'EXCHANGE',
                 status: 'INSPECTED',
-                exchangeSettlementPending: true,
                 allowedActions: ['RESOLVE'],
               }),
             ],
           }),
         ];
-      if (p === path) return problem(409, 'EXCHANGE_SETTLEMENT_PENDING');
+      if (p === path) return problem(409, 'EXCHANGE_IN_PROGRESS');
       return undefined;
     });
     await renderApp(`/orders/${ORDER}`);
     const card = await screen.findByTestId('seller-return-request');
     expect(within(card).getByRole('heading', { name: 'Exchange request' })).toBeInTheDocument();
-    expect(within(card).getByText('Exchange settlement pending')).toBeInTheDocument();
-    await userEvent.click(within(card).getByRole('button', { name: 'Resolve request' }));
+    expect(within(card).queryByText('Exchange settlement pending')).not.toBeInTheDocument();
+    await userEvent.click(within(card).getByRole('button', { name: 'Resolve as refund' }));
     const dialog = screen.getByRole('dialog', { name: 'Resolve the request?' });
+    expect(within(dialog).getByText(/No delivery fee is refunded for an exchange/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Resolve' }));
-    expect(await within(dialog).findByText(/Exchanges cannot be resolved yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/An exchange proposal is open or accepted/)).toBeInTheDocument();
   });
 
   it('records a refund paid only for the exact amount, with a method and date, as the seller’s own record', async () => {
