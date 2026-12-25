@@ -1,5 +1,11 @@
 // App strings. Khmer is PROVISIONAL and not linguistically reviewed (TOD-16).
 import { adminIm2En, adminIm2ErrorsEn, adminIm2ErrorsKm, adminIm2Km } from './locales-im2';
+import {
+  adminEscalationEn,
+  adminEscalationErrorsEn,
+  adminEscalationErrorsKm,
+  adminEscalationKm,
+} from './locales-017';
 export const resources = {
   en: {
     appName: 'TeleCart Administration',
@@ -8,10 +14,12 @@ export const resources = {
       note: 'Authorized personnel only.',
     },
     ...adminIm2En,
+    ...adminEscalationEn,
     nav: {
       overview: 'Overview',
       sellers: 'Sellers',
       payments: 'Payment reviews',
+      escalations: 'Escalations',
       verification: 'Seller verification',
       stores: 'Stores',
       security: 'Security',
@@ -66,6 +74,7 @@ export const resources = {
         SESSION_LOCKED: 'Your session timed out. Sign in again.',
         MFA_STEP_UP_REQUIRED: 'Confirm with your authenticator code to continue.',
         ...adminIm2ErrorsEn,
+        ...adminEscalationErrorsEn,
         CSRF_TOKEN_INVALID: 'Your page is out of date. Reload the page and try again.',
         NETWORK: 'The TeleCart service cannot be reached right now.',
         GENERIC: 'Something went wrong. Please try again.',
@@ -125,10 +134,12 @@ export const resources = {
       note: 'សម្រាប់បុគ្គលិកដែលមានការអនុញ្ញាតតែប៉ុណ្ណោះ។',
     },
     ...adminIm2Km,
+    ...adminEscalationKm,
     nav: {
       overview: 'ទិដ្ឋភាពទូទៅ',
       sellers: 'អ្នកលក់',
       payments: 'ការពិនិត្យការទូទាត់',
+      escalations: 'ករណីបញ្ជូនបន្ត',
       verification: 'ការផ្ទៀងផ្ទាត់អ្នកលក់',
       stores: 'ហាង',
       security: 'សុវត្ថិភាព',
@@ -183,6 +194,7 @@ export const resources = {
         SESSION_LOCKED: 'វគ្គរបស់អ្នកអស់ពេល។ សូមចូលម្តងទៀត។',
         MFA_STEP_UP_REQUIRED: 'សូមបញ្ជាក់ដោយលេខកូដកម្មវិធីផ្ទៀងផ្ទាត់ដើម្បីបន្ត។',
         ...adminIm2ErrorsKm,
+        ...adminEscalationErrorsKm,
         CSRF_TOKEN_INVALID: 'ទំព័ររបស់អ្នកហួសសម័យ។ សូមផ្ទុកទំព័រឡើងវិញ ហើយព្យាយាមម្តងទៀត។',
         NETWORK: 'មិនអាចភ្ជាប់ទៅសេវា TeleCart បានទេនៅពេលនេះ។',
         GENERIC: 'មានបញ្ហាកើតឡើង។ សូមព្យាយាមម្តងទៀត។',

@@ -34,6 +34,7 @@ import {
 } from './orderLogic';
 import { PaymentCard } from './PaymentCard';
 import { ProgressCard } from './ProgressCard';
+import { CustomerAftersales } from './Aftersales';
 import { UpdatesPrompt, UpdatesToggle } from './TelegramUpdates';
 import {
   FULFILLMENT_TONE,
@@ -263,6 +264,20 @@ export function OrderPage() {
         }}
       />
       <ProgressCard order={order} />
+      <CustomerAftersales
+        order={order}
+        slug={slug}
+        onUpdated={(updated, message) => {
+          setOrder(updated);
+          setNotice({ tone: 'success', text: message });
+          requestAnimationFrame(() => noticeRef.current?.focus());
+        }}
+        onStale={(message) => {
+          setNotice({ tone: 'warning', text: message });
+          requestAnimationFrame(() => noticeRef.current?.focus());
+          reload();
+        }}
+      />
 
       <section className="mini-card mini-summary" aria-labelledby="items-title">
         <h2 id="items-title" className="mini-section-title">

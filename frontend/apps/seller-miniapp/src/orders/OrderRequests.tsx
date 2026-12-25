@@ -27,6 +27,8 @@ import { StoreGate } from '../stores/StoreGate';
 import { localized, useLang } from '../catalog/logic';
 import { OrderActions } from './OrderActions';
 import { OrderProgress } from './OrderProgress';
+import { OrderAftersales } from './Aftersales';
+import { AftersalesQueues } from './AftersalesQueues';
 import { FULFILLMENT_TONE, PAYMENT_TONE } from './commandLogic';
 
 function statusTone(status: string): StatusTone {
@@ -198,6 +200,7 @@ function ListFor({ storeId }: { storeId: string }) {
           {count > 0 ? t('orders016.waiting', { count }) : t('orders016b.noneWaiting')}
         </p>
       ) : null}
+      <AftersalesQueues storeId={storeId} />
       <ChipGroup
         label={t('orders016b.filter.label')}
         value={status}
@@ -387,6 +390,19 @@ function DetailFor({ storeId, orderId }: { storeId: string; orderId: string }) {
       />
       <OrderProgress
         key={`progress:${o.orderId}:${o.version}`}
+        storeId={storeId}
+        order={o}
+        onUpdated={(updated, message) => {
+          order.replace(updated);
+          announce('success', message);
+        }}
+        onStale={(message) => {
+          announce('warning', message);
+          order.reload();
+        }}
+      />
+      <OrderAftersales
+        key={`aftersales:${o.orderId}:${o.version}`}
         storeId={storeId}
         order={o}
         onUpdated={(updated, message) => {

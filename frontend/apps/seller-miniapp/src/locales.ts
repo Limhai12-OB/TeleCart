@@ -5,6 +5,7 @@ import { catalogResources } from './locales-014c';
 import { ordersResources } from './locales-016a';
 import { orderActionsResources } from './locales-016b';
 import { paymentFulfillmentResources } from './locales-016c';
+import { aftersalesResources } from './locales-017';
 
 const base = {
   en: {
@@ -176,31 +177,37 @@ export const resources = {
       merge(
         merge(
           merge(
-            merge(base.en as Tree, storeResources.en as unknown as Tree),
-            simplificationResources.en as unknown as Tree,
+            merge(
+              merge(base.en as Tree, storeResources.en as unknown as Tree),
+              simplificationResources.en as unknown as Tree,
+            ),
+            catalogResources.en as unknown as Tree,
           ),
-          catalogResources.en as unknown as Tree,
+          ordersResources.en as unknown as Tree,
         ),
-        ordersResources.en as unknown as Tree,
+        orderActionsResources.en as unknown as Tree,
       ),
-      orderActionsResources.en as unknown as Tree,
+      paymentFulfillmentResources.en as unknown as Tree,
     ),
-    paymentFulfillmentResources.en as unknown as Tree,
+    aftersalesResources.en as unknown as Tree,
   ),
   km: merge(
     merge(
       merge(
         merge(
           merge(
-            merge(base.km as Tree, storeResources.km as unknown as Tree),
-            simplificationResources.km as unknown as Tree,
+            merge(
+              merge(base.km as Tree, storeResources.km as unknown as Tree),
+              simplificationResources.km as unknown as Tree,
+            ),
+            catalogResources.km as unknown as Tree,
           ),
-          catalogResources.km as unknown as Tree,
+          ordersResources.km as unknown as Tree,
         ),
-        ordersResources.km as unknown as Tree,
+        orderActionsResources.km as unknown as Tree,
       ),
-      orderActionsResources.km as unknown as Tree,
+      paymentFulfillmentResources.km as unknown as Tree,
     ),
-    paymentFulfillmentResources.km as unknown as Tree,
+    aftersalesResources.km as unknown as Tree,
   ),
 };

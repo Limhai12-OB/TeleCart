@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   ShieldCheck,
+  Siren,
   Store,
   UserCheck,
   Users,
@@ -41,6 +42,7 @@ import { VerificationReviewPage } from './admin/VerificationReviewPage';
 import { SellersAdminPage } from './admin/SellersAdminPage';
 import { StoresAdminPage } from './admin/StoresAdminPage';
 import { PaymentReviewsPage } from './admin/PaymentReviewsPage';
+import { EscalationsPage } from './admin/EscalationsPage';
 import { useAdminList } from './admin/useAdminList';
 
 /** Only built destinations (UX-10). Audit history, moderation and legal records are not built (OI-070). */
@@ -50,6 +52,7 @@ const NAV: ReadonlyArray<{ to: string; key: string; icon: LucideIcon }> = [
   { to: '/sellers', key: 'sellers', icon: Users },
   { to: '/stores', key: 'stores', icon: Store },
   { to: '/payment-reviews', key: 'payments', icon: FileCheck2 },
+  { to: '/escalations', key: 'escalations', icon: Siren },
   { to: '/security', key: 'security', icon: ShieldCheck },
 ];
 
@@ -302,6 +305,7 @@ function Dashboard() {
         <Route path="/sellers" element={<SellersAdminPage />} />
         <Route path="/stores" element={<StoresAdminPage />} />
         <Route path="/payment-reviews" element={<PaymentReviewsPage />} />
+        <Route path="/escalations" element={<EscalationsPage />} />
         <Route
           path="*"
           element={

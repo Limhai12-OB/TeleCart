@@ -33,6 +33,7 @@ import {
   ReturnedDialog,
   UncollectedDialog,
 } from './FulfillmentForms';
+import { CashAdjustmentForm } from './AftersalesForms';
 
 type Allowed = SellerOrderRequest['allowedActions'][number];
 type Panel =
@@ -47,7 +48,8 @@ type Panel =
   | 'dispatch'
   | 'failure'
   | 'redelivery'
-  | 'returned';
+  | 'returned'
+  | 'cashAdjust';
 
 const PAYMENT_ACTIONS: readonly Allowed[] = [
   'VERIFY_PAYMENT',
@@ -56,6 +58,7 @@ const PAYMENT_ACTIONS: readonly Allowed[] = [
   'CANCEL_FOR_MISMATCH',
   'RECORD_LATE_PAYMENT',
   'RECORD_CASH',
+  'RECORD_CASH_ADJUSTMENT',
 ];
 const FULFILLMENT_ACTIONS: readonly Allowed[] = [
   'START_PREPARING',
@@ -126,6 +129,8 @@ export function OrderProgress({
             <LatePaymentForm {...props} />
           ) : open === 'cash' ? (
             <CashForm {...props} />
+          ) : open === 'cashAdjust' ? (
+            <CashAdjustmentForm storeId={storeId} {...props} />
           ) : (
             <ActionButtons>
               {allowed.has('VERIFY_PAYMENT') ? (
@@ -136,6 +141,11 @@ export function OrderProgress({
               {allowed.has('RECORD_CASH') ? (
                 <Button block icon={HandCoins} onClick={() => show('cash')} data-testid="record-cash">
                   {t('orders016c.actions.cash')}
+                </Button>
+              ) : null}
+              {allowed.has('RECORD_CASH_ADJUSTMENT') ? (
+                <Button block icon={Scale} onClick={() => show('cashAdjust')} data-testid="cash-adjustment">
+                  {t('orders017.cash.action')}
                 </Button>
               ) : null}
               {allowed.has('REJECT_PAYMENT') ? (
@@ -385,6 +395,16 @@ function PaymentCard({
             </div>
           </dl>
         </Alert>
+      ) : null}
+      {payment.cashOutstanding ? (
+        <p className="mini-warning" data-testid="cash-outstanding">
+          {t('orders017.cash.shortfall', { amount: formatMoney(payment.cashOutstanding) })}
+        </p>
+      ) : null}
+      {payment.cashExcess ? (
+        <p className="mini-warning" data-testid="cash-excess">
+          {t('orders017.cash.excess', { amount: formatMoney(payment.cashExcess) })}
+        </p>
       ) : null}
       {differs && payment.cashDifference ? (
         <Alert tone="danger" title={t('orders016c.payment.cashBlocked')}>

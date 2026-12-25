@@ -241,7 +241,15 @@ describe('admin-dashboard authentication', () => {
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['Overview', 'Seller verification', 'Sellers', 'Stores', 'Payment reviews', 'Security']);
+    ).toEqual([
+      'Overview',
+      'Seller verification',
+      'Sellers',
+      'Stores',
+      'Payment reviews',
+      'Escalations',
+      'Security',
+    ]);
     expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByText('Soon')).not.toBeInTheDocument();
     // the honest scope statement stays (QA-D08)
