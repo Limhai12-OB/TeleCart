@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-09 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-23 |
 | Purpose | Handle cancellations, returns, refund obligations and complaint escalation safely. |
@@ -93,6 +93,10 @@ The 7-day return or exchange window starts at the server-recorded completion tim
 
 Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md)). Cancellation requests after confirmation (seller approves or declines with a reason; release once; CANCELLATION refund obligation when paid; a payment still being decided must be settled first; dispatch and collection refused while a request is open); missing-stock cancellation; return and exchange requests from the order's policy snapshot within the RD-Q03 period (text only, no photos, OI-076); seller review, receipt and inspection, with sellable units restocked once; refund obligations through Required → Acknowledged → Initiated → Completed / Failed → Disputed → Escalated → Closed, completion recorded by the seller for the exact amount and never presented as a bank confirmation. Delivery-fee deductions are disabled until legal approval (RD-U03). Open: exchange settlement and late standard-rule claims (OI-100), the delivery fee in partial returns (OI-099), holidays in business-day targets (OI-101), automatic dispute closure (OI-046), complaint channel (FR-RET-017/018).
 
+## PROMPT-017.1 note (implemented, Checkpoint V)
+
+See [IMP-029](../05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md). Partial returns refund a proportional share of the delivery fee (RD-V01). Exchanges are settled by a seller proposal that the customer accepts within 2 hours, creating a linked replacement order (RD-V02, RD-V04); replacement delivery is free for faulty items and stated in the proposal for change-of-mind exchanges (RD-V05). Faulty-product claims after the period are decided by the seller and every decline goes to an administrator (RD-V03). The refund initiation target excludes configured public holidays (RD-V06). Refund reductions need administrator approval (RD-V07).
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -103,3 +107,4 @@ Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | Return preferences and the platform delivery fee refund rule (Checkpoint O). |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: return window from recorded completion. |
 | 1.5.0 | 2026-12-25 | PROMPT-017 | PROMPT-017 implementation note (Checkpoint U). |
+| 1.6.0 | 2026-12-25 | PROMPT-017.1 | PROMPT-017.1 implementation note (Checkpoint V). |

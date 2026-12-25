@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-002 |
-| Version | 1.34.0 |
+| Version | 1.35.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Changelog](CHANGELOG.md), [README](../README.md) |
@@ -147,6 +147,7 @@
 | IMP-026 | PROMPT-016B Implementation Record (seller orders and delivery quotes) | [PROMPT_016B_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_016B_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — implemented; targeted integration verification; not accepted |
 | IMP-027 | PROMPT-016C Implementation Record (payments, fulfillment and customer messages) | [PROMPT_016C_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — implemented; targeted integration verification; not accepted |
 | IMP-028 | PROMPT-017 Implementation Record (cancellation, returns, refunds and payment exceptions) | [PROMPT_017_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — implemented; integration verification; not accepted |
+| IMP-029 | PROMPT-017.1 Implementation Record (after-sales completion and financial integrity) | [PROMPT_0171_IMPLEMENTATION_RECORD.md](05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md) | 1.0.0 | Draft — implemented; integration verification; not accepted |
 | PRV-001 | Product Vision V2 and Telegram-First Strategy | [PRODUCT_VISION_V2.md](06-product-revision/PRODUCT_VISION_V2.md) | 1.0.0 | Approved (RD-L01 to RD-L08) |
 | PRV-003 | Product Scope Revision | [PRODUCT_SCOPE_REVISION.md](06-product-revision/PRODUCT_SCOPE_REVISION.md) | 1.0.0 | Approved with revisions (RD-L04) |
 | PRV-004 | Feature Disposition Matrix | [FEATURE_DISPOSITION_MATRIX.md](06-product-revision/FEATURE_DISPOSITION_MATRIX.md) | 1.0.0 | Approved (RD-L04) |
@@ -414,3 +415,4 @@ Every document starts with a metadata table containing Document ID, title (the h
 | 1.32.0 | 2026-12-24 | PROMPT-016B | IMP-026 added; decision register (Checkpoint S), risks, state machines, order workflow, API catalog and contract, database schema, roadmap, status, changelog and resume updated. |
 | 1.33.0 | 2026-12-25 | PROMPT-016C | IMP-027 added; decision register (Checkpoint T), functional requirements, risks, state machines, payment, fulfillment and notification workflows, API catalog and contract, database schema, traceability, roadmap, status, changelog and resume updated. |
 | 1.34.0 | 2026-12-25 | PROMPT-017 | IMP-028 added; decision register (Checkpoint U), functional requirements, risks, state machines, cancellation/return/refund, payment and inventory workflows, API catalog and contract, database schema, traceability, roadmap, status, changelog and resume updated. |
+| 1.35.0 | 2026-12-25 | PROMPT-017.1 | IMP-029 added; decision register (Checkpoint V), functional requirements, risks, state machines, cancellation/return/refund, payment and inventory workflows, API catalog and contract, database schema, traceability, roadmap, status, changelog and resume updated. |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.12.0 |
+| Version | 1.13.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
@@ -1069,6 +1069,20 @@ Details: [IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECOR
 | FR-FUL-008 pickup before verification | RD-U01 | Ready allowed before verification; collection blocked; Ready refused during exceptions | `AftersalesIntegrationTest` (28, 29) | Pending | — |
 | Isolation and notices | KPI-010 | New routes 404 for another customer or store; notices written in the same transaction, without amounts, accounts or codes | `EscalationAndHoldIntegrationTest` (27), `AftersalesIntegrationTest` (30), `RefundsAndCashIntegrationTest` | Pending (delivery off) | — |
 
+### 9.13 After-sales completion and financial integrity (PROMPT-017.1)
+
+Details: [IMP-029](../05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md). Automated evidence on real PostgreSQL unless stated; numbers are the PROMPT-017.1 §19 scenarios. Device evidence: none yet (all pending).
+
+| Requirement | Decisions | Implementation | Automated evidence | Device evidence | Open |
+|---|---|---|---|---|---|
+| FR-RET-013 proportional delivery fee | RD-V01, RD-U03 | Cumulative proportional allocation, capped at the fee and the order total; no deduction | `FeeClaimsAndFindingsIntegrationTest` (1–6) | Pending | OI-019 legal |
+| FR-RET-010, FR-RET-010a exchanges | RD-V02, RD-V04, RD-V05 | Proposal, explicit acceptance, linked replacement order with atomic reservation, difference paid or refunded, settlement once | `ExchangeIntegrationTest` (7–19), `aftersales.spec.ts` (exchange journey) | Pending | — |
+| FR-RET-007a faulty-product claims | RD-V03 | Separate text-only claim after the period; seller decision; decline opens an administrator case | `FeeClaimsAndFindingsIntegrationTest` (20–22) | Pending | OI-019, OI-076 |
+| FR-RET-019, FR-ADMIN-023 business days and holidays | RD-V06 | Weekends and configured holidays excluded; version stored; never recalculated; admin calendar with recent MFA | `BusinessCalendarTest` (23–25), `CalendarCorrectionsAndIsolationIntegrationTest` (26), admin `holidays.test.tsx` | — | Official calendars to be entered by an administrator |
+| FR-PAY-018 correction approval | RD-V07 | Proposal, pending blocks completion, admin approve or reject with recent MFA, stale refused, applied once | `CalendarCorrectionsAndIsolationIntegrationTest` (27–35), `aftersales.spec.ts` (correction journey) | — | — |
+| FR-INV-023 missing-stock feedback; excess cash display | Review findings A, B | Requested, removed and not removed per line; excess owed shown | `FeeClaimsAndFindingsIntegrationTest` (36, 37) | Pending | — |
+| Isolation | KPI-010 | New seller, customer and admin routes refuse other stores, customers and non-administrators | `CalendarCorrectionsAndIsolationIntegrationTest` (38), `aftersales.spec.ts`, gateway probes | — | — |
+
 ## 10. Review decision traceability
 
 Original decision → review decision → requirements.
@@ -1200,3 +1214,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.10.0 | 2026-12-24 | PROMPT-016A | §9.9 checkout and order-request traceability; RD-R01 approved, not implemented. |
 | 1.11.0 | 2026-12-25 | PROMPT-016C | §9.11 payment, fulfillment and customer-message traceability; Checkpoint T. |
 | 1.12.0 | 2026-12-25 | PROMPT-017 | §9.12 cancellation, returns, refunds, cash differences, escalation and restriction traceability; Checkpoint U. |
+| 1.13.0 | 2026-12-25 | PROMPT-017.1 | §9.13 after-sales completion (Checkpoint V): proportional fees, exchanges, faulty-product claims, business-day calendar, correction approval, review findings A and B. |

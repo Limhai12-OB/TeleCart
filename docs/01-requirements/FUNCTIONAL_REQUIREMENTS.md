@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.10.0 |
+| Version | 1.11.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
@@ -5622,6 +5622,24 @@ Added by PROMPT-017. Checkpoint U (RD-U01 to RD-U05, owner-approved 2026-12-25) 
 
 After-sales status after PROMPT-017: see IMP-028 and RTM §9.12.
 
+### 3.28 PROMPT-017.1 refinements (Checkpoint V) and after-sales completion status
+
+Added by PROMPT-017.1. Checkpoint V (RD-V01 to RD-V07, owner-approved 2026-12-25) **refines** the requirements below; nothing is deleted or renumbered. "Implemented" means built with automated evidence ([IMP-029](../05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md)); no device or owner acceptance yet. Monetary rules stay subject to legal approval (OI-019).
+
+| ID | Refinement or status | Source | Status |
+|---|---|---|---|
+| FR-RET-013 (refined 2) | In a partial return the refundable delivery fee SHALL be the original fee × returned merchandise value ÷ original merchandise value, allocated cumulatively at the currency scale (half up), never above the original fee or the order's refundable total. No deduction for fault (RD-U03 unchanged). Exchanges refund no original delivery fee. | RD-V01 | Implemented |
+| FR-RET-010 (refined) | An inspected exchange (or approved faulty-product claim) SHALL be settled by a seller proposal (catalog prices, at most the received units), accepted explicitly by the customer within 2 hours (one reminder 30 minutes before); acceptance SHALL create one linked replacement order and reserve its stock atomically; a higher value is paid on the replacement order, a lower value creates an EXCHANGE_DIFFERENCE refund obligation; the original order SHALL NOT change; replacement stock is deducted once at handover. Without an open or accepted proposal the request MAY be resolved as a refund, never crediting the same units twice. | RD-V02, RD-V04 | Implemented |
+| FR-RET-010a (new) | Replacement delivery SHALL be free for faulty, wrong, incomplete or not-as-described items; for change-of-mind exchanges pickup is free and a delivery fee MAY be stated in the proposal and accepted explicitly. | RD-V05 | Implemented |
+| FR-RET-007a (new) | After the return period a faulty, wrong, incomplete or not-as-described item MAY be reported as a separate text-only claim; the seller SHALL approve or decline with a reason; every decline SHALL open an administrator case; no automatic approval and no time limit in the app. | RD-V03 | Implemented |
+| FR-RET-019 (refined) | The 3-business-day initiation target SHALL exclude Saturdays, Sundays and administrator-configured official Cambodian public holidays (Asia/Phnom_Penh); each deadline SHALL be stored with the calendar version used and never recalculated; administrators SHALL see when a year is not configured. The 24-hour acknowledgment target is unchanged. | RD-V06 | Implemented |
+| FR-ADMIN-023 (new) | Administrators SHALL maintain the public holiday calendar (date, English and optional Khmer name, official source, audited versions) with recent MFA; no external holiday source. | RD-V06 | Implemented |
+| FR-PAY-018 (refined 2) | A seller correction that moves recorded cash toward or across the order total, that changes cash on a completed order, or that reduces or removes a refund obligation SHALL be a proposal applied only after administrator approval with recent MFA, revalidated and applied once with the original records kept; completion SHALL be blocked while it is pending. Additional cash collected and excess returned stay normal events. | RD-V07 | Implemented |
+| FR-INV-023 (refined) | A missing-stock cancellation SHALL report the requested, removed and not removed quantities per line, with the reason; it SHALL NOT be reported as fully applied when units could not be removed. | Review finding A (IMP-028) | Implemented |
+| FR-PAY-018 (display) | Excess cash still owed to the customer SHALL be shown with its amount next to the cash received; the order SHALL NOT appear settled while it is owed. | Review finding B (IMP-028) | Implemented |
+
+After-sales status after PROMPT-017.1: see IMP-029 and RTM §9.13.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -5637,3 +5655,4 @@ After-sales status after PROMPT-017: see IMP-028 and RTM §9.12.
 | 1.8.0 | 2026-12-24 | PROMPT-016A | §3.25: FR-ORDER-024 refined for RD-R01 (approved, not implemented); checkout and order-request implementation status. Nothing deleted or renumbered. |
 | 1.9.0 | 2026-12-25 | PROMPT-016C | §3.26: FR-PAY-009, FR-PAY-011, FR-FUL-009, FR-NOTIF-015 and FR-ORDER-024 refined (Checkpoint T, RD-T01 to RD-T04); payment and fulfillment implementation status. Nothing deleted or renumbered. |
 | 1.10.0 | 2026-12-25 | PROMPT-017 | §3.27: FR-FUL-008, FR-PAY-016, FR-PAY-018, FR-RET-013, FR-ADMIN-012 and FR-ADMIN-019 refined (Checkpoint U, RD-U01 to RD-U05); cancellation, returns, refunds and escalation status. Nothing deleted or renumbered. |
+| 1.11.0 | 2026-12-25 | PROMPT-017.1 | §3.28: FR-RET-013, FR-RET-010, FR-RET-019, FR-PAY-018 and FR-INV-023 refined; FR-RET-007a, FR-RET-010a and FR-ADMIN-023 added (Checkpoint V, RD-V01 to RD-V07). Nothing deleted or renumbered. |

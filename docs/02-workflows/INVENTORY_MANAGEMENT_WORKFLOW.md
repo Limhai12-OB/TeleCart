@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-04 |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-24 |
 | Purpose | Keep SKU stock accurate: on-hand, reserved and available, with an auditable movement ledger. |
@@ -80,6 +80,10 @@ An order request raises `reserved` for each line (movement `ORDER_RESERVATION`, 
 
 Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md)). Returned goods never become sellable on receipt: after inspection only the units marked sellable are added back to on hand, once per return line (movement `SELLABLE_RETURN`, unique per source line); damaged, unreceived and non-sellable units are not restocked. Undelivered goods returned to the seller are inspected once per order line in the same way. A missing-stock cancellation releases the reservation once and lowers on hand by the missing units (never below zero). Releases from approved cancellations and from the 48-hour maximum hold go through the same release-once path. Lock order stays order → reservations → stock rows by ascending variant id; available = on hand − reserved.
 
+## PROMPT-017.1 note (implemented)
+
+See [IMP-029](../05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md). Replacement stock is reserved atomically when the customer accepts an exchange proposal (never at proposal time), released once if the replacement ends before handover and deducted once at dispatch or collection; the returned original units are restocked once at inspection, separately. Missing-stock cancellations record the requested and actually removed units per line.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -88,3 +92,4 @@ Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-24 | PROMPT-016A | Order reservations and releases in the ledger and stock history. |
 | 1.3.0 | 2026-12-25 | PROMPT-017 | PROMPT-017 implementation note (returned stock, missing stock). |
+| 1.4.0 | 2026-12-25 | PROMPT-017.1 | PROMPT-017.1 implementation note (replacement reservations, missing-stock feedback). |

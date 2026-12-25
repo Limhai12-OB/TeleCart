@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Define canonical business state machines and their valid combinations. |
@@ -868,6 +868,15 @@ Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.
 | SM-05 | Verified / Cash collected → Refund pending → Partially refunded / Refunded; cash difference events keep Cash collected | Completion allowed with refund statuses |
 | Reservation | Active / Reconciliation hold → Released at the 48-hour maximum hold (stock_released_at) | Not for verified or cash orders (RD-U04) |
 
+## PROMPT-017.1 note: exchanges, claims and corrections built
+
+Implemented in PROMPT-017.1 ([IMP-029](../05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md)); no new order state.
+
+- **SM-09 (returns)**: kind FAULT_CLAIM added (after the return period; reasons other than changed mind; seller approves or declines; a decline opens an administrator case). An inspected EXCHANGE or FAULT_CLAIM moves to Resolved with resolution EXCHANGED when its replacement order completes, or with REFUND when resolved as a refund while no proposal is open or accepted.
+- **Exchange proposal** (new sub-machine): Open → Accepted (customer, within 2 hours; creates the replacement order) / Declined / Expired (job); Accepted → Completed (replacement completed) / Cancelled (replacement ended before handover). One open or accepted proposal per request.
+- **SM-04 replacement orders**: `order_kind REPLACEMENT`, created Confirmed and linked to the original order; payment NOT_REQUIRED when the credit covers it (counts as settled for completion); otherwise the usual payment states. Cancellation requests and returns of a replacement are refused.
+- **Financial correction** (new sub-machine): Pending → Approved / Rejected / Stale (administrator); completion is blocked while Pending.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -881,3 +890,4 @@ Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.
 | 1.6.0 | 2026-12-24 | PROMPT-016B | Confirmation, rejection, quotes, revisions, acceptance, decline, quote expiry and reminders built (PROMPT-016B note); machine unchanged. |
 | 1.7.0 | 2026-12-25 | PROMPT-016C | PROMPT-016C note: SM-05, SM-06 and SM-04 completion built; RD-T02 to RD-T04 refinements; 016B reminder boundary superseded by RD-T04. Nothing deleted. |
 | 1.8.0 | 2026-12-25 | PROMPT-017 | Compatibility matrix reconciled with RD-U01, RD-U02 and RD-U04; PROMPT-017 implementation note (SM-04, SM-05, SM-08, SM-09, SM-10, reservation). |
+| 1.9.0 | 2026-12-25 | PROMPT-017.1 | PROMPT-017.1 note: FAULT_CLAIM and EXCHANGED (SM-09), exchange proposal and financial correction sub-machines, replacement orders (SM-04). Nothing deleted. |

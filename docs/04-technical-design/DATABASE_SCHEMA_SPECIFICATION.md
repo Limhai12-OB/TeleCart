@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
@@ -2489,6 +2489,10 @@ Migration `V202612250003__aftersales_exceptions.sql` (forward only) ([IMP-028](.
 - `refund_obligation`: SM-10 status names (OPEN → REQUIRED, SETTLED → COMPLETED), new reasons (CANCELLATION, MISSING_STOCK, RETURN, CASH_EXCESS, PAYMENT_AFTER_STOCK_RELEASE), `source_id` (return request or cash event), merchandise / delivery-fee breakdown, `fault`, `delivery_fee_deduction` fixed at 0 by a check (RD-U03), due dates, lifecycle timestamps and actors, exact-amount completion check, version.
 - Platform settings `payments.max_unverified_hold_hours` 48 and `refunds.delivery_fee_deductions_enabled` false.
 
+## PROMPT-017.1 implementation note (exchanges, claims, holidays, corrections)
+
+Migration `V202612250004__exchanges_claims_corrections.sql` ([IMP-029](../05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md)), forward only: `customer_order.order_kind`, `origin_order_id`, `exchange_proposal_id` (unique) and `exchange_credit` with total and NOT_REQUIRED checks; `return_request` kind FAULT_CLAIM (nullable `eligible_until` only for claims) and resolution EXCHANGED; new tables `exchange_proposal` (2-hour window and money checks, one open or accepted per request), `exchange_proposal_line`, `public_holiday`, `public_holiday_year`, `financial_correction` (one pending per order) and `missing_stock_correction`; `refund_obligation.initiate_calendar_version` and `corrected_by_correction_id`, new reasons EXCHANGE_DIFFERENCE, EXCHANGE_CANCELLED and CORRECTED, and a completion check that lets an approved correction close an unpaid obligation; escalation kinds FINANCIAL_CORRECTION and FAULT_CLAIM_DECLINED; setting `calendar.holidays_version`. RLS on every new store table; the holiday tables are platform data.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2503,3 +2507,4 @@ Migration `V202612250003__aftersales_exceptions.sql` (forward only) ([IMP-028](.
 | 1.7.0 | 2026-12-24 | PROMPT-016B | Order confirmation, rejection and delivery quotes implemented by V202612250001 (`order_quote`, new order columns, open-request index, setting). |
 | 1.8.0 | 2026-12-25 | PROMPT-016C | Payment, fulfillment, refund-obligation and messaging-permission tables and columns. |
 | 1.9.0 | 2026-12-25 | PROMPT-017 | Cancellation, return, inspection, refund-lifecycle, escalation tables and columns; 48-hour hold columns. |
+| 1.10.0 | 2026-12-25 | PROMPT-017.1 | Exchange, claim, holiday calendar, correction and missing-stock tables and columns (V202612250004). |

@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-07 |
-| Version | 1.6.0 |
+| Version | 1.7.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Record direct customer-to-seller payments, seller verification, reconciliation and refunds. TeleCart never receives, holds or transfers customer funds. |
@@ -113,6 +113,10 @@ Built ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD
 
 Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md)). Cash differences (RD-U02): the shortfall is collected, the excess returned or recorded as owed (CASH_EXCESS refund obligation), or the amount corrected with a reason (the original is kept); no waiver; a refusal opens an administrator case; completion waits until the difference is zero. Escalation cases (RD-U04) are opened for reconciliation, mismatches, cash differences, refund disputes and overdue refunds. A payment still unverified 48 hours after the payable time (`payments.max_unverified_hold_hours`) has its stock released once while the claim is kept; verification is then refused and a payment found later is a late payment with a refund obligation (order Cancelled, payment Refund pending). Verified and cash orders are never released by this rule.
 
+## PROMPT-017.1 note (implemented, Checkpoint V)
+
+See [IMP-029](../05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md). A replacement order is paid through the normal payment flow for the difference only (payment NOT_REQUIRED when the exchange credit covers it). Cash corrections that move the recorded amount toward or across the order total, corrections on completed orders and reductions of refund obligations are proposals approved by an administrator with recent MFA; completion waits while one is pending (RD-V07). On a completed order an approved correction keeps the recorded cash and creates a CASH_EXCESS obligation or a shortfall case from the corrected count. The approving administrator is recorded in the order history and audit log; the payment event keeps the seller as its actor (the event table allows no administrator actor). Excess cash still owed is shown with the payment.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -124,3 +128,4 @@ Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: payment deadline from acceptance of the latest version; no bot payment confirmation. |
 | 1.5.0 | 2026-12-25 | PROMPT-016C | PROMPT-016C implementation note. |
 | 1.6.0 | 2026-12-25 | PROMPT-017 | PROMPT-017 implementation note (Checkpoint U). |
+| 1.7.0 | 2026-12-25 | PROMPT-017.1 | PROMPT-017.1 implementation note (Checkpoint V). |

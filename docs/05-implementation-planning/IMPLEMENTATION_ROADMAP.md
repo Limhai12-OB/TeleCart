@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.14.0 |
+| Version | 1.15.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
@@ -268,6 +268,8 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 
 **PROMPT-017 (2026-12-25).** Cancellation requests, missing-stock cancellation, returns and exchanges (RD-Q03 period, policy snapshot), inspection and restock, undelivered-goods inspection, the refund lifecycle (SM-10, deductions disabled), cash differences (RD-U02), escalation cases with the 48-hour maximum hold (RD-U04), administrator escalation tools and restricted-seller rules (RD-U05) are implemented ([IMP-028](PROMPT_017_IMPLEMENTATION_RECORD.md)); INTEGRATION_VERIFICATION; not accepted; not production-ready (exchange settlement OI-100, legal approval, devices). Next: owner decisions OI-099 to OI-102 and a FULL_VERIFICATION checkpoint; not authorized.
 
+**PROMPT-017.1 (2026-12-25).** Proportional delivery-fee refunds, exchange proposals with linked replacement orders and atomic reservations, late faulty-product claims, the business-day holiday calendar and administrator approval of financial corrections (Checkpoint V; [IMP-029](PROMPT_0171_IMPLEMENTATION_RECORD.md)). The next milestone (PROMPT-018) is not started and waits for the product owner.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -287,3 +289,4 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 | 1.12.0 | 2026-12-24 | PROMPT-016B | Seller orders and delivery quotes implemented; PROMPT-016C next. |
 | 1.13.0 | 2026-12-25 | PROMPT-016C | Payments and fulfillment implemented; next milestone proposed. |
 | 1.14.0 | 2026-12-25 | PROMPT-017 | Cancellation, returns, refunds and exceptions implemented; next step proposed. |
+| 1.15.0 | 2026-12-25 | PROMPT-017.1 | After-sales completion and financial integrity implemented. |

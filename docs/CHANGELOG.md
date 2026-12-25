@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.34.0 |
+| Version | 1.35.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,20 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.35.0] — 2026-12-25 — PROMPT-017.1 after-sales completion and financial integrity
+
+### Added
+
+- [IMP-029](05-implementation-planning/PROMPT_0171_IMPLEMENTATION_RECORD.md): PROMPT-017.1 implementation record.
+- Decision register Checkpoint V: RD-V01 (proportional delivery-fee refunds), RD-V02 (linked replacement orders), RD-V03 (late faulty-product claims), RD-V04 (2-hour proposal acceptance), RD-V05 (replacement delivery fee), RD-V06 (business days with administrator-configured holidays), RD-V07 (administrator approval of financial corrections).
+- Functional requirements §3.28 (FR-RET-007a, FR-RET-010a, FR-ADMIN-023 added; others refined); traceability §9.13; PROMPT-017.1 notes in the state machines, cancellation/return/refund, payment and inventory workflows and the database schema.
+- Risks OI-103 to OI-108.
+- API: 8 operations (exchange proposals, refund corrections, public holidays); 165 of 246 implemented; catalog 1.12.0.
+
+### Changed
+
+- OI-099 to OI-102 resolved by Checkpoint V.
 
 ## [1.34.0] — 2026-12-25 — PROMPT-017 cancellation, returns, refunds and payment exceptions
 
