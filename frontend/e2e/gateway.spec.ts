@@ -287,6 +287,14 @@ test('PROMPT-016A: checkout and order calls reach the backend and need a custome
       'POST',
       '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/refunds/00000000-0000-4000-8000-000000000001/disputes',
     ],
+    // PROMPT-017.1: the customer's answer to an exchange proposal (JSON only).
+    ...['acceptance', 'decline'].map(
+      (a) =>
+        [
+          'POST',
+          `/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/return-requests/00000000-0000-4000-8000-000000000001/proposals/00000000-0000-4000-8000-000000000001/${a}`,
+        ] as const,
+    ),
   ] as const) {
     const r = await raw(
       method,
@@ -324,6 +332,23 @@ test('PROMPT-016A: checkout and order calls reach the backend and need a custome
     ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/refunds'],
     ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/refunds/not-a-uuid/disputes'],
     ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/return-requests/photos'],
+    // PROMPT-017.1: only POST answers to well-formed proposal ids; no listing or upload under a proposal.
+    [
+      'GET',
+      '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/return-requests/00000000-0000-4000-8000-000000000001/proposals',
+    ],
+    [
+      'PUT',
+      '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/return-requests/00000000-0000-4000-8000-000000000001/proposals/00000000-0000-4000-8000-000000000001/acceptance',
+    ],
+    [
+      'POST',
+      '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/return-requests/00000000-0000-4000-8000-000000000001/proposals/not-a-uuid/acceptance',
+    ],
+    [
+      'POST',
+      '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/return-requests/00000000-0000-4000-8000-000000000001/proposals/00000000-0000-4000-8000-000000000001/photos',
+    ],
   ] as const) {
     const r = await raw(
       method,

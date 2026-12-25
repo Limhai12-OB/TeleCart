@@ -259,10 +259,10 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     ['GET', `/api/v1/seller/stores/${store}/refunds`],
     ['POST', `/api/v1/seller/stores/${store}/cancellation-requests/${media}/approval`],
     ['POST', `/api/v1/seller/stores/${store}/cancellation-requests/${media}/decline`],
-    ...['decision', 'receipt', 'inspection', 'resolution'].map(
+    ...['decision', 'receipt', 'inspection', 'resolution', 'proposals'].map(
       (a) => ['POST', `/api/v1/seller/stores/${store}/return-requests/${media}/${a}`] as const,
     ),
-    ...['progress', 'completion', 'dispute-resolution'].map(
+    ...['progress', 'completion', 'dispute-resolution', 'corrections'].map(
       (a) => ['POST', `/api/v1/seller/stores/${store}/refunds/${media}/${a}`] as const,
     ),
   ] as const) {
@@ -309,6 +309,10 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     ['GET', `/api/v1/seller/stores/${store}/refunds/${media}`],
     ['POST', `/api/v1/seller/stores/${store}/refunds/${media}/evidence`],
     ['PUT', `/api/v1/seller/stores/${store}/refunds/${media}/completion`],
+    // PROMPT-017.1: proposals and corrections are POST only; no other path under them.
+    ['GET', `/api/v1/seller/stores/${store}/return-requests/${media}/proposals`],
+    ['POST', `/api/v1/seller/stores/${store}/return-requests/${media}/proposals/${media}`],
+    ['GET', `/api/v1/seller/stores/${store}/refunds/${media}/corrections`],
     ['GET', `/api/v1/seller/stores/${store}/orders/${media}/payment/cash-adjustments`],
     ['PUT', `/api/v1/seller/stores/${store}/orders/${media}/acceptance`],
     ['DELETE', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],

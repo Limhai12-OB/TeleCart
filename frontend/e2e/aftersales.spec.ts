@@ -335,4 +335,196 @@ test.describe('@customer cancellations, returns and refunds (PROMPT-017)', () =>
     expect(settled.status).toBe('COMPLETED');
     await api.dispose();
   });
+
+  test('exchange (PROMPT-017.1): seller proposes a dearer replacement, customer accepts in the app, stock reserved once, replacement collected and exchange resolved', async ({
+    seller,
+    browser,
+    playwright,
+  }) => {
+    const shop = await buildShop(seller, 'QA After Exchange');
+    await makeOrderable(seller, shop.storeId);
+    await seller.call(
+      'POST',
+      `/seller/stores/${shop.storeId}/policies`,
+      { returnPreference: 'EXCHANGES_7_DAYS' },
+      { 'Idempotency-Key': crypto.randomUUID() },
+    );
+    const user = newUser();
+    const api = await playwright.request.newContext();
+    const token = await signInBearer(api, user);
+    const created = await requestPickup(api, token, shop.slug, shop.mugSku, 'CASH_ON_PICKUP');
+    const orderId = String(created.orderId);
+    const reference = String(created.reference);
+    const collected = await cashPickupCollected(
+      seller,
+      shop.storeId,
+      orderId,
+      browser,
+      user,
+      shop.slug,
+      reference,
+      '5.00',
+    );
+    expect(collected.status).toBe('COMPLETED');
+
+    // Customer asks for an exchange (changed mind) in the app.
+    const c = await customerWindow(browser, user);
+    await openStore(c.page, shop.slug, `/orders/${reference}`);
+    await c.page.getByTestId('request-return').click();
+    const form = c.page.getByTestId('return-form');
+    await form.getByRole('radio', { name: 'Exchange' }).check();
+    await form.getByRole('radio', { name: 'Changed my mind' }).check();
+    await form.getByRole('button', { name: 'One more Enamel Mug' }).click();
+    await form.getByRole('button', { name: 'Send request' }).click();
+    await expect(c.page.getByTestId('customer-return')).toContainText('Waiting for the seller');
+    await c.context.close();
+
+    const requested = await order(seller, shop.storeId, orderId);
+    const ret = (requested.returnRequests as Json[])[0] as Json;
+    expect(ret.kind).toBe('EXCHANGE');
+    const lineId = String(((ret.items as Json[])[0] as Json).lineId);
+    const path = `return-requests/${String(ret.returnId)}`;
+    await act(seller, shop.storeId, orderId, `${path}/decision`, { decision: 'APPROVE' });
+    await act(seller, shop.storeId, orderId, `${path}/receipt`, { items: [{ lineId, receivedQuantity: 1 }] });
+    await act(seller, shop.storeId, orderId, `${path}/inspection`, {
+      items: [{ lineId, sellableQuantity: 1, notSellableQuantity: 0 }],
+    });
+    expect(await stock(seller, shop.storeId, shop.mugSku)).toEqual({ onHand: 10, reserved: 0 });
+    const before = await stock(seller, shop.storeId, shop.mBlack);
+
+    // Proposal: one M Black shirt (14.50) for the 5.00 mug; nothing is reserved yet.
+    const proposed = await act(seller, shop.storeId, orderId, `${path}/proposals`, {
+      items: [{ skuId: shop.mBlack, quantity: 1 }],
+      fulfillmentMethod: 'PICKUP',
+    });
+    const proposal = (((proposed.returnRequests as Json[])[0] as Json).proposals as Json[])[0] as Json;
+    expect(proposal.status).toBe('OPEN');
+    expect(proposal.creditValue).toEqual({ amount: '5.00', currency: 'USD' });
+    expect(proposal.additionalPayment).toEqual({ amount: '9.50', currency: 'USD' });
+    expect(await stock(seller, shop.storeId, shop.mBlack)).toEqual(before);
+
+    // The customer accepts in the app and chooses cash at pickup for the difference.
+    const a = await customerWindow(browser, user);
+    await openStore(a.page, shop.slug, `/orders/${reference}`);
+    const card = a.page.getByTestId('customer-exchange-proposal');
+    await expect(card.getByTestId('customer-proposal-money')).toContainText('9.50');
+    await card.getByRole('radio', { name: 'Cash at pickup' }).check();
+    await card.getByTestId('accept-exchange').click();
+    await expect(a.page.getByTestId('customer-replacement-link').first()).toBeVisible();
+    await a.context.close();
+    expect(await stock(seller, shop.storeId, shop.mBlack)).toEqual({
+      onHand: before.onHand,
+      reserved: before.reserved + 1,
+    });
+
+    // Accepting again (retry with a new key) cannot create a second replacement or reservation.
+    const proposalPath = `${URLS.customer}/api/v1/customer/stores/${shop.slug}/orders/${reference}/${path}/proposals/${String(proposal.proposalId)}/acceptance`;
+    const retry = await api.post(proposalPath, {
+      headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+      data: { paymentMethod: 'CASH_ON_PICKUP' },
+    });
+    expect(retry.status()).toBe(409);
+    expect(await stock(seller, shop.storeId, shop.mBlack)).toEqual({
+      onHand: before.onHand,
+      reserved: before.reserved + 1,
+    });
+
+    const original = await order(seller, shop.storeId, orderId);
+    const replacements = original.replacementOrders as Json[];
+    expect(replacements).toHaveLength(1);
+    const replacementId = String((replacements[0] as Json).orderId);
+    const replacementRef = String((replacements[0] as Json).orderReference);
+    const replacement = await order(seller, shop.storeId, replacementId);
+    expect(replacement.orderKind).toBe('REPLACEMENT');
+    expect(replacement.originOrderReference).toBe(reference);
+    expect(replacement.status).toBe('CONFIRMED');
+    expect(replacement.exchangeCredit).toEqual({ amount: '5.00', currency: 'USD' });
+
+    // Collection of the replacement deducts stock once and resolves the exchange.
+    await act(seller, shop.storeId, replacementId, `orders/${replacementId}/fulfillment/ready-for-pickup`);
+    const r = await customerWindow(browser, user);
+    await openStore(r.page, shop.slug, `/orders/${replacementRef}`);
+    await expect(r.page.getByTestId('customer-replacement-label')).toContainText(reference);
+    const code = ((await r.page.getByTestId('pickup-code').textContent()) ?? '')
+      .replace(/\D/g, '')
+      .slice(0, 6);
+    await r.context.close();
+    const done = await act(
+      seller,
+      shop.storeId,
+      replacementId,
+      `orders/${replacementId}/fulfillment/collection`,
+      {
+        pickupCode: code,
+        cashAmountReceived: '9.50',
+      },
+    );
+    expect(done.status).toBe('COMPLETED');
+    expect(await stock(seller, shop.storeId, shop.mBlack)).toEqual({
+      onHand: before.onHand - 1,
+      reserved: before.reserved,
+    });
+    const settled = await order(seller, shop.storeId, orderId);
+    const exchange = (settled.returnRequests as Json[])[0] as Json;
+    expect(exchange.status).toBe('RESOLVED');
+    expect(exchange.resolution).toBe('EXCHANGED');
+    await api.dispose();
+  });
+
+  test('refund correction (PROMPT-017.1): a reduction waits for administrator approval and blocks the refund meanwhile', async ({
+    seller,
+    playwright,
+    browser,
+  }) => {
+    const shop = await buildShop(seller, 'QA After Correction');
+    await makeOrderable(seller, shop.storeId);
+    const user = newUser();
+    const api = await playwright.request.newContext();
+    const token = await signInBearer(api, user);
+    const created = await requestPickup(api, token, shop.slug, shop.mugSku, 'CASH_ON_PICKUP');
+    const orderId = String(created.orderId);
+    const reference = String(created.reference);
+    await cashPickupCollected(seller, shop.storeId, orderId, browser, user, shop.slug, reference, '5.00');
+    const view = await order(seller, shop.storeId, orderId);
+    const lineId = String(((view.lines as Json[])[0] as Json).lineId);
+    const asked = await api.post(
+      `${URLS.customer}/api/v1/customer/stores/${shop.slug}/orders/${reference}/return-requests`,
+      {
+        headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': crypto.randomUUID() },
+        data: { kind: 'RETURN', reasonCode: 'DEFECTIVE', items: [{ lineId, quantity: 1 }] },
+      },
+    );
+    expect(asked.status()).toBe(201);
+    const rr = ((await order(seller, shop.storeId, orderId)).returnRequests as Json[])[0] as Json;
+    const path = `return-requests/${String(rr.returnId)}`;
+    await act(seller, shop.storeId, orderId, `${path}/decision`, { decision: 'APPROVE' });
+    await act(seller, shop.storeId, orderId, `${path}/receipt`, { items: [{ lineId, receivedQuantity: 1 }] });
+    await act(seller, shop.storeId, orderId, `${path}/inspection`, {
+      items: [{ lineId, sellableQuantity: 1, notSellableQuantity: 0 }],
+    });
+    const resolved = await act(seller, shop.storeId, orderId, `${path}/resolution`, {});
+    const refund = (resolved.refunds as Json[]).find((x) => x.reason === 'RETURN') as Json;
+    expect(refund.allowedActions).toContain('PROPOSE_CORRECTION');
+    const refundPath = `refunds/${String(refund.refundId)}`;
+    const pending = await act(seller, shop.storeId, orderId, `${refundPath}/corrections`, {
+      proposedAmount: '3.00',
+      reason: 'Synthetic: part of the amount was already refunded in cash',
+    });
+    expect((pending.pendingCorrection as Json).status).toBe('PENDING');
+    // Nothing is applied before approval: the obligation is unchanged and cannot be initiated.
+    const still = (pending.refunds as Json[]).find((x) => x.refundId === refund.refundId) as Json;
+    expect(still.amount).toEqual({ amount: '5.00', currency: 'USD' });
+    await act(seller, shop.storeId, orderId, `${refundPath}/progress`, { action: 'INITIATE' }, [409]);
+    // A seller session cannot reach the administrator review or the holiday calendar.
+    for (const adminPath of [
+      '/admin/public-holidays?year=2027',
+      '/admin/payment-reconciliation-escalations',
+    ]) {
+      const r = await api.get(`${URLS.admin}/api/v1${adminPath}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect([401, 403]).toContain(r.status());
+    }
+    await api.dispose();
+  });
 });

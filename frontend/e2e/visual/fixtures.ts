@@ -467,6 +467,8 @@ export type Variant = {
   /** The store this browser remembers as the active one (seller dashboard). */
   rememberedStore?: string;
   admin?: 'active' | 'anonymous' | 'mfa' | 'enrolment';
+  /** PROMPT-017.1: the escalation queue shows a pending financial correction case. */
+  adminQueue?: 'corrections';
   /** Customer Mini App inside a stubbed Telegram client (not a device): the sign-in answer. */
   telegram?: 'signed-in' | 'refused';
   /** The public store request fails (connection problem). */
@@ -700,6 +702,227 @@ const cancellationOrder = {
   },
   returnRequests: [],
   refunds: [],
+};
+// PROMPT-017.1 focused visual fixtures (synthetic): an open exchange proposal, its replacement order, a seller view
+// with a pending correction and excess cash still owed, the holiday calendar and a correction review case.
+const EXCH_ID = '0190a0b0-0000-7000-8000-0000000002a5';
+const REPL_ID = '0190a0b0-0000-7000-8000-0000000002a6';
+const exchangeRequest = {
+  ...completedOrder.returnRequests[0],
+  returnId: '0190a0b0-0000-7000-8000-0000000002d2',
+  orderId: EXCH_ID,
+  orderReference: 'TC-8XK2M4PA',
+  kind: 'EXCHANGE',
+  status: 'INSPECTED',
+  reasonCode: 'CHANGED_MIND',
+  basis: 'VOLUNTARY',
+  note: 'A bigger size, please.',
+  resolution: undefined,
+  resolvedAt: undefined,
+  items: [
+    {
+      lineId: shirtLine.lineId,
+      productName: shirtLine.productName,
+      variantLabel: shirtLine.variantLabel,
+      quantity: 1,
+      receivedQuantity: 1,
+      sellableQuantity: 1,
+      notSellableQuantity: 0,
+    },
+  ],
+};
+const openProposal = {
+  proposalId: '0190a0b0-0000-7000-8000-0000000002b1',
+  number: 1,
+  status: 'OPEN',
+  items: [
+    {
+      skuId: '0190a0b0-0000-7000-8000-0000000002b9',
+      productName: shirtLine.productName,
+      variantLabel: { en: 'L / Indigo', km: 'L / ខៀវចាស់' },
+      quantity: 1,
+      unitPrice: khr('52000'),
+      lineTotal: khr('52000'),
+    },
+  ],
+  creditValue: khr('48000'),
+  replacementValue: khr('52000'),
+  deliveryFee: khr('0'),
+  additionalPayment: khr('4000'),
+  refundDifference: khr('0'),
+  fulfillmentMethod: 'PICKUP',
+  paymentMethods: ['KHQR', 'CASH_ON_PICKUP'],
+  issuedAt: '2026-12-25T03:00:00Z',
+  expiresAt: '2026-12-25T05:00:00Z',
+  allowedActions: ['ACCEPT', 'DECLINE'],
+};
+const exchangeOrder = {
+  ...completedOrder,
+  orderId: EXCH_ID,
+  reference: 'TC-8XK2M4PA',
+  payment: {
+    status: 'CASH_COLLECTED',
+    method: 'CASH_ON_PICKUP',
+    amountDue: khr('96000'),
+    cashReceived: khr('96000'),
+  },
+  returnRequests: [{ ...exchangeRequest, proposals: [openProposal] }],
+  refunds: [],
+};
+const replacementOrder = {
+  ...completedOrder,
+  orderId: REPL_ID,
+  reference: 'TC-3HB7QW5N',
+  status: 'CONFIRMED',
+  orderKind: 'REPLACEMENT',
+  originOrderReference: 'TC-8XK2M4PA',
+  originOrderId: EXCH_ID,
+  exchangeCredit: khr('52000'),
+  lines: [
+    {
+      ...shirtLine,
+      lineId: '0190a0b0-0000-7000-8000-0000000002b8',
+      variantLabel: { en: 'L / Indigo', km: 'L / ខៀវចាស់' },
+      quantity: 1,
+      unitPrice: khr('52000'),
+      lineTotal: khr('52000'),
+    },
+  ],
+  itemCount: 1,
+  merchandiseTotal: khr('52000'),
+  total: khr('0'),
+  completedAt: undefined,
+  returnEligibility: { eligible: false, notEligibleReason: 'REPLACEMENT_ORDER' },
+  payment: { status: 'NOT_REQUIRED', method: 'CASH_ON_PICKUP', amountDue: khr('0') },
+  returnRequests: [],
+  refunds: [],
+};
+const sellerExchangeOrder = {
+  ...exchangeOrder,
+  version: 12,
+  allowedActions: [] as string[],
+  payment: {
+    status: 'CASH_COLLECTED',
+    method: 'CASH_ON_PICKUP',
+    amountDue: khr('96000'),
+    cashReceived: khr('98000'),
+    cashExcessOwed: khr('2000'),
+  },
+  returnRequests: [
+    { ...exchangeRequest, proposals: [{ ...openProposal, allowedActions: undefined }], allowedActions: [] },
+  ],
+  refunds: [
+    {
+      ...completedOrder.refunds[0],
+      refundId: '0190a0b0-0000-7000-8000-0000000002e2',
+      orderId: EXCH_ID,
+      orderReference: 'TC-8XK2M4PA',
+      reason: 'CASH_EXCESS',
+      status: 'REQUIRED',
+      amount: khr('2000'),
+      merchandiseAmount: undefined,
+      deliveryFeeAmount: undefined,
+      refundedAmount: undefined,
+      method: undefined,
+      reference: undefined,
+      refundedOn: undefined,
+      completedAt: undefined,
+      initiateDueAt: '2027-01-04T09:00:00Z',
+      calendarYearConfigured: false,
+      initiateCalendarVersion: 0,
+      pendingCorrection: {
+        correctionId: '0190a0b0-0000-7000-8000-0000000002c1',
+        kind: 'REFUND_OBLIGATION',
+        status: 'PENDING',
+        refundId: '0190a0b0-0000-7000-8000-0000000002e2',
+        originalAmount: khr('2000'),
+        proposedAmount: khr('0'),
+        reason: 'The excess was handed back at the stall the same day.',
+        requestedAt: '2026-12-25T04:00:00Z',
+      },
+      allowedActions: [] as string[],
+    },
+  ],
+  pendingCorrection: {
+    correctionId: '0190a0b0-0000-7000-8000-0000000002c1',
+    kind: 'REFUND_OBLIGATION',
+    status: 'PENDING',
+    refundId: '0190a0b0-0000-7000-8000-0000000002e2',
+    originalAmount: khr('2000'),
+    proposedAmount: khr('0'),
+    reason: 'The excess was handed back at the stall the same day.',
+    requestedAt: '2026-12-25T04:00:00Z',
+  },
+};
+const CORR_CASE = '0190a0b0-0000-7000-8000-000000000303';
+const correctionCaseSummary = {
+  escalationId: CORR_CASE,
+  kind: 'FINANCIAL_CORRECTION',
+  status: 'OPEN',
+  reasonCode: 'SELLER_PROPOSAL',
+  storeId: IDS.store,
+  storeName: 'Sokha Crafts',
+  orderId: EXCH_ID,
+  orderReference: 'TC-8XK2M4PA',
+  orderStatus: 'COMPLETED',
+  paymentStatus: 'CASH_COLLECTED',
+  sellerRestriction: 'ACTIVE',
+  openedAt: '2026-12-25T04:00:00Z',
+};
+export const exchangeFixtures = {
+  customerExchange: exchangeOrder,
+  customerReplacement: replacementOrder,
+  sellerExchange: sellerExchangeOrder,
+  holidays: {
+    year: 2026,
+    configured: false,
+    version: 0,
+    calendarVersion: 3,
+    warning: 'YEAR_NOT_CONFIGURED',
+    holidays: [
+      {
+        holidayId: '0190a0b0-0000-7000-8000-000000000401',
+        date: '2026-04-14',
+        nameEn: 'Synthetic New Year holiday',
+        nameKm: 'ថ្ងៃឈប់សម្រាកសាកល្បង',
+        sourceReference: 'Synthetic test source (not an official calendar)',
+        calendarVersion: 1,
+        createdAt: '2026-12-20T02:00:00Z',
+      },
+      {
+        holidayId: '0190a0b0-0000-7000-8000-000000000402',
+        date: '2026-04-15',
+        nameEn: 'Synthetic New Year holiday (2)',
+        sourceReference: 'Synthetic test source (not an official calendar)',
+        calendarVersion: 2,
+        createdAt: '2026-12-20T02:01:00Z',
+      },
+    ],
+  },
+  correctionQueue: { items: [correctionCaseSummary] },
+  correctionCase: {
+    ...correctionCaseSummary,
+    version: 1,
+    paymentMethod: 'CASH_ON_PICKUP',
+    orderTotal: khr('96000'),
+    cashReceived: khr('98000'),
+    refunds: sellerExchangeOrder.refunds,
+    history: [],
+    notes: [],
+    correction: {
+      correctionId: '0190a0b0-0000-7000-8000-0000000002c1',
+      kind: 'REFUND_OBLIGATION',
+      status: 'PENDING',
+      originalAmount: khr('2000'),
+      proposedAmount: khr('0'),
+      differenceBefore: khr('2000'),
+      differenceAfter: khr('0'),
+      refund: sellerExchangeOrder.refunds[0],
+      reason: 'The excess was handed back at the stall the same day.',
+      requestedAt: '2026-12-25T04:00:00Z',
+    },
+    allowedActions: ['ACKNOWLEDGE', 'NOTE', 'APPROVE_CORRECTION', 'REJECT_CORRECTION'],
+  },
 };
 export const aftersalesFixtures = {
   customerCompleted: completedOrder,
@@ -1170,7 +1393,13 @@ function routesFor(v: Variant): Record<string, unknown> {
     'GET /customer/stores/sokha-crafts/orders/TC-6PW3KD8M': cancellationOrder,
     [`GET ${S}/orders/${AFTER_ID}`]: aftersalesFixtures.sellerCompleted,
     [`GET ${S}/orders/${CANCEL_ID}`]: aftersalesFixtures.sellerCancellation,
-    'GET /admin/payment-reconciliation-escalations': aftersalesFixtures.escalations,
+    'GET /admin/payment-reconciliation-escalations':
+      v.adminQueue === 'corrections' ? exchangeFixtures.correctionQueue : aftersalesFixtures.escalations,
+    [`GET /admin/payment-reconciliation-escalations/${CORR_CASE}`]: exchangeFixtures.correctionCase,
+    'GET /admin/public-holidays': exchangeFixtures.holidays,
+    'GET /customer/stores/sokha-crafts/orders/TC-8XK2M4PA': exchangeFixtures.customerExchange,
+    'GET /customer/stores/sokha-crafts/orders/TC-3HB7QW5N': exchangeFixtures.customerReplacement,
+    [`GET ${S}/orders/${EXCH_ID}`]: exchangeFixtures.sellerExchange,
   };
 }
 

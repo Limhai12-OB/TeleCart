@@ -403,6 +403,46 @@ export const SCREENS: Screen[] = [
     variant: { admin: 'active' },
     ready: /TC-9QT2R5VW/,
   },
+  // PROMPT-017.1 (focused visual check, audit capture only; no regression baselines yet).
+  {
+    id: 'customer-order-exchange-proposal',
+    app: 'customer',
+    path: '/s/sokha-crafts/orders/TC-8XK2M4PA',
+    variant: { telegram: 'signed-in' },
+    ready: /TC-8XK2M4PA/,
+  },
+  {
+    id: 'customer-order-replacement',
+    app: 'customer',
+    path: '/s/sokha-crafts/orders/TC-3HB7QW5N',
+    variant: { telegram: 'signed-in' },
+    ready: /TC-3HB7QW5N/,
+  },
+  {
+    id: 'seller-app-order-exchange',
+    app: 'sellerApp',
+    path: '/orders/0190a0b0-0000-7000-8000-0000000002a5',
+    variant: { sellerApp: 'signed-in' },
+    ready: /TC-8XK2M4PA/,
+  },
+  {
+    id: 'admin-holidays',
+    app: 'admin',
+    path: '/holidays',
+    variant: { admin: 'active' },
+    ready: /Synthetic New Year holiday/,
+  },
+  {
+    id: 'admin-correction-review',
+    app: 'admin',
+    path: '/escalations',
+    variant: { admin: 'active', adminQueue: 'corrections' },
+    ready: /TC-8XK2M4PA/,
+    act: async (page) => {
+      await page.getByRole('cell').getByRole('button').first().click();
+      await page.getByTestId('correction-review').waitFor();
+    },
+  },
   { id: 'seller-login', app: 'seller', path: '/', variant: { seller: 'anonymous' }, ready: /Sign in|ចូល/ },
   {
     id: 'seller-register',
