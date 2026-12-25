@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-07 |
-| Version | 1.5.0 |
+| Version | 1.6.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Record direct customer-to-seller payments, seller verification, reconciliation and refunds. TeleCart never receives, holds or transfers customer funds. |
@@ -109,6 +109,10 @@ The online payment deadline still starts only at acceptance of the latest quote 
 
 Built ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md)): payment instructions and deadlines, customer payment reports without images (RD-T02), manual verification with the checklist (never labelled automatic), mismatch with reservations on hold, 24-hour reconciliation and escalation, expiry with release once, late payments with a refund obligation, cash due and cash collected. Not built: evidence images (OI-076), refund settlement (OI-096), cash-difference resolution (OI-095), administrator escalation tooling (OI-097).
 
+## PROMPT-017 note (implemented)
+
+Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md)). Cash differences (RD-U02): the shortfall is collected, the excess returned or recorded as owed (CASH_EXCESS refund obligation), or the amount corrected with a reason (the original is kept); no waiver; a refusal opens an administrator case; completion waits until the difference is zero. Escalation cases (RD-U04) are opened for reconciliation, mismatches, cash differences, refund disputes and overdue refunds. A payment still unverified 48 hours after the payable time (`payments.max_unverified_hold_hours`) has its stock released once while the claim is kept; verification is then refused and a payment found later is a late payment with a refund obligation (order Cancelled, payment Refund pending). Verified and cash orders are never released by this rule.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -119,3 +123,4 @@ Built ([IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD
 | 1.3.0 | 2026-12-22 | TASK-014B.1 | Payment deadline starts at acceptance of the final amount (Checkpoint O), design only. |
 | 1.4.0 | 2026-12-23 | TASK-014B.3 | Checkpoint P: payment deadline from acceptance of the latest version; no bot payment confirmation. |
 | 1.5.0 | 2026-12-25 | PROMPT-016C | PROMPT-016C implementation note. |
+| 1.6.0 | 2026-12-25 | PROMPT-017 | PROMPT-017 implementation note (Checkpoint U). |

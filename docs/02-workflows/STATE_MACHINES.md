@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-SM |
-| Version | 1.7.0 |
+| Version | 1.8.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Define canonical business state machines and their valid combinations. |
@@ -764,7 +764,8 @@ stateDiagram-v2
 | Order | Payment | Fulfillment | Reservation | Return | Refund | Valid | Note |
 |---|---|---|---|---|---|---|---|
 | Pending confirmation | Unpaid | Not started | Active | — | — | Valid | Waiting for seller |
-| Confirmed | Awaiting payment / Pending verification / Verification failed | Not started or Preparing | Active | — | — | Valid | Fulfillment beyond Preparing blocked |
+| Confirmed | Awaiting payment / Pending verification / Verification failed | Not started, Preparing or (pickup) Ready for pickup | Active | — | — | Valid | RD-U01 (resolves OI-094): pickup may be made Ready before verification; collection, dispatch, settlement and completion wait for verification |
+| Confirmed | Awaiting payment / Pending verification / Verification failed / Mismatch reconciliation / Reconciliation required / Reconciliation escalated | Not started, Preparing or Ready for pickup | Released (maximum hold) | — | — | Valid | RD-U04: 48 hours after the payable time the stock is released once and the claim kept; ordinary fulfillment refused; a payment found later is a late payment (refund obligation, order Cancelled) |
 | Confirmed | Reconciliation required / Reconciliation escalated | Not started or Preparing | Reconciliation hold | — | — | Valid | Fulfillment blocked |
 | Confirmed | Verified | Preparing, Dispatched, Out for delivery, Ready for pickup | Active (before handover) / Consumed (after) | — | — | Valid | Normal online path |
 | Confirmed | Cash due | Preparing, Dispatched, Out for delivery, Ready for pickup, Delivered | Active / Consumed | — | — | Valid | Cash collected at handover |
@@ -786,6 +787,9 @@ stateDiagram-v2
 | Cancelled | Any | Collected | Consumed | — | — | **Invalid** | Uncollected-pickup cancellation of a collected order (RD-G01) |
 | Any (test order) | Any | Any | Any | — | — | **Invalid** if counted in sales, KPIs or real inventory | Test orders are isolated (RD-F04) |
 | Cancelled | Verified | Cancelled | Released | — | — | **Invalid** | Paid cancellation without refund obligation |
+| Confirmed | Verified / Cash due / Cash collected | Any | Released by the maximum hold | — | — | **Invalid** | The 48-hour hold never applies to verified or cash orders (RD-U04) |
+| Completed | Cash collected with a cash difference | Delivered or Collected | Consumed | — | — | **Invalid** | Completion with an unresolved cash difference (RD-U02) |
+| Any | Any | Any | Any | Inspected | — | **Invalid** if sellable units restocked exceed units received or deducted | Restock only after inspection, once (FR-INV-021, RD-A03) |
 | Any | Refunded | Any | Any | Any | Completed > received | **Invalid** | Refund exceeding received amount |
 | Store Closed | — | — | — | Open | Required / Initiated / Failed / Disputed / Escalated | **Invalid** | Closed store with unresolved obligations |
 
@@ -851,6 +855,19 @@ The 016B reminder rule above ("exactly 30 minutes: none") is superseded by RD-T0
 
 Guards after the independent review: Start preparing and Ready for pickup are allowed while payment is Awaiting payment, Pending verification, Verification failed, Verified or Cash due (FR-FUL-008), and refused during mismatch and reconciliation (§13); the SM-06 compatibility-matrix wording that blocks Ready before verification is open as OI-094. Evidence can be rejected only after a customer report (or Not received during reconciliation); a mismatch can also be recorded after a rejection (RD-F01). At most one undecided customer report exists at a time.
 
+## PROMPT-017 note: cancellation, returns, refunds and exceptions built
+
+Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md)), migration `V202612250003`.
+
+| Machine | Transitions built | Notes |
+|---|---|---|
+| SM-08 | Submitted → (Approved) → Executed; Submitted → Declined (reason required) | Withdrawal by the system stays disabled (RD-G04); approval needs a payment decision first when a claim is undecided |
+| SM-04 | Confirmed → Cancelled (cancellation approved, missing stock, payment after stock release) | Release once; refund obligation when paid |
+| SM-09 | Requested → Approved / Declined → Goods received → Inspected → Resolved | Exchange stops at Inspected (OI-100); a resolution is REFUND, NO_PAYMENT_RECEIVED or NOTHING_RECEIVED |
+| SM-10 | Required → Acknowledged → Initiated → Completed / Failed (→ Initiated); Completed → Disputed → Escalated → Closed; Completed → Closed (customer acknowledges) | Exact-amount completion once; administrator escalation and closure |
+| SM-05 | Verified / Cash collected → Refund pending → Partially refunded / Refunded; cash difference events keep Cash collected | Completion allowed with refund statuses |
+| Reservation | Active / Reconciliation hold → Released at the 48-hour maximum hold (stock_released_at) | Not for verified or cash orders (RD-U04) |
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -863,3 +880,4 @@ Guards after the independent review: Start preparing and Ready for pickup are al
 | 1.5.0 | 2026-12-24 | PROMPT-016A | States and transitions built in PROMPT-016A identified; machine unchanged. |
 | 1.6.0 | 2026-12-24 | PROMPT-016B | Confirmation, rejection, quotes, revisions, acceptance, decline, quote expiry and reminders built (PROMPT-016B note); machine unchanged. |
 | 1.7.0 | 2026-12-25 | PROMPT-016C | PROMPT-016C note: SM-05, SM-06 and SM-04 completion built; RD-T02 to RD-T04 refinements; 016B reminder boundary superseded by RD-T04. Nothing deleted. |
+| 1.8.0 | 2026-12-25 | PROMPT-017 | Compatibility matrix reconciled with RD-U01, RD-U02 and RD-U04; PROMPT-017 implementation note (SM-04, SM-05, SM-08, SM-09, SM-10, reservation). |

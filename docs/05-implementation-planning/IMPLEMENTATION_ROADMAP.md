@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | IMP-001 |
-| Version | 1.13.0 |
+| Version | 1.14.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Dependency-ordered implementation milestones for P0 and P1 scope. |
@@ -266,6 +266,8 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 
 **PROMPT-016C (2026-12-25).** Payment instructions and deadlines, customer payment reports (RD-T02), manual verification, reconciliation, cash, preparation, dispatch, delivery, pickup with code (RD-T03), stock settlement, completion and optional customer Telegram messages (RD-T01, delivery off) are implemented ([IMP-027](PROMPT_016C_IMPLEMENTATION_RECORD.md)); INTEGRATION_VERIFICATION; not accepted; not production-ready. Next: owner decisions OI-094 to OI-098, then the cancellation, returns and refunds milestone (refund settlement, cash differences, escalation tooling); not authorized.
 
+**PROMPT-017 (2026-12-25).** Cancellation requests, missing-stock cancellation, returns and exchanges (RD-Q03 period, policy snapshot), inspection and restock, undelivered-goods inspection, the refund lifecycle (SM-10, deductions disabled), cash differences (RD-U02), escalation cases with the 48-hour maximum hold (RD-U04), administrator escalation tools and restricted-seller rules (RD-U05) are implemented ([IMP-028](PROMPT_017_IMPLEMENTATION_RECORD.md)); INTEGRATION_VERIFICATION; not accepted; not production-ready (exchange settlement OI-100, legal approval, devices). Next: owner decisions OI-099 to OI-102 and a FULL_VERIFICATION checkpoint; not authorized.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -284,3 +286,4 @@ The owner approved the revised direction. From IM4 on, work follows the 15 stage
 | 1.11.0 | 2026-12-24 | PROMPT-016A | Checkout and order requests implemented; PROMPT-016B next. |
 | 1.12.0 | 2026-12-24 | PROMPT-016B | Seller orders and delivery quotes implemented; PROMPT-016C next. |
 | 1.13.0 | 2026-12-25 | PROMPT-016C | Payments and fulfillment implemented; next milestone proposed. |
+| 1.14.0 | 2026-12-25 | PROMPT-017 | Cancellation, returns, refunds and exceptions implemented; next step proposed. |

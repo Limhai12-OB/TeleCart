@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | WF-04 |
-| Version | 1.2.0 |
+| Version | 1.3.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-24 |
 | Purpose | Keep SKU stock accurate: on-hand, reserved and available, with an auditable movement ledger. |
@@ -76,6 +76,10 @@ flowchart TD
 
 An order request raises `reserved` for each line (movement `ORDER_RESERVATION`, on hand unchanged); expiry and customer cancellation lower it again (movement `RESERVATION_RELEASE`). Both appear in the seller's stock history. A seller adjustment can never bring on hand below reserved (`ADJUSTMENT_BELOW_RESERVED`); concurrent adjustments and submissions serialise on the stock row (scenario F). Deduction at dispatch or collection is PROMPT-016C. Low-stock alerts on reservation are not evaluated (alerts are deferred, FR-INV-015).
 
+## PROMPT-017 note (implemented)
+
+Built ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md)). Returned goods never become sellable on receipt: after inspection only the units marked sellable are added back to on hand, once per return line (movement `SELLABLE_RETURN`, unique per source line); damaged, unreceived and non-sellable units are not restocked. Undelivered goods returned to the seller are inspected once per order line in the same way. A missing-stock cancellation releases the reservation once and lowers on hand by the missing units (never below zero). Releases from approved cancellations and from the 48-hour maximum hold go through the same release-once path. Lock order stays order → reservations → stock rows by ascending variant id; available = on hand − reserved.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -83,3 +87,4 @@ An order request raises `reserved` for each line (movement `ORDER_RESERVATION`, 
 | 1.0.0 | 2026-12-17 | TASK-003 | Initial workflow. |
 | 1.1.0 | 2026-12-17 | TASK-004 | Checkpoint F decisions (RD-F01 to RD-F08) and PROMPT-003.1 audit remediation. |
 | 1.2.0 | 2026-12-24 | PROMPT-016A | Order reservations and releases in the ledger and stock history. |
+| 1.3.0 | 2026-12-25 | PROMPT-017 | PROMPT-017 implementation note (returned stock, missing stock). |

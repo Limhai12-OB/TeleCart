@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | RTM-001 |
-| Version | 1.11.0 |
+| Version | 1.12.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Provide forward and backward traceability between decisions, objectives, business rules and requirements, with measured coverage. |
@@ -1051,6 +1051,24 @@ Details: [IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECO
 | FR-NOTIF-015 customer messages | RD-T01 | Optional write access; destination from validated identity; rechecked at send; stale or revoked dropped; View order only | `CustomerTelegramNoticesIntegrationTest` (19–23) | Pending (delivery off) | Live session not authorized |
 | FR-ORDER-024 reminder boundary | RD-T04 | Exactly 30 minutes queues one reminder due at once | `OrderQuotesReminderTest`, `OrderConfirmationQuoteIntegrationTest` (24, 25) | — | — |
 
+### 9.12 Cancellation, returns, refunds and payment exceptions (PROMPT-017)
+
+Details: [IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md). Automated evidence on real PostgreSQL unless stated; numbers are the PROMPT-017 §17 scenarios. Device evidence: none yet (all pending).
+
+| Requirement | Decisions | Implementation | Automated evidence | Device evidence | Open |
+|---|---|---|---|---|---|
+| FR-RET-002 to FR-RET-006 cancellation request | RD-G02, RD-G04 | Customer request after confirmation; seller approves (release once, CANCELLATION obligation when paid) or declines with a reason; dispatch and collection refused while open; payment decision required first | `AftersalesIntegrationTest` (1–4), seller and customer `aftersales.test.tsx`, `aftersales.spec.ts` | Pending | — |
+| Missing-stock cancellation | XI-06 | Releases once, corrects on hand by the missing units, MISSING_STOCK obligation when paid | `AftersalesIntegrationTest` | Pending | — |
+| FR-RET-007/008, FR-RET-020 return eligibility | RD-O07, RD-Q03 | Policy snapshot; end of the 7th Cambodia calendar day after completion; quantity limits | `AftersalesIntegrationTest` (5–7), `AftersalesRulesTest` | Pending | OI-100 (exchange, late claims) |
+| FR-RET-010/011, FR-INV-021/024 inspection and restock | RD-A03 | Receipt, inspection, sellable units restock once (database unique index); undelivered goods inspected once per line | `AftersalesIntegrationTest` (8–10), `aftersales.spec.ts` | Pending | — |
+| FR-RET-012/013/014/016/019/020/022 refund lifecycle | RD-A10, RD-G08, RD-U03 | SM-10 lifecycle; cumulative allocation never above the entitlement; exact-amount completion once; deductions disabled; business-day targets | `RefundsAndCashIntegrationTest` (11–13), `AftersalesRulesTest`, `aftersales.spec.ts` | Pending | OI-099, OI-101, OI-046 |
+| FR-PAY-018 cash difference | RD-U02 | Shortfall collected, excess returned or owed, audited correction, refusal escalated; no waiver; completion blocked | `RefundsAndCashIntegrationTest` (14–17), `aftersales.spec.ts` | Pending | — |
+| FR-PAY-016 escalation and 48-hour hold | RD-U04 | Escalation cases at reconciliation; hold deadline from the payable time; release once; claim kept; verified orders excluded; concurrent verification safe | `EscalationAndHoldIntegrationTest` (18–23) | — | — |
+| FR-ADMIN-012 escalation tools | RD-U04 | Queue, detail and actions; recent MFA; resolve only when resolved | `EscalationAndHoldIntegrationTest` (26), admin `escalations.test.tsx` | — | — |
+| FR-ADMIN-019, RD-G06 restricted sellers | RD-U05 | Ordinary restriction: existing obligations only; lockdown: all seller mutations refused | `EscalationAndHoldIntegrationTest` (24, 25) | — | — |
+| FR-FUL-008 pickup before verification | RD-U01 | Ready allowed before verification; collection blocked; Ready refused during exceptions | `AftersalesIntegrationTest` (28, 29) | Pending | — |
+| Isolation and notices | KPI-010 | New routes 404 for another customer or store; notices written in the same transaction, without amounts, accounts or codes | `EscalationAndHoldIntegrationTest` (27), `AftersalesIntegrationTest` (30), `RefundsAndCashIntegrationTest` | Pending (delivery off) | — |
+
 ## 10. Review decision traceability
 
 Original decision → review decision → requirements.
@@ -1181,3 +1199,4 @@ This matrix is generated from identifier references. An identifier appearing in 
 | 1.9.0 | 2026-12-23 | PROMPT-015 | §9.8 customer storefront and cart traceability. |
 | 1.10.0 | 2026-12-24 | PROMPT-016A | §9.9 checkout and order-request traceability; RD-R01 approved, not implemented. |
 | 1.11.0 | 2026-12-25 | PROMPT-016C | §9.11 payment, fulfillment and customer-message traceability; Checkpoint T. |
+| 1.12.0 | 2026-12-25 | PROMPT-017 | §9.12 cancellation, returns, refunds, cash differences, escalation and restriction traceability; Checkpoint U. |

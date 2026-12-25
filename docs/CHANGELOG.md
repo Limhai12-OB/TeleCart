@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TC-GOV-003 |
-| Version | 1.33.0 |
+| Version | 1.34.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Related documents | [Project Status](PROJECT_STATUS.md), [Documentation Index](DOCUMENTATION_INDEX.md) |
@@ -11,6 +11,21 @@
 ---
 
 All notable changes to TeleCart documentation are recorded here. Versions follow semantic versioning for the documentation baseline: MAJOR for approved baseline changes, MINOR for added content, PATCH for corrections.
+
+## [1.34.0] — 2026-12-25 — PROMPT-017 cancellation, returns, refunds and payment exceptions
+
+### Added
+
+- [IMP-028](05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md): PROMPT-017 implementation record.
+- Decision register Checkpoint U: RD-U01 (pickup preparation before verification), RD-U02 (cash differences, no waiver), RD-U03 (fault-based delivery-fee refunds, full protection until legal approval), RD-U04 (escalation tools, 48-hour maximum hold), RD-U05 (restricted seller obligations, strict lockdown); RD-T02/RD-T03 provenance confirmed.
+- Functional requirements §3.27; traceability §9.12; PROMPT-017 notes in the state machines, cancellation/return/refund, payment and inventory workflows and the database schema.
+- Risks OI-099 (delivery fee in partial returns), OI-100 (exchange settlement, late standard-rule claims), OI-101 (holidays in business-day targets), OI-102 (cash corrections approval).
+- API: `recordCashAdjustment`, `getOrderEscalation`, `actOnOrderEscalation`; 23 after-sales operations implemented (157 of 238).
+
+### Changed
+
+- OI-094 to OI-098 resolved. State-machine compatibility matrix reconciled with RD-U01, RD-U02 and RD-U04.
+- API catalog 1.11.0; designed after-sales operations refined; `refundObligation` in the payment view now means what is still owed.
 
 ## [1.33.0] — 2026-12-25 — PROMPT-016C payments, fulfillment and customer messages
 

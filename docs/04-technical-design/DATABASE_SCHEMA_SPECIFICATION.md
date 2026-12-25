@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | TD-011 |
-| Version | 1.8.0 |
+| Version | 1.9.0 |
 | Status | Draft — Pending Technical and Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Non-executable, implementation-ready specification of every proposed PostgreSQL table. |
@@ -2478,6 +2478,17 @@ Migration `V202612250002__payments_fulfillment_messaging.sql` (forward only; end
 - `customer_messaging_permission`: per customer, NOT_ASKED / DECLINED / ALLOWED / TURNED_OFF / BLOCKED.
 - `ck_order_quote__remind` now `remind_at >= issued_at` (RD-T04). Platform settings `payments.online_window_minutes` 30, `payments.reconciliation_window_hours` 24.
 
+## PROMPT-017 implementation note (after-sales and payment exceptions)
+
+Migration `V202612250003__aftersales_exceptions.sql` (forward only) ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md)):
+
+- `customer_order`: end reasons CANCELLATION_APPROVED, MISSING_STOCK, PAYMENT_AFTER_STOCK_RELEASE; completion also with payment REFUND_PENDING / PARTIALLY_REFUNDED / REFUNDED; `stock_hold_deadline` (payable time + `payments.max_unverified_hold_hours`, backfilled; present exactly when a payment deadline is) and `stock_released_at`.
+- `order_payment_event`: cash adjustment kinds (additional collected, excess returned, excess owed, corrected with `previous_amount`, customer refused) and STOCK_HOLD_RELEASED.
+- New tables: `cancellation_request` (one open per order), `return_request` (policy snapshot, one open per order) and `return_request_line` (sellable + not sellable = received), `undelivered_goods_inspection` (one per order line), `order_escalation` (one open per order, kind and refund) and append-only `order_escalation_note`. RLS on every new table.
+- `inventory_movement.source_line_id` with a unique index for SELLABLE_RETURN (restock once per return line).
+- `refund_obligation`: SM-10 status names (OPEN → REQUIRED, SETTLED → COMPLETED), new reasons (CANCELLATION, MISSING_STOCK, RETURN, CASH_EXCESS, PAYMENT_AFTER_STOCK_RELEASE), `source_id` (return request or cash event), merchandise / delivery-fee breakdown, `fault`, `delivery_fee_deduction` fixed at 0 by a check (RD-U03), due dates, lifecycle timestamps and actors, exact-amount completion check, version.
+- Platform settings `payments.max_unverified_hold_hours` 48 and `refunds.delivery_fee_deductions_enabled` false.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -2491,3 +2502,4 @@ Migration `V202612250002__payments_fulfillment_messaging.sql` (forward only; end
 | 1.6.0 | 2026-12-24 | PROMPT-016A | Order and reservation tables implemented by V202612240001. |
 | 1.7.0 | 2026-12-24 | PROMPT-016B | Order confirmation, rejection and delivery quotes implemented by V202612250001 (`order_quote`, new order columns, open-request index, setting). |
 | 1.8.0 | 2026-12-25 | PROMPT-016C | Payment, fulfillment, refund-obligation and messaging-permission tables and columns. |
+| 1.9.0 | 2026-12-25 | PROMPT-017 | Cancellation, return, inspection, refund-lifecycle, escalation tables and columns; 48-hour hold columns. |

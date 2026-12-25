@@ -3,7 +3,7 @@
 | Attribute | Value |
 |---|---|
 | Document ID | FRD-001 |
-| Version | 1.9.0 |
+| Version | 1.10.0 |
 | Status | Draft — Pending Product Owner Review |
 | Last updated | 2026-12-25 |
 | Purpose | Define testable functional behavior for the TeleCart MVP (P0, P1) and record P2 boundaries. |
@@ -5602,6 +5602,26 @@ Added by PROMPT-016C. Checkpoint T **refines** the requirements below; nothing i
 
 Payment, fulfillment and inventory settlement status after PROMPT-016C: see [IMP-027](../05-implementation-planning/PROMPT_016C_IMPLEMENTATION_RECORD.md) and RTM §9.11.
 
+### 3.27 PROMPT-017 refinements (Checkpoint U) and after-sales status
+
+Added by PROMPT-017. Checkpoint U (RD-U01 to RD-U05, owner-approved 2026-12-25) **refines** the requirements below; nothing is deleted or renumbered. Status "Implemented" means built with automated evidence ([IMP-028](../05-implementation-planning/PROMPT_017_IMPLEMENTATION_RECORD.md)); no device or legal acceptance is implied.
+
+| ID | Refinement or status | Source | Status |
+|---|---|---|---|
+| FR-FUL-008 (refined) | An online-payment pickup order MAY be prepared and made Ready for pickup before verification; collection, settlement and completion SHALL wait for verification. Ready SHALL be refused while the payment is in a mismatch or reconciliation. Cash at pickup is unchanged. | RD-U01 | Implemented |
+| FR-PAY-018 (refined) | A cash difference SHALL be resolved by recording the outstanding cash collected, returning the excess or recording it as owed (a CASH_EXCESS refund obligation), or by an audited correction that keeps the original record. There is no waiver. Completion SHALL be blocked while a difference remains; a customer's refusal SHALL open an administrator case. | RD-U02 | Implemented |
+| FR-RET-013 (refined) | Delivery-fee refunds are fault-based subject to disclosed policies and legal approval. Until legal approval, the full refundable amount SHALL be protected: no delivery-fee deduction is applied, whatever fault is recorded (database check). In a partial return no delivery fee is allocated; the fee is refunded once every unit has come back (OI-099). | RD-U03 | Implemented (deductions disabled) |
+| FR-PAY-016 (refined) | A payment still unverified 48 hours after the order became payable SHALL have its stock released once, keeping the payment claim; fulfillment is then refused and a payment found later is recorded as a late payment with a refund obligation. The deadline is fixed at the payable time and never reset. Verified and cash orders are excluded. Unresolved cases SHALL appear in the administrator escalation queue. | RD-U04 | Implemented |
+| FR-ADMIN-012 (refined) | Minimum escalation tools: queue, detail, acknowledge, note, resolve (only once the underlying condition is resolved), escalate or close a disputed refund; recent MFA required; no change to money or stock. | RD-U04 | Implemented |
+| FR-ADMIN-019 (refined) | Under an ordinary restriction or store suspension the owner MAY complete existing obligations (reject, payments, fulfillment, returns, refunds) and SHALL NOT take new business. Under security lockdown every seller order mutation SHALL be refused and open obligations routed to administrators. | RD-U05 | Implemented |
+| FR-RET-002 to FR-RET-006, FR-RET-021 | Cancellation request after confirmation, seller review, release once, refund obligation when paid, refusal after handover; dispatch and collection refused while a request is open. System withdrawal stays disabled (RD-G04). | RD-G02, RD-G04 | Implemented |
+| FR-RET-007, FR-RET-008, FR-RET-020 | Return and exchange requests from the order's policy snapshot; 7 Cambodia calendar days after completion (RD-Q03), exact boundary tested; quantities limited by purchased and earlier returns. Exchange resolution is refused (OI-100). | RD-O07, RD-Q03 | Implemented (exchange settlement open) |
+| FR-RET-010, FR-RET-011, FR-INV-021, FR-INV-024 | Seller review, receipt, inspection; only sellable units restock, once, after inspection; also for undelivered goods returned to the seller. | RD-A03 | Implemented |
+| FR-RET-012, FR-RET-014, FR-RET-016, FR-RET-019, FR-RET-020 (refund lifecycle), FR-RET-022 | Refund obligation lifecycle Required → Acknowledged → Initiated → Completed / Failed → Disputed → Escalated → Closed; completion only for the exact amount, recorded by the seller and labelled as not a bank confirmation; provisional targets in Monday–Friday business days (OI-101). Automatic dispute closure not built (OI-046). | RD-A10, RD-G08 | Implemented |
+| FR-RET-017, FR-RET-018 | Complaint channel and reporting interface. | — | Not built |
+
+After-sales status after PROMPT-017: see IMP-028 and RTM §9.12.
+
 ## Revision history
 
 | Version | Date | Task | Changes |
@@ -5616,3 +5636,4 @@ Payment, fulfillment and inventory settlement status after PROMPT-016C: see [IMP
 | 1.7.0 | 2026-12-23 | PROMPT-015 | §3.24: FR-ORDER-023, FR-ORDER-024 and FR-RET-020 refined (RD-Q01 to RD-Q03, date examples), FR-POL-003 wording (RD-Q04); storefront and cart implementation status recorded. |
 | 1.8.0 | 2026-12-24 | PROMPT-016A | §3.25: FR-ORDER-024 refined for RD-R01 (approved, not implemented); checkout and order-request implementation status. Nothing deleted or renumbered. |
 | 1.9.0 | 2026-12-25 | PROMPT-016C | §3.26: FR-PAY-009, FR-PAY-011, FR-FUL-009, FR-NOTIF-015 and FR-ORDER-024 refined (Checkpoint T, RD-T01 to RD-T04); payment and fulfillment implementation status. Nothing deleted or renumbered. |
+| 1.10.0 | 2026-12-25 | PROMPT-017 | §3.27: FR-FUL-008, FR-PAY-016, FR-PAY-018, FR-RET-013, FR-ADMIN-012 and FR-ADMIN-019 refined (Checkpoint U, RD-U01 to RD-U05); cancellation, returns, refunds and escalation status. Nothing deleted or renumbered. |
