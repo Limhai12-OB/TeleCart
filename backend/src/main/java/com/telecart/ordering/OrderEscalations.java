@@ -22,7 +22,7 @@ import java.util.UUID;
 class OrderEscalations {
 
     static final Set<String> KINDS = Set.of("PAYMENT_RECONCILIATION", "PAYMENT_MISMATCH", "CASH_DIFFERENCE", "REFUND_DISPUTE", "REFUND_OVERDUE",
-            "SELLER_LOCKDOWN");
+            "SELLER_LOCKDOWN", "FINANCIAL_CORRECTION", "FAULT_CLAIM_DECLINED");
 
     private final JdbcClient jdbc;
     private final OrderJournal journal;
@@ -36,7 +36,13 @@ class OrderEscalations {
 
     /** Opens a case unless one is already open for this order, kind and refund. Returns the new case id, or empty. */
     Optional<UUID> open(OrderRecords.Row o, String kind, String reason, UUID refundId, AuditEntry.ActorType actorType, UUID actorId) {
-        if (!KINDS.contains(kind)) {
+        return open(o, kind, reason, refundId, null, actorType, actorId);
+    }
+
+    /** {@code correctionId}: required for (and only for) FINANCIAL_CORRECTION cases (RD-V07). */
+    Optional<UUID> open(OrderRecords.Row o, String kind, String reason, UUID refundId, UUID correctionId, AuditEntry.ActorType actorType,
+                        UUID actorId) {
+        if (!KINDS.contains(kind) || ("FINANCIAL_CORRECTION".equals(kind)) != (correctionId != null)) {
             throw new IllegalArgumentException("kind");
         }
         boolean exists = jdbc.sql("""
@@ -51,9 +57,9 @@ class OrderEscalations {
         OrderRecords.Settlement st = o.s();
         jdbc.sql("""
                 INSERT INTO order_escalation (id, store_id, order_id, kind, status, reason_code, refund_obligation_id, payable_at, payment_deadline,
-                    reconciliation_deadline, stock_hold_deadline, opened_at)
-                VALUES (:id, :s, :o, :k, 'OPEN', :r, :f, :pa, :pd, :rd, :hd, :now)
-                """).param("id", id).param("s", o.storeId()).param("o", o.id()).param("k", kind).param("r", reason).param("f", refundId)
+                    reconciliation_deadline, stock_hold_deadline, opened_at, correction_id)
+                VALUES (:id, :s, :o, :k, 'OPEN', :r, :f, :pa, :pd, :rd, :hd, :now, :cid)
+                """).param("id", id).param("cid", correctionId).param("s", o.storeId()).param("o", o.id()).param("k", kind).param("r", reason).param("f", refundId)
                 .param("pa", ts(st.payableAt())).param("pd", ts(st.paymentDeadline())).param("rd", ts(st.reconciliationDeadline()))
                 .param("hd", ts(st.stockHoldDeadline())).param("now", Timestamp.from(now)).update();
         audit.record(new AuditEntry(actorType, actorType == AuditEntry.ActorType.SYSTEM ? null : actorId, o.storeId(), "order.escalation_opened",

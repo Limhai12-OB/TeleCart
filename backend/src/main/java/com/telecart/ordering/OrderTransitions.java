@@ -61,9 +61,11 @@ class OrderTransitions {
     private final AuditRecorder audit;
     private final OrderJournal journal;
     private final OrderPaymentStart paymentStart;
+    private final ReplacementLifecycle replacements;
 
     OrderTransitions(JdbcClient jdbc, OrderReservations reservations, OrderRecords records, AuditRecorder audit, OrderJournal journal,
-                     OrderPaymentStart paymentStart) {
+                     OrderPaymentStart paymentStart, ReplacementLifecycle replacements) {
+        this.replacements = replacements;
         this.jdbc = jdbc;
         this.reservations = reservations;
         this.records = records;
@@ -298,6 +300,8 @@ class OrderTransitions {
         if (released > 0) {
             history(order.storeId(), order.id(), "RESERVATION", priorReservation, "RELEASED", actorType, actorId, endReason, now);
         }
+        // PROMPT-017.1: a replacement order ended before handover cancels its exchange proposal (same transaction).
+        replacements.ended(order, endReason);
     }
 
     /**
@@ -308,9 +312,16 @@ class OrderTransitions {
     boolean completeIfSettled(UUID storeId, UUID orderId, String actorType, UUID actorId) {
         OrderRecords.Row r = records.byId(storeId, orderId, false).orElseThrow();
         boolean fulfilled = List.of("DELIVERED", "COLLECTED").contains(r.fulfillmentStatus());
-        boolean paid = List.of("VERIFIED", "CASH_COLLECTED").contains(r.paymentStatus())
+        boolean paid = List.of("VERIFIED", "CASH_COLLECTED", "NOT_REQUIRED").contains(r.paymentStatus())
                 && (r.s().cashReceived() == null || r.s().cashReceived().compareTo(r.orderTotal()) == 0);
         if (!"CONFIRMED".equals(r.status()) || !fulfilled || !paid) {
+            return false;
+        }
+        // RD-V07: a pending financial correction blocks completion on every path.
+        boolean correctionPending = jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM financial_correction WHERE store_id = :s AND order_id = :o AND status = 'PENDING')
+                """).param("s", storeId).param("o", orderId).query(Boolean.class).single();
+        if (correctionPending) {
             return false;
         }
         Instant now = now();
@@ -323,6 +334,7 @@ class OrderTransitions {
         audit.record(new AuditEntry(AuditEntry.ActorType.SYSTEM, null, storeId, "order.completed", "customer_order", orderId.toString(),
                 AuditEntry.Outcome.SUCCESS, null, Map.of("reference", r.reference())));
         journal.customerNotice(storeId, orderId, "COMPLETED", Map.of());
+        replacements.completed(r);
         return true;
     }
 

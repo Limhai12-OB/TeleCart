@@ -76,7 +76,8 @@ public final class OrderViews {
                                 Instant returnWindowEndsAt, AftersalesViews.CancellationRequestView cancellationRequest,
                                 Boolean mayRequestCancellation, AftersalesViews.ReturnEligibilityView returnEligibility,
                                 List<AftersalesViews.ReturnRequestView> returnRequests, List<AftersalesViews.RefundView> refunds,
-                                Instant stockReleasedAt) {
+                                Instant stockReleasedAt, String orderKind, String originOrderReference, UUID originOrderId, StoreViews.Money exchangeCredit,
+                                List<AftersalesViews.ReplacementOrderSummary> replacementOrders) {
     }
 
     /**
@@ -108,7 +109,8 @@ public final class OrderViews {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record CustomerOrderSummary(String reference, String status, String endReason, StoreViews.Money merchandiseTotal, String deliveryFeeStatus,
                                        StoreViews.Money total, String fulfillmentMethod, int itemCount, Instant createdAt,
-                                       Instant quoteExpiresAt, Instant confirmationDeadline, String paymentStatus, String fulfillmentStatus) {
+                                       Instant quoteExpiresAt, Instant confirmationDeadline, String paymentStatus, String fulfillmentStatus,
+                                       String orderKind, String originOrderReference) {
     }
 
     public record CustomerOrderPage(List<CustomerOrderSummary> items, String nextCursor) {
@@ -129,14 +131,18 @@ public final class OrderViews {
                               FulfillmentProgress fulfillmentProgress, Instant completedAt, List<String> duplicateReferenceOrders,
                               AftersalesViews.CancellationRequestView cancellationRequest, List<AftersalesViews.ReturnRequestView> returnRequests,
                               List<AftersalesViews.RefundView> refunds, boolean escalated, Instant stockHoldDeadline, Instant stockReleasedAt,
-                              Boolean inspectionPending, List<AftersalesViews.InspectionItem> undeliveredInspection) {
+                              Boolean inspectionPending, List<AftersalesViews.InspectionItem> undeliveredInspection, String orderKind,
+                              String originOrderReference, UUID originOrderId, StoreViews.Money exchangeCredit,
+                              List<AftersalesViews.ReplacementOrderSummary> replacementOrders, AftersalesViews.CorrectionSummary pendingCorrection,
+                              List<AftersalesViews.MissingStockCorrectionResult> missingStockCorrections) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SellerOrderSummary(UUID orderId, String reference, String status, String endReason, StoreViews.Money merchandiseTotal,
                                      String fulfillmentMethod,
                                      int itemCount, String contactName, Instant createdAt, Instant quoteExpiresAt,
-                                     Instant confirmationDeadline, String paymentStatus, String fulfillmentStatus) {
+                                     Instant confirmationDeadline, String paymentStatus, String fulfillmentStatus, String orderKind,
+                                     String originOrderReference) {
     }
 
     public record SellerOrderPage(List<SellerOrderSummary> items, String nextCursor, int pendingCount) {
@@ -150,7 +156,7 @@ public final class OrderViews {
                                Instant reportedAt, String reportedReference, Instant verifiedAt, String verifiedReference,
                                String rejectionReason, PaymentMismatchView mismatch, StoreViews.Money cashReceived,
                                StoreViews.Money cashDifference, RefundObligationView refundObligation, StoreViews.Money cashOutstanding,
-                               StoreViews.Money cashExcess) {
+                               StoreViews.Money cashExcess, StoreViews.Money cashExcessOwed) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)

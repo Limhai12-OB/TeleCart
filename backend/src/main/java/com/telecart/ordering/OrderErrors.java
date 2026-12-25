@@ -164,9 +164,49 @@ final class OrderErrors {
         return new BusinessRuleViolation(HttpStatus.CONFLICT, "RETURN_REQUEST_EXISTS", "A return request for this order is already open.");
     }
 
-    static BusinessRuleViolation exchangeSettlementPending() {
-        return new BusinessRuleViolation(HttpStatus.CONFLICT, "EXCHANGE_SETTLEMENT_PENDING",
-                "Exchanges cannot be settled in TeleCart yet. Keep the request open and contact TeleCart support.");
+    // ---------------------------------------------------------------- PROMPT-017.1
+
+    /** An OPEN or ACCEPTED exchange proposal exists for the request (EXCHANGE_SETTLEMENT_PENDING is retired). */
+    static BusinessRuleViolation exchangeInProgress() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "EXCHANGE_IN_PROGRESS",
+                "An exchange proposal for this request is open or accepted. Wait for it to end first.");
+    }
+
+    static BusinessRuleViolation currencyMismatch() {
+        return new BusinessRuleViolation(HttpStatus.UNPROCESSABLE_CONTENT, "CURRENCY_MISMATCH",
+                "Replacement items must be priced in the order currency.");
+    }
+
+    static BusinessRuleViolation replacementUnavailable(java.util.List<String> skuIds) {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "REPLACEMENT_UNAVAILABLE",
+                "Some replacement items are not available in that quantity now.", java.util.Map.of("skuIds", skuIds));
+    }
+
+    static BusinessRuleViolation exchangeQuantityExceeded(int received) {
+        return new BusinessRuleViolation(HttpStatus.UNPROCESSABLE_CONTENT, "EXCHANGE_QUANTITY_EXCEEDED",
+                "A replacement can have at most as many units as were received back.", java.util.Map.of("receivedUnits", received));
+    }
+
+    static BusinessRuleViolation proposalNotOpen() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "PROPOSAL_NOT_OPEN", "This exchange proposal is no longer open.");
+    }
+
+    static BusinessRuleViolation proposalExpired() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "PROPOSAL_EXPIRED", "This exchange proposal has expired.");
+    }
+
+    static BusinessRuleViolation correctionPending() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "CORRECTION_PENDING",
+                "A financial correction for this order is waiting for an administrator. Try again after it is decided.");
+    }
+
+    static BusinessRuleViolation correctionStale() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "CORRECTION_STALE",
+                "The order changed after this correction was proposed, so it can no longer be applied.");
+    }
+
+    static BusinessRuleViolation holidayExists() {
+        return new BusinessRuleViolation(HttpStatus.CONFLICT, "HOLIDAY_EXISTS", "A public holiday on this date already exists.");
     }
 
     static BusinessRuleViolation missingQuantityExceeded(java.util.UUID lineId, int quantity) {

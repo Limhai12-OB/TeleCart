@@ -36,10 +36,14 @@ class SellerOrderService {
     private final OrderReturns returns;
     private final OrderRefunds refunds;
     private final CashDifferences cash;
+    private final ExchangeProposals exchanges;
+    private final FinancialCorrections corrections;
 
     SellerOrderService(OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms, SellerStanding standing,
                        OrderSettlement settlement, AftersalesRecords aftersales, OrderCancellations cancellations, OrderReturns returns,
-                       OrderRefunds refunds, CashDifferences cash) {
+                       OrderRefunds refunds, CashDifferences cash, ExchangeProposals exchanges, FinancialCorrections corrections) {
+        this.exchanges = exchanges;
+        this.corrections = corrections;
         this.records = records;
         this.transitions = transitions;
         this.terms = terms;
@@ -405,6 +409,22 @@ class SellerOrderService {
                 (o, f) -> refunds.resolveDispute(o, f, sellerId, b.note()));
     }
 
+    // ---------------------------------------------------------------- PROMPT-017.1
+
+    /** proposeExchange (§2.1): RESTRICTED and SUSPENDED sellers may still settle an existing obligation; lockdown refuses. */
+    OrderViews.SellerOrder proposeExchange(UUID sellerId, UUID storeId, UUID returnId, AftersalesViews.ExchangeProposalCreate body) {
+        AftersalesViews.ExchangeProposalCreate b = body == null ? new AftersalesViews.ExchangeProposalCreate(null, null, null, null, null) : body;
+        return actOn(sellerId, storeId, "return_request", returnId, b.expectedVersion(), o -> returnRow(storeId, returnId),
+                (o, r) -> exchanges.propose(o, r, sellerId, b));
+    }
+
+    /** proposeRefundCorrection (§5.2). */
+    OrderViews.SellerOrder proposeRefundCorrection(UUID sellerId, UUID storeId, UUID refundId, AftersalesViews.RefundCorrectionCreate body) {
+        AftersalesViews.RefundCorrectionCreate b = body == null ? new AftersalesViews.RefundCorrectionCreate(null, null, null) : body;
+        return actOn(sellerId, storeId, "refund_obligation", refundId, b.expectedVersion(), o -> refundRow(storeId, refundId),
+                (o, f) -> corrections.proposeRefund(o, f, sellerId, b));
+    }
+
     AftersalesViews.CancellationRequestPage cancellationPage(UUID storeId, String status, int limit, int offset) {
         List<AftersalesRecords.CancelRow> rows = aftersales.cancellationPage(storeId, status, limit + 1, offset);
         List<AftersalesViews.CancellationRequestView> items = rows.stream().limit(limit).map(AftersalesRecords::view).toList();
@@ -414,14 +434,14 @@ class SellerOrderService {
     AftersalesViews.ReturnRequestPage returnPage(UUID storeId, String status, int limit, int offset) {
         List<AftersalesRecords.ReturnRow> rows = aftersales.returnPage(storeId, status, limit + 1, offset);
         List<AftersalesViews.ReturnRequestView> items = rows.stream().limit(limit)
-                .map(r -> aftersales.view(r, AftersalesRecords.sellerReturnActions(r))).toList();
+                .map(r -> aftersales.view(r, aftersales.sellerReturnActions(r), true)).toList();
         return new AftersalesViews.ReturnRequestPage(items, rows.size() > limit ? CustomerOrderService.OrderCursor.encode(offset + limit) : null);
     }
 
     AftersalesViews.RefundPage refundPage(UUID storeId, String status, int limit, int offset) {
         List<AftersalesRecords.RefundRow> rows = aftersales.refundPage(storeId, status, limit + 1, offset);
         List<AftersalesViews.RefundView> items = rows.stream().limit(limit)
-                .map(f -> aftersales.view(f, AftersalesRecords.sellerRefundActions(f))).toList();
+                .map(f -> aftersales.view(f, aftersales.sellerRefundActions(f), true)).toList();
         return new AftersalesViews.RefundPage(items, rows.size() > limit ? CustomerOrderService.OrderCursor.encode(offset + limit) : null);
     }
 

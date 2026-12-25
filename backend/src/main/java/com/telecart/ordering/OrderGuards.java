@@ -27,7 +27,8 @@ final class OrderGuards {
     /** SM-06 states before handover (a confirmed order may still be cancelled; FR-RET-002). */
     static final Set<String> PRE_HANDOVER = Set.of("NOT_STARTED", "PREPARING", "READY_FOR_PICKUP");
     /** SM-08 approval and FR-INV-023: payment states that let the order be cancelled now. */
-    static final Set<String> CANCELLABLE_PAYMENT = Set.of("UNPAID", "AWAITING_PAYMENT", "VERIFICATION_FAILED", "CASH_DUE", "VERIFIED");
+    static final Set<String> CANCELLABLE_PAYMENT = Set.of("UNPAID", "AWAITING_PAYMENT", "VERIFICATION_FAILED", "CASH_DUE", "VERIFIED",
+            "NOT_REQUIRED");
     /** A customer claim or mismatch the seller must decide first (claims are never discarded): PAYMENT_DECISION_REQUIRED. */
     static final Set<String> PAYMENT_DECISION = Set.of("PENDING_VERIFICATION", "MISMATCH_RECONCILIATION", "RECONCILIATION_REQUIRED",
             "RECONCILIATION_ESCALATED");
@@ -142,7 +143,8 @@ final class OrderGuards {
      * is fine, handover only after). SM-05 blocks fulfillment during mismatch and reconciliation, and after expiry, refund
      * or void.
      */
-    static final Set<String> FULFILLMENT_OPEN = Set.of("AWAITING_PAYMENT", "PENDING_VERIFICATION", "VERIFICATION_FAILED", "VERIFIED", "CASH_DUE");
+    static final Set<String> FULFILLMENT_OPEN = Set.of("AWAITING_PAYMENT", "PENDING_VERIFICATION", "VERIFICATION_FAILED", "VERIFIED", "CASH_DUE",
+            "NOT_REQUIRED");
 
     static boolean mayStartPreparing(OrderRecords.Row r) {
         return confirmed(r) && "NOT_STARTED".equals(ful(r)) && FULFILLMENT_OPEN.contains(pay(r)) && !stockReleased(r);
@@ -156,7 +158,8 @@ final class OrderGuards {
 
     /** Collection needs a verified online payment, or cash on pickup recorded at the same time. */
     static boolean collectionPaymentReady(OrderRecords.Row r) {
-        return "VERIFIED".equals(pay(r)) || "CASH_ON_PICKUP".equals(r.paymentMethod()) && "CASH_DUE".equals(pay(r));
+        // PROMPT-017.1: a replacement order with nothing to pay (NOT_REQUIRED) counts as settled.
+        return "VERIFIED".equals(pay(r)) || "NOT_REQUIRED".equals(pay(r)) || "CASH_ON_PICKUP".equals(r.paymentMethod()) && "CASH_DUE".equals(pay(r));
     }
 
     static boolean mayRecordCollection(OrderRecords.Row r) {
@@ -169,7 +172,7 @@ final class OrderGuards {
      */
     static boolean uncollectedCancellable(OrderRecords.Row r) {
         return confirmed(r) && r.pickup() && "READY_FOR_PICKUP".equals(ful(r)) && r.s().collectionDeadline() != null
-                && ("VERIFIED".equals(pay(r)) || "CASH_DUE".equals(pay(r)));
+                && ("VERIFIED".equals(pay(r)) || "CASH_DUE".equals(pay(r)) || "NOT_REQUIRED".equals(pay(r)));
     }
 
     static boolean mayCancelUncollected(OrderRecords.Row r, Instant now) {
@@ -178,7 +181,7 @@ final class OrderGuards {
 
     /** Dispatch needs a verified online payment or cash on delivery still due (FR-FUL-006, SM-06). */
     static boolean dispatchPaymentReady(OrderRecords.Row r) {
-        return "VERIFIED".equals(pay(r)) || "CASH_ON_DELIVERY".equals(r.paymentMethod()) && "CASH_DUE".equals(pay(r));
+        return "VERIFIED".equals(pay(r)) || "NOT_REQUIRED".equals(pay(r)) || "CASH_ON_DELIVERY".equals(r.paymentMethod()) && "CASH_DUE".equals(pay(r));
     }
 
     static boolean mayDispatch(OrderRecords.Row r) {
@@ -236,7 +239,8 @@ final class OrderGuards {
 
     /** FR-RET-002: Confirmed, not handed over, no open request. */
     static boolean mayRequestCancellation(OrderRecords.Row r, boolean pending) {
-        return confirmed(r) && PRE_HANDOVER.contains(ful(r)) && !pending;
+        // RD-V02: not for a replacement order (the seller may still end it, for example for missing stock).
+        return confirmed(r) && PRE_HANDOVER.contains(ful(r)) && !pending && !r.replacement();
     }
 
     static boolean mayApproveCancellation(OrderRecords.Row r) {
@@ -258,14 +262,21 @@ final class OrderGuards {
                 && r.s().cashReceived().compareTo(r.orderTotal()) != 0;
     }
 
+    /** RD-V07: payment states of a completed order whose recorded cash may be corrected (always through an approval). */
+    static final Set<String> COMPLETED_CASH = Set.of("CASH_COLLECTED", "REFUND_PENDING", "PARTIALLY_REFUNDED", "REFUNDED");
+
+    static boolean mayCorrectCompletedCash(OrderRecords.Row r) {
+        return "COMPLETED".equals(r.status()) && r.s().cashReceived() != null && COMPLETED_CASH.contains(pay(r));
+    }
+
     /** Order-level after-sales actions, after the settlement actions (contract order). */
-    static List<String> aftersalesActions(OrderRecords.Row r, OrderRecords.PaymentFacts f) {
+    static List<String> aftersalesActions(OrderRecords.Row r, OrderRecords.PaymentFacts f, boolean correctionPending) {
         List<String> a = new ArrayList<>();
         add(a, f.cancellationPending() && mayApproveCancellation(r), "APPROVE_CANCELLATION");
         add(a, f.cancellationPending(), "DECLINE_CANCELLATION");
         add(a, mayCancelForMissingStock(r), "CANCEL_FOR_MISSING_STOCK");
         add(a, mayInspectUndelivered(r), "RECORD_UNDELIVERED_INSPECTION");
-        add(a, mayAdjustCash(r), "RECORD_CASH_ADJUSTMENT");
+        add(a, !correctionPending && (mayAdjustCash(r) || mayCorrectCompletedCash(r)), "RECORD_CASH_ADJUSTMENT");
         return a;
     }
 

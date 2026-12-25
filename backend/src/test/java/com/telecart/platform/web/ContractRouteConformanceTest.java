@@ -36,6 +36,8 @@ class ContractRouteConformanceTest extends Im3TestSupport {
     void everyImplementedRouteIsInTheContract() throws Exception {
         LoaderOptions options = new LoaderOptions();
         options.setCodePointLimit(20 * 1024 * 1024);
+        // The PROMPT-017.1 contract reuses more than SnakeYAML's default 50 anchors; parsing limit only, assertions unchanged.
+        options.setMaxAliasesForCollections(1000);
         Map<String, Object> contract;
         try (Reader reader = Files.newBufferedReader(Path.of("../docs/04-technical-design/contracts/telecart-api-v1.openapi.yaml"))) {
             contract = new Yaml(options).load(reader);

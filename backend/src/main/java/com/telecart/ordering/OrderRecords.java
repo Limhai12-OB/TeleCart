@@ -31,7 +31,13 @@ class OrderRecords {
                String contactPhone, String deliveryAddress, String deliveryInstructions, String preferredDeliveryService, String note,
                String pickupJson, Instant confirmationDeadline, Instant endedAt, String endReason, Instant createdAt, long version,
                BigDecimal discountTotal, Instant confirmedAt, Instant quoteExpiresAt, String rejectionReason, boolean quoted,
-               Settlement s) {
+               Settlement s, String orderKind, UUID originOrderId, UUID exchangeProposalId, BigDecimal exchangeCredit,
+               String originReference) {
+
+        /** PROMPT-017.1 (RD-V02): a replacement order created by an accepted exchange proposal. */
+        boolean replacement() {
+            return "REPLACEMENT".equals(orderKind);
+        }
 
         boolean pickup() {
             return StoreCheckoutTerms.PICKUP.equals(fulfillmentMethod);
@@ -115,7 +121,8 @@ class OrderRecords {
             collection_deadline, dispatched_at, out_for_delivery_at, delivered_at, collected_at, collected_by, returned_at,
             delivery_failure_reason, delivery_attempts, inspection_pending, pickup_code_ciphertext, pickup_code_failures,
             pickup_code_locked_until, pickup_code_used_at, collection_override_reason, cash_received, cash_collected_at,
-            stock_hold_deadline, stock_released_at
+            stock_hold_deadline, stock_released_at, order_kind, origin_order_id, exchange_proposal_id, exchange_credit,
+            (SELECT x.reference FROM customer_order x WHERE x.store_id = customer_order.store_id AND x.id = customer_order.origin_order_id)
             """;
 
     private final JdbcClient jdbc;
@@ -233,7 +240,12 @@ class OrderRecords {
                         f.lastMismatch().currency()), f.lastMismatch().at()) : null,
                 cash, difference,
                 f.obligation() == null ? null : new OrderViews.RefundObligationView(StoreViews.Money.of(f.obligation().amount(),
-                        f.obligation().currency()), f.obligation().reason(), f.obligation().createdAt()), outstanding, excess);
+                        f.obligation().currency()), f.obligation().reason(), f.obligation().createdAt()), outstanding, excess,
+                money(aftersales.cashExcessOwed(r.storeId(), r.id()), r.currency()));
+    }
+
+    private static StoreViews.Money money(BigDecimal amount, String currency) {
+        return amount == null ? null : StoreViews.Money.of(amount, currency);
     }
 
     static OrderViews.FulfillmentProgress progress(Row r, boolean seller) {
@@ -281,14 +293,29 @@ class OrderRecords {
     }
 
     Optional<Row> byReference(UUID storeId, UUID customerId, String reference, boolean lock) {
-        return jdbc.sql("SELECT " + COLUMNS + " FROM customer_order WHERE store_id = :s AND customer_id = :c AND reference = :r"
+        Optional<Row> row = jdbc.sql("SELECT " + COLUMNS + " FROM customer_order WHERE store_id = :s AND customer_id = :c AND reference = :r"
                         + (lock ? " FOR UPDATE" : "")).param("s", storeId).param("c", customerId).param("r", reference)
                 .query(OrderRecords::row).optional();
+        return lock ? row.map(this::lockOrigin) : row;
+    }
+
+    /**
+     * PROMPT-017.1 lock order: a locked replacement order locks its original order row immediately, before any reservation, stock
+     * or request work (replacement → original → proposal/request → balances). Paths on the original lock original → balances and
+     * never lock a replacement row, so the two can never wait on each other in opposite orders.
+     */
+    private Row lockOrigin(Row r) {
+        if (r.replacement() && r.originOrderId() != null) {
+            jdbc.sql("SELECT id FROM customer_order WHERE store_id = :s AND id = :id FOR UPDATE").param("s", r.storeId())
+                    .param("id", r.originOrderId()).query(UUID.class).optional();
+        }
+        return r;
     }
 
     Optional<Row> byId(UUID storeId, UUID orderId, boolean lock) {
-        return jdbc.sql("SELECT " + COLUMNS + " FROM customer_order WHERE store_id = :s AND id = :id" + (lock ? " FOR UPDATE" : ""))
+        Optional<Row> row = jdbc.sql("SELECT " + COLUMNS + " FROM customer_order WHERE store_id = :s AND id = :id" + (lock ? " FOR UPDATE" : ""))
                 .param("s", storeId).param("id", orderId).query(OrderRecords::row).optional();
+        return lock ? row.map(this::lockOrigin) : row;
     }
 
     Optional<Row> bySubmission(UUID storeId, UUID customerId, UUID submissionKey) {
@@ -336,8 +363,9 @@ class OrderRecords {
                 r.s().payableAt() == null || !r.online() ? null : OrderGuards.mayReport(r), pickupCode(r), r.s().completedAt(),
                 returnWindowEndsAt(r.s().completedAt()), cancellation(r), r.confirmedAt() == null ? null : OrderGuards.mayRequestCancellation(r,
                 f.cancellationPending() || aftersales.cancellationPending(r.storeId(), r.id())),
-                "COMPLETED".equals(r.status()) ? aftersales.eligibilityView(r) : null, returnViews(r, false), refundViews(r, false),
-                r.s().stockReleasedAt());
+                "COMPLETED".equals(r.status()) || r.replacement() ? aftersales.eligibilityView(r) : null, returnViews(r, false),
+                refundViews(r, false), r.s().stockReleasedAt(), r.orderKind(), r.originReference(), r.originOrderId(),
+                r.replacement() ? StoreViews.Money.of(r.exchangeCredit(), r.currency()) : null, replacementOrders(r));
     }
 
     /** PROMPT-017: the latest cancellation request of the order (SM-08), if any. */
@@ -354,7 +382,7 @@ class OrderRecords {
             return null;
         }
         List<AftersalesViews.ReturnRequestView> views = aftersales.returns(r.storeId(), r.id()).stream()
-                .map(x -> aftersales.view(x, seller ? AftersalesRecords.sellerReturnActions(x) : null)).toList();
+                .map(x -> aftersales.view(x, seller ? aftersales.sellerReturnActions(x) : null, seller)).toList();
         return views.isEmpty() ? null : views;
     }
 
@@ -363,9 +391,17 @@ class OrderRecords {
             return null;
         }
         List<AftersalesViews.RefundView> views = aftersales.refunds(r.storeId(), r.id()).stream()
-                .map(x -> aftersales.view(x, seller ? AftersalesRecords.sellerRefundActions(x) : AftersalesRecords.customerRefundActions(x)))
+                .map(x -> aftersales.view(x, seller ? aftersales.sellerRefundActions(x) : AftersalesRecords.customerRefundActions(x), seller))
                 .toList();
         return views.isEmpty() ? null : views;
+    }
+
+    /** RD-V02: the replacement orders of an original order (null when none, or for a replacement order). */
+    private List<AftersalesViews.ReplacementOrderSummary> replacementOrders(Row r) {
+        if (r.replacement() || r.s().completedAt() == null) {
+            return null;
+        }
+        return emptyToNull(aftersales.replacementOrders(r.storeId(), r.id()));
     }
 
     /** RD-T03: the 6-digit code, shown only to the order's customer while the order is Ready for pickup and the code unused. */
@@ -396,7 +432,11 @@ class OrderRecords {
                 reported == null || f.verified() != null ? null : duplicateReferenceOrders(r.storeId(), r.id(), reported),
                 cancellation(r), returnViews(r, true), refundViews(r, true), aftersales.escalationOpen(r.storeId(), r.id()),
                 r.s().stockHoldDeadline(), r.s().stockReleasedAt(), r.s().inspectionPending() ? Boolean.TRUE : null,
-                "RETURNED_UNDELIVERED".equals(r.endReason()) ? emptyToNull(aftersales.undeliveredInspection(r.storeId(), r.id())) : null);
+                "RETURNED_UNDELIVERED".equals(r.endReason()) ? emptyToNull(aftersales.undeliveredInspection(r.storeId(), r.id())) : null,
+                r.orderKind(), r.originReference(), r.originOrderId(),
+                r.replacement() ? StoreViews.Money.of(r.exchangeCredit(), r.currency()) : null,
+                replacementOrders(r), aftersales.pendingCorrection(r.storeId(), r.id()).map(AftersalesRecords::summary).orElse(null),
+                "MISSING_STOCK".equals(r.endReason()) ? emptyToNull(aftersales.missingStockCorrections(r.storeId(), r.id())) : null);
     }
 
     /**
@@ -432,7 +472,7 @@ class OrderRecords {
                 // RD-U05: a locked-down (or deactivated) seller is offered nothing; the server refuses every mutation anyway.
                 if (mayReject) {
                     actions.addAll(OrderGuards.settlementActions(r, f, now));
-                    actions.addAll(OrderGuards.aftersalesActions(r, f));
+                    actions.addAll(OrderGuards.aftersalesActions(r, f, aftersales.pendingCorrection(r.storeId(), r.id()).isPresent()));
                 }
             }
         }
@@ -479,7 +519,8 @@ class OrderRecords {
                 instant(rs, 32), instant(rs, 33), instant(rs, 34), instant(rs, 35), instant(rs, 36), instant(rs, 37), instant(rs, 38),
                 instant(rs, 39), instant(rs, 40), instant(rs, 41), rs.getObject(42, UUID.class), instant(rs, 43), rs.getString(44), rs.getInt(45),
                 rs.getBoolean(46), rs.getBytes(47), rs.getInt(48), instant(rs, 49), instant(rs, 50), rs.getString(51), rs.getBigDecimal(52),
-                instant(rs, 53), instant(rs, 54), instant(rs, 55)));
+                instant(rs, 53), instant(rs, 54), instant(rs, 55)), rs.getString(56), rs.getObject(57, UUID.class),
+                rs.getObject(58, UUID.class), rs.getBigDecimal(59), rs.getString(60));
     }
 
     static Instant instant(ResultSet rs, int i) throws SQLException {

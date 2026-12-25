@@ -147,7 +147,8 @@ public class StockHoldExpiry {
 
     /**
      * FR-RET-019: a refund not initiated by its provisional target opens a REFUND_OVERDUE case, once per refund: a case an
-     * administrator resolved (for example NO_FURTHER_ACTION) is never reopened by the sweep.
+     * administrator resolved (for example NO_FURTHER_ACTION) is never reopened by the sweep. A refund with a PENDING financial
+     * correction is skipped until the administrator decides (PROMPT-017.1 review finding 4).
      */
     public int overdueRefunds() {
         Instant now = clock.instant();
@@ -155,13 +156,19 @@ public class StockHoldExpiry {
                 SELECT f.store_id, f.order_id, f.id FROM refund_obligation f
                  WHERE f.status IN ('REQUIRED', 'ACKNOWLEDGED') AND f.initiate_due_at < :now
                    AND NOT EXISTS (SELECT 1 FROM order_escalation e WHERE e.refund_obligation_id = f.id AND e.kind = 'REFUND_OVERDUE')
+                   AND NOT EXISTS (SELECT 1 FROM financial_correction c WHERE c.store_id = f.store_id AND c.refund_obligation_id = f.id
+                                    AND c.status = 'PENDING')
                  ORDER BY f.initiate_due_at, f.id LIMIT :lim
                 """).param("now", Timestamp.from(now)).param("lim", BATCH)
                 .query((rs, n) -> new Due(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class))).list());
         int opened = 0;
         for (Due d : due) {
             try {
+                // PROMPT-017.1: a refund waiting for an administrator's correction decision cannot be initiated, so it is not
+                // overdue meanwhile (re-checked under the order lock).
                 boolean done = tenants.inTenant(d.storeId(), () -> records.byId(d.storeId(), d.orderId(), true)
+                        .filter(o -> !jdbc.sql("SELECT EXISTS (SELECT 1 FROM financial_correction WHERE store_id = :s AND refund_obligation_id = :f"
+                                + " AND status = 'PENDING')").param("s", d.storeId()).param("f", d.refundId()).query(Boolean.class).single())
                         .flatMap(o -> escalations.open(o, "REFUND_OVERDUE", "INITIATE_TARGET_PASSED", d.refundId(), AuditEntry.ActorType.SYSTEM,
                                 null)).isPresent());
                 if (done) {

@@ -66,6 +66,10 @@ class OrderCancellations {
         if (!OrderGuards.confirmed(o) || !OrderGuards.PRE_HANDOVER.contains(o.fulfillmentStatus())) {
             throw OrderErrors.invalidTransition(o.status());
         }
+        if (o.replacement()) {
+            // RD-V02: a replacement order is not cancelled on request; the exchange is settled with the seller.
+            throw OrderErrors.invalidTransition("REPLACEMENT_ORDER");
+        }
         if (aftersales.cancellationPending(o.storeId(), o.id())) {
             throw OrderErrors.cancellationRequestExists();
         }
@@ -161,13 +165,30 @@ class OrderCancellations {
         Instant now = journal.now();
         boolean paid = "VERIFIED".equals(o.paymentStatus());
         transitions.end(o, "CONFIRMED", "CANCELLED", "MISSING_STOCK", "SELLER", sellerId, "MISSING_STOCK", note, null, paid ? "REFUND_PENDING" : "VOID");
-        int corrected = reservations.correctMissingStock(o.storeId(), o.id(), missingByVariant, sellerId, note);
+        Map<UUID, Integer> applied = reservations.correctMissingStock(o.storeId(), o.id(), missingByVariant, sellerId, note);
+        // Finding A: one record per line of what was requested and what was actually removed from on hand.
+        Map<UUID, Integer> left = new HashMap<>(applied);
+        int requestedUnits = 0;
+        int appliedUnits = 0;
+        for (AftersalesViews.MissingLine m : body.lines()) {
+            AftersalesRecords.LineRow line = lines.get(m.lineId());
+            int lineApplied = Math.min(m.missingQuantity(), left.getOrDefault(line.variantId(), 0));
+            left.merge(line.variantId(), -lineApplied, Integer::sum);
+            requestedUnits += m.missingQuantity();
+            appliedUnits += lineApplied;
+            jdbc.sql("""
+                    INSERT INTO missing_stock_correction (id, store_id, order_id, order_line_id, requested_quantity, applied_quantity, created_at)
+                    VALUES (:id, :s, :o, :l, :rq, :aq, :now)
+                    """).param("id", journal.newId()).param("s", o.storeId()).param("o", o.id()).param("l", line.id())
+                    .param("rq", m.missingQuantity()).param("aq", lineApplied).param("now", Timestamp.from(now)).update();
+        }
         if (paid) {
             refunds.create(o, "MISSING_STOCK", null, o.currency(), o.orderTotal(), OrderRefunds.wholeOrder(o), "SELLER", "SELLER", sellerId, now);
         }
         audit.record(new AuditEntry(AuditEntry.ActorType.SELLER, sellerId, o.storeId(), "order.cancelled_missing_stock", "customer_order",
-                o.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("reference", o.reference(), "correctedVariants", corrected,
-                "refundObligation", paid)));
+                o.id().toString(), AuditEntry.Outcome.SUCCESS, null, Map.of("reference", o.reference(), "correctedVariants",
+                (int) applied.values().stream().filter(q -> q > 0).count(), "requestedUnits", requestedUnits, "appliedUnits", appliedUnits,
+                "unappliedUnits", requestedUnits - appliedUnits, "refundObligation", paid)));
         journal.customerNotice(o.storeId(), o.id(), "CANCELLED_MISSING_STOCK", Map.of());
     }
 

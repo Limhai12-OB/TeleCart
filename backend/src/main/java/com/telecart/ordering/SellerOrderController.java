@@ -66,7 +66,7 @@ public class SellerOrderController {
             List<OrderViews.SellerOrderSummary> items = rows.stream().limit(PAGE).map(r -> new OrderViews.SellerOrderSummary(r.id(),
                     r.reference(), r.status(), r.endReason(), com.telecart.store.StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.fulfillmentMethod(),
                     records.itemCount(storeId, r.id()), r.contactName(), r.createdAt(), r.quoteExpiresAt(), r.confirmationDeadline(),
-                    r.paymentStatus(), r.fulfillmentStatus())).toList();
+                    r.paymentStatus(), r.fulfillmentStatus(), r.orderKind(), r.originReference())).toList();
             return new OrderViews.SellerOrderPage(items, rows.size() > PAGE ? CustomerOrderService.OrderCursor.encode(offset + PAGE) : null,
                     pending);
         });

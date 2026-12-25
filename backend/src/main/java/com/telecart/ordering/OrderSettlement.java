@@ -387,7 +387,8 @@ class OrderSettlement {
         if (!OrderGuards.collectionPaymentReady(o)) {
             throw OrderErrors.paymentNotVerified();
         }
-        boolean cashOnPickup = "CASH_ON_PICKUP".equals(o.paymentMethod());
+        // PROMPT-017.1: a replacement with nothing to pay (NOT_REQUIRED) records no cash even though its method is stored.
+        boolean cashOnPickup = "CASH_ON_PICKUP".equals(o.paymentMethod()) && !"NOT_REQUIRED".equals(o.paymentStatus());
         if (cashOnPickup && cash == null) {
             throw new FieldValidationException("cashAmountReceived", "VALIDATION_FAILED", "Enter the cash received.");
         }

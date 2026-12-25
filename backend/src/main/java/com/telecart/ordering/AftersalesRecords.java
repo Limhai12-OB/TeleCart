@@ -1,5 +1,7 @@
 package com.telecart.ordering;
 
+import com.telecart.platform.calendar.BusinessCalendar;
+import com.telecart.store.StoreCheckoutTerms;
 import com.telecart.store.StoreViews;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -48,14 +50,36 @@ class AftersalesRecords {
     record ReturnRow(UUID id, UUID orderId, String orderReference, String kind, String status, String reasonCode, String basis, String note,
                      UUID policyVersionId, String returnPreference, Instant eligibleUntil, String decisionNote, Instant decidedAt, Instant receivedAt,
                      Instant inspectedAt, Instant resolvedAt, String resolution, UUID refundObligationId, long version, Instant createdAt,
-                     List<ReturnLineRow> lines) {
+                     List<ReturnLineRow> lines, UUID storeId) {
     }
 
     record RefundRow(UUID id, UUID orderId, String orderReference, String reason, String currency, BigDecimal amount, String status,
                      BigDecimal merchandise, BigDecimal fee, String fault, UUID sourceId, BigDecimal refundedAmount, String method, String reference,
                      LocalDate refundedOn, Instant createdAt, Instant acknowledgeDueAt, Instant initiateDueAt, Instant acknowledgedAt,
                      Instant initiatedAt, Instant completedAt, Instant failedAt, String failureNote, Instant disputedAt, String disputeReason,
-                     String disputeNote, Instant escalatedAt, Instant closedAt, String closedByType, String closureNote, long version) {
+                     String disputeNote, Instant escalatedAt, Instant closedAt, String closedByType, String closureNote, long version,
+                     Long calendarVersion, UUID correctedByCorrectionId, UUID proposalReturnId) {
+    }
+
+    /** An exchange proposal (PROMPT-017.1, RD-V02) with its replacement order reference when one exists. */
+    record ProposalRow(UUID id, UUID returnRequestId, UUID orderId, int number, String status, String currency, BigDecimal credit,
+                       BigDecimal replacement, BigDecimal fee, BigDecimal additional, BigDecimal refundDifference, String fulfillmentMethod,
+                       String note, Instant issuedAt, Instant expiresAt, Instant remindAt, Instant decidedAt, String paymentMethod,
+                       UUID replacementOrderId, String replacementReference, List<ProposalLineRow> lines, UUID storeId) {
+
+        boolean live() {
+            return "OPEN".equals(status) || "ACCEPTED".equals(status);
+        }
+    }
+
+    record ProposalLineRow(UUID id, UUID variantId, UUID productId, String productName, String variantLabel, int quantity, BigDecimal unitPrice,
+                           BigDecimal lineTotal, int position) {
+    }
+
+    /** A financial correction (PROMPT-017.1, RD-V07). */
+    record CorrectionRow(UUID id, UUID orderId, String kind, UUID refundId, String currency, BigDecimal original, BigDecimal proposed,
+                         String reason, String status, long orderVersion, UUID requestedBy, Instant requestedAt, UUID decidedBy, Instant decidedAt,
+                         String decisionNote) {
     }
 
     /** The store policy version stored with the order (immutable snapshot, RD-Q03). */
@@ -122,30 +146,47 @@ class AftersalesRecords {
     private static final String RETURN_COLUMNS = """
             r.id, r.order_id, o.reference, r.kind, r.status, r.reason_code, r.basis, r.note, r.policy_version_id, r.return_preference,
             r.eligible_until, r.decision_note, r.decided_at, r.received_at, r.inspected_at, r.resolved_at, r.resolution, r.refund_obligation_id,
-            r.version, r.created_at
+            r.version, r.created_at, r.store_id
             """;
     static final String REFUND_COLUMNS = """
             f.id, f.order_id, o.reference, f.reason, f.currency, f.amount, f.status, f.merchandise_amount, f.delivery_fee_amount, f.fault,
             f.source_id, f.refunded_amount, f.refund_method, f.refund_reference, f.refunded_on, f.created_at, f.acknowledge_due_at,
             f.initiate_due_at, f.acknowledged_at, f.initiated_at, f.completed_at, f.failed_at, f.failure_note, f.disputed_at, f.dispute_reason,
-            f.dispute_note, f.escalated_at, f.closed_at, f.closed_by_type, f.closure_note, f.version
+            f.dispute_note, f.escalated_at, f.closed_at, f.closed_by_type, f.closure_note, f.version, f.initiate_calendar_version,
+            f.corrected_by_correction_id,
+            (SELECT p.return_request_id FROM exchange_proposal p WHERE p.store_id = f.store_id AND p.id = f.source_id
+                AND f.reason IN ('EXCHANGE_DIFFERENCE', 'EXCHANGE_CANCELLED'))
+            """;
+    private static final String PROPOSAL_COLUMNS = """
+            p.id, p.return_request_id, p.order_id, p.number, p.status, p.currency, p.credit_value, p.replacement_value, p.delivery_fee,
+            p.additional_payment, p.refund_difference, p.fulfillment_method, p.note, p.issued_at, p.expires_at, p.remind_at, p.decided_at,
+            p.payment_method, p.replacement_order_id,
+            (SELECT x.reference FROM customer_order x WHERE x.store_id = p.store_id AND x.id = p.replacement_order_id), p.store_id
+            """;
+    private static final String CORRECTION_COLUMNS = """
+            c.id, c.order_id, c.kind, c.refund_obligation_id, c.currency, c.original_amount, c.proposed_amount, c.reason, c.status,
+            c.order_version, c.requested_by, c.requested_at, c.decided_by, c.decided_at, c.decision_note
             """;
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Clock clock;
+    private final BusinessCalendar calendar;
+    private final StoreCheckoutTerms terms;
 
-    AftersalesRecords(JdbcClient jdbc, JsonMapper json, Clock clock) {
+    AftersalesRecords(JdbcClient jdbc, JsonMapper json, Clock clock, BusinessCalendar calendar, StoreCheckoutTerms terms) {
         this.jdbc = jdbc;
         this.json = json;
         this.clock = clock;
+        this.calendar = calendar;
+        this.terms = terms;
     }
 
     // ---------------------------------------------------------------- lookups for request-scoped seller routes
 
     /** The order of a cancellation request, return request or refund in this store (else empty: 404). */
     Optional<UUID> orderOf(String table, UUID storeId, UUID id) {
-        if (!Set.of("cancellation_request", "return_request", "refund_obligation").contains(table)) {
+        if (!Set.of("cancellation_request", "return_request", "refund_obligation", "exchange_proposal", "financial_correction").contains(table)) {
             throw new IllegalArgumentException("table");
         }
         return jdbc.sql("SELECT order_id FROM " + table + " WHERE store_id = :s AND id = :id").param("s", storeId).param("id", id)
@@ -253,7 +294,7 @@ class AftersalesRecords {
         return heads.stream().map(h -> new ReturnRow(h.id(), h.orderId(), h.orderReference(), h.kind(), h.status(), h.reasonCode(), h.basis(),
                 h.note(), h.policyVersionId(), h.returnPreference(), h.eligibleUntil(), h.decisionNote(), h.decidedAt(), h.receivedAt(),
                 h.inspectedAt(), h.resolvedAt(), h.resolution(), h.refundObligationId(), h.version(), h.createdAt(),
-                List.copyOf(byReturn.getOrDefault(h.id(), List.of())))).toList();
+                List.copyOf(byReturn.getOrDefault(h.id(), List.of())), h.storeId())).toList();
     }
 
     /**
@@ -262,7 +303,7 @@ class AftersalesRecords {
      */
     static boolean blocksNewReturn(ReturnRow r) {
         return Set.of("REQUESTED", "APPROVED", "GOODS_RECEIVED").contains(r.status())
-                || "INSPECTED".equals(r.status()) && "RETURN".equals(r.kind());
+                || "INSPECTED".equals(r.status()) && Set.of("RETURN", "FAULT_CLAIM").contains(r.kind());
     }
 
     /** Units of each order line still returnable: requested units of open requests and received units of later stages count. */
@@ -295,7 +336,7 @@ class AftersalesRecords {
 
     Eligibility eligibility(OrderRecords.Row o) {
         boolean completed = "COMPLETED".equals(o.status()) && Set.of("DELIVERED", "COLLECTED").contains(o.fulfillmentStatus())
-                && o.s().completedAt() != null;
+                && o.s().completedAt() != null && !o.replacement();
         if (!completed) {
             return new Eligibility(false, null, null, null, Map.of(), false);
         }
@@ -313,37 +354,206 @@ class AftersalesRecords {
     }
 
     AftersalesViews.ReturnEligibilityView eligibilityView(OrderRecords.Row o) {
+        if (o.replacement()) {
+            // RD-V02: a replacement order is not returned or exchanged itself (out of scope).
+            return new AftersalesViews.ReturnEligibilityView(false, null, null, null, null, "REPLACEMENT_ORDER",
+                    new AftersalesViews.FaultClaimEligibility(false, List.of()));
+        }
         Eligibility e = eligibility(o);
         if (!e.completed()) {
-            return new AftersalesViews.ReturnEligibilityView(false, null, null, null, null, "NOT_COMPLETED");
+            return new AftersalesViews.ReturnEligibilityView(false, null, null, null, null, "NOT_COMPLETED", null);
         }
         Instant now = clock.instant();
         List<String> reasons = e.reasons(now);
         List<AftersalesViews.ReturnableLine> lines = e.returnable().entrySet().stream()
                 .map(x -> new AftersalesViews.ReturnableLine(x.getKey(), x.getValue())).toList();
         String why = reasons.isEmpty() ? "WINDOW_ENDED" : e.openRequest() ? "OPEN_REQUEST" : !e.anythingLeft() ? "NOTHING_LEFT_TO_RETURN" : null;
+        boolean claim = faultClaimAvailable(e, now);
         return new AftersalesViews.ReturnEligibilityView(why == null, lastMoment(e.latest()), why == null ? e.kinds() : List.of(),
-                why == null ? reasons : List.of(), lines, why);
+                why == null ? reasons : List.of(), lines, why,
+                new AftersalesViews.FaultClaimEligibility(claim, claim ? FAULT_CLAIM_REASONS : List.of()));
     }
 
+    /** RD-V03 reason codes of a late faulty-product claim (never CHANGED_MIND). */
+    static final List<String> FAULT_CLAIM_REASONS = List.of("DEFECTIVE", "WRONG_ITEM", "NOT_AS_DESCRIBED", "MISSING_PARTS");
+
+    /** RD-V03: after the 7-day standard period of a completed (non-replacement) order, no open request, something left. */
+    static boolean faultClaimAvailable(Eligibility e, Instant now) {
+        return e.completed() && !now.isBefore(e.standardUntil()) && !e.openRequest() && e.anythingLeft();
+    }
+
+    /** Customer view (seller = false: proposal ACCEPT/DECLINE and payment methods) or seller view (actions given). */
     AftersalesViews.ReturnRequestView view(ReturnRow r, List<String> allowedActions) {
+        return view(r, allowedActions, allowedActions != null);
+    }
+
+    AftersalesViews.ReturnRequestView view(ReturnRow r, List<String> allowedActions, boolean seller) {
         List<AftersalesViews.ReturnItemView> items = r.lines().stream().map(l -> new AftersalesViews.ReturnItemView(l.orderLineId(),
                 text(l.productName()), text(l.variantLabel()), l.quantity(), l.received(), l.sellable(), l.notSellable())).toList();
-        boolean exchangePending = "EXCHANGE".equals(r.kind()) && "INSPECTED".equals(r.status());
+        List<ProposalRow> proposals = Set.of("EXCHANGE", "FAULT_CLAIM").contains(r.kind()) ? proposals(r.storeId(), r.id()) : List.of();
+        List<AftersalesViews.ExchangeProposalView> proposalViews = proposals.isEmpty() ? null : proposalViews(proposals, seller);
+        AftersalesViews.ReplacementOrderSummary replacement = proposals.stream().filter(p -> p.replacementOrderId() != null)
+                .reduce((a, b) -> b).flatMap(p -> replacementSummary(r.storeId(), p.replacementOrderId(), r.id())).orElse(null);
         return new AftersalesViews.ReturnRequestView(r.id(), r.orderId(), r.orderReference(), r.kind(), r.status(), r.reasonCode(), r.basis(),
                 r.note(), r.eligibleUntil(), r.decisionNote(), items, r.createdAt(), r.decidedAt(), r.receivedAt(), r.inspectedAt(), r.resolvedAt(),
-                r.resolution(), r.refundObligationId(), "EXCHANGE".equals(r.kind()) ? exchangePending : null, allowedActions);
+                r.resolution(), r.refundObligationId(), allowedActions, proposalViews, replacement);
     }
 
-    /** Seller actions on a return the server would accept now (an EXCHANGE stops at Inspected: OI-100). */
-    static List<String> sellerReturnActions(ReturnRow r) {
+    /**
+     * Seller actions on a return the server would accept now. An inspected EXCHANGE or FAULT_CLAIM may be resolved as a refund
+     * or offered an exchange while no proposal is OPEN or ACCEPTED (PROMPT-017.1 §2.4); a completed exchange ends it.
+     */
+    List<String> sellerReturnActions(ReturnRow r) {
         return switch (r.status()) {
             case "REQUESTED" -> List.of("APPROVE", "DECLINE");
             case "APPROVED" -> List.of("RECORD_RECEIPT");
             case "GOODS_RECEIVED" -> List.of("RECORD_INSPECTION");
-            case "INSPECTED" -> "EXCHANGE".equals(r.kind()) ? List.of() : List.of("RESOLVE");
+            case "INSPECTED" -> {
+                if ("RETURN".equals(r.kind())) {
+                    yield List.of("RESOLVE");
+                }
+                List<ProposalRow> proposals = proposals(r.storeId(), r.id());
+                if (proposals.stream().anyMatch(p -> p.live() || "COMPLETED".equals(p.status()))) {
+                    yield List.of();
+                }
+                int received = r.lines().stream().mapToInt(l -> l.received() == null ? 0 : l.received()).sum();
+                yield received > 0 ? List.of("RESOLVE", "PROPOSE_EXCHANGE") : List.of("RESOLVE");
+            }
             default -> List.of();
         };
+    }
+
+    // ---------------------------------------------------------------- exchange proposals (PROMPT-017.1)
+
+    List<ProposalRow> proposals(UUID storeId, UUID returnId) {
+        List<ProposalRow> heads = jdbc.sql("SELECT " + PROPOSAL_COLUMNS + """
+                 FROM exchange_proposal p WHERE p.store_id = :s AND p.return_request_id = :r ORDER BY p.number
+                """).param("s", storeId).param("r", returnId).query((rs, n) -> proposalRow(rs, List.of())).list();
+        return withProposalLines(storeId, heads);
+    }
+
+    Optional<ProposalRow> proposal(UUID storeId, UUID proposalId, boolean lock) {
+        List<ProposalRow> heads = jdbc.sql("SELECT " + PROPOSAL_COLUMNS + " FROM exchange_proposal p WHERE p.store_id = :s AND p.id = :id"
+                + (lock ? " FOR UPDATE OF p" : "")).param("s", storeId).param("id", proposalId).query((rs, n) -> proposalRow(rs, List.of())).list();
+        return withProposalLines(storeId, heads).stream().findFirst();
+    }
+
+    private List<ProposalRow> withProposalLines(UUID storeId, List<ProposalRow> heads) {
+        if (heads.isEmpty()) {
+            return heads;
+        }
+        Map<UUID, List<ProposalLineRow>> byProposal = new LinkedHashMap<>();
+        jdbc.sql("""
+                SELECT proposal_id, id, variant_id, product_id, CAST(product_name AS text), CAST(variant_label AS text), quantity, unit_price,
+                       line_total, position
+                  FROM exchange_proposal_line WHERE store_id = :s AND proposal_id IN (:ids) ORDER BY position
+                """).param("s", storeId).param("ids", heads.stream().map(ProposalRow::id).toList()).query((rs, n) -> {
+            byProposal.computeIfAbsent(rs.getObject(1, UUID.class), k -> new ArrayList<>()).add(new ProposalLineRow(rs.getObject(2, UUID.class),
+                    rs.getObject(3, UUID.class), rs.getObject(4, UUID.class), rs.getString(5), rs.getString(6), rs.getInt(7), rs.getBigDecimal(8),
+                    rs.getBigDecimal(9), rs.getInt(10)));
+            return null;
+        }).list();
+        return heads.stream().map(h -> new ProposalRow(h.id(), h.returnRequestId(), h.orderId(), h.number(), h.status(), h.currency(), h.credit(),
+                h.replacement(), h.fee(), h.additional(), h.refundDifference(), h.fulfillmentMethod(), h.note(), h.issuedAt(), h.expiresAt(),
+                h.remindAt(), h.decidedAt(), h.paymentMethod(), h.replacementOrderId(), h.replacementReference(),
+                List.copyOf(byProposal.getOrDefault(h.id(), List.of())), h.storeId())).toList();
+    }
+
+    private List<AftersalesViews.ExchangeProposalView> proposalViews(List<ProposalRow> proposals, boolean seller) {
+        Instant now = clock.instant();
+        List<AftersalesViews.ExchangeProposalView> out = new ArrayList<>();
+        for (ProposalRow p : proposals) {
+            UUID storeId = p.storeId();
+            boolean open = "OPEN".equals(p.status()) && now.isBefore(p.expiresAt());
+            Map<UUID, Integer> available = seller && open ? available(storeId, p.lines().stream().map(ProposalLineRow::variantId).toList()) : Map.of();
+            String cur = p.currency();
+            List<AftersalesViews.ExchangeProposalItemView> items = p.lines().stream().map(l -> new AftersalesViews.ExchangeProposalItemView(
+                    l.variantId(), text(l.productName()), text(l.variantLabel()), l.quantity(), StoreViews.Money.of(l.unitPrice(), cur),
+                    StoreViews.Money.of(l.lineTotal(), cur), seller && open ? available.getOrDefault(l.variantId(), 0) : null)).toList();
+            List<String> methods = null;
+            List<String> actions = null;
+            if (!seller) {
+                actions = open ? List.of("ACCEPT", "DECLINE") : List.of();
+                if (open && p.additional().signum() > 0) {
+                    methods = terms.terms(storeId).map(t -> t.paymentMethodsFor(p.fulfillmentMethod())).orElse(List.of());
+                }
+            }
+            out.add(new AftersalesViews.ExchangeProposalView(p.id(), p.number(), p.status(), items, StoreViews.Money.of(p.credit(), cur),
+                    StoreViews.Money.of(p.replacement(), cur), StoreViews.Money.of(p.fee(), cur), StoreViews.Money.of(p.additional(), cur),
+                    StoreViews.Money.of(p.refundDifference(), cur), p.fulfillmentMethod(), methods, p.note(), p.issuedAt(), p.expiresAt(),
+                    p.decidedAt(), p.replacementReference(), actions));
+        }
+        return out;
+    }
+
+    /** Units available now (on hand − reserved) per variant; shown, never reserved. */
+    Map<UUID, Integer> available(UUID storeId, List<UUID> variantIds) {
+        Map<UUID, Integer> out = new LinkedHashMap<>();
+        if (variantIds.isEmpty()) {
+            return out;
+        }
+        jdbc.sql("SELECT variant_id, on_hand - reserved FROM inventory_balance WHERE store_id = :s AND variant_id IN (:v)").param("s", storeId)
+                .param("v", variantIds).query((rs, n) -> out.put(rs.getObject(1, UUID.class), Math.max(0, rs.getInt(2)))).list();
+        return out;
+    }
+
+    Optional<AftersalesViews.ReplacementOrderSummary> replacementSummary(UUID storeId, UUID replacementOrderId, UUID returnId) {
+        return jdbc.sql("""
+                SELECT id, reference, status, payment_status, fulfillment_status, order_total, currency FROM customer_order
+                 WHERE store_id = :s AND id = :id
+                """).param("s", storeId).param("id", replacementOrderId).query((rs, n) -> new AftersalesViews.ReplacementOrderSummary(
+                rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
+                rs.getBigDecimal(6) == null ? null : StoreViews.Money.of(rs.getBigDecimal(6), rs.getString(7)), returnId)).optional();
+    }
+
+    /** Replacement orders of an original order (oldest first), with the return request each settles. */
+    List<AftersalesViews.ReplacementOrderSummary> replacementOrders(UUID storeId, UUID originOrderId) {
+        return jdbc.sql("""
+                SELECT o.id, o.reference, o.status, o.payment_status, o.fulfillment_status, o.order_total, o.currency, p.return_request_id
+                  FROM customer_order o JOIN exchange_proposal p ON p.store_id = o.store_id AND p.id = o.exchange_proposal_id
+                 WHERE o.store_id = :s AND o.origin_order_id = :o ORDER BY o.created_at, o.id
+                """).param("s", storeId).param("o", originOrderId).query((rs, n) -> new AftersalesViews.ReplacementOrderSummary(
+                rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
+                rs.getBigDecimal(6) == null ? null : StoreViews.Money.of(rs.getBigDecimal(6), rs.getString(7)), rs.getObject(8, UUID.class))).list();
+    }
+
+    // ---------------------------------------------------------------- financial corrections (PROMPT-017.1)
+
+    Optional<CorrectionRow> pendingCorrection(UUID storeId, UUID orderId) {
+        return jdbc.sql("SELECT " + CORRECTION_COLUMNS + " FROM financial_correction c WHERE c.store_id = :s AND c.order_id = :o AND c.status = 'PENDING'")
+                .param("s", storeId).param("o", orderId).query(AftersalesRecords::correctionRow).optional();
+    }
+
+    Optional<CorrectionRow> correction(UUID storeId, UUID correctionId, boolean lock) {
+        return jdbc.sql("SELECT " + CORRECTION_COLUMNS + " FROM financial_correction c WHERE c.store_id = :s AND c.id = :id"
+                + (lock ? " FOR UPDATE OF c" : "")).param("s", storeId).param("id", correctionId).query(AftersalesRecords::correctionRow).optional();
+    }
+
+    static AftersalesViews.CorrectionSummary summary(CorrectionRow c) {
+        return new AftersalesViews.CorrectionSummary(c.id(), c.kind(), c.status(), c.refundId(), StoreViews.Money.of(c.original(), c.currency()),
+                StoreViews.Money.of(c.proposed(), c.currency()), c.reason(), c.requestedAt(), c.decidedAt(), c.decisionNote());
+    }
+
+    /** Finding A: the persisted requested and applied units per line of a missing-stock cancellation. */
+    List<AftersalesViews.MissingStockCorrectionResult> missingStockCorrections(UUID storeId, UUID orderId) {
+        return jdbc.sql("""
+                SELECT m.order_line_id, m.requested_quantity, m.applied_quantity FROM missing_stock_correction m
+                  JOIN order_line ol ON ol.store_id = m.store_id AND ol.id = m.order_line_id
+                 WHERE m.store_id = :s AND m.order_id = :o ORDER BY ol.position
+                """).param("s", storeId).param("o", orderId).query((rs, n) -> {
+            int requested = rs.getInt(2);
+            int applied = rs.getInt(3);
+            return new AftersalesViews.MissingStockCorrectionResult(rs.getObject(1, UUID.class), requested, applied, requested - applied,
+                    requested > applied ? "RESERVED_BY_OTHER_ORDERS" : null);
+        }).list();
+    }
+
+    /** Finding B: the sum of open CASH_EXCESS obligations of the order (null when none). */
+    BigDecimal cashExcessOwed(UUID storeId, UUID orderId) {
+        return jdbc.sql("""
+                SELECT sum(amount) FROM refund_obligation WHERE store_id = :s AND order_id = :o AND reason = 'CASH_EXCESS'
+                   AND status NOT IN ('COMPLETED', 'CLOSED')
+                """).param("s", storeId).param("o", orderId).query(BigDecimal.class).optional().orElse(null);
     }
 
     // ---------------------------------------------------------------- refunds
@@ -379,7 +589,26 @@ class AftersalesRecords {
         return ackLate || initLate;
     }
 
-    static List<String> sellerRefundActions(RefundRow f) {
+    /** Seller actions; while a correction is pending for the order, INITIATE and PROPOSE_CORRECTION are not offered (RD-V07). */
+    List<String> sellerRefundActions(RefundRow f) {
+        if (Set.of("REQUIRED", "ACKNOWLEDGED").contains(f.status())) {
+            boolean pending = jdbc.sql("""
+                    SELECT EXISTS (SELECT 1 FROM financial_correction c JOIN refund_obligation x ON x.store_id = c.store_id AND x.id = :f
+                                    WHERE c.store_id = x.store_id AND c.order_id = x.order_id AND c.status = 'PENDING')
+                    """).param("f", f.id()).query(Boolean.class).single();
+            if (pending) {
+                return "REQUIRED".equals(f.status()) ? List.of("ACKNOWLEDGE") : List.of();
+            }
+            // Review finding 6: a CORRECTED obligation (already an administrator-approved amount) is not corrected again.
+            if ("CORRECTED".equals(f.reason())) {
+                return "REQUIRED".equals(f.status()) ? List.of("ACKNOWLEDGE", "INITIATE") : List.of("INITIATE");
+            }
+            return "REQUIRED".equals(f.status()) ? List.of("ACKNOWLEDGE", "INITIATE", "PROPOSE_CORRECTION") : List.of("INITIATE", "PROPOSE_CORRECTION");
+        }
+        return staticSellerRefundActions(f);
+    }
+
+    static List<String> staticSellerRefundActions(RefundRow f) {
         return switch (f.status()) {
             case "REQUIRED" -> List.of("ACKNOWLEDGE", "INITIATE");
             case "ACKNOWLEDGED" -> List.of("INITIATE");
@@ -395,14 +624,27 @@ class AftersalesRecords {
     }
 
     AftersalesViews.RefundView view(RefundRow f, List<String> actions) {
+        return view(f, actions, false);
+    }
+
+    /** {@code seller}: the pending correction of this refund is shown (seller view only). */
+    AftersalesViews.RefundView view(RefundRow f, List<String> actions, boolean seller) {
         String cur = f.currency();
+        AftersalesViews.CorrectionSummary pending = !seller ? null : jdbc.sql("SELECT " + CORRECTION_COLUMNS + """
+                 FROM financial_correction c WHERE c.refund_obligation_id = :f AND c.status = 'PENDING'
+                """).param("f", f.id()).query(AftersalesRecords::correctionRow).optional().map(AftersalesRecords::summary).orElse(null);
+        // Review finding 8: every Cambodian calendar year from creation to the deadline must be configured.
+        Boolean yearConfigured = f.initiateDueAt() == null ? null
+                : java.util.stream.IntStream.rangeClosed(f.createdAt().atZone(CAMBODIA).getYear(), f.initiateDueAt().atZone(CAMBODIA).getYear())
+                        .allMatch(calendar::yearConfigured);
         return new AftersalesViews.RefundView(f.id(), f.orderId(), f.orderReference(), f.reason(), f.status(), StoreViews.Money.of(f.amount(), cur),
                 f.merchandise() == null ? null : StoreViews.Money.of(f.merchandise(), cur), f.fee() == null ? null : StoreViews.Money.of(f.fee(), cur),
-                f.fault(), "RETURN".equals(f.reason()) ? f.sourceId() : null,
+                f.fault(), "RETURN".equals(f.reason()) ? f.sourceId() : f.proposalReturnId(),
                 f.refundedAmount() == null ? null : StoreViews.Money.of(f.refundedAmount(), cur), f.method(), f.reference(), f.refundedOn(),
                 f.createdAt(), f.acknowledgeDueAt(), f.initiateDueAt(), overdue(f, clock.instant()), f.acknowledgedAt(), f.initiatedAt(),
                 f.completedAt(), f.failedAt(), f.failureNote(), f.disputedAt(), f.disputeReason(), f.disputeNote(), f.closedAt(), f.closureNote(),
-                Set.of("DISPUTED", "ESCALATED").contains(f.status()), f.completedAt() == null ? null : true, actions);
+                Set.of("DISPUTED", "ESCALATED").contains(f.status()), f.completedAt() == null ? null : true, actions, f.calendarVersion(),
+                yearConfigured, pending, Set.of("EXCHANGE_DIFFERENCE", "EXCHANGE_CANCELLED").contains(f.reason()) ? f.sourceId() : null);
     }
 
     // ---------------------------------------------------------------- escalation and inspection
@@ -441,7 +683,8 @@ class AftersalesRecords {
         return new ReturnRow(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getString(3), rs.getString(4), rs.getString(5),
                 rs.getString(6), rs.getString(7), rs.getString(8), rs.getObject(9, UUID.class), rs.getString(10), OrderRecords.instant(rs, 11),
                 rs.getString(12), OrderRecords.instant(rs, 13), OrderRecords.instant(rs, 14), OrderRecords.instant(rs, 15),
-                OrderRecords.instant(rs, 16), rs.getString(17), rs.getObject(18, UUID.class), rs.getLong(19), OrderRecords.instant(rs, 20), lines);
+                OrderRecords.instant(rs, 16), rs.getString(17), rs.getObject(18, UUID.class), rs.getLong(19), OrderRecords.instant(rs, 20), lines,
+                rs.getObject(21, UUID.class));
     }
 
     static RefundRow refundRow(ResultSet rs, int n) throws SQLException {
@@ -451,6 +694,25 @@ class AftersalesRecords {
                 OrderRecords.instant(rs, 16), OrderRecords.instant(rs, 17), OrderRecords.instant(rs, 18), OrderRecords.instant(rs, 19),
                 OrderRecords.instant(rs, 20), OrderRecords.instant(rs, 21), OrderRecords.instant(rs, 22), rs.getString(23),
                 OrderRecords.instant(rs, 24), rs.getString(25), rs.getString(26), OrderRecords.instant(rs, 27), OrderRecords.instant(rs, 28),
-                rs.getString(29), rs.getString(30), rs.getLong(31));
+                rs.getString(29), rs.getString(30), rs.getLong(31), longOrNull(rs, 32), rs.getObject(33, UUID.class), rs.getObject(34, UUID.class));
+    }
+
+    private static Long longOrNull(ResultSet rs, int i) throws SQLException {
+        long v = rs.getLong(i);
+        return rs.wasNull() ? null : v;
+    }
+
+    private static ProposalRow proposalRow(ResultSet rs, List<ProposalLineRow> lines) throws SQLException {
+        return new ProposalRow(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), rs.getInt(4), rs.getString(5),
+                rs.getString(6), rs.getBigDecimal(7), rs.getBigDecimal(8), rs.getBigDecimal(9), rs.getBigDecimal(10), rs.getBigDecimal(11),
+                rs.getString(12), rs.getString(13), OrderRecords.instant(rs, 14), OrderRecords.instant(rs, 15), OrderRecords.instant(rs, 16),
+                OrderRecords.instant(rs, 17), rs.getString(18), rs.getObject(19, UUID.class), rs.getString(20), lines, rs.getObject(21, UUID.class));
+    }
+
+    static CorrectionRow correctionRow(ResultSet rs, int n) throws SQLException {
+        return new CorrectionRow(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getString(3), rs.getObject(4, UUID.class),
+                rs.getString(5), rs.getBigDecimal(6), rs.getBigDecimal(7), rs.getString(8), rs.getString(9), rs.getLong(10),
+                rs.getObject(11, UUID.class), OrderRecords.instant(rs, 12), rs.getObject(13, UUID.class), OrderRecords.instant(rs, 14),
+                rs.getString(15));
     }
 }

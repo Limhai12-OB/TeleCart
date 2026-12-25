@@ -26,19 +26,23 @@ import java.util.UUID;
  *
  * <p>Eligibility comes only from the server clock and the policy version stored with the order (immutable snapshot); a later
  * store policy change never alters it. Sellable units are restocked once per return line, at inspection, through a
- * SELLABLE_RETURN movement (unique per source line). Damaged, not-sellable and unreceived units never restock. An exchange
- * stops at Inspected: TeleCart does not settle exchanges yet (EXCHANGE_SETTLEMENT_PENDING, OI-100).
+ * SELLABLE_RETURN movement (unique per source line). Damaged, not-sellable and unreceived units never restock. An inspected
+ * exchange (or faulty-product claim) is settled by a linked replacement order (RD-V02, {@link ExchangeProposals}) or resolved
+ * as a refund while no proposal is open or accepted.
  *
  * <p>Refund value of a return (resolution): per line, cumulative allocation
  * {@code value(n) = round_half_up(line_total × n / quantity)} at the currency scale, so partial returns of one line add up to
- * exactly the line total and never more. The delivery fee is included only once every unit of the order came back through
- * resolved returns (RD-U03 full protection; the partial-return fee rule stays open, OI-100). Order-level discounts are always
+ * exactly the line total and never more. The delivery fee is refunded proportionally (RD-V01): cumulative
+ * {@code round_half_up(fee × returned merchandise value ÷ merchandise value)}, capped at the fee, never reduced for fault
+ * (RD-U03). Order-level discounts are always
  * zero in the MVP (checkout writes discount_total = 0), so no discount allocation applies.
  */
 @Component
 class OrderReturns {
 
-    static final Set<String> KINDS = Set.of("RETURN", "EXCHANGE");
+    static final Set<String> KINDS = Set.of("RETURN", "EXCHANGE", "FAULT_CLAIM");
+    /** Kinds that refund the proportional delivery fee (RD-V01): an exchange never refunds the original fee. */
+    static final Set<String> FEE_KINDS = Set.of("RETURN", "FAULT_CLAIM");
     /** SM-05 payment states in which the customer's money was received. */
     static final Set<String> MONEY_RECEIVED = Set.of("VERIFIED", "CASH_COLLECTED", "REFUND_PENDING", "PARTIALLY_REFUNDED", "REFUNDED");
 
@@ -48,9 +52,11 @@ class OrderReturns {
     private final OrderReservations reservations;
     private final AftersalesRecords aftersales;
     private final AuditRecorder audit;
+    private final OrderEscalations escalations;
 
     OrderReturns(JdbcClient jdbc, OrderJournal journal, OrderRefunds refunds, OrderReservations reservations, AftersalesRecords aftersales,
-                 AuditRecorder audit) {
+                 AuditRecorder audit, OrderEscalations escalations) {
+        this.escalations = escalations;
         this.jdbc = jdbc;
         this.journal = journal;
         this.refunds = refunds;
@@ -66,27 +72,39 @@ class OrderReturns {
         if (body == null || body.kind() == null || !KINDS.contains(body.kind())) {
             throw new FieldValidationException("kind", "VALIDATION_FAILED", "Choose return or exchange.");
         }
-        if (body.reasonCode() == null || !AftersalesRecords.REASON_ORDER.contains(body.reasonCode())) {
+        boolean claim = "FAULT_CLAIM".equals(body.kind());
+        if (body.reasonCode() == null || !(claim ? AftersalesRecords.FAULT_CLAIM_REASONS : AftersalesRecords.REASON_ORDER).contains(body.reasonCode())) {
             throw new FieldValidationException("reasonCode", "VALIDATION_FAILED", "Choose a reason from the list.");
         }
-        String note = OrderSettlement.note(body.note(), "note", false);
+        // RD-V03: a faulty-product claim needs the description of the fault.
+        String note = OrderSettlement.note(body.note(), "note", claim);
         if (body.items() == null || body.items().isEmpty() || body.items().size() > 100) {
             throw new FieldValidationException("items", "VALIDATION_FAILED", "Choose the items to return.");
+        }
+        if (o.replacement()) {
+            throw OrderErrors.returnNotEligible(HttpStatus.CONFLICT, "REPLACEMENT_ORDER");
         }
         AftersalesRecords.Eligibility e = aftersales.eligibility(o);
         if (!e.completed()) {
             throw OrderErrors.returnNotEligible(HttpStatus.CONFLICT, "NOT_COMPLETED");
         }
         Instant now = journal.now();
-        Instant deadline = e.deadline(body.reasonCode());
-        if (deadline == null) {
-            throw OrderErrors.returnNotEligible(HttpStatus.UNPROCESSABLE_CONTENT, "REASON_NOT_OFFERED");
-        }
-        if (!now.isBefore(deadline)) {
-            throw OrderErrors.returnNotEligible(HttpStatus.CONFLICT, "WINDOW_ENDED");
-        }
-        if (!e.combination(body.kind(), body.reasonCode())) {
-            throw OrderErrors.returnNotEligible(HttpStatus.UNPROCESSABLE_CONTENT, "KIND_NOT_OFFERED");
+        Instant deadline = claim ? null : e.deadline(body.reasonCode());
+        if (claim) {
+            // RD-V03: only after the 7-day period; within it the ordinary return with a standard-rule reason is the path.
+            if (now.isBefore(e.standardUntil())) {
+                throw OrderErrors.returnNotEligible(HttpStatus.UNPROCESSABLE_CONTENT, "USE_RETURN");
+            }
+        } else {
+            if (deadline == null) {
+                throw OrderErrors.returnNotEligible(HttpStatus.UNPROCESSABLE_CONTENT, "REASON_NOT_OFFERED");
+            }
+            if (!now.isBefore(deadline)) {
+                throw OrderErrors.returnNotEligible(HttpStatus.CONFLICT, "WINDOW_ENDED");
+            }
+            if (!e.combination(body.kind(), body.reasonCode())) {
+                throw OrderErrors.returnNotEligible(HttpStatus.UNPROCESSABLE_CONTENT, "KIND_NOT_OFFERED");
+            }
         }
         if (e.openRequest()) {
             throw OrderErrors.returnRequestExists();
@@ -112,7 +130,7 @@ class OrderReturns {
                 VALUES (:id, :s, :o, :c, :k, 'REQUESTED', :r, :b, :note, :p, :pref, :until, :now)
                 """).param("id", id).param("s", o.storeId()).param("o", o.id()).param("c", o.customerId()).param("k", body.kind())
                 .param("r", body.reasonCode()).param("b", basis).param("note", note).param("p", e.policy().versionId())
-                .param("pref", e.policy().preference()).param("until", Timestamp.from(AftersalesRecords.lastMoment(deadline)))
+                .param("pref", e.policy().preference()).param("until", claim ? null : Timestamp.from(AftersalesRecords.lastMoment(deadline)))
                 .param("now", Timestamp.from(now)).update();
         for (AftersalesViews.ReturnItemInput item : body.items()) {
             jdbc.sql("""
@@ -143,6 +161,10 @@ class OrderReturns {
         update(o, r, "REQUESTED", to, "decision_note = :note, decided_by = :by, decided_at = :now", Map.of("now", Timestamp.from(now), "by",
                 sellerId), note);
         finish(o, r, "REQUESTED", to, sellerId, decision, note, now);
+        if ("FAULT_CLAIM".equals(r.kind()) && "DECLINED".equals(to)) {
+            // RD-V03: every declined faulty-product claim goes to an administrator (same transaction).
+            escalations.open(o, "FAULT_CLAIM_DECLINED", "SELLER_DECLINED", null, AuditEntry.ActorType.SELLER, sellerId);
+        }
         journal.customerNotice(o.storeId(), o.id(), "APPROVED".equals(to) ? "RETURN_APPROVED" : "RETURN_DECLINED", Map.of());
     }
 
@@ -217,14 +239,25 @@ class OrderReturns {
     }
 
     /**
-     * resolveReturnRequest: Inspected → Resolved. RETURN with money received: a RETURN obligation for the received units'
-     * value (payment → Refund pending); without money received: NO_PAYMENT_RECEIVED. EXCHANGE: refused (OI-100).
+     * resolveReturnRequest: Inspected → Resolved. With money received: a RETURN obligation for the received units' value plus,
+     * for RETURN and FAULT_CLAIM, the proportional delivery fee (RD-V01); payment → Refund pending. Without money received:
+     * NO_PAYMENT_RECEIVED. An EXCHANGE or FAULT_CLAIM may be resolved this way only while no proposal is OPEN or ACCEPTED
+     * (EXCHANGE_IN_PROGRESS) and none completed; the refund then deducts any EXCHANGE_DIFFERENCE already created for the request,
+     * so the credit is never refunded twice (PROMPT-017.1 §2.4).
      */
     void resolve(OrderRecords.Row o, AftersalesRecords.ReturnRow r, UUID sellerId, String rawNote) {
         String note = OrderSettlement.note(rawNote, "note", false);
         require(r, "INSPECTED");
-        if ("EXCHANGE".equals(r.kind())) {
-            throw OrderErrors.exchangeSettlementPending();
+        BigDecimal alreadyDifference = BigDecimal.ZERO;
+        if (!"RETURN".equals(r.kind())) {
+            List<AftersalesRecords.ProposalRow> proposals = aftersales.proposals(o.storeId(), r.id());
+            if (proposals.stream().anyMatch(AftersalesRecords.ProposalRow::live)) {
+                throw OrderErrors.exchangeInProgress();
+            }
+            if (proposals.stream().anyMatch(p -> "COMPLETED".equals(p.status()))) {
+                throw OrderErrors.invalidTransition("EXCHANGED");
+            }
+            alreadyDifference = exchangeDifferences(o, r.id());
         }
         Instant now = journal.now();
         UUID refundId = null;
@@ -232,7 +265,9 @@ class OrderReturns {
         if (!MONEY_RECEIVED.contains(o.paymentStatus())) {
             resolution = "NO_PAYMENT_RECEIVED";
         } else {
-            OrderRefunds.Breakdown value = value(o, r);
+            OrderRefunds.Breakdown full = value(o, r);
+            BigDecimal merchandise = full.merchandise().subtract(alreadyDifference).max(BigDecimal.ZERO).setScale(2, RoundingMode.UNNECESSARY);
+            OrderRefunds.Breakdown value = new OrderRefunds.Breakdown(merchandise, full.deliveryFee());
             BigDecimal amount = value.merchandise().add(value.deliveryFee());
             // Nothing received (or nothing of value): no obligation, said plainly rather than as a refund.
             resolution = amount.signum() > 0 ? "REFUND" : "NOTHING_RECEIVED";
@@ -315,29 +350,88 @@ class OrderReturns {
 
     // ================================================================ value
 
-    /** The merchandise value of this return's received units plus the delivery fee when every unit is now back. */
+    /**
+     * The merchandise value of this request's received units (cumulative allocation over the earlier resolved requests) and,
+     * for RETURN and FAULT_CLAIM, the proportional delivery fee (RD-V01): F = the order's delivery fee, M = merchandise total −
+     * discounts, V = cumulative merchandise value of the units returned for refund (RETURN/FAULT_CLAIM resolutions with REFUND,
+     * plus this one). fee_after = round_half_up(F × V_after / M) at the currency scale, capped at F (exactly F once every unit is
+     * back); this fee = max(0, fee_after − fee already allocated on earlier RETURN obligations). With M = 0 the whole fee goes
+     * with the last unit. Exchanged units are never part of V, and an exchange carries no fee. Settled obligations never change.
+     */
     OrderRefunds.Breakdown value(OrderRecords.Row o, AftersalesRecords.ReturnRow r) {
         int scale = "KHR".equals(o.currency()) ? 0 : 2;
         List<AftersalesRecords.ReturnRow> all = aftersales.returns(o.storeId(), o.id());
         Map<UUID, Integer> before = new HashMap<>();
+        Map<UUID, Integer> refundedBefore = new HashMap<>();
         for (AftersalesRecords.ReturnRow other : all) {
-            if (!"RESOLVED".equals(other.status()) || other.id().equals(r.id())) {
+            if (other.id().equals(r.id()) || !(("RESOLVED".equals(other.status())) || credited(o, other))) {
                 continue;
             }
-            other.lines().forEach(l -> before.merge(l.orderLineId(), l.received() == null ? 0 : l.received(), Integer::sum));
+            // Units of zero value resolved with nothing to refund still count as returned (M = 0: the fee goes with the last unit).
+            boolean forRefund = FEE_KINDS.contains(other.kind()) && Set.of("REFUND", "NOTHING_RECEIVED").contains(other.resolution());
+            for (AftersalesRecords.ReturnLineRow l : other.lines()) {
+                int units = l.received() == null ? 0 : l.received();
+                before.merge(l.orderLineId(), units, Integer::sum);
+                if (forRefund) {
+                    refundedBefore.merge(l.orderLineId(), units, Integer::sum);
+                }
+            }
         }
         BigDecimal merchandise = BigDecimal.ZERO;
-        Map<UUID, Integer> after = new HashMap<>(before);
         for (AftersalesRecords.ReturnLineRow l : r.lines()) {
             int b = before.getOrDefault(l.orderLineId(), 0);
             int a = b + (l.received() == null ? 0 : l.received());
-            after.put(l.orderLineId(), a);
             merchandise = merchandise.add(cumulative(l.lineTotal(), a, l.lineQuantity(), scale)).subtract(cumulative(l.lineTotal(), b,
                     l.lineQuantity(), scale));
         }
-        boolean allBack = aftersales.lines(o.storeId(), o.id()).stream().allMatch(line -> after.getOrDefault(line.id(), 0) >= line.quantity());
-        BigDecimal fee = allBack && o.deliveryFee() != null ? o.deliveryFee() : BigDecimal.ZERO;
-        return new OrderRefunds.Breakdown(merchandise.setScale(2, RoundingMode.UNNECESSARY), fee.setScale(2, RoundingMode.UNNECESSARY));
+        BigDecimal fee = BigDecimal.ZERO;
+        BigDecimal f = o.deliveryFee() == null ? BigDecimal.ZERO : o.deliveryFee();
+        if (FEE_KINDS.contains(r.kind()) && f.signum() > 0) {
+            Map<UUID, Integer> refundedAfter = new HashMap<>(refundedBefore);
+            r.lines().forEach(l -> refundedAfter.merge(l.orderLineId(), l.received() == null ? 0 : l.received(), Integer::sum));
+            List<AftersalesRecords.LineRow> lines = aftersales.lines(o.storeId(), o.id());
+            boolean allBack = lines.stream().allMatch(line -> refundedAfter.getOrDefault(line.id(), 0) >= line.quantity());
+            BigDecimal m = o.merchandiseTotal().subtract(o.discountTotal());
+            BigDecimal feeAfter;
+            if (allBack) {
+                feeAfter = f;
+            } else if (m.signum() > 0) {
+                BigDecimal v = BigDecimal.ZERO;
+                for (AftersalesRecords.LineRow line : lines) {
+                    v = v.add(cumulative(line.lineTotal(), refundedAfter.getOrDefault(line.id(), 0), line.quantity(), scale));
+                }
+                feeAfter = f.multiply(v).divide(m, scale, RoundingMode.HALF_UP).min(f);
+            } else {
+                feeAfter = BigDecimal.ZERO;
+            }
+            BigDecimal feeBefore = jdbc.sql("""
+                    SELECT COALESCE(sum(delivery_fee_amount), 0) FROM refund_obligation
+                     WHERE store_id = :s AND order_id = :o AND reason = 'RETURN' AND delivery_fee_amount IS NOT NULL
+                    """).param("s", o.storeId()).param("o", o.id()).query(BigDecimal.class).single();
+            fee = feeAfter.min(f).subtract(feeBefore).max(BigDecimal.ZERO);
+        }
+        return new OrderRefunds.Breakdown(merchandise.setScale(2, RoundingMode.UNNECESSARY), fee.setScale(2, RoundingMode.HALF_UP));
+    }
+
+    /**
+     * Review finding 5: an INSPECTED exchange (or fault claim) whose proposal was ACCEPTED or COMPLETED has already credited its
+     * received units, so those units count in the cumulative allocation of later requests (no line over- or under-allocated by a
+     * rounding unit).
+     */
+    private boolean credited(OrderRecords.Row o, AftersalesRecords.ReturnRow other) {
+        return "INSPECTED".equals(other.status()) && Set.of("EXCHANGE", "FAULT_CLAIM").contains(other.kind())
+                && aftersales.proposals(o.storeId(), other.id()).stream().anyMatch(p -> Set.of("ACCEPTED", "COMPLETED").contains(p.status()));
+    }
+
+    /** EXCHANGE_DIFFERENCE already owed for the request's proposals (an approved correction's amount replaces a corrected one). */
+    BigDecimal exchangeDifferences(OrderRecords.Row o, UUID returnId) {
+        return jdbc.sql("""
+                SELECT COALESCE(sum(CASE WHEN f.corrected_by_correction_id IS NULL THEN f.amount
+                                         ELSE (SELECT c.proposed_amount FROM financial_correction c
+                                                WHERE c.store_id = f.store_id AND c.id = f.corrected_by_correction_id) END), 0)
+                  FROM refund_obligation f JOIN exchange_proposal p ON p.store_id = f.store_id AND p.id = f.source_id
+                 WHERE f.store_id = :s AND f.order_id = :o AND f.reason = 'EXCHANGE_DIFFERENCE' AND p.return_request_id = :r
+                """).param("s", o.storeId()).param("o", o.id()).param("r", returnId).query(BigDecimal.class).single();
     }
 
     static BigDecimal cumulative(BigDecimal lineTotal, int units, int quantity, int scale) {

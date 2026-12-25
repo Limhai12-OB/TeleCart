@@ -85,12 +85,13 @@ class RefundsAndCashIntegrationTest extends AftersalesTestSupport {
         JsonNode first = returnAndResolve(live, o, "DEFECTIVE", 1);
         assertThat(first.get("payment").get("status").asString()).isEqualTo("REFUND_PENDING");
         assertThat(first.get("status").asString()).isEqualTo("COMPLETED");
-        // The fee is not part of a partial return (RD-U03 full protection applies once every unit is back).
-        assertThat(count(o, "SELECT count(*) FROM refund_obligation WHERE order_id = :o AND reason = 'RETURN' AND amount = 5.00"
-                + " AND merchandise_amount = 5.00 AND delivery_fee_amount = 0 AND fault = 'SELLER'")).isEqualTo(1);
+        // PROMPT-017.1 RD-V01 (changed from PROMPT-017's "no fee on a partial return"): the fee is refunded in proportion to the
+        // merchandise value returned, cumulatively: 1.50 × 5/10 = 0.75 now, the remaining 0.75 with the last unit.
+        assertThat(count(o, "SELECT count(*) FROM refund_obligation WHERE order_id = :o AND reason = 'RETURN' AND amount = 5.75"
+                + " AND merchandise_amount = 5.00 AND delivery_fee_amount = 0.75 AND fault = 'SELLER'")).isEqualTo(1);
         returnAndResolve(live, o, "DEFECTIVE", 1);
-        assertThat(count(o, "SELECT count(*) FROM refund_obligation WHERE order_id = :o AND reason = 'RETURN' AND amount = 6.50"
-                + " AND merchandise_amount = 5.00 AND delivery_fee_amount = 1.50")).isEqualTo(1);
+        assertThat(count(o, "SELECT count(*) FROM refund_obligation WHERE order_id = :o AND reason = 'RETURN' AND amount = 5.75"
+                + " AND merchandise_amount = 5.00 AND delivery_fee_amount = 0.75")).isEqualTo(2);
         assertThat(text(o, "SELECT CAST(sum(amount) AS text) FROM refund_obligation WHERE order_id = :o")).isEqualTo("11.50");
         // Nothing is left to return.
         Response more = customerPost(live, o, "return-requests", Map.of("kind", "RETURN", "reasonCode", "DEFECTIVE",
@@ -103,12 +104,12 @@ class RefundsAndCashIntegrationTest extends AftersalesTestSupport {
         Response over = complete(live, o, refund, "11.50");
         assertThat(over.status()).isEqualTo(422);
         assertThat(over.code()).isEqualTo("REFUND_EXCEEDS_REFUNDABLE");
-        Response under = complete(live, o, refund, "6.00");
+        Response under = complete(live, o, refund, "5.00");
         assertThat(under.status()).isEqualTo(422);
         assertThat(under.code()).isEqualTo("REFUND_AMOUNT_MISMATCH");
         assertThat(text(o, "SELECT status FROM refund_obligation WHERE id = '" + refund + "' AND order_id = :o")).isEqualTo("INITIATED");
         // The database refuses a recorded refund different from the obligation.
-        ok(complete(live, o, refund, "6.50"));
+        ok(complete(live, o, refund, "5.75"));
         assertThatThrownBy(() -> ownerExecute("UPDATE refund_obligation SET refunded_amount = refunded_amount + 1 WHERE id = '" + refund + "'"))
                 .isInstanceOf(Exception.class);
     }
@@ -123,22 +124,23 @@ class RefundsAndCashIntegrationTest extends AftersalesTestSupport {
         Placed o = completedDelivery(live, p, 2, "11.50");
         returnAndResolve(live, o, "DEFECTIVE", 1);
         String refund = latestRefund(o);
-        assertThat(complete(live, o, refund, "5.00").code()).isEqualTo("INVALID_STATE_TRANSITION");
+        assertThat(complete(live, o, refund, "5.75").code()).isEqualTo("INVALID_STATE_TRANSITION");
         ok(storeCmd(live, o, "refunds/" + refund + "/progress", Map.of("action", "ACKNOWLEDGE")));
         ok(storeCmd(live, o, "refunds/" + refund + "/progress", Map.of("action", "INITIATE")));
         assertThat(notices(o, "REFUND_RECORDED")).isZero();
 
         long v = version(live, o);
         String day = LocalDate.now(clock).toString();
-        Map<String, Object> body = Map.of("expectedVersion", v, "amount", "5.00", "method", "CASH", "refundedOn", day);
+        // PROMPT-017.1 RD-V01: the partial return includes its proportional fee share (5.00 + 0.75).
+        Map<String, Object> body = Map.of("expectedVersion", v, "amount", "5.75", "method", "CASH", "refundedOn", day);
         List<Response> raced = concurrently(List.<Callable<Response>>of(
                 () -> live.shop().seller().client().send(HttpMethod.POST, live.shop().base() + "/refunds/" + refund + "/completion", body, idem()),
                 () -> live.shop().seller().client().send(HttpMethod.POST, live.shop().base() + "/refunds/" + refund + "/completion", body, idem())));
         assertThat(raced.stream().filter(r -> r.status() == 200).count()).as(raced.get(0).body() + " / " + raced.get(1).body()).isEqualTo(1);
         assertThat(raced.stream().filter(r -> r.status() == 409).count()).isEqualTo(1);
-        assertThat(complete(live, o, refund, "5.00").status()).isEqualTo(409);
+        assertThat(complete(live, o, refund, "5.75").status()).isEqualTo(409);
         assertThat(text(o, "SELECT CAST(refunded_amount AS text) || '|' || status FROM refund_obligation WHERE order_id = :o AND id = '" + refund + "'"))
-                .isEqualTo("5.00|COMPLETED");
+                .isEqualTo("5.75|COMPLETED");
         assertThat(count(o, "SELECT count(*) FROM order_status_history WHERE order_id = :o AND dimension = 'REFUND' AND to_state = 'COMPLETED'"))
                 .isEqualTo(1);
         assertThat(notices(o, "REFUND_RECORDED")).isEqualTo(1);
@@ -147,10 +149,11 @@ class RefundsAndCashIntegrationTest extends AftersalesTestSupport {
 
         // The same idempotency key replays the stored answer without recording anything again.
         returnAndResolve(live, o, "DEFECTIVE", 1);
-        String second = latestRefund(o);
+        // Both partial returns now owe 5.75 (RD-V01) and share the test clock instant: pick the one not yet refunded.
+        String second = text(o, "SELECT CAST(id AS text) FROM refund_obligation WHERE order_id = :o AND status = 'REQUIRED'");
         ok(storeCmd(live, o, "refunds/" + second + "/progress", Map.of("action", "INITIATE")));
         Map<String, String> key = idem();
-        Map<String, Object> b2 = Map.of("expectedVersion", version(live, o), "amount", "6.50", "method", "KHQR", "refundedOn", day);
+        Map<String, Object> b2 = Map.of("expectedVersion", version(live, o), "amount", "5.75", "method", "KHQR", "refundedOn", day);
         Response once = live.shop().seller().client().send(HttpMethod.POST, live.shop().base() + "/refunds/" + second + "/completion", b2, key);
         Response replay = live.shop().seller().client().send(HttpMethod.POST, live.shop().base() + "/refunds/" + second + "/completion", b2, key);
         assertThat(once.status()).isEqualTo(200);
@@ -262,14 +265,19 @@ class RefundsAndCashIntegrationTest extends AftersalesTestSupport {
         ok(cmd(live, o, "payment/cash-collection", Map.of("amountReceived", "8.00", "note", "Counted 8")));
         assertThat(cmd(live, o, "payment/cash-adjustments", Map.of("kind", "CORRECTION", "amount", "9.00")).status()).isEqualTo(422);
         JsonNode corrected = ok(cmd(live, o, "payment/cash-adjustments", Map.of("kind", "CORRECTION", "amount", "9.00", "note", "Miscounted")));
-        assertThat(corrected.get("status").asString()).isEqualTo("COMPLETED");
+        // PROMPT-017.1 RD-V07 (replaces the after-the-fact CORRECTION_REVIEW case): removing the shortfall is a proposal that an
+        // administrator approves; nothing is applied and the order cannot complete meanwhile.
+        assertThat(corrected.get("status").asString()).isEqualTo("CONFIRMED");
+        assertThat(corrected.get("pendingCorrection").get("proposedAmount").get("amount").asString()).isEqualTo("9.00");
+        assertThat(column(o, "cash_received")).isEqualTo("8.00");
         assertThat(count(o, "SELECT count(*) FROM order_payment_event WHERE order_id = :o AND kind = 'CASH_COLLECTED' AND amount_received = 8.00"))
                 .isEqualTo(1);
-        assertThat(count(o, "SELECT count(*) FROM order_payment_event WHERE order_id = :o AND kind = 'CASH_CORRECTED' AND amount_received = 9.00"
-                + " AND previous_amount = 8.00")).isEqualTo(1);
-        // The correction removed a shortfall: it stands, and an administrator reviews it.
-        assertThat(count(o, "SELECT count(*) FROM order_escalation WHERE order_id = :o AND kind = 'CASH_DIFFERENCE'"
-                + " AND reason_code = 'CORRECTION_REVIEW' AND status = 'OPEN'")).isEqualTo(1);
+        assertThat(count(o, "SELECT count(*) FROM order_payment_event WHERE order_id = :o AND kind = 'CASH_CORRECTED'")).isZero();
+        assertThat(count(o, "SELECT count(*) FROM financial_correction WHERE order_id = :o AND kind = 'CASH_AMOUNT' AND status = 'PENDING'"
+                + " AND original_amount = 8.00 AND proposed_amount = 9.00")).isEqualTo(1);
+        assertThat(count(o, "SELECT count(*) FROM order_escalation WHERE order_id = :o AND kind = 'FINANCIAL_CORRECTION' AND status = 'OPEN'"
+                + " AND correction_id IS NOT NULL")).isEqualTo(1);
+        assertThat(count(o, "SELECT count(*) FROM order_escalation WHERE order_id = :o AND reason_code = 'CORRECTION_REVIEW'")).isZero();
     }
 
     // ================================================================ review finding 2: corrections that erase a difference
@@ -282,9 +290,11 @@ class RefundsAndCashIntegrationTest extends AftersalesTestSupport {
         Placed o = deliveredCod(live, p, 1);
         ok(cmd(live, o, "payment/cash-collection", Map.of("amountReceived", "11.00")));
         JsonNode corrected = ok(cmd(live, o, "payment/cash-adjustments", Map.of("kind", "CORRECTION", "amount", "10.00", "note", "Recounted")));
-        assertThat(corrected.get("status").asString()).isEqualTo("COMPLETED");
-        assertThat(count(o, "SELECT count(*) FROM order_escalation WHERE order_id = :o AND kind = 'CASH_DIFFERENCE'"
-                + " AND reason_code = 'CORRECTION_REVIEW' AND status = 'OPEN'")).isEqualTo(1);
+        // PROMPT-017.1 RD-V07: a proposal for an administrator, not applied.
+        assertThat(corrected.get("status").asString()).isEqualTo("CONFIRMED");
+        assertThat(column(o, "cash_received")).isEqualTo("11.00");
+        assertThat(count(o, "SELECT count(*) FROM order_escalation WHERE order_id = :o AND kind = 'FINANCIAL_CORRECTION' AND status = 'OPEN'"))
+                .isEqualTo(1);
         assertThat(count(o, "SELECT count(*) FROM order_payment_event WHERE order_id = :o AND kind = 'CASH_COLLECTED' AND amount_received = 11.00"))
                 .isEqualTo(1);
 

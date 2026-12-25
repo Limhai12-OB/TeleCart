@@ -126,7 +126,8 @@ class AftersalesIntegrationTest extends AftersalesTestSupport {
                 """)).isEqualTo(1);
         JsonNode refund = approved.get("refunds").get(0);
         assertThat(refund.get("amount").get("amount").asString()).isEqualTo("25.00");
-        assertThat(actions(refund)).containsExactly("ACKNOWLEDGE", "INITIATE");
+        // PROMPT-017.1 RD-V07 adds PROPOSE_CORRECTION while the refund is REQUIRED or ACKNOWLEDGED.
+        assertThat(actions(refund)).containsExactlyInAnyOrder("ACKNOWLEDGE", "INITIATE", "PROPOSE_CORRECTION");
         assertThat(balance(live, p)).containsExactly(5, 0);
 
         // A payment claim not yet decided blocks approval: claims are never discarded.
@@ -410,10 +411,10 @@ class AftersalesIntegrationTest extends AftersalesTestSupport {
         assertThat(balance(live, p)).containsExactly(9, 0);
     }
 
-    // ================================================================ exchange stops at Inspected (OI-100)
+    // ================================================================ PROMPT-017.1 §2.4: an exchange with no proposal resolves as a refund
 
     @Test
-    void exchangeIsBlockedAtResolution() {
+    void exchangeWithoutAProposalResolvesAsARefund() {
         Live live = orderableStore();
         onlineMethod(live);
         assertThat(live.shop().seller().client().send(org.springframework.http.HttpMethod.POST, live.shop().base() + "/policies",
@@ -425,11 +426,12 @@ class AftersalesIntegrationTest extends AftersalesTestSupport {
         assertThat(customerPost(live, o, "return-requests", Map.of("kind", "EXCHANGE", "reasonCode", "CHANGED_MIND",
                 "items", List.of(Map.of("lineId", lineIds(o).getFirst(), "quantity", 1)))).status()).isEqualTo(201);
         ok(approveReceiveInspect(live, o, 1, 1, 0));
-        Response blocked = storeCmd(live, o, "return-requests/" + returnId(o) + "/resolution", Map.of());
-        assertThat(blocked.status()).isEqualTo(409);
-        assertThat(blocked.code()).isEqualTo("EXCHANGE_SETTLEMENT_PENDING");
-        assertThat(text(o, "SELECT status FROM return_request WHERE order_id = :o")).isEqualTo("INSPECTED");
-        assertThat(count(o, "SELECT count(*) FROM refund_obligation WHERE order_id = :o")).isZero();
+        // Changed in PROMPT-017.1 (EXCHANGE_SETTLEMENT_PENDING retired): with no open or accepted proposal the seller may resolve
+        // the exchange as a refund of the received units' merchandise value (no delivery fee for an exchange).
+        ok(storeCmd(live, o, "return-requests/" + returnId(o) + "/resolution", Map.of()));
+        assertThat(text(o, "SELECT status || '|' || resolution FROM return_request WHERE order_id = :o")).isEqualTo("RESOLVED|REFUND");
+        assertThat(count(o, "SELECT count(*) FROM refund_obligation WHERE order_id = :o AND reason = 'RETURN' AND amount = 9.00"
+                + " AND delivery_fee_amount = 0")).isEqualTo(1);
     }
 
     @Test

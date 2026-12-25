@@ -213,18 +213,21 @@ public class OrderReservations {
      * FR-INV-023 (PROMPT-017): after an order is cancelled for missing stock and its reservations were released, the units the
      * seller found missing are removed from on-hand as MISSING_STOCK_CORRECTION movements. Balances are locked in ascending
      * variant id order. The correction never takes on-hand below what other orders still hold (reserved), so it removes at most
-     * the free units of each variant. Returns how many variants were corrected.
+     * the free units of each variant. Returns the units removed per variant (requested variants absent from the balances: 0).
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public int correctMissingStock(UUID storeId, UUID orderId, Map<UUID, Integer> missingByVariant, UUID sellerId, String reason) {
+    public Map<UUID, Integer> correctMissingStock(UUID storeId, UUID orderId, Map<UUID, Integer> missingByVariant, UUID sellerId, String reason) {
         Map<UUID, Locked> balances = lock(storeId, missingByVariant.keySet().stream().sorted().toList());
         Instant now = clock.instant();
-        int corrected = 0;
+        // PROMPT-017.1 finding A: the units actually removed per variant (0 when other orders hold all remaining units).
+        Map<UUID, Integer> applied = new LinkedHashMap<>();
+        missingByVariant.keySet().forEach(v -> applied.put(v, 0));
         for (Locked b : balances.values()) {
             int remove = Math.min(missingByVariant.getOrDefault(b.variantId(), 0), b.onHand() - b.reserved());
             if (remove <= 0) {
                 continue;
             }
+            applied.put(b.variantId(), remove);
             int onHand = b.onHand() - remove;
             jdbc.sql("""
                     UPDATE inventory_balance SET on_hand = :oh, version = version + 1, updated_at = :now WHERE store_id = :s AND variant_id = :v
@@ -236,9 +239,8 @@ public class OrderReservations {
                     """).param("id", ids.newId()).param("s", storeId).param("v", b.variantId()).param("ohd", -remove).param("oh", onHand)
                     .param("ra", b.reserved()).param("o", orderId).param("aid", sellerId).param("reason", reason).param("now", Timestamp.from(now))
                     .update();
-            corrected++;
         }
-        return corrected;
+        return applied;
     }
 
     /**

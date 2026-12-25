@@ -74,10 +74,20 @@ public class AdminEscalationController {
         // The action and its stored answer commit together: a retry with the same key replays the original answer.
         return idempotent.executeAtomically(IdempotencyScope.ADMIN, admin.accountId(), key, "actOnOrderEscalation:" + escalationId, b,
                 AftersalesViews.OrderEscalationView.class, () -> { },
-                completion -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(tenants.inPlatformScope(() -> {
-                    AftersalesViews.OrderEscalationView view = escalations.act(admin.accountId(), escalationId, b);
-                    completion.complete(200, view, escalationId);
-                    return view;
-                })));
+                completion -> {
+                    // A stale correction is marked STALE in a committed transaction; the refusal is raised afterwards, so the key
+                    // is released (PROMPT-017.1, RD-V07).
+                    AdminEscalations.ActResult result = tenants.inPlatformScope(() -> {
+                        AdminEscalations.ActResult r = escalations.act(admin.accountId(), escalationId, b);
+                        if (r.refusal() == null) {
+                            completion.complete(200, r.view(), escalationId);
+                        }
+                        return r;
+                    });
+                    if (result.refusal() != null) {
+                        throw result.refusal();
+                    }
+                    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result.view());
+                });
     }
 }

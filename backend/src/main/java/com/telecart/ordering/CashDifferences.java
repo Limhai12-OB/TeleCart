@@ -33,9 +33,11 @@ class CashDifferences {
     private final OrderRefunds refunds;
     private final OrderEscalations escalations;
     private final AuditRecorder audit;
+    private final FinancialCorrections corrections;
 
     CashDifferences(JdbcClient jdbc, OrderJournal journal, OrderTransitions transitions, OrderRefunds refunds,
-                    OrderEscalations escalations, AuditRecorder audit) {
+                    OrderEscalations escalations, AuditRecorder audit, FinancialCorrections corrections) {
+        this.corrections = corrections;
         this.jdbc = jdbc;
         this.journal = journal;
         this.transitions = transitions;
@@ -44,15 +46,40 @@ class CashDifferences {
         this.audit = audit;
     }
 
+    /** True when {@code next} lies further from {@code total} than {@code old}, on the same side (or old already equals total). */
+    static boolean movesAway(BigDecimal old, BigDecimal next, BigDecimal total) {
+        int side = old.compareTo(total);
+        if (side > 0) {
+            return next.compareTo(old) > 0;
+        }
+        if (side < 0) {
+            return next.compareTo(old) < 0;
+        }
+        return next.compareTo(total) != 0;
+    }
+
     void adjust(OrderRecords.Row o, UUID sellerId, AftersalesViews.CashAdjustmentRequest body) {
         String kind = body.kind();
         if (kind == null || !KINDS.contains(kind)) {
             throw new FieldValidationException("kind", "VALIDATION_FAILED", "Choose how the difference was resolved.");
         }
         String note = OrderSettlement.note(body.note(), "note", Set.of("CORRECTION", "CUSTOMER_REFUSED").contains(kind));
+        // RD-V07: a cash CORRECTION on a completed order is always a proposal for an administrator.
+        if ("CORRECTION".equals(kind) && OrderGuards.mayCorrectCompletedCash(o)) {
+            BigDecimal amount = OrderSettlement.amount(body.amount(), o.currency(), "amount");
+            // Review finding 2: compared with the effective recorded cash (an earlier approved correction), so a correction back
+            // to the total is possible.
+            if (amount.compareTo(corrections.effectiveCash(o)) == 0) {
+                throw new FieldValidationException("amount", "VALIDATION_FAILED", "Enter an amount different from the cash recorded.");
+            }
+            corrections.proposeCash(o, sellerId, amount, note);
+            return;
+        }
         if (!OrderGuards.confirmed(o) || !"CASH_COLLECTED".equals(o.paymentStatus()) || o.s().cashReceived() == null) {
             throw OrderErrors.invalidTransition(o.status());
         }
+        // RD-V07: nothing else changes the cash while a correction waits for an administrator.
+        corrections.requireNonePending(o);
         BigDecimal retained = o.s().cashReceived();
         BigDecimal difference = retained.subtract(o.orderTotal());
         if (difference.signum() == 0 && !"CORRECTION".equals(kind)) {
@@ -93,6 +120,16 @@ class CashDifferences {
                 eventKind = "CASH_EXCESS_OWED";
             }
             case "CORRECTION" -> {
+                // RD-V07 (review finding 1): any correction that moves the recorded cash toward the total, onto it or across it
+                // needs an administrator's approval; only a move away from the total on the same side stays a direct correction.
+                // (Otherwise 110 → 90 on a total of 100 would turn an excess owed into a shortfall without approval.)
+                if (amount.compareTo(retained) == 0) {
+                    throw new FieldValidationException("amount", "VALIDATION_FAILED", "Enter an amount different from the cash recorded.");
+                }
+                if (!movesAway(retained, amount, o.orderTotal())) {
+                    corrections.proposeCash(o, sellerId, amount, note);
+                    return;
+                }
                 next = amount;
                 eventKind = "CASH_CORRECTED";
             }
@@ -127,11 +164,6 @@ class CashDifferences {
         }
         if ("CUSTOMER_REFUSED".equals(kind)) {
             escalations.open(o, "CASH_DIFFERENCE", "CUSTOMER_REFUSED", null, AuditEntry.ActorType.SELLER, sellerId);
-        }
-        // Review finding 2: a correction that reduces or removes an existing difference (an excess owed to the customer or a
-        // shortfall) is kept (RD-U02 audited corrections) but goes to an administrator for review.
-        if ("CORRECTION".equals(kind) && next.subtract(o.orderTotal()).abs().compareTo(difference.abs()) < 0) {
-            escalations.open(o, "CASH_DIFFERENCE", "CORRECTION_REVIEW", null, AuditEntry.ActorType.SELLER, sellerId);
         }
         Map<String, Object> details = new HashMap<>();
         details.put("reference", o.reference());

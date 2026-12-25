@@ -31,17 +31,22 @@ import java.util.UUID;
 @Component
 class AdminEscalations {
 
-    static final Set<String> ACTIONS = Set.of("ACKNOWLEDGE", "NOTE", "RESOLVE", "ESCALATE_REFUND", "CLOSE_REFUND");
-    static final Set<String> RESOLUTIONS = Set.of("SELLER_RESOLVED", "ORDER_ENDED", "REFUND_CLOSED", "NO_FURTHER_ACTION");
+    static final Set<String> ACTIONS = Set.of("ACKNOWLEDGE", "NOTE", "RESOLVE", "ESCALATE_REFUND", "CLOSE_REFUND", "APPROVE_CORRECTION",
+            "REJECT_CORRECTION");
+    static final Set<String> RESOLUTIONS = Set.of("SELLER_RESOLVED", "ORDER_ENDED", "REFUND_CLOSED", "NO_FURTHER_ACTION", "REFERRED_TO_SUPPORT");
+
+    /** An action's answer; {@code refusal} (a stale correction) is raised after the transaction committed. */
+    record ActResult(AftersalesViews.OrderEscalationView view, com.telecart.platform.web.BusinessRuleViolation refusal) {
+    }
     static final Set<String> STATUS_FILTERS = Set.of("ACTIVE", "OPEN", "ACKNOWLEDGED", "RESOLVED");
 
     record CaseRow(UUID id, UUID storeId, UUID orderId, String kind, String status, String reasonCode, UUID refundId, Instant openedAt,
-                   String resolutionCode, String resolutionNote, Instant resolvedAt, long version) {
+                   String resolutionCode, String resolutionNote, Instant resolvedAt, long version, UUID correctionId) {
     }
 
     private static final String COLUMNS = """
             e.id, e.store_id, e.order_id, e.kind, e.status, e.reason_code, e.refund_obligation_id, e.opened_at, e.resolution_code,
-            e.resolution_note, e.resolved_at, e.version
+            e.resolution_note, e.resolved_at, e.version, e.correction_id
             """;
 
     private final JdbcClient jdbc;
@@ -52,9 +57,11 @@ class AdminEscalations {
     private final AuditRecorder audit;
     private final StoreCheckoutTerms terms;
     private final SellerStanding standing;
+    private final FinancialCorrections corrections;
 
     AdminEscalations(JdbcClient jdbc, OrderRecords records, AftersalesRecords aftersales, OrderRefunds refunds, OrderJournal journal,
-                     AuditRecorder audit, StoreCheckoutTerms terms, SellerStanding standing) {
+                     AuditRecorder audit, StoreCheckoutTerms terms, SellerStanding standing, FinancialCorrections corrections) {
+        this.corrections = corrections;
         this.jdbc = jdbc;
         this.records = records;
         this.aftersales = aftersales;
@@ -92,7 +99,7 @@ class AdminEscalations {
     }
 
     /** actOnOrderEscalation: version-checked; the order row is locked first, then the case. */
-    AftersalesViews.OrderEscalationView act(UUID adminId, UUID escalationId, AftersalesViews.OrderEscalationAction body) {
+    ActResult act(UUID adminId, UUID escalationId, AftersalesViews.OrderEscalationAction body) {
         if (body == null || body.expectedVersion() == null || body.expectedVersion() < 0) {
             throw new FieldValidationException("expectedVersion", "VALIDATION_FAILED", "Refresh the case and try again.");
         }
@@ -113,6 +120,7 @@ class AdminEscalations {
             throw OrderErrors.invalidTransition(c.status());
         }
         Instant now = journal.now();
+        com.telecart.platform.web.BusinessRuleViolation refusal = null;
         switch (body.action()) {
             case "ACKNOWLEDGE" -> {
                 if (!"OPEN".equals(c.status())) {
@@ -127,6 +135,21 @@ class AdminEscalations {
                 }
                 update(c, "status = 'RESOLVED', resolved_by = :by, resolved_at = :now, resolution_code = :code, resolution_note = :note",
                         adminId, now, body.resolutionCode(), note);
+            }
+            case "APPROVE_CORRECTION", "REJECT_CORRECTION" -> {
+                // RD-V07: lock order (above) → correction → case (above, the case row lock was taken after the order).
+                if (!"FINANCIAL_CORRECTION".equals(c.kind()) || c.correctionId() == null) {
+                    throw OrderErrors.invalidTransition(c.kind());
+                }
+                boolean approve = "APPROVE_CORRECTION".equals(body.action());
+                FinancialCorrections.Decision d = corrections.decide(o, c.correctionId(), approve, adminId, note);
+                refusal = d.refusal();
+                if (refusal == null) {
+                    update(c, "status = 'RESOLVED', resolved_by = :by, resolved_at = :now, resolution_code = :code, resolution_note = :note",
+                            adminId, now, approve ? "CORRECTION_APPROVED" : "CORRECTION_REJECTED", note);
+                } else {
+                    update(c, "status = status", adminId, now, null, null);
+                }
             }
             default -> {
                 if (!"REFUND_DISPUTE".equals(c.kind()) || c.refundId() == null) {
@@ -147,15 +170,27 @@ class AdminEscalations {
                 """).param("id", journal.newId()).param("s", c.storeId()).param("e", c.id()).param("a", adminId).param("act", body.action())
                 .param("note", note).param("now", Timestamp.from(now)).update();
         audit.record(new AuditEntry(AuditEntry.ActorType.ADMIN, adminId, c.storeId(), "admin.order_escalation_" + body.action().toLowerCase(),
-                "order_escalation", c.id().toString(), AuditEntry.Outcome.SUCCESS, body.resolutionCode(), Map.of("kind", c.kind(),
-                "reference", o.reference())));
-        return detail(find(escalationId, false).orElseThrow());
+                "order_escalation", c.id().toString(), refusal == null ? AuditEntry.Outcome.SUCCESS : AuditEntry.Outcome.REFUSED,
+                body.resolutionCode(), Map.of("kind", c.kind(), "reference", o.reference())));
+        return new ActResult(detail(find(escalationId, false).orElseThrow()), refusal);
     }
 
     /** ESCALATION_NOT_RESOLVABLE unless the underlying condition is resolved (NO_FURTHER_ACTION only for lockdown and overdue). */
     boolean resolvable(CaseRow c, OrderRecords.Row o, String code) {
         if ("NO_FURTHER_ACTION".equals(code) && Set.of("SELLER_LOCKDOWN", "REFUND_OVERDUE").contains(c.kind())) {
             return true;
+        }
+        // RD-V03: a declined faulty-product claim is referred to support or closed; the administrator changes no money or stock.
+        if ("FAULT_CLAIM_DECLINED".equals(c.kind())) {
+            return "REFERRED_TO_SUPPORT".equals(code) || "NO_FURTHER_ACTION".equals(code);
+        }
+        // RD-V07: a correction case is decided by APPROVE_CORRECTION or REJECT_CORRECTION; RESOLVE only once it is stale.
+        if ("FINANCIAL_CORRECTION".equals(c.kind())) {
+            return "NO_FURTHER_ACTION".equals(code) && c.correctionId() != null && aftersales.correction(c.storeId(), c.correctionId(), false)
+                    .map(x -> "STALE".equals(x.status())).orElse(false);
+        }
+        if ("REFERRED_TO_SUPPORT".equals(code)) {
+            return false;
         }
         return switch (c.kind()) {
             case "PAYMENT_RECONCILIATION", "PAYMENT_MISMATCH" -> !OrderGuards.UNRESOLVED.contains(o.paymentStatus());
@@ -210,8 +245,14 @@ class AdminEscalations {
                 allowed.add("ACKNOWLEDGE");
             }
             allowed.add("NOTE");
-            if (resolvable(c, o, "SELLER_RESOLVED") || Set.of("SELLER_LOCKDOWN", "REFUND_OVERDUE").contains(c.kind())) {
+            if (resolvable(c, o, "SELLER_RESOLVED") || resolvable(c, o, "NO_FURTHER_ACTION")
+                    || Set.of("SELLER_LOCKDOWN", "REFUND_OVERDUE").contains(c.kind())) {
                 allowed.add("RESOLVE");
+            }
+            if ("FINANCIAL_CORRECTION".equals(c.kind()) && c.correctionId() != null && aftersales.correction(c.storeId(), c.correctionId(), false)
+                    .map(x -> "PENDING".equals(x.status())).orElse(false)) {
+                allowed.add("APPROVE_CORRECTION");
+                allowed.add("REJECT_CORRECTION");
             }
             if ("REFUND_DISPUTE".equals(c.kind()) && c.refundId() != null) {
                 String rs = refundRows.stream().filter(x -> x.id().equals(c.refundId())).map(AftersalesRecords.RefundRow::status).findFirst()
@@ -237,12 +278,22 @@ class AdminEscalations {
                 cash == null || o.orderTotal() == null || cash.compareTo(o.orderTotal()) == 0 ? null
                         : StoreViews.Money.of(cash.subtract(o.orderTotal()), cur),
                 refundRows.stream().map(x -> aftersales.view(x, List.of())).toList(), open, records.history(c.storeId(), c.orderId()), notes,
-                c.resolutionCode(), c.resolutionNote(), c.resolvedAt(), allowed);
+                c.resolutionCode(), c.resolutionNote(), c.resolvedAt(), allowed,
+                c.correctionId() == null ? null : corrections.detail(o, c.correctionId()), returnRequest(c));
+    }
+
+    /** FAULT_CLAIM_DECLINED: the latest declined faulty-product claim of the order (case-bound, no contact details). */
+    private AftersalesViews.ReturnRequestView returnRequest(CaseRow c) {
+        if (!"FAULT_CLAIM_DECLINED".equals(c.kind())) {
+            return null;
+        }
+        return aftersales.returns(c.storeId(), c.orderId()).stream().filter(r -> "FAULT_CLAIM".equals(r.kind()) && "DECLINED".equals(r.status()))
+                .reduce((a, b) -> b).map(r -> aftersales.view(r, List.of(), true)).orElse(null);
     }
 
     private static CaseRow caseRow(ResultSet rs, int n) throws SQLException {
         return new CaseRow(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class), rs.getObject(3, UUID.class), rs.getString(4),
                 rs.getString(5), rs.getString(6), rs.getObject(7, UUID.class), OrderRecords.instant(rs, 8), rs.getString(9), rs.getString(10),
-                OrderRecords.instant(rs, 11), rs.getLong(12));
+                OrderRecords.instant(rs, 11), rs.getLong(12), rs.getObject(13, UUID.class));
     }
 }

@@ -126,6 +126,11 @@ public class CustomerTelegramNotices implements CustomerNoticeSender {
                     : "The store recorded a refund to you. Open the order to confirm it.";
             case "STOCK_RELEASED" -> km ? "ការទូទាត់មិនត្រូវបានបញ្ជាក់ទាន់ពេល ហើយទំនិញលែងបានកក់ទុកទៀត។ ការរាយការណ៍ការទូទាត់របស់អ្នកនៅតែត្រូវបានរក្សាទុក។"
                     : "The payment was not confirmed in time and the items are no longer held. Your payment report is kept.";
+            // PROMPT-017.1: no amounts, items or deadlines in the text; the order shows them.
+            case "EXCHANGE_PROPOSED" -> km ? "ហាងបានស្នើការប្តូរទំនិញ។ សូមបើកការបញ្ជាទិញ ដើម្បីពិនិត្យ និងយល់ព្រម ឬបដិសេធ។"
+                    : "The store proposed an exchange. Open the order to review it and accept or decline.";
+            case "EXCHANGE_EXPIRING" -> km ? "សំណើប្តូរទំនិញនឹងផុតកំណត់ក្នុងពេលឆាប់ៗ។ សូមបើកការបញ្ជាទិញ ដើម្បីពិនិត្យ។"
+                    : "The exchange proposal expires soon. Open the order to review it.";
             default -> km ? "ការបញ្ជាទិញរបស់អ្នកមានការផ្លាស់ប្ដូរ។" : "Your order was updated.";
         };
     }

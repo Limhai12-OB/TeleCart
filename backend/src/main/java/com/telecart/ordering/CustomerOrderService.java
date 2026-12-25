@@ -38,10 +38,12 @@ public class CustomerOrderService {
     private final OrderCancellations cancellations;
     private final OrderReturns returns;
     private final OrderRefunds refunds;
+    private final ExchangeProposals exchanges;
 
     CustomerOrderService(JdbcClient jdbc, OrderRecords records, OrderTransitions transitions, StoreCheckoutTerms terms,
                          OrderSettlement settlement, SecretBox secrets, StoredObjects objects, AftersalesRecords aftersales,
-                         OrderCancellations cancellations, OrderReturns returns, OrderRefunds refunds) {
+                         OrderCancellations cancellations, OrderReturns returns, OrderRefunds refunds, ExchangeProposals exchanges) {
+        this.exchanges = exchanges;
         this.aftersales = aftersales;
         this.cancellations = cancellations;
         this.returns = returns;
@@ -129,6 +131,19 @@ public class CustomerOrderService {
         return mutate(customerId, shop, reference, 200, completion, row -> refunds.dispute(row, refund(row, refundId), b.reasonCode(), b.note()));
     }
 
+    /** acceptExchangeProposal (PROMPT-017.1 §2.2): the customer's own order; 200 with the original order. */
+    OrderViews.CustomerOrder acceptExchange(UUID customerId, PublicStoreService.Shop shop, String reference, UUID returnId, UUID proposalId,
+                                            AftersalesViews.ExchangeAcceptance body,
+                                            com.telecart.platform.idempotency.IdempotentCommands.Completion completion) {
+        return mutate(customerId, shop, reference, 200, completion, row -> exchanges.accept(row, returnId, proposalId, body));
+    }
+
+    /** declineExchangeProposal. */
+    OrderViews.CustomerOrder declineExchange(UUID customerId, PublicStoreService.Shop shop, String reference, UUID returnId, UUID proposalId,
+                                             com.telecart.platform.idempotency.IdempotentCommands.Completion completion) {
+        return mutate(customerId, shop, reference, 200, completion, row -> exchanges.decline(row, returnId, proposalId));
+    }
+
     /** listOrderRefunds: the refunds of the customer's own order, with the customer's actions. */
     AftersalesViews.RefundList refunds(UUID customerId, PublicStoreService.Shop shop, String reference) {
         OrderRecords.Row row = records.byReference(shop.storeId(), customerId, reference, false).orElseThrow(OrderErrors::notFound);
@@ -160,7 +175,7 @@ public class CustomerOrderService {
                 r.status(), r.endReason(), StoreViews.Money.of(r.merchandiseTotal(), r.currency()), r.deliveryFeeStatus(),
                 r.orderTotal() == null ? null : StoreViews.Money.of(r.orderTotal(), r.currency()), r.fulfillmentMethod(),
                 records.itemCount(r.storeId(), r.id()), r.createdAt(), r.quoteExpiresAt(), r.confirmationDeadline(), r.paymentStatus(),
-                r.fulfillmentStatus())).toList();
+                r.fulfillmentStatus(), r.orderKind(), r.originReference())).toList();
         return new OrderViews.CustomerOrderPage(items, rows.size() > PAGE ? OrderCursor.encode(offset + PAGE) : null);
     }
 

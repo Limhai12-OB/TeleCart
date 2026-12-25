@@ -2,6 +2,7 @@ package com.telecart.ordering;
 
 import com.telecart.audit.AuditEntry;
 import com.telecart.audit.AuditRecorder;
+import com.telecart.platform.calendar.BusinessCalendar;
 import com.telecart.platform.config.PlatformSettings;
 import com.telecart.platform.web.FieldValidationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -9,11 +10,9 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
-import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
@@ -39,7 +38,20 @@ import java.util.UUID;
 class OrderRefunds {
 
     /** Obligations that refund part of the order total (capped by it). */
-    static final Set<String> CAPPED = Set.of("CANCELLATION", "MISSING_STOCK", "RETURN", "UNCOLLECTED", "RETURNED_UNDELIVERED");
+    static final Set<String> CAPPED = Set.of("CANCELLATION", "MISSING_STOCK", "RETURN", "UNCOLLECTED", "RETURNED_UNDELIVERED",
+            "EXCHANGE_DIFFERENCE");
+    /**
+     * SQL predicate (alias f) for obligations counted against the order total: a capped reason not replaced by an approved
+     * correction, or a CORRECTED obligation that replaced a capped one (RD-V07).
+     */
+    static final String CAPPED_SQL = """
+            ((f.reason IN ('CANCELLATION', 'MISSING_STOCK', 'RETURN', 'UNCOLLECTED', 'RETURNED_UNDELIVERED', 'EXCHANGE_DIFFERENCE')
+              AND f.corrected_by_correction_id IS NULL)
+             OR (f.reason = 'CORRECTED' AND f.corrected_by_correction_id IS NULL
+                 AND EXISTS (SELECT 1 FROM refund_obligation x WHERE x.store_id = f.store_id
+                   AND x.corrected_by_correction_id = f.source_id
+                   AND x.reason IN ('CANCELLATION', 'MISSING_STOCK', 'RETURN', 'UNCOLLECTED', 'RETURNED_UNDELIVERED', 'EXCHANGE_DIFFERENCE'))))
+            """;
     static final Set<String> METHODS = Set.of("BANK_TRANSFER", "KHQR", "CASH", "OTHER");
     static final Set<String> DISPUTE_REASONS = Set.of("NOT_RECEIVED", "WRONG_AMOUNT", "OTHER");
     static final String DEDUCTIONS_SETTING = "refunds.delivery_fee_deductions_enabled";
@@ -56,9 +68,11 @@ class OrderRefunds {
     private final PlatformSettings settings;
     private final OrderEscalations escalations;
     private final OrderRecords records;
+    private final BusinessCalendar calendar;
 
     OrderRefunds(JdbcClient jdbc, OrderJournal journal, AuditRecorder audit, PlatformSettings settings,
-                 OrderEscalations escalations, OrderRecords records) {
+                 OrderEscalations escalations, OrderRecords records, BusinessCalendar calendar) {
+        this.calendar = calendar;
         this.jdbc = jdbc;
         this.journal = journal;
         this.audit = audit;
@@ -79,11 +93,9 @@ class OrderRefunds {
             throw new IllegalArgumentException("amount");
         }
         if (CAPPED.contains(reason) && currency.equals(o.currency())) {
-            BigDecimal already = jdbc.sql("""
-                    SELECT COALESCE(sum(amount), 0) FROM refund_obligation
-                     WHERE store_id = :s AND order_id = :o AND currency = :c AND reason IN ('CANCELLATION', 'MISSING_STOCK', 'RETURN', 'UNCOLLECTED',
-                           'RETURNED_UNDELIVERED')
-                    """).param("s", o.storeId()).param("o", o.id()).param("c", currency).query(BigDecimal.class).single();
+            BigDecimal already = jdbc.sql("SELECT COALESCE(sum(f.amount), 0) FROM refund_obligation f"
+                    + " WHERE f.store_id = :s AND f.order_id = :o AND f.currency = :c AND " + CAPPED_SQL)
+                    .param("s", o.storeId()).param("o", o.id()).param("c", currency).query(BigDecimal.class).single();
             if (already.add(amount).compareTo(o.orderTotal()) > 0) {
                 throw OrderErrors.refundExceedsRefundable();
             }
@@ -91,14 +103,18 @@ class OrderRefunds {
         BigDecimal fee = breakdown == null ? null : breakdown.deliveryFee();
         BigDecimal deduction = deliveryFeeDeduction(settings.flag(DEDUCTIONS_SETTING), fault, false, fee);
         UUID id = journal.newId();
+        // RD-V06: 3 business days (weekends and configured public holidays excluded), persisted with the calendar version.
+        BusinessCalendar.Deadline due = calendar.addBusinessDays(now, INITIATE_BUSINESS_DAYS);
         jdbc.sql("""
                 INSERT INTO refund_obligation (id, store_id, order_id, reason, currency, amount, status, created_by, created_at, source_id,
-                    merchandise_amount, delivery_fee_amount, fault, delivery_fee_deduction, acknowledge_due_at, initiate_due_at)
-                VALUES (:id, :s, :o, :r, :c, :a, 'REQUIRED', :by, :now, :src, :m, :fee, :fault, :ded, :ack, :init)
+                    merchandise_amount, delivery_fee_amount, fault, delivery_fee_deduction, acknowledge_due_at, initiate_due_at,
+                    initiate_calendar_version)
+                VALUES (:id, :s, :o, :r, :c, :a, 'REQUIRED', :by, :now, :src, :m, :fee, :fault, :ded, :ack, :init, :cv)
                 """).param("id", id).param("s", o.storeId()).param("o", o.id()).param("r", reason).param("c", currency).param("a", amount)
                 .param("by", "SYSTEM".equals(actorType) ? null : actorId).param("now", Timestamp.from(now)).param("src", sourceId)
                 .param("m", breakdown == null ? null : breakdown.merchandise()).param("fee", fee).param("fault", fault).param("ded", deduction)
-                .param("ack", Timestamp.from(now.plus(ACKNOWLEDGE_TARGET))).param("init", Timestamp.from(initiateDue(now))).update();
+                .param("ack", Timestamp.from(now.plus(ACKNOWLEDGE_TARGET))).param("init", Timestamp.from(due.at()))
+                .param("cv", due.calendarVersion()).update();
         journal.history(o.storeId(), o.id(), "REFUND", null, "REQUIRED", actorType, "SYSTEM".equals(actorType) ? null : actorId, reason, null, now);
         audit.record(new AuditEntry(actor(actorType), "SYSTEM".equals(actorType) ? null : actorId, o.storeId(), "refund.obligation_created",
                 "refund_obligation", id.toString(), AuditEntry.Outcome.SUCCESS, reason, Map.of("reference", o.reference(), "amount",
@@ -124,17 +140,14 @@ class OrderRefunds {
         return fee;
     }
 
-    /** FR-RET-019: 3 business days (Monday to Friday, Asia/Phnom_Penh; public holidays are not modeled) after creation. */
+    /** FR-RET-019 without holidays (Monday to Friday, Asia/Phnom_Penh) after creation. */
     static Instant initiateDue(Instant created) {
-        ZonedDateTime t = created.atZone(AftersalesRecords.CAMBODIA);
-        int added = 0;
-        while (added < INITIATE_BUSINESS_DAYS) {
-            t = t.plusDays(1);
-            if (t.getDayOfWeek() != DayOfWeek.SATURDAY && t.getDayOfWeek() != DayOfWeek.SUNDAY) {
-                added++;
-            }
-        }
-        return t.toInstant();
+        return initiateDue(created, Set.of());
+    }
+
+    /** RD-V06: 3 business days after creation, Monday to Friday, excluding {@code holidays} (Asia/Phnom_Penh dates). */
+    static Instant initiateDue(Instant created, Set<LocalDate> holidays) {
+        return BusinessCalendar.addBusinessDays(created, INITIATE_BUSINESS_DAYS, holidays);
     }
 
     // ================================================================ seller
@@ -157,6 +170,7 @@ class OrderRefunds {
             }
             case "INITIATE" -> {
                 require(f, "REQUIRED", "ACKNOWLEDGED");
+                requireNoPendingCorrection(f);
                 to = "INITIATED";
                 set = "initiated_at = :now, acknowledged_at = COALESCE(acknowledged_at, :now)";
             }
@@ -193,6 +207,7 @@ class OrderRefunds {
         String reference = OrderSettlement.reference(body.reference(), "reference");
         String note = OrderSettlement.note(body.note(), "note", false);
         require(f, "INITIATED");
+        requireNoPendingCorrection(f);
         int cmp = amount.compareTo(f.amount());
         if (cmp > 0) {
             throw OrderErrors.refundExceedsRefundable();
@@ -269,7 +284,45 @@ class OrderRefunds {
         close(o, f, f.status(), "ADMIN", adminId, note);
     }
 
+    // ================================================================ administrator (through a FINANCIAL_CORRECTION case, RD-V07)
+
+    /**
+     * Applies an approved reduction: the obligation is closed by the administrator with a CORRECTED closure that points to the
+     * correction, and a CORRECTED obligation for the proposed amount (when above zero, no breakdown) replaces it. The payment
+     * status then settles as usual. The caller holds the order, correction and refund locks and has revalidated.
+     */
+    UUID applyCorrection(OrderRecords.Row o, AftersalesRecords.RefundRow f, UUID correctionId, BigDecimal proposed, UUID adminId, String note) {
+        Instant now = journal.now();
+        Map<String, Object> p = new HashMap<>();
+        p.put("now", Timestamp.from(now));
+        p.put("by", "ADMIN");
+        p.put("note", note);
+        p.put("cid", correctionId);
+        update(o, f, f.status(), "CLOSED", "closed_at = :now, closed_by_type = :by, closure_note = :note, corrected_by_correction_id = :cid", p);
+        journal.history(o.storeId(), o.id(), "REFUND", f.status(), "CLOSED", "ADMIN", adminId, "CORRECTED", note, now);
+        audit.record(new AuditEntry(AuditEntry.ActorType.ADMIN, adminId, o.storeId(), "refund.corrected", "refund_obligation", f.id().toString(),
+                AuditEntry.Outcome.SUCCESS, null, Map.of("reference", o.reference(), "previous", f.amount().toPlainString(), "current",
+                proposed.toPlainString(), "currency", f.currency(), "correctionId", correctionId.toString())));
+        UUID replacement = null;
+        if (proposed.signum() > 0) {
+            replacement = create(o, "CORRECTED", correctionId, f.currency(), proposed, null, f.fault(), "ADMIN", adminId, now);
+        }
+        journal.bumpVersion(o.storeId(), o.id());
+        settlePayment(o.storeId(), o.id(), "ADMIN", adminId);
+        return replacement;
+    }
+
     // ================================================================ shared
+
+    /** RD-V07: a refund with a pending reduction cannot be initiated or completed. */
+    private void requireNoPendingCorrection(AftersalesRecords.RefundRow f) {
+        boolean pending = jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM financial_correction WHERE refund_obligation_id = :f AND status = 'PENDING')
+                """).param("f", f.id()).query(Boolean.class).single();
+        if (pending) {
+            throw OrderErrors.correctionPending();
+        }
+    }
 
     private void close(OrderRecords.Row o, AftersalesRecords.RefundRow f, String from, String by, UUID actorId, String note) {
         Instant now = journal.now();
@@ -305,11 +358,9 @@ class OrderRefunds {
         }
         String to = "REFUNDED";
         if ("COMPLETED".equals(r.status())) {
-            BigDecimal refunded = jdbc.sql("""
-                    SELECT COALESCE(sum(refunded_amount), 0) FROM refund_obligation
-                     WHERE store_id = :s AND order_id = :o AND currency = :c AND refunded_amount IS NOT NULL
-                       AND reason IN ('CANCELLATION', 'MISSING_STOCK', 'RETURN', 'UNCOLLECTED', 'RETURNED_UNDELIVERED')
-                    """).param("s", storeId).param("o", orderId).param("c", r.currency()).query(BigDecimal.class).single();
+            BigDecimal refunded = jdbc.sql("SELECT COALESCE(sum(f.refunded_amount), 0) FROM refund_obligation f"
+                    + " WHERE f.store_id = :s AND f.order_id = :o AND f.currency = :c AND f.refunded_amount IS NOT NULL AND " + CAPPED_SQL)
+                    .param("s", storeId).param("o", orderId).param("c", r.currency()).query(BigDecimal.class).single();
             to = refunded.compareTo(r.orderTotal()) >= 0 ? "REFUNDED" : "PARTIALLY_REFUNDED";
         }
         int updated = jdbc.sql("""

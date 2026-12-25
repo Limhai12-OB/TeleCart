@@ -264,6 +264,103 @@ abstract class AftersalesTestSupport extends Im3TestSupport {
         return text(o, "SELECT CAST(id AS text) FROM refund_obligation WHERE order_id = :o AND reason = '" + reason + "' ORDER BY created_at LIMIT 1");
     }
 
+    // ================================================================ PROMPT-017.1 fixtures
+
+    Live orderableStore(String currency) {
+        Shop shop = shop(currency);
+        makeOrderable(shop);
+        String slug = shop.seller().client().get(shop.base()).body().get("slug").asString();
+        ownerExecute("UPDATE store SET status = 'PUBLISHED', published_at = COALESCE(published_at, now()) WHERE id = '" + shop.storeId() + "'");
+        return new Live(shop, slug);
+    }
+
+    Product product(Live live, String name, String price, int stock, String currency) {
+        Response p = createProduct(live.shop(), name, price, currency);
+        assertThat(p.status()).as(String.valueOf(p.body())).isEqualTo(201);
+        String id = p.body().get("productId").asString();
+        String sku = firstSku(p);
+        assertThat(adjust(live.shop(), sku, "RESTOCK", Integer.toString(stock), "Synthetic stock").status()).isEqualTo(201);
+        assertThat(transition(live.shop(), id, "ACTIVATE").status()).isEqualTo(200);
+        return new Product(id, sku);
+    }
+
+    static void policy(Live live, String preference) {
+        assertThat(live.shop().seller().client().send(HttpMethod.POST, live.shop().base() + "/policies",
+                Map.of("returnPreference", preference), idem()).status()).isEqualTo(200);
+    }
+
+    /** Online delivery order with the given fee, verified, dispatched and delivered: Completed. */
+    Placed completedDelivery(Live live, Map<Product, Integer> lines, String fee, String total) {
+        Placed o = place(customer(), live, lines, "DELIVERY_BY_STORE", "BANK_TRANSFER");
+        ok(cmd(live, o, "quotes", Map.of("deliveryFee", fee)));
+        assertThat(o.customer().post(live.store() + "/orders/" + o.reference() + "/quote-acceptance", Map.of("quoteVersion", 1)).status())
+                .isEqualTo(200);
+        ok(verify(live, o, total));
+        ok(cmd(live, o, "fulfillment/dispatch", Map.of()));
+        JsonNode done = ok(cmd(live, o, "fulfillment/delivery", Map.of()));
+        assertThat(done.get("status").asString()).isEqualTo("COMPLETED");
+        return o;
+    }
+
+    /** Submits a request of {@code kind} for {@code qty} units of the first line; approves, receives and inspects (sellable). */
+    String inspected(Live live, Placed o, String kind, String reason, int qty) {
+        String line = lineIds(o).getFirst();
+        Map<String, Object> body = new HashMap<>(Map.of("kind", kind, "reasonCode", reason, "items", List.of(Map.of("lineId", line, "quantity", qty))));
+        if ("FAULT_CLAIM".equals(kind)) {
+            body.put("note", "Stopped working after two weeks");
+        }
+        Response r = customerPost(live, o, "return-requests", body);
+        assertThat(r.status()).as(String.valueOf(r.body())).isEqualTo(201);
+        String id = openReturn(o);
+        ok(storeCmd(live, o, "return-requests/" + id + "/decision", Map.of("decision", "APPROVE")));
+        ok(storeCmd(live, o, "return-requests/" + id + "/receipt", Map.of("items", List.of(Map.of("lineId", line, "receivedQuantity", qty)))));
+        ok(storeCmd(live, o, "return-requests/" + id + "/inspection", Map.of("items", List.of(Map.of("lineId", line, "sellableQuantity", qty,
+                "notSellableQuantity", 0)))));
+        return id;
+    }
+
+    String openReturn(Placed o) {
+        return text(o, "SELECT CAST(id AS text) FROM return_request WHERE order_id = :o ORDER BY (status = 'REQUESTED') DESC,"
+                + " (status <> 'RESOLVED' AND status <> 'DECLINED') DESC, created_at DESC, id DESC LIMIT 1");
+    }
+
+    static Response propose(Live live, Placed o, String returnId, Map<Product, Integer> items, String method, String fee) {
+        List<Map<String, Object>> list = new ArrayList<>();
+        items.forEach((p, q) -> list.add(Map.of("skuId", p.sku(), "quantity", q)));
+        Map<String, Object> body = new HashMap<>(Map.of("items", list, "fulfillmentMethod", method));
+        if (fee != null) {
+            body.put("deliveryFee", fee);
+        }
+        return storeCmd(live, o, "return-requests/" + returnId + "/proposals", body);
+    }
+
+    String latestProposal(Placed o) {
+        return text(o, "SELECT CAST(id AS text) FROM exchange_proposal WHERE order_id = :o ORDER BY number DESC LIMIT 1");
+    }
+
+    static String acceptance(Live live, Placed o, String returnId, String proposalId) {
+        return live.store() + "/orders/" + o.reference() + "/return-requests/" + returnId + "/proposals/" + proposalId + "/acceptance";
+    }
+
+    static Response accept(Live live, Placed o, String returnId, String proposalId, String paymentMethod) {
+        return o.customer().send(HttpMethod.POST, acceptance(live, o, returnId, proposalId),
+                paymentMethod == null ? Map.of() : Map.of("paymentMethod", paymentMethod), idem());
+    }
+
+    /** The replacement order created for the origin order's latest accepted proposal. */
+    Placed replacement(Placed origin) {
+        String row = text(origin, "SELECT CAST(id AS text) || '|' || reference FROM customer_order WHERE origin_order_id = :o ORDER BY created_at DESC LIMIT 1");
+        assertThat(row).isNotNull();
+        String[] parts = row.split("\\|");
+        return new Placed(parts[0], parts[1], origin.customer());
+    }
+
+    /** Moves the order's completion back by {@code days} (outside the 7-day return period). */
+    void completedDaysAgo(Placed o, int days) {
+        platform(() -> jdbc.sql("UPDATE customer_order SET completed_at = :c WHERE id = :o")
+                .param("c", java.sql.Timestamp.from(clock.instant().minus(java.time.Duration.ofDays(days)))).param("o", o.id()).update());
+    }
+
     static List<Response> concurrently(List<Callable<Response>> calls) throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(calls.size());
         try {

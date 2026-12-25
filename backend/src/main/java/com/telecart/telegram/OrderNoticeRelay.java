@@ -53,7 +53,9 @@ public class OrderNoticeRelay {
             "ordering.quote.accepted", "ordering.quote.declined", "ordering.quote.expired", "ordering.payment.reported",
             "ordering.payment.reconciliation_started", "ordering.payment.expired", "ordering.payment.reconciliation_escalated",
             // PROMPT-017 after-sales reminders for the seller.
-            "ordering.cancellation.requested", "ordering.return.requested", "ordering.refund.disputed", "ordering.stock_hold.released");
+            "ordering.cancellation.requested", "ordering.return.requested", "ordering.refund.disputed", "ordering.stock_hold.released",
+            // PROMPT-017.1 exchange decisions.
+            "ordering.exchange.accepted", "ordering.exchange.declined");
     private static final Logger log = LoggerFactory.getLogger(OrderNoticeRelay.class);
     private static final int MAX_ATTEMPTS = 6;
     private static final int MAX_ITEMS = 10;
@@ -121,6 +123,8 @@ public class OrderNoticeRelay {
             case "ordering.return.requested" -> "RETURN_REQUESTED";
             case "ordering.refund.disputed" -> "REFUND_DISPUTED";
             case "ordering.stock_hold.released" -> "STOCK_HOLD_RELEASED";
+            case "ordering.exchange.accepted" -> "EXCHANGE_ACCEPTED";
+            case "ordering.exchange.declined" -> "EXCHANGE_DECLINED";
             default -> "REQUESTED";
         };
         var destination = links.active(n.sellerId());
@@ -181,6 +185,10 @@ public class OrderNoticeRelay {
                     : "The customer disputes the recorded refund. TeleCart will review the case.";
             case "STOCK_HOLD_RELEASED" -> km ? "ការទូទាត់មិនត្រូវបានបញ្ជាក់ក្នុងរយៈពេលកក់ទុកអតិបរមា។ ស្តុកដែលបានកក់ត្រូវបានដោះលែងវិញ ហើយករណីត្រូវបានបញ្ជូនទៅ TeleCart។"
                     : "The payment was not confirmed within the maximum hold time. The reserved stock was released and the case was sent to TeleCart.";
+            case "EXCHANGE_ACCEPTED" -> km ? "អតិថិជនបានយល់ព្រមលើការប្តូរទំនិញ។ ការបញ្ជាទិញជំនួសត្រូវបានបង្កើត។"
+                    : "The customer accepted the exchange. A replacement order was created.";
+            case "EXCHANGE_DECLINED" -> km ? "អតិថិជនបានបដិសេធសំណើប្តូរទំនិញ។ សូមស្នើម្តងទៀត ឬដោះស្រាយសំណើ។"
+                    : "The customer declined the exchange proposal. Propose again or resolve the request.";
             default -> null;
         };
         if (aftersales != null) {

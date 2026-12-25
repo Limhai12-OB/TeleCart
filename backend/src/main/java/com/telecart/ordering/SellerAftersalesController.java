@@ -155,6 +155,27 @@ public class SellerAftersalesController {
                 c -> access.inOwnedStore(storeId, () -> stored(c, refundId, orders.refundCompletion(seller, storeId, refundId, body))));
     }
 
+    // ---------------------------------------------------------------- PROMPT-017.1
+
+    @PostMapping("/return-requests/{returnId}/proposals")
+    ResponseEntity<OrderViews.SellerOrder> proposeExchange(@PathVariable UUID storeId, @PathVariable UUID returnId,
+                                                           @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                           @RequestBody(required = false) AftersalesViews.ExchangeProposalCreate body) {
+        UUID seller = access.currentSeller();
+        return created(seller, key, "proposeExchange:" + returnId, body,
+                c -> access.inOwnedStore(storeId, () -> stored(c, 201, returnId, orders.proposeExchange(seller, storeId, returnId, body))));
+    }
+
+    @PostMapping("/refunds/{refundId}/corrections")
+    ResponseEntity<OrderViews.SellerOrder> proposeRefundCorrection(@PathVariable UUID storeId, @PathVariable UUID refundId,
+                                                                   @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                                   @RequestBody(required = false) AftersalesViews.RefundCorrectionCreate body) {
+        UUID seller = access.currentSeller();
+        return created(seller, key, "proposeRefundCorrection:" + refundId, body,
+                c -> access.inOwnedStore(storeId, () -> stored(c, 201, refundId,
+                        orders.proposeRefundCorrection(seller, storeId, refundId, body))));
+    }
+
     @PostMapping("/refunds/{refundId}/dispute-resolution")
     ResponseEntity<OrderViews.SellerOrder> disputeResolution(@PathVariable UUID storeId, @PathVariable UUID refundId,
                                                              @RequestHeader(value = "Idempotency-Key", required = false) String key,
@@ -194,7 +215,19 @@ public class SellerAftersalesController {
     }
 
     private static OrderViews.SellerOrder stored(IdempotentCommands.Completion completion, UUID resourceId, OrderViews.SellerOrder view) {
-        completion.complete(200, view, resourceId);
+        return stored(completion, 200, resourceId, view);
+    }
+
+    private static OrderViews.SellerOrder stored(IdempotentCommands.Completion completion, int status, UUID resourceId,
+                                                 OrderViews.SellerOrder view) {
+        completion.complete(status, view, resourceId);
         return view;
+    }
+
+    private ResponseEntity<OrderViews.SellerOrder> created(UUID seller, String key, String operation, Object body,
+                                                           java.util.function.Function<IdempotentCommands.Completion, OrderViews.SellerOrder> work) {
+        return idempotent.executeAtomically(IdempotencyScope.SELLER, seller, key, operation, body == null ? java.util.Map.of() : body,
+                OrderViews.SellerOrder.class, () -> { },
+                completion -> ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore()).body(work.apply(completion)));
     }
 }

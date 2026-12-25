@@ -248,6 +248,39 @@ public class CustomerOrderController {
                         () -> orders.disputeRefund(customer, shop, reference, refundId, b, completion))));
     }
 
+    // ---------------------------------------------------------------- PROMPT-017.1: exchanges
+
+    @PostMapping("/orders/{orderRef}/return-requests/{returnId}/proposals/{proposalId}/acceptance")
+    ResponseEntity<OrderViews.CustomerOrder> acceptExchange(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                            @PathVariable UUID returnId, @PathVariable UUID proposalId,
+                                                            @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                            @RequestBody(required = false) AftersalesViews.ExchangeAcceptance body) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        AftersalesViews.ExchangeAcceptance b = body == null ? new AftersalesViews.ExchangeAcceptance(null) : body;
+        // Atomic: the replacement order, its reservation and the stored answer commit together; a replay returns that answer.
+        return idempotent.executeAtomically(IdempotencyScope.CUSTOMER, customer, key, "acceptExchangeProposal:" + proposalId,
+                b, OrderViews.CustomerOrder.class, () -> { },
+                completion -> noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(),
+                        () -> orders.acceptExchange(customer, shop, reference, returnId, proposalId, b, completion))));
+    }
+
+    @PostMapping("/orders/{orderRef}/return-requests/{returnId}/proposals/{proposalId}/decline")
+    ResponseEntity<OrderViews.CustomerOrder> declineExchange(@PathVariable String storeSlug, @PathVariable String orderRef,
+                                                             @PathVariable UUID returnId, @PathVariable UUID proposalId,
+                                                             @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        UUID customer = customer();
+        limits.check(RequestRateLimits.Category.AUTHENTICATED, customer.toString());
+        PublicStoreService.Shop shop = shop(storeSlug);
+        String reference = reference(orderRef);
+        return idempotent.executeAtomically(IdempotencyScope.CUSTOMER, customer, key, "declineExchangeProposal:" + proposalId,
+                java.util.Map.of(), OrderViews.CustomerOrder.class, () -> { },
+                completion -> noStore(HttpStatus.OK, tenants.inTenant(shop.storeId(),
+                        () -> orders.declineExchange(customer, shop, reference, returnId, proposalId, completion))));
+    }
+
     private UUID customer() {
         TeleCartPrincipal principal = principals.current();
         if (principal.actorType() != ActorType.CUSTOMER) {

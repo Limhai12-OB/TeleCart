@@ -151,6 +151,8 @@ public class CustomerOrderNotices {
             case "QUOTE_ISSUED", "QUOTE_REVISED" -> OrderTransitions.AWAITING.equals(o.status());
             case "READY_FOR_PICKUP" -> "CONFIRMED".equals(o.status()) && "READY_FOR_PICKUP".equals(o.fulfillmentStatus());
             case "DISPATCHED" -> "CONFIRMED".equals(o.status()) && java.util.Set.of("DISPATCHED", "OUT_FOR_DELIVERY").contains(o.fulfillmentStatus());
+            // PROMPT-017.1: exchange proposals concern a completed original order (no amounts in the text).
+            case "EXCHANGE_PROPOSED", "EXCHANGE_EXPIRING" -> "COMPLETED".equals(o.status());
             default -> true;
         };
     }
