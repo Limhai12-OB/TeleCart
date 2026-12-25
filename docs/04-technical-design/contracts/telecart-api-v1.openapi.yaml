@@ -1479,7 +1479,7 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-RET-002, FR-RET-006"
+        requirements: "FR-RET-002, FR-RET-006, RD-G02"
         screens: "SCR-CUS-015"
         rateLimitCategory: "authenticated"
         audit: true
@@ -1487,10 +1487,11 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "SM-08 [*] → Submitted (dispatch now refused, RD-G02)"
+        stateTransition: "SM-08 [*] → Submitted (dispatch and collection refused while Submitted)"
         tenantScope: "Store resolved from slug; customer's own records only"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
+          - "CANCELLATION_NOT_ALLOWED_AFTER_HANDOVER"
           - "CANCELLATION_REQUEST_EXISTS"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
@@ -1506,14 +1507,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/ReasonRequest"
+              $ref: "#/components/schemas/CancellationRequestCreate"
       responses:
         "201":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/CancellationRequest"
+                $ref: "#/components/schemas/CustomerOrder"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -1551,7 +1552,7 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-RET-007, FR-RET-008"
+        requirements: "FR-RET-007, FR-RET-008, RD-Q03, OI-100"
         screens: "SCR-CUS-016"
         rateLimitCategory: "authenticated"
         audit: true
@@ -1566,9 +1567,12 @@ paths:
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
           - "RATE_LIMITED"
           - "RETURN_NOT_ELIGIBLE"
+          - "RETURN_QUANTITY_EXCEEDED"
+          - "RETURN_REQUEST_EXISTS"
           - "VALIDATION_FAILED"
       security:
         - customerBearer: []
@@ -1584,7 +1588,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/ReturnRequest"
+                $ref: "#/components/schemas/CustomerOrder"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -1690,7 +1694,7 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "SM-10 Completed → Closed"
+        stateTransition: "SM-10 Completed → Closed (customer acknowledgment)"
         tenantScope: "Store resolved from slug; customer's own records only"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
@@ -1700,6 +1704,7 @@ paths:
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
           - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
       security:
         - customerBearer: []
       responses:
@@ -1708,7 +1713,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/Refund"
+                $ref: "#/components/schemas/CustomerOrder"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -1760,7 +1765,7 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "SM-10 Completed → Disputed"
+        stateTransition: "SM-10 Completed → Disputed; administrator case REFUND_DISPUTE opened"
         tenantScope: "Store resolved from slug; customer's own records only"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
@@ -1778,14 +1783,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/ReasonRequest"
+              $ref: "#/components/schemas/RefundDisputeRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/Refund"
+                $ref: "#/components/schemas/CustomerOrder"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7020,17 +7025,18 @@ paths:
         stateTransition: "SM-04 Pending confirmation → Confirmed (pickup, final amount unchanged; RD-O06). Payment stages are PROMPT-016C"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
-          - "PAYMENT_METHOD_UNAVAILABLE"
           - "AUTHENTICATION_REQUIRED"
+          - "CONFIRMATION_DEADLINE_PASSED"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
-          - "CONFIRMATION_DEADLINE_PASSED"
           - "INVALID_STATE_TRANSITION"
-          - "ORDER_CHANGED"
-          - "QUOTE_REQUIRED"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "PAYMENT_METHOD_UNAVAILABLE"
+          - "QUOTE_REQUIRED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SELLER_RESTRICTED"
           - "SESSION_LOCKED"
           - "STORE_SUSPENDED"
@@ -7106,9 +7112,10 @@ paths:
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
-          - "ORDER_CHANGED"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -7188,6 +7195,7 @@ paths:
           - "QUOTE_NOT_APPLICABLE"
           - "QUOTE_REVISION_LIMIT"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SELLER_RESTRICTED"
           - "SESSION_LOCKED"
           - "STORE_SUSPENDED"
@@ -7246,7 +7254,7 @@ paths:
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-ORDER-017, FR-INV-023"
+        requirements: "FR-INV-023, FR-ORDER-017"
         screens: "SCR-SEL-028"
         rateLimitCategory: "authenticated"
         audit: true
@@ -7254,7 +7262,7 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "SM-04 Confirmed → Cancelled; refund obligation if paid"
+        stateTransition: "SM-04 Confirmed → Cancelled (MISSING_STOCK); reservations Released; MISSING_STOCK_CORRECTION; refund obligation if paid"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
@@ -7262,8 +7270,12 @@ paths:
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
+          - "MISSING_QUANTITY_EXCEEDED"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "PAYMENT_DECISION_REQUIRED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -7282,7 +7294,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -7458,11 +7470,13 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
-          - "PAYMENT_AMOUNT_MISMATCH"
           - "ORDER_CHANGED"
+          - "PAYMENT_AMOUNT_MISMATCH"
           - "PAYMENT_MISMATCH_UNRESOLVED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
+          - "STOCK_RELEASED"
           - "VALIDATION_FAILED"
       security:
         - sellerSession: []
@@ -7537,6 +7551,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -7610,9 +7625,10 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
-          - "PAYMENT_AMOUNT_MATCHES"
           - "ORDER_CHANGED"
+          - "PAYMENT_AMOUNT_MATCHES"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -7688,6 +7704,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -7763,6 +7780,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -7837,6 +7855,7 @@ paths:
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -7913,6 +7932,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8041,6 +8061,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
       security:
         - sellerSession: []
@@ -8117,6 +8138,7 @@ paths:
           - "ORDER_CHANGED"
           - "PAYMENT_NOT_VERIFIED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8192,6 +8214,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
       security:
         - sellerSession: []
@@ -8266,6 +8289,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
       security:
         - sellerSession: []
@@ -8340,6 +8364,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8415,6 +8440,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8489,6 +8515,7 @@ paths:
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8564,6 +8591,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
       security:
         - sellerSession: []
@@ -8637,11 +8665,12 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
-          - "PICKUP_CODE_LOCKED"
-          - "PICKUP_CODE_INVALID"
           - "ORDER_CHANGED"
           - "PAYMENT_NOT_VERIFIED"
+          - "PICKUP_CODE_INVALID"
+          - "PICKUP_CODE_LOCKED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8718,6 +8747,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8793,6 +8823,7 @@ paths:
           - "NOT_FOUND"
           - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8841,6 +8872,18 @@ paths:
             format: "uuid"
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: "status"
+          in: "query"
+          required: false
+          description: "OPEN: Submitted. Default: all."
+          schema:
+            type: "string"
+            enum:
+              - "OPEN"
+              - "SUBMITTED"
+              - "DECLINED"
+              - "EXECUTED"
+              - "WITHDRAWN_BY_SYSTEM"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -8910,7 +8953,7 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "SM-08 Submitted → Approved → Executed; SM-04 → Cancelled"
+        stateTransition: "SM-08 Submitted → Approved → Executed; SM-04 → Cancelled; reservations Released once; refund obligation (CANCELLATION) if paid"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
@@ -8919,8 +8962,12 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
+          - "PAYMENT_DECISION_REQUIRED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
+          - "VALIDATION_FAILED"
       security:
         - sellerSession: []
           csrfHeader: []
@@ -8931,7 +8978,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/CancellationRequest"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -8946,6 +8993,12 @@ paths:
           $ref: "#/components/responses/Problem422"
         "429":
           $ref: "#/components/responses/Problem429"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderActionRequest"
   "/seller/stores/{storeId}/cancellation-requests/{requestId}/decline":
     post:
       operationId: "declineCancellationRequest"
@@ -8986,7 +9039,9 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -8998,14 +9053,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/ReasonRequest"
+              $ref: "#/components/schemas/OrderNoteRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/CancellationRequest"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -9035,6 +9090,20 @@ paths:
             format: "uuid"
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: "status"
+          in: "query"
+          required: false
+          description: "OPEN: not yet Declined or Resolved. Default: all."
+          schema:
+            type: "string"
+            enum:
+              - "OPEN"
+              - "REQUESTED"
+              - "APPROVED"
+              - "DECLINED"
+              - "GOODS_RECEIVED"
+              - "INSPECTED"
+              - "RESOLVED"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -9113,7 +9182,9 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -9125,14 +9196,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/DecisionRequest"
+              $ref: "#/components/schemas/ReturnDecisionRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/ReturnRequest"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -9187,8 +9258,11 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
+          - "VALIDATION_FAILED"
       security:
         - sellerSession: []
           csrfHeader: []
@@ -9199,7 +9273,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/ReturnRequest"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -9214,6 +9288,12 @@ paths:
           $ref: "#/components/responses/Problem422"
         "429":
           $ref: "#/components/responses/Problem429"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/ReturnReceiptRequest"
   "/seller/stores/{storeId}/return-requests/{returnId}/inspection":
     post:
       operationId: "recordReturnInspection"
@@ -9245,7 +9325,7 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "SM-09 → Inspected"
+        stateTransition: "SM-09 Goods received → Inspected; sellable units restocked once (SELLABLE_RETURN)"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
@@ -9254,7 +9334,9 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -9273,7 +9355,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/ReturnRequest"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -9323,12 +9405,15 @@ paths:
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
+          - "EXCHANGE_SETTLEMENT_PENDING"
           - "FORBIDDEN"
           - "IDEMPOTENCY_KEY_REQUIRED"
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -9347,7 +9432,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/ReturnRequest"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -9393,7 +9478,7 @@ paths:
         recentReauthentication: false
         recentMfa: false
         conditional: false
-        stateTransition: "—"
+        stateTransition: "Inspection pending → inspected; sellable units restocked once"
         tenantScope: "Store owned by the session seller (verified server-side)"
         errorCodes:
           - "AUTHENTICATION_REQUIRED"
@@ -9402,7 +9487,9 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -9421,7 +9508,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/SellerOrder"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -9451,6 +9538,22 @@ paths:
             format: "uuid"
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: "status"
+          in: "query"
+          required: false
+          description: "OPEN: not Closed. Default: all."
+          schema:
+            type: "string"
+            enum:
+              - "OPEN"
+              - "REQUIRED"
+              - "ACKNOWLEDGED"
+              - "INITIATED"
+              - "COMPLETED"
+              - "FAILED"
+              - "DISPUTED"
+              - "ESCALATED"
+              - "CLOSED"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
@@ -9529,7 +9632,9 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -9548,7 +9653,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/Refund"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -9603,8 +9708,11 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "REFUND_AMOUNT_MISMATCH"
           - "REFUND_EXCEEDS_REFUNDABLE"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -9623,7 +9731,7 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/Refund"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -9678,7 +9786,9 @@ paths:
           - "IDEMPOTENCY_KEY_REUSED"
           - "INVALID_STATE_TRANSITION"
           - "NOT_FOUND"
+          - "ORDER_CHANGED"
           - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
           - "SESSION_LOCKED"
           - "VALIDATION_FAILED"
       security:
@@ -9690,14 +9800,14 @@ paths:
         content:
           "application/json":
             schema:
-              $ref: "#/components/schemas/ReasonRequest"
+              $ref: "#/components/schemas/OrderNoteRequest"
       responses:
         "200":
           description: "Success"
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/Refund"
+                $ref: "#/components/schemas/SellerOrderRequest"
         "400":
           $ref: "#/components/responses/Problem400"
         "401":
@@ -11840,16 +11950,39 @@ paths:
   "/admin/payment-reconciliation-escalations":
     get:
       operationId: "listReconciliationEscalations"
-      summary: "Escalated reconciliation and mismatch cases across stores"
+      summary: "Escalated payment, cash difference, refund and locked-down seller cases across stores"
       tags:
         - "Administration"
       parameters:
         - $ref: "#/components/parameters/Cursor"
         - $ref: "#/components/parameters/Limit"
+        - name: "status"
+          in: "query"
+          required: false
+          description: "ACTIVE (default): not resolved."
+          schema:
+            type: "string"
+            enum:
+              - "ACTIVE"
+              - "OPEN"
+              - "ACKNOWLEDGED"
+              - "RESOLVED"
+        - name: "kind"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            enum:
+              - "PAYMENT_RECONCILIATION"
+              - "PAYMENT_MISMATCH"
+              - "CASH_DIFFERENCE"
+              - "REFUND_DISPUTE"
+              - "REFUND_OVERDUE"
+              - "SELLER_LOCKDOWN"
         - $ref: "#/components/parameters/AcceptLanguage"
       x-telecart:
         priority: "P0"
-        requirements: "FR-PAY-027, RD-G09"
+        requirements: "FR-PAY-027, RD-G09, OI-097, OI-095, OI-098, FR-RET-020"
         screens: "SCR-ADM-003"
         rateLimitCategory: "admin"
         audit: false
@@ -11863,6 +11996,7 @@ paths:
           - "AUTHENTICATION_REQUIRED"
           - "FORBIDDEN"
           - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
       security:
         - adminSession: []
           csrfHeader: []
@@ -11872,7 +12006,9 @@ paths:
           content:
             "application/json":
               schema:
-                $ref: "#/components/schemas/ReconciliationQueuePage"
+                $ref: "#/components/schemas/OrderEscalationPage"
+        "400":
+          $ref: "#/components/responses/Problem400"
         "401":
           $ref: "#/components/responses/Problem401"
         "403":
@@ -13534,6 +13670,199 @@ paths:
                 $ref: "#/components/schemas/PublicPlatformPolicies"
         "429":
           $ref: "#/components/responses/Problem429"
+  "/admin/payment-reconciliation-escalations/{escalationId}":
+    get:
+      operationId: "getOrderEscalation"
+      summary: "One escalation case with the order facts an administrator needs (case-bound)"
+      tags:
+        - "Admin"
+      parameters:
+        - name: "escalationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-PAY-027, OI-097, OI-095, OI-098, FR-RET-020"
+        screens: "SCR-ADM-003"
+        rateLimitCategory: "admin"
+        audit: true
+        idempotency: "Naturally idempotent"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "—"
+        tenantScope: "Platform (audited; case-bound for customer data)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/OrderEscalation"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/admin/payment-reconciliation-escalations/{escalationId}/actions":
+    post:
+      operationId: "actOnOrderEscalation"
+      summary: "Acknowledge, note, resolve, or escalate and close a refund dispute"
+      tags:
+        - "Admin"
+      parameters:
+        - name: "escalationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-PAY-027, OI-097, FR-RET-020, SM-10"
+        screens: "SCR-ADM-003"
+        rateLimitCategory: "admin"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: true
+        conditional: false
+        stateTransition: "Case Open → Acknowledged → Resolved; SM-10 Disputed → Escalated → Closed (refund cases)"
+        tenantScope: "Platform (audited; case-bound for customer data)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "ESCALATION_CHANGED"
+          - "ESCALATION_NOT_RESOLVABLE"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "MFA_STEP_UP_REQUIRED"
+          - "NOT_FOUND"
+          - "RATE_LIMITED"
+          - "VALIDATION_FAILED"
+      security:
+        - adminSession: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/OrderEscalationAction"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/OrderEscalation"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
+  "/seller/stores/{storeId}/orders/{orderId}/payment/cash-adjustments":
+    post:
+      operationId: "recordCashAdjustment"
+      summary: "Resolve a cash difference: collect a shortfall, return or owe an excess, correct, or record a refusal"
+      tags:
+        - "Seller"
+      parameters:
+        - name: "storeId"
+          in: "path"
+          required: true
+          schema: &a15
+            type: "string"
+            format: "uuid"
+        - name: "orderId"
+          in: "path"
+          required: true
+          schema: *a15
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
+      x-telecart:
+        priority: "P0"
+        requirements: "FR-PAY-018, OI-095"
+        screens: "SCR-SEL-030"
+        rateLimitCategory: "authenticated"
+        audit: true
+        idempotency: "Idempotency-Key required"
+        recentReauthentication: false
+        recentMfa: false
+        conditional: false
+        stateTransition: "Cash retained adjusted (append-only events); completion when retained = order total; EXCESS_OWED creates a CASH_EXCESS refund obligation; CUSTOMER_REFUSED opens a CASH_DIFFERENCE case; a CORRECTION that reduces or removes a difference opens a CASH_DIFFERENCE case (CORRECTION_REVIEW, OI-102)"
+        tenantScope: "Store owned by the session seller (verified server-side)"
+        errorCodes:
+          - "AUTHENTICATION_REQUIRED"
+          - "FORBIDDEN"
+          - "IDEMPOTENCY_KEY_REQUIRED"
+          - "IDEMPOTENCY_KEY_REUSED"
+          - "INVALID_STATE_TRANSITION"
+          - "NOT_FOUND"
+          - "NO_CASH_DIFFERENCE"
+          - "ORDER_CHANGED"
+          - "RATE_LIMITED"
+          - "SELLER_LOCKED_DOWN"
+          - "SESSION_LOCKED"
+          - "VALIDATION_FAILED"
+      security:
+        - sellerSession: []
+          csrfHeader: []
+        - sellerAppBearer: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/CashAdjustmentRequest"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SellerOrderRequest"
+        "400":
+          $ref: "#/components/responses/Problem400"
+        "401":
+          $ref: "#/components/responses/Problem401"
+        "403":
+          $ref: "#/components/responses/Problem403"
+        "404":
+          $ref: "#/components/responses/Problem404"
+        "409":
+          $ref: "#/components/responses/Problem409"
+        "422":
+          $ref: "#/components/responses/Problem422"
+        "429":
+          $ref: "#/components/responses/Problem429"
 components:
   schemas:
     OrderStatus:
@@ -14560,6 +14889,9 @@ components:
             - "PAYMENT_MISMATCH_CANCELLED"
             - "RETURNED_UNDELIVERED"
             - "UNCOLLECTED"
+            - "CANCELLATION_APPROVED"
+            - "MISSING_STOCK"
+            - "PAYMENT_AFTER_STOCK_RELEASE"
         lines:
           type: "array"
           items:
@@ -14635,6 +14967,27 @@ components:
           items:
             $ref: "#/components/schemas/StatusEvent"
           maxItems: 100
+        cancellationRequest:
+          $ref: "#/components/schemas/CancellationRequest"
+        mayRequestCancellation:
+          type: "boolean"
+          description: "Confirmed, not handed over, no open request (FR-RET-002)."
+        returnEligibility:
+          $ref: "#/components/schemas/ReturnEligibility"
+        returnRequests:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ReturnRequest"
+          maxItems: 20
+        refunds:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Refund"
+          maxItems: 20
+        stockReleasedAt:
+          type: "string"
+          format: "date-time"
+          description: "The payment was not confirmed within 48 hours of becoming payable; the items were released (OI-097). The payment claim is kept."
       required:
         - "orderId"
         - "reference"
@@ -14663,6 +15016,7 @@ components:
             - "CANCELLATION"
             - "RETURN"
             - "REFUND"
+            - "RESERVATION"
         from:
           type: "string"
           maxLength: 500
@@ -14760,27 +15114,35 @@ components:
     CancellationRequest:
       type: "object"
       additionalProperties: false
+      description: "SM-08. APPROVED is never returned: approval and execution are one transaction (the request is then EXECUTED)."
       properties:
-        requestId:
+        requestId: &a1
           type: "string"
           format: "uuid"
-        orderId:
+        orderId: *a1
+        orderReference:
           type: "string"
-          format: "uuid"
+          pattern: "^TC-[0-9A-Z]{8}$"
         status:
           $ref: "#/components/schemas/CancellationRequestStatus"
         reasonCode:
           type: "string"
-          maxLength: 500
+          enum:
+            - "CHANGED_MIND"
+            - "ORDERED_BY_MISTAKE"
+            - "FOUND_ELSEWHERE"
+            - "OTHER"
         note:
           type: "string"
-          maxLength: 4000
-        decisionReason:
+          maxLength: 500
+        decisionNote:
           type: "string"
-          maxLength: 4000
-        createdAt:
+          maxLength: 500
+          description: "The seller's reason when declined."
+        createdAt: &a2
           type: "string"
           format: "date-time"
+        decidedAt: *a2
       required:
         - "requestId"
         - "orderId"
@@ -14790,21 +15152,36 @@ components:
     ReturnRequestCreate:
       type: "object"
       additionalProperties: false
+      description: "Return request for a completed order (FR-RET-007, SM-09). No photos while uploads are closed (OI-076)."
       properties:
+        kind:
+          type: "string"
+          enum:
+            - "RETURN"
+            - "EXCHANGE"
+          description: "EXCHANGE only when the order's policy version is \"Exchanges within 7 days\"; exchange settlement is pending an owner decision (OI-100)."
+        reasonCode:
+          type: "string"
+          enum:
+            - "CHANGED_MIND"
+            - "DEFECTIVE"
+            - "WRONG_ITEM"
+            - "NOT_AS_DESCRIBED"
+            - "MISSING_PARTS"
+          description: "CHANGED_MIND uses the store's return preference; the others follow the platform standard rules and are available whatever the preference."
+        note:
+          type: "string"
+          maxLength: 500
         items:
           type: "array"
           items:
             $ref: "#/components/schemas/ReturnItemInput"
+          minItems: 1
           maxItems: 100
-        reasonCode:
-          type: "string"
-          maxLength: 500
-        note:
-          type: "string"
-          maxLength: 4000
       required:
-        - "items"
+        - "kind"
         - "reasonCode"
+        - "items"
     ReturnItemInput:
       type: "object"
       additionalProperties: false
@@ -14815,7 +15192,7 @@ components:
         quantity:
           type: "integer"
           format: "int32"
-          minimum: 0
+          minimum: 1
       required:
         - "lineId"
         - "quantity"
@@ -14823,26 +15200,85 @@ components:
       type: "object"
       additionalProperties: false
       properties:
-        returnId:
+        returnId: &a3
           type: "string"
           format: "uuid"
-        orderId:
+        orderId: *a3
+        orderReference:
           type: "string"
-          format: "uuid"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        kind:
+          type: "string"
+          enum:
+            - "RETURN"
+            - "EXCHANGE"
         status:
           $ref: "#/components/schemas/ReturnStatus"
+        reasonCode:
+          type: "string"
+          enum:
+            - "CHANGED_MIND"
+            - "DEFECTIVE"
+            - "WRONG_ITEM"
+            - "NOT_AS_DESCRIBED"
+            - "MISSING_PARTS"
+        basis:
+          type: "string"
+          enum:
+            - "VOLUNTARY"
+            - "STANDARD_RULES"
+        note: &a4
+          type: "string"
+          maxLength: 500
+        eligibleUntil:
+          type: "string"
+          format: "date-time"
+          description: "End of the seventh Cambodia calendar day after the server-recorded completion (RD-Q03), from the policy version stored with the order."
+        decisionNote: *a4
         items:
           type: "array"
           items:
             $ref: "#/components/schemas/ReturnItem"
           maxItems: 100
-        createdAt:
+        createdAt: &a5
           type: "string"
           format: "date-time"
+        decidedAt: *a5
+        receivedAt: *a5
+        inspectedAt: *a5
+        resolvedAt: *a5
+        resolution:
+          type: "string"
+          enum:
+            - "REFUND"
+            - "NO_PAYMENT_RECEIVED"
+            - "NOTHING_RECEIVED"
+          description: "REFUND: a RETURN obligation was created for the received units. NO_PAYMENT_RECEIVED: the order was never paid. NOTHING_RECEIVED: paid, but no units of value came back, so nothing is owed."
+        refundId: *a3
+        exchangeSettlementPending:
+          type: "boolean"
+          description: "EXCHANGE requests stop at INSPECTED until exchange settlement is decided (OI-100)."
+        allowedActions:
+          type: "array"
+          description: "Seller views only: actions the server allows now (re-checked on every request)."
+          items:
+            type: "string"
+            enum:
+              - "APPROVE"
+              - "DECLINE"
+              - "RECORD_RECEIPT"
+              - "RECORD_INSPECTION"
+              - "RESOLVE"
+          maxItems: 5
       required:
         - "returnId"
         - "orderId"
+        - "orderReference"
+        - "kind"
         - "status"
+        - "reasonCode"
+        - "basis"
+        - "eligibleUntil"
         - "items"
         - "createdAt"
     ReturnItem:
@@ -14852,71 +15288,141 @@ components:
         lineId:
           type: "string"
           format: "uuid"
+        productName:
+          $ref: "#/components/schemas/LocalizedText"
+        variantLabel:
+          $ref: "#/components/schemas/LocalizedText"
         quantity:
           type: "integer"
           format: "int32"
+          minimum: 1
+        receivedQuantity:
+          type: "integer"
+          format: "int32"
           minimum: 0
-        inspection:
-          type: "string"
-          enum:
-            - "SELLABLE"
-            - "NOT_SELLABLE"
+        sellableQuantity:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        notSellableQuantity:
+          type: "integer"
+          format: "int32"
+          minimum: 0
       required:
         - "lineId"
         - "quantity"
     Refund:
       type: "object"
       additionalProperties: false
+      description: "Refund obligation (SM-10). TeleCart records; the seller transfers the money directly (RD-A10)."
       properties:
-        refundId:
+        refundId: &a6
           type: "string"
           format: "uuid"
-        orderId:
+        orderId: *a6
+        orderReference:
           type: "string"
-          format: "uuid"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        reason:
+          type: "string"
+          enum:
+            - "LATE_PAYMENT"
+            - "MISMATCH_CANCELLED"
+            - "RETURNED_UNDELIVERED"
+            - "UNCOLLECTED"
+            - "CANCELLATION"
+            - "MISSING_STOCK"
+            - "RETURN"
+            - "CASH_EXCESS"
+            - "PAYMENT_AFTER_STOCK_RELEASE"
         status:
           $ref: "#/components/schemas/RefundStatus"
-        obligationAmount:
+        amount:
           $ref: "#/components/schemas/Money"
+        merchandiseAmount:
+          $ref: "#/components/schemas/Money"
+        deliveryFeeAmount:
+          $ref: "#/components/schemas/Money"
+        fault:
+          type: "string"
+          enum:
+            - "SELLER"
+            - "NOT_CUSTOMER"
+            - "CUSTOMER"
+            - "DISPUTED"
+            - "NOT_APPLICABLE"
+        returnId: *a6
         refundedAmount:
           $ref: "#/components/schemas/Money"
-        allocations:
-          type: "array"
-          items:
-            $ref: "#/components/schemas/RefundAllocation"
-          maxItems: 100
         method:
           type: "string"
-          maxLength: 500
+          enum:
+            - "BANK_TRANSFER"
+            - "KHQR"
+            - "CASH"
+            - "OTHER"
         reference:
           type: "string"
-          maxLength: 500
-        completedAt:
+          maxLength: 64
+        refundedOn:
+          type: "string"
+          format: "date"
+        createdAt: &a7
           type: "string"
           format: "date-time"
+        acknowledgeDueAt: *a7
+        initiateDueAt: *a7
+        overdue:
+          type: "boolean"
+          description: "A provisional target (FR-RET-019, OI-017) has passed."
+        acknowledgedAt: *a7
+        initiatedAt: *a7
+        completedAt: *a7
+        failedAt: *a7
+        failureNote: &a8
+          type: "string"
+          maxLength: 500
+        disputedAt: *a7
+        disputeReason:
+          type: "string"
+          enum:
+            - "NOT_RECEIVED"
+            - "WRONG_AMOUNT"
+            - "OTHER"
+        disputeNote: *a8
+        closedAt: *a7
+        closureNote: *a8
         disputeOpen:
           type: "boolean"
+        sellerReported:
+          type: "boolean"
+          description: "Always true once completed: the completion is the seller's own record, not a bank confirmation."
+        allowedActions:
+          type: "array"
+          description: "Actions the server allows the caller now (seller or customer set)."
+          items:
+            type: "string"
+            enum:
+              - "ACKNOWLEDGE"
+              - "INITIATE"
+              - "RECORD_FAILURE"
+              - "RETRY"
+              - "RECORD_COMPLETION"
+              - "RESOLVE_DISPUTE"
+              - "ACKNOWLEDGE_RECEIPT"
+              - "DISPUTE"
+          maxItems: 6
       required:
         - "refundId"
         - "orderId"
+        - "orderReference"
+        - "reason"
         - "status"
-        - "obligationAmount"
-        - "refundedAmount"
-        - "disputeOpen"
-    RefundAllocation:
-      type: "object"
-      additionalProperties: false
-      properties:
-        component:
-          type: "string"
-          enum:
-            - "MERCHANDISE"
-            - "DELIVERY_FEE"
-        amount:
-          $ref: "#/components/schemas/Money"
-      required:
-        - "component"
         - "amount"
+        - "createdAt"
+        - "acknowledgeDueAt"
+        - "overdue"
+        - "disputeOpen"
     RefundList:
       type: "object"
       required:
@@ -16935,6 +17441,9 @@ components:
             - "PAYMENT_MISMATCH_CANCELLED"
             - "RETURNED_UNDELIVERED"
             - "UNCOLLECTED"
+            - "CANCELLATION_APPROVED"
+            - "MISSING_STOCK"
+            - "PAYMENT_AFTER_STOCK_RELEASE"
         lines:
           type: "array"
           items:
@@ -16990,7 +17499,7 @@ components:
           maxLength: 500
         allowedActions:
           type: "array"
-          description: "Seller actions the server allows now (PROMPT-016B). The server re-checks every action."
+          description: "Order-level seller actions the server allows now; return and refund actions are on each return and refund. The server re-checks every action."
           items:
             type: "string"
             enum:
@@ -17014,7 +17523,12 @@ components:
               - "RECORD_RETURN_TO_SELLER"
               - "CANCEL_UNCOLLECTED"
               - "RECORD_CASH"
-          maxItems: 12
+              - "APPROVE_CANCELLATION"
+              - "DECLINE_CANCELLATION"
+              - "CANCEL_FOR_MISSING_STOCK"
+              - "RECORD_UNDELIVERED_INSPECTION"
+              - "RECORD_CASH_ADJUSTMENT"
+          maxItems: 16
         version:
           type: "integer"
           format: "int64"
@@ -17038,6 +17552,36 @@ components:
           type: "array"
           items:
             $ref: "#/components/schemas/StatusEvent"
+          maxItems: 100
+        cancellationRequest:
+          $ref: "#/components/schemas/CancellationRequest"
+        returnRequests:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/ReturnRequest"
+          maxItems: 20
+        refunds:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Refund"
+          maxItems: 20
+        escalated:
+          type: "boolean"
+          description: "An administrator case is open for this order."
+        stockHoldDeadline:
+          type: "string"
+          format: "date-time"
+        stockReleasedAt:
+          type: "string"
+          format: "date-time"
+          description: "OI-097: reservations released at the maximum hold; ordinary fulfillment is refused."
+        inspectionPending:
+          type: "boolean"
+          description: "Undelivered goods are back and wait for inspection before any restock."
+        undeliveredInspection:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/InspectionItem"
           maxItems: 100
       required:
         - "orderId"
@@ -17555,6 +18099,10 @@ components:
           $ref: "#/components/schemas/Money"
         refundObligation:
           $ref: "#/components/schemas/RefundObligationView"
+        cashOutstanding:
+          $ref: "#/components/schemas/Money"
+        cashExcess:
+          $ref: "#/components/schemas/Money"
       required:
         - "status"
         - "method"
@@ -17580,7 +18128,7 @@ components:
     RefundObligationView:
       type: "object"
       additionalProperties: false
-      description: "Money the seller owes the customer; settled in the later refunds milestone (FR-RET-005). TeleCart holds no funds."
+      description: "What is still owed: the total of the order's open refund obligations (not Completed or Closed) and the reason of the newest one. Absent when nothing is owed. Each obligation is listed in refunds."
       properties:
         amount:
           $ref: "#/components/schemas/Money"
@@ -17591,6 +18139,11 @@ components:
             - "MISMATCH_CANCELLED"
             - "RETURNED_UNDELIVERED"
             - "UNCOLLECTED"
+            - "CANCELLATION"
+            - "MISSING_STOCK"
+            - "RETURN"
+            - "CASH_EXCESS"
+            - "PAYMENT_AFTER_STOCK_RELEASE"
         createdAt:
           type: "string"
           format: "date-time"
@@ -17706,18 +18259,37 @@ components:
     MissingStockCancellation:
       type: "object"
       additionalProperties: false
+      description: "FR-INV-023: cancels a confirmed order not yet handed over and records the missing units as a stock correction."
       properties:
-        reasonNote:
-          type: "string"
-          maxLength: 4000
-        corrections:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        lines:
           type: "array"
           items:
-            $ref: "#/components/schemas/StockAdjustmentCreate"
+            type: "object"
+            additionalProperties: false
+            properties:
+              lineId:
+                type: "string"
+                format: "uuid"
+              missingQuantity:
+                type: "integer"
+                format: "int32"
+                minimum: 1
+            required:
+              - "lineId"
+              - "missingQuantity"
+          minItems: 1
           maxItems: 100
+        note:
+          type: "string"
+          maxLength: 500
       required:
-        - "reasonNote"
-        - "corrections"
+        - "expectedVersion"
+        - "lines"
+        - "note"
     SellerPayment:
       type: "object"
       additionalProperties: false
@@ -17899,13 +18471,19 @@ components:
     ReturnInspection:
       type: "object"
       additionalProperties: false
+      description: "Recorded once. Returns: sellable + not sellable = received for every line. Undelivered goods: = the order line quantity. Only sellable units restock (FR-INV-021); not sellable units are kept as a record (FR-INV-024)."
       properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
         items:
           type: "array"
           items:
             $ref: "#/components/schemas/InspectionItem"
           maxItems: 100
       required:
+        - "expectedVersion"
         - "items"
     InspectionItem:
       type: "object"
@@ -17914,31 +18492,32 @@ components:
         lineId:
           type: "string"
           format: "uuid"
-        quantity:
+        sellableQuantity:
           type: "integer"
           format: "int32"
           minimum: 0
-        outcome:
-          type: "string"
-          enum:
-            - "SELLABLE"
-            - "NOT_SELLABLE"
-        note:
-          type: "string"
-          maxLength: 4000
+        notSellableQuantity:
+          type: "integer"
+          format: "int32"
+          minimum: 0
       required:
         - "lineId"
-        - "quantity"
-        - "outcome"
+        - "sellableQuantity"
+        - "notSellableQuantity"
     ReturnResolution:
       type: "object"
       additionalProperties: false
+      description: "Resolves an inspected RETURN request. The server computes the refund obligation from the order snapshots; no client amount."
       properties:
-        refundAmount:
-          $ref: "#/components/schemas/Money"
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
         note:
           type: "string"
-          maxLength: 4000
+          maxLength: 500
+      required:
+        - "expectedVersion"
     RefundPage:
       type: "object"
       required:
@@ -17957,6 +18536,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
         action:
           type: "string"
           enum:
@@ -17966,31 +18549,45 @@ components:
             - "RETRY"
         note:
           type: "string"
-          maxLength: 4000
+          maxLength: 500
+          description: "Required for RECORD_FAILURE."
       required:
+        - "expectedVersion"
         - "action"
     RefundCompletion:
       type: "object"
       additionalProperties: false
+      description: "The seller's record of a refund made outside TeleCart."
       properties:
-        allocations:
-          type: "array"
-          items:
-            $ref: "#/components/schemas/RefundAllocation"
-          maxItems: 100
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        amount:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+          description: "Must equal the obligation amount exactly (REFUND_EXCEEDS_REFUNDABLE if more, REFUND_AMOUNT_MISMATCH if less)."
         method:
           type: "string"
-          maxLength: 500
-        completedOn:
+          enum:
+            - "BANK_TRANSFER"
+            - "KHQR"
+            - "CASH"
+            - "OTHER"
+        refundedOn:
           type: "string"
           format: "date"
         reference:
           type: "string"
+          maxLength: 64
+        note:
+          type: "string"
           maxLength: 500
       required:
-        - "allocations"
+        - "expectedVersion"
+        - "amount"
         - "method"
-        - "completedOn"
+        - "refundedOn"
     TestOrderCreate:
       type: "object"
       additionalProperties: false
@@ -19442,6 +20039,423 @@ components:
           format: int64
           minimum: 0
           description: Optimistic-lock version; echo in If-Match
+    CancellationRequestCreate:
+      type: "object"
+      additionalProperties: false
+      description: "Customer request to cancel a confirmed order not yet handed over (FR-RET-002, SM-08)."
+      properties:
+        reasonCode:
+          type: "string"
+          enum:
+            - "CHANGED_MIND"
+            - "ORDERED_BY_MISTAKE"
+            - "FOUND_ELSEWHERE"
+            - "OTHER"
+        note:
+          type: "string"
+          maxLength: 500
+          description: "Required when reasonCode is OTHER."
+      required:
+        - "reasonCode"
+    ReturnEligibility:
+      type: "object"
+      additionalProperties: false
+      description: "Server-computed return eligibility of a customer order (FR-RET-008, RD-Q03). Never computed from device time."
+      properties:
+        eligible:
+          type: "boolean"
+        eligibleUntil:
+          type: "string"
+          format: "date-time"
+        kinds:
+          type: "array"
+          items:
+            type: "string"
+            enum:
+              - "RETURN"
+              - "EXCHANGE"
+          maxItems: 2
+        reasonCodes:
+          type: "array"
+          items:
+            type: "string"
+            enum:
+              - "CHANGED_MIND"
+              - "DEFECTIVE"
+              - "WRONG_ITEM"
+              - "NOT_AS_DESCRIBED"
+              - "MISSING_PARTS"
+          maxItems: 5
+        lines:
+          type: "array"
+          items:
+            type: "object"
+            additionalProperties: false
+            properties:
+              lineId:
+                type: "string"
+                format: "uuid"
+              returnableQuantity:
+                type: "integer"
+                format: "int32"
+                minimum: 0
+            required:
+              - "lineId"
+              - "returnableQuantity"
+          maxItems: 100
+        notEligibleReason:
+          type: "string"
+          enum:
+            - "NOT_COMPLETED"
+            - "WINDOW_ENDED"
+            - "NOTHING_LEFT_TO_RETURN"
+            - "OPEN_REQUEST"
+      required:
+        - "eligible"
+    ReturnDecisionRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        decision:
+          type: "string"
+          enum:
+            - "APPROVE"
+            - "DECLINE"
+        note:
+          type: "string"
+          maxLength: 500
+          description: "Required for DECLINE."
+      required:
+        - "expectedVersion"
+        - "decision"
+    ReturnReceiptRequest:
+      type: "object"
+      additionalProperties: false
+      description: "Units actually received back, per requested line (at most the requested quantity)."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        items:
+          type: "array"
+          items:
+            type: "object"
+            additionalProperties: false
+            properties:
+              lineId:
+                type: "string"
+                format: "uuid"
+              receivedQuantity:
+                type: "integer"
+                format: "int32"
+                minimum: 0
+            required:
+              - "lineId"
+              - "receivedQuantity"
+          maxItems: 100
+      required:
+        - "expectedVersion"
+        - "items"
+    RefundDisputeRequest:
+      type: "object"
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: "string"
+          enum:
+            - "NOT_RECEIVED"
+            - "WRONG_AMOUNT"
+            - "OTHER"
+        note:
+          type: "string"
+          maxLength: 500
+          description: "Required when reasonCode is OTHER."
+      required:
+        - "reasonCode"
+    CashAdjustmentRequest:
+      type: "object"
+      additionalProperties: false
+      description: "Cash difference resolution (OI-095): collect a shortfall, return or owe an excess, or correct a wrong recording. No waiver; the order completes only when the cash retained equals the order total."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        kind:
+          type: "string"
+          enum:
+            - "ADDITIONAL_COLLECTED"
+            - "EXCESS_RETURNED"
+            - "EXCESS_OWED"
+            - "CORRECTION"
+            - "CUSTOMER_REFUSED"
+        amount:
+          type: "string"
+          pattern: "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+          description: "ADDITIONAL_COLLECTED and EXCESS_RETURNED: the cash handed over now. CORRECTION: the corrected total received. Not used for EXCESS_OWED (the whole excess) or CUSTOMER_REFUSED."
+        note:
+          type: "string"
+          maxLength: 500
+          description: "Required for CORRECTION and CUSTOMER_REFUSED."
+      required:
+        - "expectedVersion"
+        - "kind"
+    OrderEscalationSummary:
+      type: "object"
+      additionalProperties: false
+      properties:
+        escalationId: &a9
+          type: "string"
+          format: "uuid"
+        kind:
+          type: "string"
+          enum:
+            - "PAYMENT_RECONCILIATION"
+            - "PAYMENT_MISMATCH"
+            - "CASH_DIFFERENCE"
+            - "REFUND_DISPUTE"
+            - "REFUND_OVERDUE"
+            - "SELLER_LOCKDOWN"
+        status:
+          type: "string"
+          enum:
+            - "OPEN"
+            - "ACKNOWLEDGED"
+            - "RESOLVED"
+        reasonCode:
+          type: "string"
+          maxLength: 48
+        storeId: *a9
+        storeName:
+          type: "string"
+          maxLength: 120
+        orderId: *a9
+        orderReference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        orderStatus:
+          $ref: "#/components/schemas/OrderStatus"
+        paymentStatus:
+          $ref: "#/components/schemas/PaymentStatus"
+        sellerRestriction:
+          type: "string"
+          enum:
+            - "ACTIVE"
+            - "RESTRICTED"
+            - "SECURITY_LOCKDOWN"
+            - "DEACTIVATED"
+        openedAt: &a10
+          type: "string"
+          format: "date-time"
+        stockHoldDeadline: *a10
+        stockReleasedAt: *a10
+      required:
+        - "escalationId"
+        - "kind"
+        - "status"
+        - "reasonCode"
+        - "storeId"
+        - "orderId"
+        - "orderReference"
+        - "openedAt"
+    OrderEscalationPage:
+      type: "object"
+      required:
+        - "items"
+      properties:
+        items:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/OrderEscalationSummary"
+          maxItems: 100
+        nextCursor:
+          type:
+            - "string"
+            - "null"
+    OrderEscalation:
+      type: "object"
+      additionalProperties: false
+      description: "Case-bound view: no customer contact details, address or payment account numbers."
+      properties:
+        escalationId: &a11
+          type: "string"
+          format: "uuid"
+        kind:
+          type: "string"
+          enum:
+            - "PAYMENT_RECONCILIATION"
+            - "PAYMENT_MISMATCH"
+            - "CASH_DIFFERENCE"
+            - "REFUND_DISPUTE"
+            - "REFUND_OVERDUE"
+            - "SELLER_LOCKDOWN"
+        status:
+          type: "string"
+          enum:
+            - "OPEN"
+            - "ACKNOWLEDGED"
+            - "RESOLVED"
+        reasonCode:
+          type: "string"
+          maxLength: 48
+        storeId: *a11
+        storeName:
+          type: "string"
+          maxLength: 120
+        orderId: *a11
+        orderReference:
+          type: "string"
+          pattern: "^TC-[0-9A-Z]{8}$"
+        orderStatus:
+          $ref: "#/components/schemas/OrderStatus"
+        paymentStatus:
+          $ref: "#/components/schemas/PaymentStatus"
+        sellerRestriction:
+          type: "string"
+          enum:
+            - "ACTIVE"
+            - "RESTRICTED"
+            - "SECURITY_LOCKDOWN"
+            - "DEACTIVATED"
+        openedAt: &a12
+          type: "string"
+          format: "date-time"
+        stockHoldDeadline: *a12
+        stockReleasedAt: *a12
+        version:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        paymentMethod:
+          $ref: "#/components/schemas/PaymentMethod"
+        orderTotal:
+          $ref: "#/components/schemas/Money"
+        payableAt: *a12
+        paymentDeadline: *a12
+        reconciliationDeadline: *a12
+        reservationStatus:
+          type: "string"
+          enum:
+            - "ACTIVE"
+            - "RECONCILIATION_HOLD"
+            - "RELEASED"
+            - "CONSUMED"
+            - "NONE"
+        reservedUnits:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+        reportedReference:
+          type: "string"
+          maxLength: 64
+          description: "The customer's last reported transaction reference (a claim, never proof)."
+        verifiedAmount:
+          $ref: "#/components/schemas/Money"
+        mismatchAmount:
+          $ref: "#/components/schemas/Money"
+        cashReceived:
+          $ref: "#/components/schemas/Money"
+        cashDifference:
+          $ref: "#/components/schemas/Money"
+        refunds:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Refund"
+          maxItems: 20
+        openObligations:
+          type: "integer"
+          format: "int32"
+          minimum: 0
+          description: "Open refund obligations and unresolved orders of this store (restricted seller visibility, OI-098)."
+        history:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/StatusEvent"
+          maxItems: 100
+        notes:
+          type: "array"
+          items:
+            type: "object"
+            additionalProperties: false
+            properties:
+              action:
+                type: "string"
+                enum: &a14
+                  - "ACKNOWLEDGE"
+                  - "NOTE"
+                  - "RESOLVE"
+                  - "ESCALATE_REFUND"
+                  - "CLOSE_REFUND"
+              note: &a13
+                type: "string"
+                maxLength: 500
+              createdAt: *a12
+            required:
+              - "action"
+              - "note"
+              - "createdAt"
+          maxItems: 100
+        resolutionCode:
+          type: "string"
+          maxLength: 32
+        resolutionNote: *a13
+        resolvedAt: *a12
+        allowedActions:
+          type: "array"
+          items:
+            type: "string"
+            enum: *a14
+          maxItems: 5
+      required:
+        - "escalationId"
+        - "kind"
+        - "status"
+        - "reasonCode"
+        - "storeId"
+        - "orderId"
+        - "orderReference"
+        - "openedAt"
+        - "version"
+        - "history"
+        - "notes"
+        - "allowedActions"
+    OrderEscalationAction:
+      type: "object"
+      additionalProperties: false
+      description: "An administrator action never changes amounts, payment verification or stock."
+      properties:
+        expectedVersion:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        action:
+          type: "string"
+          enum:
+            - "ACKNOWLEDGE"
+            - "NOTE"
+            - "RESOLVE"
+            - "ESCALATE_REFUND"
+            - "CLOSE_REFUND"
+        note:
+          type: "string"
+          maxLength: 500
+        resolutionCode:
+          type: "string"
+          enum:
+            - "SELLER_RESOLVED"
+            - "ORDER_ENDED"
+            - "REFUND_CLOSED"
+            - "NO_FURTHER_ACTION"
+          description: "RESOLVE only. Refused while the underlying condition is still unresolved, except NO_FURTHER_ACTION for SELLER_LOCKDOWN and REFUND_OVERDUE cases."
+      required:
+        - "expectedVersion"
+        - "action"
+        - "note"
   responses:
     Problem400:
       description: "RFC 9457 problem (400); machine-readable code in `code` (see x-telecart.errorCodes)"

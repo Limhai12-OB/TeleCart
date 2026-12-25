@@ -143,6 +143,17 @@
 			header Content-Type application/json*
 			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/payment-submissions$
 		}
+		# PROMPT-017: cancellation request, return request, refund acknowledgment and dispute (POST JSON, no
+		# upload; OI-076) and the order's refunds (GET). The backend scopes all of them to the order's customer.
+		@orderAftersales {
+			method POST
+			header Content-Type application/json*
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/(cancellation-requests|return-requests|refunds/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(acknowledgement|disputes))$
+		}
+		@orderRefunds {
+			method GET
+			path_regexp ^/api/v1/customer/stores/[a-z0-9-]{3,32}/orders/TC-[0-9A-Z]{8}/refunds$
+		}
 		# PROMPT-016C (RD-T01): the customer's optional Telegram messaging choice.
 		@notificationPermission {
 			method GET PUT
@@ -211,6 +222,18 @@
 		handle @orderPaymentReport {
 			request_body {
 				max_size 2KB
+			}
+			import customer_api
+		}
+		handle @orderAftersales {
+			request_body {
+				max_size 8KB
+			}
+			import customer_api
+		}
+		handle @orderRefunds {
+			request_body {
+				max_size 1KB
 			}
 			import customer_api
 		}

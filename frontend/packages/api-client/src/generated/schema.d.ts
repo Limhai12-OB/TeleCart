@@ -3170,7 +3170,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Escalated reconciliation and mismatch cases across stores */
+        /** Escalated payment, cash difference, refund and locked-down seller cases across stores */
         get: operations["listReconciliationEscalations"];
         put?: never;
         post?: never;
@@ -3643,6 +3643,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/payment-reconciliation-escalations/{escalationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One escalation case with the order facts an administrator needs (case-bound) */
+        get: operations["getOrderEscalation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/payment-reconciliation-escalations/{escalationId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge, note, resolve, or escalate and close a refund dispute */
+        post: operations["actOnOrderEscalation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/stores/{storeId}/orders/{orderId}/payment/cash-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve a cash difference: collect a shortfall, return or owe an excess, correct, or record a refusal */
+        post: operations["recordCashAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4054,7 +4105,7 @@ export interface components {
             storeSlug?: string;
             status: components["schemas"]["OrderStatus"];
             /** @enum {string} */
-            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED" | "PAYMENT_EXPIRED" | "PAYMENT_MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED";
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED" | "PAYMENT_EXPIRED" | "PAYMENT_MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED" | "CANCELLATION_APPROVED" | "MISSING_STOCK" | "PAYMENT_AFTER_STOCK_RELEASE";
             lines: components["schemas"]["OrderLine"][];
             merchandiseTotal: components["schemas"]["Money"];
             deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
@@ -4096,10 +4147,21 @@ export interface components {
              */
             returnWindowEndsAt?: string;
             history: components["schemas"]["StatusEvent"][];
+            cancellationRequest?: components["schemas"]["CancellationRequest"];
+            /** @description Confirmed, not handed over, no open request (FR-RET-002). */
+            mayRequestCancellation?: boolean;
+            returnEligibility?: components["schemas"]["ReturnEligibility"];
+            returnRequests?: components["schemas"]["ReturnRequest"][];
+            refunds?: components["schemas"]["Refund"][];
+            /**
+             * Format: date-time
+             * @description The payment was not confirmed within 48 hours of becoming payable; the items were released (OI-097). The payment claim is kept.
+             */
+            stockReleasedAt?: string;
         };
         StatusEvent: {
             /** @enum {string} */
-            dimension: "ORDER" | "PAYMENT" | "FULFILLMENT" | "CANCELLATION" | "RETURN" | "REFUND";
+            dimension: "ORDER" | "PAYMENT" | "FULFILLMENT" | "CANCELLATION" | "RETURN" | "REFUND" | "RESERVATION";
             from?: string;
             to: string;
             /** Format: date-time */
@@ -4137,22 +4199,38 @@ export interface components {
             /** @enum {string} */
             status: "SUBMITTED" | "REVIEWED";
         };
+        /** @description SM-08. APPROVED is never returned: approval and execution are one transaction (the request is then EXECUTED). */
         CancellationRequest: {
             /** Format: uuid */
             requestId: string;
             /** Format: uuid */
             orderId: string;
+            orderReference?: string;
             status: components["schemas"]["CancellationRequestStatus"];
-            reasonCode: string;
+            /** @enum {string} */
+            reasonCode: "CHANGED_MIND" | "ORDERED_BY_MISTAKE" | "FOUND_ELSEWHERE" | "OTHER";
             note?: string;
-            decisionReason?: string;
+            /** @description The seller's reason when declined. */
+            decisionNote?: string;
             /** Format: date-time */
             createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
         };
+        /** @description Return request for a completed order (FR-RET-007, SM-09). No photos while uploads are closed (OI-076). */
         ReturnRequestCreate: {
-            items: components["schemas"]["ReturnItemInput"][];
-            reasonCode: string;
+            /**
+             * @description EXCHANGE only when the order's policy version is "Exchanges within 7 days"; exchange settlement is pending an owner decision (OI-100).
+             * @enum {string}
+             */
+            kind: "RETURN" | "EXCHANGE";
+            /**
+             * @description CHANGED_MIND uses the store's return preference; the others follow the platform standard rules and are available whatever the preference.
+             * @enum {string}
+             */
+            reasonCode: "CHANGED_MIND" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "MISSING_PARTS";
             note?: string;
+            items: components["schemas"]["ReturnItemInput"][];
         };
         ReturnItemInput: {
             /** Format: uuid */
@@ -4165,38 +4243,111 @@ export interface components {
             returnId: string;
             /** Format: uuid */
             orderId: string;
+            orderReference: string;
+            /** @enum {string} */
+            kind: "RETURN" | "EXCHANGE";
             status: components["schemas"]["ReturnStatus"];
+            /** @enum {string} */
+            reasonCode: "CHANGED_MIND" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "MISSING_PARTS";
+            /** @enum {string} */
+            basis: "VOLUNTARY" | "STANDARD_RULES";
+            note?: string;
+            /**
+             * Format: date-time
+             * @description End of the seventh Cambodia calendar day after the server-recorded completion (RD-Q03), from the policy version stored with the order.
+             */
+            eligibleUntil: string;
+            decisionNote?: string;
             items: components["schemas"]["ReturnItem"][];
             /** Format: date-time */
             createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: date-time */
+            receivedAt?: string;
+            /** Format: date-time */
+            inspectedAt?: string;
+            /** Format: date-time */
+            resolvedAt?: string;
+            /**
+             * @description REFUND: a RETURN obligation was created for the received units. NO_PAYMENT_RECEIVED: the order was never paid. NOTHING_RECEIVED: paid, but no units of value came back, so nothing is owed.
+             * @enum {string}
+             */
+            resolution?: "REFUND" | "NO_PAYMENT_RECEIVED" | "NOTHING_RECEIVED";
+            /** Format: uuid */
+            refundId?: string;
+            /** @description EXCHANGE requests stop at INSPECTED until exchange settlement is decided (OI-100). */
+            exchangeSettlementPending?: boolean;
+            /** @description Seller views only: actions the server allows now (re-checked on every request). */
+            allowedActions?: ("APPROVE" | "DECLINE" | "RECORD_RECEIPT" | "RECORD_INSPECTION" | "RESOLVE")[];
         };
         ReturnItem: {
             /** Format: uuid */
             lineId: string;
+            productName?: components["schemas"]["LocalizedText"];
+            variantLabel?: components["schemas"]["LocalizedText"];
             /** Format: int32 */
             quantity: number;
-            /** @enum {string} */
-            inspection?: "SELLABLE" | "NOT_SELLABLE";
+            /** Format: int32 */
+            receivedQuantity?: number;
+            /** Format: int32 */
+            sellableQuantity?: number;
+            /** Format: int32 */
+            notSellableQuantity?: number;
         };
+        /** @description Refund obligation (SM-10). TeleCart records; the seller transfers the money directly (RD-A10). */
         Refund: {
             /** Format: uuid */
             refundId: string;
             /** Format: uuid */
             orderId: string;
+            orderReference: string;
+            /** @enum {string} */
+            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED" | "CANCELLATION" | "MISSING_STOCK" | "RETURN" | "CASH_EXCESS" | "PAYMENT_AFTER_STOCK_RELEASE";
             status: components["schemas"]["RefundStatus"];
-            obligationAmount: components["schemas"]["Money"];
-            refundedAmount: components["schemas"]["Money"];
-            allocations?: components["schemas"]["RefundAllocation"][];
-            method?: string;
+            amount: components["schemas"]["Money"];
+            merchandiseAmount?: components["schemas"]["Money"];
+            deliveryFeeAmount?: components["schemas"]["Money"];
+            /** @enum {string} */
+            fault?: "SELLER" | "NOT_CUSTOMER" | "CUSTOMER" | "DISPUTED" | "NOT_APPLICABLE";
+            /** Format: uuid */
+            returnId?: string;
+            refundedAmount?: components["schemas"]["Money"];
+            /** @enum {string} */
+            method?: "BANK_TRANSFER" | "KHQR" | "CASH" | "OTHER";
             reference?: string;
+            /** Format: date */
+            refundedOn?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            acknowledgeDueAt: string;
+            /** Format: date-time */
+            initiateDueAt?: string;
+            /** @description A provisional target (FR-RET-019, OI-017) has passed. */
+            overdue: boolean;
+            /** Format: date-time */
+            acknowledgedAt?: string;
+            /** Format: date-time */
+            initiatedAt?: string;
             /** Format: date-time */
             completedAt?: string;
-            disputeOpen: boolean;
-        };
-        RefundAllocation: {
+            /** Format: date-time */
+            failedAt?: string;
+            failureNote?: string;
+            /** Format: date-time */
+            disputedAt?: string;
             /** @enum {string} */
-            component: "MERCHANDISE" | "DELIVERY_FEE";
-            amount: components["schemas"]["Money"];
+            disputeReason?: "NOT_RECEIVED" | "WRONG_AMOUNT" | "OTHER";
+            disputeNote?: string;
+            /** Format: date-time */
+            closedAt?: string;
+            closureNote?: string;
+            disputeOpen: boolean;
+            /** @description Always true once completed: the completion is the seller's own record, not a bank confirmation. */
+            sellerReported?: boolean;
+            /** @description Actions the server allows the caller now (seller or customer set). */
+            allowedActions?: ("ACKNOWLEDGE" | "INITIATE" | "RECORD_FAILURE" | "RETRY" | "RECORD_COMPLETION" | "RESOLVE_DISPUTE" | "ACKNOWLEDGE_RECEIPT" | "DISPUTE")[];
         };
         RefundList: {
             items: components["schemas"]["Refund"][];
@@ -5003,7 +5154,7 @@ export interface components {
             reference: string;
             status: components["schemas"]["OrderStatus"];
             /** @enum {string} */
-            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED" | "PAYMENT_EXPIRED" | "PAYMENT_MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED";
+            endReason?: "CUSTOMER_CANCELLED" | "CONFIRMATION_DEADLINE_PASSED" | "SELLER_REJECTED" | "QUOTE_DECLINED" | "QUOTE_EXPIRED" | "PAYMENT_EXPIRED" | "PAYMENT_MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED" | "CANCELLATION_APPROVED" | "MISSING_STOCK" | "PAYMENT_AFTER_STOCK_RELEASE";
             lines: components["schemas"]["OrderLine"][];
             merchandiseTotal: components["schemas"]["Money"];
             deliveryFeeStatus: components["schemas"]["DeliveryFeeStatus"];
@@ -5031,8 +5182,8 @@ export interface components {
             confirmedAt?: string;
             rejectionReason?: components["schemas"]["OrderRejectionReason"];
             rejectionNote?: string;
-            /** @description Seller actions the server allows now (PROMPT-016B). The server re-checks every action. */
-            allowedActions: ("CONFIRM" | "QUOTE" | "REVISE_QUOTE" | "REJECT" | "VERIFY_PAYMENT" | "REJECT_PAYMENT" | "RECORD_MISMATCH" | "CANCEL_FOR_MISMATCH" | "RECORD_LATE_PAYMENT" | "START_PREPARING" | "MARK_READY_FOR_PICKUP" | "RECORD_COLLECTION" | "DISPATCH" | "MARK_OUT_FOR_DELIVERY" | "MARK_DELIVERED" | "RECORD_DELIVERY_FAILURE" | "RECORD_REDELIVERY" | "RECORD_RETURN_TO_SELLER" | "CANCEL_UNCOLLECTED" | "RECORD_CASH")[];
+            /** @description Order-level seller actions the server allows now; return and refund actions are on each return and refund. The server re-checks every action. */
+            allowedActions: ("CONFIRM" | "QUOTE" | "REVISE_QUOTE" | "REJECT" | "VERIFY_PAYMENT" | "REJECT_PAYMENT" | "RECORD_MISMATCH" | "CANCEL_FOR_MISMATCH" | "RECORD_LATE_PAYMENT" | "START_PREPARING" | "MARK_READY_FOR_PICKUP" | "RECORD_COLLECTION" | "DISPATCH" | "MARK_OUT_FOR_DELIVERY" | "MARK_DELIVERED" | "RECORD_DELIVERY_FAILURE" | "RECORD_REDELIVERY" | "RECORD_RETURN_TO_SELLER" | "CANCEL_UNCOLLECTED" | "RECORD_CASH" | "APPROVE_CANCELLATION" | "DECLINE_CANCELLATION" | "CANCEL_FOR_MISSING_STOCK" | "RECORD_UNDELIVERED_INSPECTION" | "RECORD_CASH_ADJUSTMENT")[];
             /**
              * Format: int64
              * @description Order version; send it as expectedVersion with an action (stale views are refused with ORDER_CHANGED).
@@ -5045,6 +5196,21 @@ export interface components {
             /** @description References of other orders in this store whose verified payment used the customer's reported reference (FR-PAY-013 warning). */
             duplicateReferenceOrders?: string[];
             history: components["schemas"]["StatusEvent"][];
+            cancellationRequest?: components["schemas"]["CancellationRequest"];
+            returnRequests?: components["schemas"]["ReturnRequest"][];
+            refunds?: components["schemas"]["Refund"][];
+            /** @description An administrator case is open for this order. */
+            escalated?: boolean;
+            /** Format: date-time */
+            stockHoldDeadline?: string;
+            /**
+             * Format: date-time
+             * @description OI-097: reservations released at the maximum hold; ordinary fulfillment is refused.
+             */
+            stockReleasedAt?: string;
+            /** @description Undelivered goods are back and wait for inspection before any restock. */
+            inspectionPending?: boolean;
+            undeliveredInspection?: components["schemas"]["InspectionItem"][];
         };
         SellerOrderSummary: {
             paymentStatus?: components["schemas"]["PaymentStatus"];
@@ -5246,6 +5412,8 @@ export interface components {
             cashReceived?: components["schemas"]["Money"];
             cashDifference?: components["schemas"]["Money"];
             refundObligation?: components["schemas"]["RefundObligationView"];
+            cashOutstanding?: components["schemas"]["Money"];
+            cashExcess?: components["schemas"]["Money"];
         };
         PaymentMismatchView: {
             /** @enum {string} */
@@ -5254,11 +5422,11 @@ export interface components {
             /** Format: date-time */
             recordedAt: string;
         };
-        /** @description Money the seller owes the customer; settled in the later refunds milestone (FR-RET-005). TeleCart holds no funds. */
+        /** @description What is still owed: the total of the order's open refund obligations (not Completed or Closed) and the reason of the newest one. Absent when nothing is owed. Each obligation is listed in refunds. */
         RefundObligationView: {
             amount: components["schemas"]["Money"];
             /** @enum {string} */
-            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED";
+            reason: "LATE_PAYMENT" | "MISMATCH_CANCELLED" | "RETURNED_UNDELIVERED" | "UNCOLLECTED" | "CANCELLATION" | "MISSING_STOCK" | "RETURN" | "CASH_EXCESS" | "PAYMENT_AFTER_STOCK_RELEASE";
             /** Format: date-time */
             createdAt: string;
         };
@@ -5310,9 +5478,17 @@ export interface components {
             reasonCode?: "CHANGED_MIND" | "ORDERED_BY_MISTAKE" | "FOUND_ELSEWHERE" | "OTHER";
             note?: string;
         };
+        /** @description FR-INV-023: cancels a confirmed order not yet handed over and records the missing units as a stock correction. */
         MissingStockCancellation: {
-            reasonNote: string;
-            corrections: components["schemas"]["StockAdjustmentCreate"][];
+            /** Format: int64 */
+            expectedVersion: number;
+            lines: {
+                /** Format: uuid */
+                lineId: string;
+                /** Format: int32 */
+                missingQuantity: number;
+            }[];
+            note: string;
         };
         SellerPayment: {
             /** Format: uuid */
@@ -5380,20 +5556,24 @@ export interface components {
             items: components["schemas"]["ReturnRequest"][];
             nextCursor?: string | null;
         };
+        /** @description Recorded once. Returns: sellable + not sellable = received for every line. Undelivered goods: = the order line quantity. Only sellable units restock (FR-INV-021); not sellable units are kept as a record (FR-INV-024). */
         ReturnInspection: {
+            /** Format: int64 */
+            expectedVersion: number;
             items: components["schemas"]["InspectionItem"][];
         };
         InspectionItem: {
             /** Format: uuid */
             lineId: string;
             /** Format: int32 */
-            quantity: number;
-            /** @enum {string} */
-            outcome: "SELLABLE" | "NOT_SELLABLE";
-            note?: string;
+            sellableQuantity: number;
+            /** Format: int32 */
+            notSellableQuantity: number;
         };
+        /** @description Resolves an inspected RETURN request. The server computes the refund obligation from the order snapshots; no client amount. */
         ReturnResolution: {
-            refundAmount?: components["schemas"]["Money"];
+            /** Format: int64 */
+            expectedVersion: number;
             note?: string;
         };
         RefundPage: {
@@ -5401,16 +5581,25 @@ export interface components {
             nextCursor?: string | null;
         };
         RefundProgress: {
+            /** Format: int64 */
+            expectedVersion: number;
             /** @enum {string} */
             action: "ACKNOWLEDGE" | "INITIATE" | "RECORD_FAILURE" | "RETRY";
+            /** @description Required for RECORD_FAILURE. */
             note?: string;
         };
+        /** @description The seller's record of a refund made outside TeleCart. */
         RefundCompletion: {
-            allocations: components["schemas"]["RefundAllocation"][];
-            method: string;
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @description Must equal the obligation amount exactly (REFUND_EXCEEDS_REFUNDABLE if more, REFUND_AMOUNT_MISMATCH if less). */
+            amount: string;
+            /** @enum {string} */
+            method: "BANK_TRANSFER" | "KHQR" | "CASH" | "OTHER";
             /** Format: date */
-            completedOn: string;
+            refundedOn: string;
             reference?: string;
+            note?: string;
         };
         /** @description Lines reference SKUs of the same store; payment is always SIMULATED */
         TestOrderCreate: {
@@ -5947,6 +6136,172 @@ export interface components {
              * @description Optimistic-lock version; echo in If-Match
              */
             version: number;
+        };
+        /** @description Customer request to cancel a confirmed order not yet handed over (FR-RET-002, SM-08). */
+        CancellationRequestCreate: {
+            /** @enum {string} */
+            reasonCode: "CHANGED_MIND" | "ORDERED_BY_MISTAKE" | "FOUND_ELSEWHERE" | "OTHER";
+            /** @description Required when reasonCode is OTHER. */
+            note?: string;
+        };
+        /** @description Server-computed return eligibility of a customer order (FR-RET-008, RD-Q03). Never computed from device time. */
+        ReturnEligibility: {
+            eligible: boolean;
+            /** Format: date-time */
+            eligibleUntil?: string;
+            kinds?: ("RETURN" | "EXCHANGE")[];
+            reasonCodes?: ("CHANGED_MIND" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "MISSING_PARTS")[];
+            lines?: {
+                /** Format: uuid */
+                lineId: string;
+                /** Format: int32 */
+                returnableQuantity: number;
+            }[];
+            /** @enum {string} */
+            notEligibleReason?: "NOT_COMPLETED" | "WINDOW_ENDED" | "NOTHING_LEFT_TO_RETURN" | "OPEN_REQUEST";
+        };
+        ReturnDecisionRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @enum {string} */
+            decision: "APPROVE" | "DECLINE";
+            /** @description Required for DECLINE. */
+            note?: string;
+        };
+        /** @description Units actually received back, per requested line (at most the requested quantity). */
+        ReturnReceiptRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            items: {
+                /** Format: uuid */
+                lineId: string;
+                /** Format: int32 */
+                receivedQuantity: number;
+            }[];
+        };
+        RefundDisputeRequest: {
+            /** @enum {string} */
+            reasonCode: "NOT_RECEIVED" | "WRONG_AMOUNT" | "OTHER";
+            /** @description Required when reasonCode is OTHER. */
+            note?: string;
+        };
+        /** @description Cash difference resolution (OI-095): collect a shortfall, return or owe an excess, or correct a wrong recording. No waiver; the order completes only when the cash retained equals the order total. */
+        CashAdjustmentRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @enum {string} */
+            kind: "ADDITIONAL_COLLECTED" | "EXCESS_RETURNED" | "EXCESS_OWED" | "CORRECTION" | "CUSTOMER_REFUSED";
+            /** @description ADDITIONAL_COLLECTED and EXCESS_RETURNED: the cash handed over now. CORRECTION: the corrected total received. Not used for EXCESS_OWED (the whole excess) or CUSTOMER_REFUSED. */
+            amount?: string;
+            /** @description Required for CORRECTION and CUSTOMER_REFUSED. */
+            note?: string;
+        };
+        OrderEscalationSummary: {
+            /** Format: uuid */
+            escalationId: string;
+            /** @enum {string} */
+            kind: "PAYMENT_RECONCILIATION" | "PAYMENT_MISMATCH" | "CASH_DIFFERENCE" | "REFUND_DISPUTE" | "REFUND_OVERDUE" | "SELLER_LOCKDOWN";
+            /** @enum {string} */
+            status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+            reasonCode: string;
+            /** Format: uuid */
+            storeId: string;
+            storeName?: string;
+            /** Format: uuid */
+            orderId: string;
+            orderReference: string;
+            orderStatus?: components["schemas"]["OrderStatus"];
+            paymentStatus?: components["schemas"]["PaymentStatus"];
+            /** @enum {string} */
+            sellerRestriction?: "ACTIVE" | "RESTRICTED" | "SECURITY_LOCKDOWN" | "DEACTIVATED";
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            stockHoldDeadline?: string;
+            /** Format: date-time */
+            stockReleasedAt?: string;
+        };
+        OrderEscalationPage: {
+            items: components["schemas"]["OrderEscalationSummary"][];
+            nextCursor?: string | null;
+        };
+        /** @description Case-bound view: no customer contact details, address or payment account numbers. */
+        OrderEscalation: {
+            /** Format: uuid */
+            escalationId: string;
+            /** @enum {string} */
+            kind: "PAYMENT_RECONCILIATION" | "PAYMENT_MISMATCH" | "CASH_DIFFERENCE" | "REFUND_DISPUTE" | "REFUND_OVERDUE" | "SELLER_LOCKDOWN";
+            /** @enum {string} */
+            status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+            reasonCode: string;
+            /** Format: uuid */
+            storeId: string;
+            storeName?: string;
+            /** Format: uuid */
+            orderId: string;
+            orderReference: string;
+            orderStatus?: components["schemas"]["OrderStatus"];
+            paymentStatus?: components["schemas"]["PaymentStatus"];
+            /** @enum {string} */
+            sellerRestriction?: "ACTIVE" | "RESTRICTED" | "SECURITY_LOCKDOWN" | "DEACTIVATED";
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            stockHoldDeadline?: string;
+            /** Format: date-time */
+            stockReleasedAt?: string;
+            /** Format: int64 */
+            version: number;
+            paymentMethod?: components["schemas"]["PaymentMethod"];
+            orderTotal?: components["schemas"]["Money"];
+            /** Format: date-time */
+            payableAt?: string;
+            /** Format: date-time */
+            paymentDeadline?: string;
+            /** Format: date-time */
+            reconciliationDeadline?: string;
+            /** @enum {string} */
+            reservationStatus?: "ACTIVE" | "RECONCILIATION_HOLD" | "RELEASED" | "CONSUMED" | "NONE";
+            /** Format: int32 */
+            reservedUnits?: number;
+            /** @description The customer's last reported transaction reference (a claim, never proof). */
+            reportedReference?: string;
+            verifiedAmount?: components["schemas"]["Money"];
+            mismatchAmount?: components["schemas"]["Money"];
+            cashReceived?: components["schemas"]["Money"];
+            cashDifference?: components["schemas"]["Money"];
+            refunds?: components["schemas"]["Refund"][];
+            /**
+             * Format: int32
+             * @description Open refund obligations and unresolved orders of this store (restricted seller visibility, OI-098).
+             */
+            openObligations?: number;
+            history: components["schemas"]["StatusEvent"][];
+            notes: {
+                /** @enum {string} */
+                action: "ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND";
+                note: string;
+                /** Format: date-time */
+                createdAt: string;
+            }[];
+            resolutionCode?: string;
+            resolutionNote?: string;
+            /** Format: date-time */
+            resolvedAt?: string;
+            allowedActions: ("ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND")[];
+        };
+        /** @description An administrator action never changes amounts, payment verification or stock. */
+        OrderEscalationAction: {
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @enum {string} */
+            action: "ACKNOWLEDGE" | "NOTE" | "RESOLVE" | "ESCALATE_REFUND" | "CLOSE_REFUND";
+            note: string;
+            /**
+             * @description RESOLVE only. Refused while the underlying condition is still unresolved, except NO_FURTHER_ACTION for SELLER_LOCKDOWN and REFUND_OVERDUE cases.
+             * @enum {string}
+             */
+            resolutionCode?: "SELLER_RESOLVED" | "ORDER_ENDED" | "REFUND_CLOSED" | "NO_FURTHER_ACTION";
         };
     };
     responses: {
@@ -6933,7 +7288,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["CancellationRequestCreate"];
             };
         };
         responses: {
@@ -6943,7 +7298,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CancellationRequest"];
+                    "application/json": components["schemas"]["CustomerOrder"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -6982,7 +7337,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReturnRequest"];
+                    "application/json": components["schemas"]["CustomerOrder"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -7048,7 +7403,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Refund"];
+                    "application/json": components["schemas"]["CustomerOrder"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -7078,7 +7433,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["RefundDisputeRequest"];
             };
         };
         responses: {
@@ -7088,7 +7443,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Refund"];
+                    "application/json": components["schemas"]["CustomerOrder"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -10198,7 +10553,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11010,6 +11365,8 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description OPEN: Submitted. Default: all. */
+                status?: "OPEN" | "SUBMITTED" | "DECLINED" | "EXECUTED" | "WITHDRAWN_BY_SYSTEM";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -11052,7 +11409,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderActionRequest"];
+            };
+        };
         responses: {
             /** @description Success */
             200: {
@@ -11060,7 +11421,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CancellationRequest"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11089,7 +11450,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["OrderNoteRequest"];
             };
         };
         responses: {
@@ -11099,7 +11460,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CancellationRequest"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11116,6 +11477,8 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description OPEN: not yet Declined or Resolved. Default: all. */
+                status?: "OPEN" | "REQUESTED" | "APPROVED" | "DECLINED" | "GOODS_RECEIVED" | "INSPECTED" | "RESOLVED";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -11160,7 +11523,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionRequest"];
+                "application/json": components["schemas"]["ReturnDecisionRequest"];
             };
         };
         responses: {
@@ -11170,7 +11533,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReturnRequest"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11197,7 +11560,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnReceiptRequest"];
+            };
+        };
         responses: {
             /** @description Success */
             200: {
@@ -11205,7 +11572,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReturnRequest"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11244,7 +11611,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReturnRequest"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11283,7 +11650,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReturnRequest"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11322,7 +11689,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SellerOrder"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11339,6 +11706,8 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description OPEN: not Closed. Default: all. */
+                status?: "OPEN" | "REQUIRED" | "ACKNOWLEDGED" | "INITIATED" | "COMPLETED" | "FAILED" | "DISPUTED" | "ESCALATED" | "CLOSED";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -11393,7 +11762,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Refund"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11432,7 +11801,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Refund"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -11461,7 +11830,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonRequest"];
+                "application/json": components["schemas"]["OrderNoteRequest"];
             };
         };
         responses: {
@@ -11471,7 +11840,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Refund"];
+                    "application/json": components["schemas"]["SellerOrderRequest"];
                 };
             };
             400: components["responses"]["Problem400"];
@@ -12747,6 +13116,9 @@ export interface operations {
             query?: {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
+                /** @description ACTIVE (default): not resolved. */
+                status?: "ACTIVE" | "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+                kind?: "PAYMENT_RECONCILIATION" | "PAYMENT_MISMATCH" | "CASH_DIFFERENCE" | "REFUND_DISPUTE" | "REFUND_OVERDUE" | "SELLER_LOCKDOWN";
             };
             header?: {
                 /** @description km or en; affects problem titles and localized labels only */
@@ -12763,9 +13135,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReconciliationQueuePage"];
+                    "application/json": components["schemas"]["OrderEscalationPage"];
                 };
             };
+            400: components["responses"]["Problem400"];
             401: components["responses"]["Problem401"];
             403: components["responses"]["Problem403"];
             429: components["responses"]["Problem429"];
@@ -13750,6 +14123,112 @@ export interface operations {
                     "application/json": components["schemas"]["PublicPlatformPolicies"];
                 };
             };
+            429: components["responses"]["Problem429"];
+        };
+    };
+    getOrderEscalation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                escalationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderEscalation"];
+                };
+            };
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    actOnOrderEscalation: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                escalationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderEscalationAction"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderEscalation"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
+            429: components["responses"]["Problem429"];
+        };
+    };
+    recordCashAdjustment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID per logical command; replays return the original result for 24 h (proposed) */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description km or en; affects problem titles and localized labels only */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                storeId: string;
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashAdjustmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrderRequest"];
+                };
+            };
+            400: components["responses"]["Problem400"];
+            401: components["responses"]["Problem401"];
+            403: components["responses"]["Problem403"];
+            404: components["responses"]["Problem404"];
+            409: components["responses"]["Problem409"];
+            422: components["responses"]["Problem422"];
             429: components["responses"]["Problem429"];
         };
     };
