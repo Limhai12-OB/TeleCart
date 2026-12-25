@@ -367,6 +367,42 @@ export const SCREENS: Screen[] = [
     variant: { storeUnreachable: true },
     ready: /could not be loaded|មិនអាចផ្ទុកហាងបានទេ/,
   },
+  // PROMPT-017 (focused visual check, audit capture only; no regression baselines yet).
+  {
+    id: 'customer-order-aftersales',
+    app: 'customer',
+    path: '/s/sokha-crafts/orders/TC-4RF7NB2Q',
+    variant: { telegram: 'signed-in' },
+    ready: /TC-4RF7NB2Q/,
+  },
+  {
+    id: 'customer-order-cancellation',
+    app: 'customer',
+    path: '/s/sokha-crafts/orders/TC-6PW3KD8M',
+    variant: { telegram: 'signed-in' },
+    ready: /TC-6PW3KD8M/,
+  },
+  {
+    id: 'seller-app-order-aftersales',
+    app: 'sellerApp',
+    path: '/orders/0190a0b0-0000-7000-8000-0000000002a3',
+    variant: { sellerApp: 'signed-in' },
+    ready: /TC-4RF7NB2Q/,
+  },
+  {
+    id: 'seller-app-order-cancellation',
+    app: 'sellerApp',
+    path: '/orders/0190a0b0-0000-7000-8000-0000000002a4',
+    variant: { sellerApp: 'signed-in' },
+    ready: /TC-6PW3KD8M/,
+  },
+  {
+    id: 'admin-escalations',
+    app: 'admin',
+    path: '/escalations',
+    variant: { admin: 'active' },
+    ready: /TC-9QT2R5VW/,
+  },
   { id: 'seller-login', app: 'seller', path: '/', variant: { seller: 'anonymous' }, ready: /Sign in|ចូល/ },
   {
     id: 'seller-register',

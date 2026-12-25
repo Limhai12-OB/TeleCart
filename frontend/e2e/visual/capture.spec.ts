@@ -11,18 +11,29 @@ import { baseUrl, layoutFindings, SCREENS } from './screens';
 const OUT = process.env.TELECART_UI_CAPTURE_DIR;
 test.skip(!OUT, 'TELECART_UI_CAPTURE_DIR not set (UI audit capture only)');
 
-const VARIANTS = [
-  { theme: 'light', lang: 'en' },
-  { theme: 'dark', lang: 'en' },
-  { theme: 'light', lang: 'km' },
-] as const;
+// TELECART_UI_CAPTURE_FOCUS=1: English and Khmer in light and dark, on the mobile project only (focused
+// checks of new screens, e.g. PROMPT-017); otherwise the three audit variants below.
+const FOCUS = process.env.TELECART_UI_CAPTURE_FOCUS === '1';
+const VARIANTS = FOCUS
+  ? ([
+      { theme: 'light', lang: 'en' },
+      { theme: 'dark', lang: 'en' },
+      { theme: 'light', lang: 'km' },
+      { theme: 'dark', lang: 'km' },
+    ] as const)
+  : ([
+      { theme: 'light', lang: 'en' },
+      { theme: 'dark', lang: 'en' },
+      { theme: 'light', lang: 'km' },
+    ] as const);
 
 for (const screen of SCREENS) {
   test(`capture ${screen.id}`, async ({ page }, testInfo) => {
     const results: Record<string, unknown> = {};
     for (const v of VARIANTS) {
-      if (testInfo.project.name === 'desktop' && v.lang === 'km') continue;
-      if (testInfo.project.name === 'mobile' && v.theme === 'dark') continue;
+      if (FOCUS && testInfo.project.name !== 'mobile') continue;
+      if (!FOCUS && testInfo.project.name === 'desktop' && v.lang === 'km') continue;
+      if (!FOCUS && testInfo.project.name === 'mobile' && v.theme === 'dark') continue;
       await page.emulateMedia({ colorScheme: v.theme, reducedMotion: 'reduce' });
       await page.addInitScript((lang) => localStorage.setItem('telecart.language', lang), v.lang);
       await stubApi(page, screen.variant);

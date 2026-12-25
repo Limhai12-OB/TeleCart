@@ -83,8 +83,13 @@ test.describe('@customer seller confirmation and delivery quotes (PROMPT-016B)',
       expectedVersion: Number(detail.version),
     });
     expect(confirmed.status).toBe('CONFIRMED');
-    // PROMPT-016C: a confirmed pickup order can now be prepared or marked ready (cash at pickup, Cash due).
-    expect(confirmed.allowedActions).toEqual(['START_PREPARING', 'MARK_READY_FOR_PICKUP']);
+    // PROMPT-016C: a confirmed pickup order can now be prepared or marked ready (cash at pickup, Cash due);
+    // PROMPT-017: while its stock is reserved it can also be cancelled for missing stock.
+    expect(confirmed.allowedActions).toEqual([
+      'START_PREPARING',
+      'MARK_READY_FOR_PICKUP',
+      'CANCEL_FOR_MISSING_STOCK',
+    ]);
     // Confirmation deducts nothing: the units stay reserved, on hand unchanged.
     expect(await stock(seller, shop.storeId, shop.mugSku)).toEqual({ onHand: 10, reserved: 2 });
 

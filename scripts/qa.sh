@@ -31,7 +31,7 @@ case "$suite" in
   all) specs=() ;;
   seller) specs=(e2e/identity.spec.ts e2e/stores.spec.ts e2e/catalog.spec.ts e2e/acceptance) ;;
   admin) specs=(e2e/identity.spec.ts e2e/acceptance/admin.acceptance.spec.ts) ;;
-  customer) specs=(e2e/smoke.spec.ts e2e/gateway.spec.ts e2e/seller-gateway.spec.ts e2e/seller-app-catalog.spec.ts e2e/acceptance/customer.acceptance.spec.ts e2e/storefront.spec.ts e2e/checkout.spec.ts e2e/seller-orders.spec.ts e2e/payments-fulfillment.spec.ts) ;;
+  customer) specs=(e2e/smoke.spec.ts e2e/gateway.spec.ts e2e/seller-gateway.spec.ts e2e/seller-app-catalog.spec.ts e2e/acceptance/customer.acceptance.spec.ts e2e/storefront.spec.ts e2e/checkout.spec.ts e2e/seller-orders.spec.ts e2e/payments-fulfillment.spec.ts e2e/aftersales.spec.ts) ;;
   catalog) specs=(e2e/catalog.spec.ts e2e/seller-app-catalog.spec.ts e2e/acceptance/catalog.acceptance.spec.ts) ;;
   visual) specs=(e2e/visual/visual.spec.ts) ;;
   a11y) specs=(e2e/visual/visual.spec.ts --grep "a11y:|focus:") ;;

@@ -248,7 +248,23 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
       'fulfillment/delivery-failure',
       'fulfillment/redelivery-attempts',
       'fulfillment/return-to-seller',
+      // PROMPT-017: missing stock, undelivered inspection and cash differences.
+      'missing-stock-cancellation',
+      'undelivered-goods-inspection',
+      'payment/cash-adjustments',
     ].map((a) => ['POST', `/api/v1/seller/stores/${store}/orders/${media}/${a}`] as const),
+    // PROMPT-017: aftersales queues (GET) and actions (POST, JSON only).
+    ['GET', `/api/v1/seller/stores/${store}/cancellation-requests`],
+    ['GET', `/api/v1/seller/stores/${store}/return-requests`],
+    ['GET', `/api/v1/seller/stores/${store}/refunds`],
+    ['POST', `/api/v1/seller/stores/${store}/cancellation-requests/${media}/approval`],
+    ['POST', `/api/v1/seller/stores/${store}/cancellation-requests/${media}/decline`],
+    ...['decision', 'receipt', 'inspection', 'resolution'].map(
+      (a) => ['POST', `/api/v1/seller/stores/${store}/return-requests/${media}/${a}`] as const,
+    ),
+    ...['progress', 'completion', 'dispute-resolution'].map(
+      (a) => ['POST', `/api/v1/seller/stores/${store}/refunds/${media}/${a}`] as const,
+    ),
   ] as const) {
     const r = await raw(method, path, method === 'GET' ? {} : JSON_TYPE, method === 'GET' ? undefined : '{}');
     expect([401, 403], `${method} ${path}`).toContain(r.status);
@@ -287,6 +303,13 @@ test('PROMPT-014B store, verification and business profile routes and PROMPT-014
     ['POST', `/api/v1/seller/stores/${store}/orders/${media}/payment/refund`],
     ['GET', `/api/v1/seller/stores/${store}/orders/${media}/payment-submissions/${media}/evidence-link`],
     ['GET', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],
+    // PROMPT-017 opens only the listed aftersales paths and methods.
+    ['GET', `/api/v1/seller/stores/${store}/cancellation-requests/${media}`],
+    ['POST', `/api/v1/seller/stores/${store}/return-requests`],
+    ['GET', `/api/v1/seller/stores/${store}/refunds/${media}`],
+    ['POST', `/api/v1/seller/stores/${store}/refunds/${media}/evidence`],
+    ['PUT', `/api/v1/seller/stores/${store}/refunds/${media}/completion`],
+    ['GET', `/api/v1/seller/stores/${store}/orders/${media}/payment/cash-adjustments`],
     ['PUT', `/api/v1/seller/stores/${store}/orders/${media}/acceptance`],
     ['DELETE', `/api/v1/seller/stores/${store}/orders/${media}/quotes`],
     ['POST', `/api/v1/seller/stores/${store}/orders/${media}/quotes/${media}`],

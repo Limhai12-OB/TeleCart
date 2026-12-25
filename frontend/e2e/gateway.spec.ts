@@ -275,6 +275,18 @@ test('PROMPT-016A: checkout and order calls reach the backend and need a custome
     ['GET', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/payment-instructions/khqr-image'],
     ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/payment-submissions'],
     ['GET', '/api/v1/customer/notification-permission'],
+    // PROMPT-017: cancellation and return requests, refunds (JSON only, no upload).
+    ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/cancellation-requests'],
+    ['POST', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/return-requests'],
+    ['GET', '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/refunds'],
+    [
+      'POST',
+      '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/refunds/00000000-0000-4000-8000-000000000001/acknowledgement',
+    ],
+    [
+      'POST',
+      '/api/v1/customer/stores/no-such-store-e2e/orders/TC-ABCD2345/refunds/00000000-0000-4000-8000-000000000001/disputes',
+    ],
   ] as const) {
     const r = await raw(
       method,
@@ -306,6 +318,12 @@ test('PROMPT-016A: checkout and order calls reach the backend and need a custome
     ['GET', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/payment-instructions/other'],
     ['DELETE', '/api/v1/customer/notification-permission'],
     ['POST', '/api/v1/customer/notification-permission'],
+    // PROMPT-017: only the listed methods and well-formed refund ids; no other aftersales path.
+    ['GET', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/cancellation-requests'],
+    ['PUT', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/return-requests'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/refunds'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/refunds/not-a-uuid/disputes'],
+    ['POST', '/api/v1/customer/stores/demo-store/orders/TC-ABCD2345/return-requests/photos'],
   ] as const) {
     const r = await raw(
       method,
